@@ -281,3 +281,55 @@ test('G-24: real PostgREST started through the guard serves the disposable datab
   process.kill(-p.pid, 'SIGTERM');
   assert.equal(status, 200, 'PostgREST answered from the verified disposable database');
 });
+
+// ---------------------------------------------------------------- G-25: GitHub CI Docker network (fix a)
+// GitHub reaches the postgres service container through 127.0.0.1, but the server reports its container address
+// (e.g. 172.18.0.2). Only in CI mode, and only 172.16.0.0/12, is that server address accepted.
+const CI_M = 'ALFRZO_DISPOSABLE_TEST v1 (ci)', LOC_M = 'ALFRZO_DISPOSABLE_TEST v1 (local)';
+const row = (name, marker, addr) => [name, marker, addr, 'UTF8'].join(SEP);
+test('G-25a: CI + Docker private server address + exact CI database and marker -> allowed; the connection is pinned to 127.0.0.1', () => {
+  for (const addr of ['172.18.0.2', '172.16.0.1', '172.31.255.254', '172.17.0.3']) {
+    const r = g(fakeEnv(baseCI(), row('alfrzo_ci_disposable_test', CI_M, addr)), ['run', 'main'], 'select 42;');
+    assert.equal(r.status, 0, `${addr}: ${r.stderr}`);
+    const log = fs.readFileSync(LOG, 'utf8');
+    assert.equal(calls().length, 2, `${addr}: verification + the caller's SQL`);
+    assert.ok(calls().every(c => c.includes('host=127.0.0.1 hostaddr=127.0.0.1 port=5432 dbname=alfrzo_ci_disposable_test')), `${addr}: pinned to 127.0.0.1: ${log}`);
+  }
+  const lh = g(fakeEnv({ ...baseCI(), PGHOST: 'localhost' }, row('alfrzo_ci_disposable_test', CI_M, '172.18.0.2')), ['run', 'main'], 'select 1;');
+  assert.equal(lh.status, 0, lh.stderr);
+  assert.ok(calls().every(c => c.includes('host=localhost hostaddr=127.0.0.1')), 'localhost is never resolved by name in CI mode');
+});
+
+test('G-25b: CI + server address outside 172.16.0.0/12 -> refused after one read-only query', () => {
+  for (const addr of ['172.15.255.255', '172.32.0.1', '10.0.0.5', '192.168.1.10', '8.8.8.8', '172.18.0', '172.18.0.256', '0172.18.0.2x'])
+    verifyRefused(baseCI(), row('alfrzo_ci_disposable_test', CI_M, addr), `CI server address ${addr}`);
+});
+
+test('G-25c: local mode + Docker private server address -> refused (local rules unchanged)', () => {
+  for (const addr of ['172.18.0.2', '172.16.0.1', '172.31.0.9'])
+    verifyRefused(baseLocal(), row('alfrzo_disposable_test', LOC_M, addr), `local mode, server address ${addr}`);
+  // local mode still accepts the approved Unix socket and loopback, exactly as before
+  assert.equal(g(fakeEnv(baseLocal(), row('alfrzo_disposable_test', LOC_M, '')), ['run', 'main'], 'select 1;').status, 0);
+  assert.equal(g(fakeEnv({ ...baseLocal(), PGHOST: '127.0.0.1' }, row('alfrzo_disposable_test', LOC_M, '127.0.0.1')), ['run', 'main'], 'select 1;').status, 0);
+  assert.equal(g(fakeEnv({ ...baseLocal(), PGHOST: '127.0.0.1' }, row('alfrzo_disposable_test', LOC_M, '')), ['run', 'main'], 'select 1;').status, 78, 'socket answer on a TCP host');
+});
+
+test('G-25d: CI + Docker private address but wrong marker or wrong database -> refused', () => {
+  verifyRefused(baseCI(), row('alfrzo_ci_disposable_test', LOC_M, '172.18.0.2'), 'local marker');
+  verifyRefused(baseCI(), row('alfrzo_ci_disposable_test', '', '172.18.0.2'), 'no marker');
+  verifyRefused(baseCI(), row('alfrzo_ci_disposable_test', 'ALFRZO_DISPOSABLE_TEST v1 (ci) ', '172.18.0.2'), 'marker with extra space');
+  verifyRefused(baseCI(), row('alfrzo_disposable_test', CI_M, '172.18.0.2'), 'local database name');
+  verifyRefused(baseCI(), row('postgres', CI_M, '172.18.0.2'), 'maintenance database instead of the test database');
+  verifyRefused(baseCI(), [ 'alfrzo_ci_disposable_test', CI_M, '172.18.0.2', 'SQL_ASCII'].join(SEP), 'not UTF8');
+});
+
+test('G-25e: CI + remote / private / IPv6 / overridden configured host -> refused with zero SQL calls', () => {
+  for (const h of ['172.18.0.2', '10.0.0.1', '192.168.0.5', 'db.example.org', 'postgres', '::1', '127.0.0.2', '/var/run/postgresql'])
+    zeroCalls({ ...baseCI(), PGHOST: h }, ['run', 'main'], 72, `CI PGHOST=${h}`);
+  for (const a of ['127.0.0.1', '::1', '172.18.0.2', '10.0.0.1'])
+    zeroCalls({ ...baseCI(), PGHOSTADDR: a }, ['run', 'main'], 75, `CI PGHOSTADDR=${a}`);
+  zeroCalls({ ...baseCI(), PGSERVICE: 'ci' }, ['run', 'main'], 75, 'CI PGSERVICE');
+  zeroCalls({ ...baseCI(), PGSERVICEFILE: '/tmp/s.conf' }, ['run', 'main'], 75, 'CI PGSERVICEFILE');
+  zeroCalls(baseCI(), ['run', 'main', 'host=172.18.0.2'], 77, 'CI connection string argument');
+  zeroCalls({ ...baseCI(), DATABASE_URL: 'postgres://u@172.18.0.2/db' }, ['run', 'main'], 72, 'CI DATABASE_URL to a private IP');
+});

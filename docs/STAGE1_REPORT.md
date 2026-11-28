@@ -65,3 +65,19 @@ Server 35/35 · database 103/103 (guard now 19) · migration scenarios all passe
 
 ### Known gap – still open, NOT resolved
 Phone numbers in Devanagari / Arabic-Indic digits are not detected (database and browser alike). See above.
+
+## First real GitHub Actions run (feature branch only) and fix (a)
+* Pushed with approval: only `feature/calling-livekit` at `b71db33`; `integration-release-v1` stayed at `969078d`.
+* Run 46090639604: **failure**. Server job passed. Database job: refusal step passed, guard tests 17/19 –
+  `GUARD REFUSED (78): server address 172.18.0.2 is not loopback` (G-21/G-17, and G-14/G-16 through it); later steps
+  skipped. Cause: GitHub reaches the postgres service container through 127.0.0.1, but the server reports its Docker
+  address. The local emulation had no Docker network, so it could not show this.
+* Fix (a), approved: in CI mode only, a server address in 172.16.0.0/12 is accepted (exact CI database name, exact CI
+  marker and UTF8 still required). CI mode now also requires PGHOST to be exactly 127.0.0.1 or localhost, refuses any
+  PGHOSTADDR and pins `hostaddr=127.0.0.1` in the connection (no name resolution). Local-mode rules are unchanged.
+* New tests G-25a–e (CI + Docker address + correct marker passes and is pinned to 127.0.0.1; CI + address outside the
+  range refused; local + Docker address refused; CI + wrong marker / database refused; CI + remote, private, IPv6 or
+  overridden host refused with zero SQL calls). Mutation checks: removing the CI-only condition, or widening the CI
+  host rule, makes the tests fail.
+* Local after the fix: server 35/35, database 108/108 (guard 24), migrations all passed, browser 29/29; CI emulation
+  all steps passed. **A second GitHub Actions run has not been made yet (needs the owner's approval).**

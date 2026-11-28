@@ -18,7 +18,9 @@
 #
 # Modes (exactly one):
 #   local: ALFRZO_TEST_DB=1      not in CI; PGHOST = Unix-socket directory or loopback
-#   CI   : ALFRZO_CI_TEST_DB=1   GitHub Actions of faiz952002/Alfrzo-ilm; PGHOST = loopback (service container)
+#   CI   : ALFRZO_CI_TEST_DB=1   GitHub Actions of faiz952002/Alfrzo-ilm; PGHOST = 127.0.0.1 or localhost only, no
+#                                PGHOSTADDR (the guard pins hostaddr=127.0.0.1); the server may report its Docker
+#                                container address (172.16.0.0/12) - accepted in CI mode only, never in local mode
 # Exit codes: 70 mode/environment, 71 production/Render sign, 72 host, 73 database name/key, 74 port,
 #             75 service file / hostaddr, 76 secret-like variable, 77 forbidden argument / meta-command,
 #             78 verification failed (name, marker or server address), 79 destructive operation refused.
@@ -69,6 +71,15 @@ g_marker() { if [ "$G_MODE" = local ]; then echo 'ALFRZO_DISPOSABLE_TEST v1 (loc
 
 # ---------------------------------------------------------------- G1 + N1: environment (no connection) ----
 is_loopback() { case "$1" in 127.0.0.1|localhost|::1) return 0 ;; *) return 1 ;; esac; }
+# Docker's private bridge range 172.16.0.0/12 (172.16.0.0 - 172.31.255.255). Used ONLY for the server address the
+# database reports in CI mode: GitHub Actions reaches the postgres service container through 127.0.0.1, but the server
+# inside the container sees its own container IP (e.g. 172.18.0.2).
+is_docker_private() {
+  local a="$1" o1 o2 o3 o4
+  [[ "$a" =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+  o1=$((10#${BASH_REMATCH[1]})); o2=$((10#${BASH_REMATCH[2]})); o3=$((10#${BASH_REMATCH[3]})); o4=$((10#${BASH_REMATCH[4]}))
+  [ "$o1" -eq 172 ] && [ "$o2" -ge 16 ] && [ "$o2" -le 31 ] && [ "$o3" -le 255 ] && [ "$o4" -le 255 ]
+}
 g_check_env() {
   # mode
   local l="${ALFRZO_TEST_DB:-}" c="${ALFRZO_CI_TEST_DB:-}"
@@ -96,6 +107,7 @@ g_check_env() {
   # service configuration and alternate connection settings
   if [ -n "${PGSERVICE:-}" ] || [ -n "${PGSERVICEFILE:-}" ]; then die 75 "PGSERVICE / PGSERVICEFILE must not be set"; fi
   if [ -n "${PGHOSTADDR:-}" ] && ! is_loopback "$PGHOSTADDR"; then die 75 "PGHOSTADDR is not loopback"; fi
+  if [ "$G_MODE" = ci ] && [ -n "${PGHOSTADDR:-}" ]; then die 75 "PGHOSTADDR is not allowed in CI mode (the guard sets the address itself)"; fi
   for n in DATABASE_URL DIRECT_URL SUPABASE_URL POSTGRES_URL PGURI; do
     local v="${!n:-}"
     if [ -n "$v" ] && ! [[ "$v" =~ ^[a-z]+://([^@/]*@)?(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$) ]]; then die 72 "$n points to a non-local host"; fi
@@ -108,7 +120,7 @@ g_check_env() {
     if [[ "$h" == /* ]]; then [ -d "$h" ] || die 72 "PGHOST socket directory does not exist"
     elif ! is_loopback "$h"; then die 72 "PGHOST is not a local socket directory or loopback"; fi
   else
-    is_loopback "$h" || die 72 "CI mode needs a loopback PGHOST"
+    case "$h" in 127.0.0.1|localhost) ;; *) die 72 "CI mode needs PGHOST=127.0.0.1 or localhost" ;; esac
   fi
   # port
   local p="${PGPORT:-}"
@@ -147,7 +159,11 @@ g_exec() {
       ${PGUSER:+PGUSER="$PGUSER"} ${PGPASSWORD:+PGPASSWORD="$PGPASSWORD"} ${PGPASSFILE:+PGPASSFILE="$PGPASSFILE"} \
       ${FAKE_PSQL_LOG:+FAKE_PSQL_LOG="$FAKE_PSQL_LOG"} ${FAKE_PSQL_OUT:+FAKE_PSQL_OUT="$FAKE_PSQL_OUT"} "$@"
 }
-g_conninfo() { echo "host=$PGHOST port=$PGPORT dbname=$1 sslmode=disable connect_timeout=5 application_name=alfrzo_test_guard"; }
+# CI mode pins hostaddr=127.0.0.1, so no name resolution (e.g. a changed /etc/hosts) can send the connection elsewhere
+g_conninfo() {
+  local pin=""; [ "$G_MODE" = ci ] && pin=" hostaddr=127.0.0.1"
+  echo "host=$PGHOST$pin port=$PGPORT dbname=$1 sslmode=disable connect_timeout=5 application_name=alfrzo_test_guard"
+}
 
 # ---------------------------------------------------------------- G5 + N2: one read-only verification query
 # Reads the database name, its comment (marker) and the real server address; compares them exactly here.
@@ -166,8 +182,10 @@ g_verify_db() {   # $1 = exact database name, $2 = expected marker ('' = mainten
   fi
   if [ -z "$addr" ]; then
     { [ "$G_MODE" = local ] && [[ "$PGHOST" == /* ]]; } || die 78 "server address is not loopback"
+  elif is_loopback "$addr"; then :
+  elif [ "$G_MODE" = ci ] && is_docker_private "$addr"; then :    # CI only: the service container's own Docker address
   else
-    is_loopback "$addr" || die 78 "server address $addr is not loopback"
+    die 78 "server address $addr is not allowed (loopback; in CI mode also Docker 172.16.0.0/12)"
   fi
 }
 g_exists() {   # read-only, on the maintenance database
