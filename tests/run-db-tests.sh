@@ -20,6 +20,7 @@ for t in "${SEL[@]}"; do
     e1c) bash tests/reset-db.sh main >/dev/null; node --test tests/e1c.test.mjs ;;
     migrations) bash tests/migrations.sh ;;
     e2e) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/flows.test.mjs ;;
+    e2ecalls) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls.test.mjs ;;
     browserci) bash tests/reset-db.sh main >/dev/null; node --test tests/browserci.test.mjs ;;
     *) echo "unknown test set: $t" >&2; exit 2 ;;
   esac

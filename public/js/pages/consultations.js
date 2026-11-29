@@ -3,6 +3,7 @@ import { t } from '../i18n.js';
 import { h, icon, toast, clear, confirmBox, busy } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox } from '../components.js';
 import { priceText, whenText, payForConsultation } from './consult.js';
+import { callsOn, startCall } from '../call.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
 const ST_CLS = { pending_payment: '.warn', confirmed: '', completed: '.blue', cancelled: '.red' };
@@ -28,7 +29,12 @@ export function consultCard(k, reload) {
   }
   if (k.status === 'confirmed') {
     if (k.conversation_id) actions.append(h('a.btn.sm' + (k.kind === 'chat' ? '' : '.ghost'), { href: `/messages/${k.conversation_id}` }, icon('chat'), t('consult.chatopen')));
-    if (k.kind !== 'chat' && k.meeting_room && now >= start - 10 * 60000 && now <= end + 30 * 60000)
+    // In-app calls (LiveKit) only when the server switched them on; the database (call_start) decides the time
+    // window and who may call. Otherwise the Jitsi link stays exactly as before.
+    if (k.kind !== 'chat' && callsOn() && now >= start - 10 * 60000 && now <= end + 30 * 60000) {
+      actions.append(h('button.btn.sm', { type: 'button', 'data-call': 'voice', onclick: () => startCall(k.id, false, who) }, icon('phone'), t('call.voice')));
+      if (k.kind === 'video') actions.append(h('button.btn.sm', { type: 'button', 'data-call': 'video', onclick: () => startCall(k.id, true, who) }, icon('video'), t('call.video')));
+    } else if (k.kind !== 'chat' && k.meeting_room && now >= start - 10 * 60000 && now <= end + 30 * 60000)
       actions.append(h('a.btn.sm', { href: (S.cfg.MEETING_BASE || 'https://meet.jit.si/') + 'alfrzo-ilm-' + k.meeting_room, target: '_blank', rel: 'noopener noreferrer' }, icon(KIND_ICON[k.kind]), t('consult.join')));
     if (!mine && now >= start) actions.append(h('button.btn.ghost.sm', { type: 'button', onclick: e => call(e.target, 'complete_consultation', { p_id: k.id }, t('dash.completed')) }, t('dash.complete')));
   }

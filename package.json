@@ -9,7 +9,7 @@
     "start": "node server/server.js",
     "test": "node --test tests/server.test.mjs tests/calls.test.mjs",
     "test:db": "bash tests/run-db-tests.sh db db3 db4 db5 db6 db7 db8 db9 db11 db12 e1c contact guard browserci migrations",
-    "test:e2e": "bash tests/run-db-tests.sh e2e"
+    "test:e2e": "bash tests/run-db-tests.sh e2e e2ecalls"
   },
   "devDependencies": {
     "playwright": "1.63.0"
