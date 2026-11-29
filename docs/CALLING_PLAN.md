@@ -242,8 +242,9 @@ picks them up. Production keys are added later, separately, in Render – only w
 1. **Done:** migration 009 final + health check + `db7` / `db8` tests (record: `docs/STAGE1_REPORT.md`).
 2. Server (section 4, decisions D1–D5): calling helpers, `FEATURES` / `CALLS_PROVIDER` / `CALLS_FALLBACK`, JWT signing
    (120 s, renewal re-checked), the 4 `/api/v1/calls/*` endpoints, conditional security headers, tests A1–A12 (no A9).
-   No migration, no payment change, LiveKit mocked. **Needs a separate approval to start.**
+   No migration, no payment change, LiveKit mocked. **Done** (`3924b94`, section 12).
 3. Browser: vendor library, `call.js`, entry points, `/calls` page, translations, mock-LiveKit browser tests.
+   **Done** (`f45042c`, section 12).
 4. Real-call tests against the LiveKit TEST project (needs section 8), fixes.
 5. Full regression, security review, docs (env vars, deploy, rollback), report.
 Deploy steps (later, each with a separate approval): run 009 in Supabase → add LiveKit **production** keys in Render →
@@ -283,6 +284,8 @@ Migration 009 itself is **not edited** – the fix is a forward migration (011).
 | Groups | Group calls stay **voice only**: no camera permission for anyone in a group call, host and admin included. |
 
 ### 11.3 Still open (not decided)
+
+*Recorded before implementation; the current status is in section 12.*
 
 * **E1c** – behaviour with concurrent sessions and simultaneous commits: verified on 009 / PostgreSQL 16.15 within the
   forceable lock wait points (section 11.5); the 011 / 012 cases and PostgreSQL 17 are not verified.
@@ -368,3 +371,39 @@ The invariants held after every passing scenario. A first run failed 6 tests bec
 (`pg_stat_activity` is a snapshot per transaction); after adding `pg_stat_clear_snapshot()` to the wait loop, the
 rerun above passed. **Limits:** only lock wait points can be forced; E1c-10 covers only the forceable part of the
 deadlock risk; only PostgreSQL 16.15 (production 17 not verified); E1c is not run by GitHub Actions.
+
+## 12. Implementation status (feature branch `feature/calling-livekit`, 2026-11-29)
+
+Nothing below is applied to production. Production stays on Jitsi until the deploy steps of section 10 are done.
+
+| Part | Commit | Verified by |
+|---|---|---|
+| Migrations 011 / 012, rollbacks, health-check rows 22 / 23 | `716ff59` | `db11` (8), `db12` (6), migration suite (M11 / M12 / R11 / R12), E1c 18/18 – PostgreSQL 16.15 local + CI |
+| Server: `/api/v1/calls/token`, `end`, `remove`, `fallback`; JWT; rate limits; reconciler | `3924b94` | `tests/calls.test.mjs` (15), Supabase and LiveKit faked |
+| Browser: `call.js`, `/calls` page, booking buttons, vendored `livekit-client` 2.24.1 | `f45042c` | `tests/e2e/calls.test.mjs` (8): real database and server, LiveKit library and RoomService faked |
+
+What the browser tests prove (app behaviour only): in-app buttons appear only when `CALLS_PROVIDER=livekit` is fully
+configured; with the default configuration the Jitsi link, the `/calls` "not switched on" note and
+`Permissions-Policy: camera=()` are unchanged and the LiveKit library is never loaded; a 1:1 video booking gets a token for
+one room with microphone + camera; both sides join the same room; leaving ends the call; group calls get the
+microphone only (host and members), no camera control, room size `CALLS_MAX_PARTICIPANTS`, host "end for everyone"
+deletes the room; a refused token request returns 403 without database details; the browser config holds no key.
+
+### 12.1 Still not verified / open
+
+* **Real LiveKit media** (audio/video, reconnection, token expiry, RemoveParticipant / DeleteRoom effect, exact claim
+  names): **UNVERIFIED** – no LiveKit TEST keys in this environment, and docs.livekit.io is not reachable from it.
+  Stage 4 needs the TEST project (section 8).
+* **PostgreSQL 17:** the CI database job runs on `postgres:16` **and** `postgres:17` (with a step proving the server
+  major version). Compatibility is claimed only for the runs that actually passed on 17.
+* **Gap – late acceptance in groups:** a member who accepts a group invitation *after* the host started the call
+  cannot find the live call in `/calls` (the call id is not in `group_session_list`, and they were not rung).
+  Needs a small migration 013 (e.g. a `live_call_id` column in `group_session_list`) – **owner decision needed**.
+* **OD20 – library version:** `livekit-client` 2.24.1 (UMD build, Apache-2.0, sha256
+  `5527d144aeca06079576f0c0fd6e72d23752f424708023afd87a1d78837a46d9`) was chosen during implementation – owner review.
+* **Identity scheme:** LiveKit identity `p_<call participant id>` (option C), name = the database label.
+* **PENDING OWNER APPROVAL (no defaults in code; LiveKit stays off until set):** `CALLS_FALLBACK`, the four rate-limit
+  values, `CALLS_LIMITER_MAX_ENTRIES`, `CALLS_MAX_PARTICIPANTS`, `CALLS_RECONCILE_INTERVAL_S`,
+  `CALLS_RECONCILE_CONFIRM`, `CALLS_ROOM_PREFIX`.
+* **Production (blocked – no access/credentials here):** backup, migrations 009 → 010 → 011 → 012 in Supabase,
+  health check, LiveKit production keys and the values above in Render, then `CALLS_PROVIDER=livekit`.

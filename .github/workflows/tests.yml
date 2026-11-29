@@ -23,11 +23,15 @@ jobs:
       - run: npm test
 
   database:
-    name: Database (schema, RLS, RPCs, migrations, guard - disposable PostgreSQL only)
+    name: Database on PostgreSQL ${{ matrix.pg }} (schema, RLS, RPCs, migrations, guard - disposable PostgreSQL only)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ["16", "17"]   # PostgreSQL 17 compatibility is proven here, never assumed from 16 results
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.pg }}
         env:
           POSTGRES_PASSWORD: postgres   # throw-away service container of this job only
         ports: ["5432:5432"]
@@ -46,11 +50,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: PostgreSQL ${{ matrix.pg }} client tools (pg_dump / psql must match the server major version)
+        run: |
+          if [ ! -x "/usr/lib/postgresql/${{ matrix.pg }}/bin/pg_dump" ]; then
+            sudo apt-get install -y -q postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y -q "postgresql-client-${{ matrix.pg }}"
+          fi
+          echo "/usr/lib/postgresql/${{ matrix.pg }}/bin" >> "$GITHUB_PATH"
+          "/usr/lib/postgresql/${{ matrix.pg }}/bin/pg_dump" --version | grep -E " ${{ matrix.pg }}\.[0-9]+"
       - name: Guard must REFUSE a production-like configuration (this step passes only when the guard refuses)
         run: |
           if PGHOST=db.example.supabase.co bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
           if RENDER=true bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
           if ALFRZO_CI_TEST_DB= bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+      - name: The database server really is PostgreSQL ${{ matrix.pg }}
+        run: |
+          bash tests/reset-db.sh main >/dev/null
+          echo "select 'PGMAJOR=' || (current_setting('server_version_num')::int / 10000);" | bash tests/lib/db-guard.sh run main -q | tee "$RUNNER_TEMP/pgv.txt"
+          grep -q "PGMAJOR=${{ matrix.pg }}\b" "$RUNNER_TEMP/pgv.txt"
       - name: Guard tests (G-1 ... G-21)
         run: bash tests/run-db-tests.sh guard
       - name: Core schema tests
