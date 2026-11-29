@@ -1,7 +1,10 @@
 # Alfrzo Ilm – In-app calling (LiveKit): Phase 2 architecture and implementation plan
 
-Status: **PLAN FOR REVIEW.** Branch `feature/calling-livekit` (from `integration-release-v1` @ `969078d`), local only:
-nothing pushed, merged or deployed; no production SQL. Migration `supabase/migrations/009_calls.sql` is a **draft for review**.
+Status: **Stage 1 done; Stage 2 decisions D1–D5 documented, Stage 2 implementation NOT approved.** Branch
+`feature/calling-livekit` (from `integration-release-v1` @ `969078d`), pushed for CI only: last CI-tested commit `03ea281`,
+GitHub Actions run #27 green (3/3 jobs). Nothing merged or deployed; no production SQL. Migrations 009 and 010 are
+**not applied on production** (production is at 008). Confirmed database security decisions for the planned
+migrations 011 / 012: section 11 (design only – **not implemented, not approved for implementation**).
 
 ## 1. Approved rules (owner decision 1) and how they are enforced
 
@@ -16,7 +19,7 @@ nothing pushed, merged or deployed; no production SQL. Migration `supabase/migra
 | 6 | Only scholars and admins create group calls | `group_host_ok()`: `is_scholar()` (verified, not suspended, from 002) or `is_admin()` + not suspended; re-checked at every host action (invite, remove, start); members cannot join a suspended host's call |
 | 7 | Group members explicitly invited and authorised for the same session | host invites **through one of their own confirmed/completed bookings** (never by user id, also for admins); the client must **accept**; only accepted members get media access; a removed member is never re-invited; nothing can be accepted in a cancelled / ended / finished session |
 | 8 | No mixing of unrelated users/bookings | each group belongs to one host's session; a call never pulls in anyone who has not accepted that session |
-| 9 | Anonymity and privacy kept | other people are shown with the existing chat rule (scholar by name; client only if they do not keep questions anonymous), media identities are random per call, no user ids reach the browser, contact-info filter on session titles, camera starts OFF in group calls |
+| 9 | Anonymity and privacy kept | other people are shown with the existing chat rule (scholar by name; client only if they do not keep questions anonymous), media identities are random per call, no user ids reach the browser, contact-info filter on session titles. **Group calls are voice only: no camera permission for anyone in a group call – not the host, not an admin** (enforced in the database by migration 009 and in every server token, section 4.1 safeguard 1) |
 
 Suspended accounts cannot call. Group sessions are **free** in this version (paid group seats would need a new
 payment flow – kept out on purpose, rule 5).
@@ -25,9 +28,10 @@ payment flow – kept out on purpose, rule 5).
 
 ```
 Browser (existing app, plain JS)                    Node server (existing, no new npm packages)          Supabase (existing)
- ├─ public/js/call.js  call screen + LiveKit room     ├─ POST /api/calls/token   ─┐                      ├─ call_join(call)  (RLS / auth.uid())
- ├─ public/vendor/livekit-client.umd.js (pinned)      ├─ POST /api/calls/remove   ├─ verify login (/auth/v1/user)
- ├─ polls rpc call_incoming() every 4 s while open    ├─ POST /api/calls/end      ┘  then DB function with   ├─ calls, call_participants,
+ ├─ public/js/call.js  call screen + LiveKit room     ├─ POST /api/v1/calls/token    ─┐                   ├─ call_join(call)  (RLS / auth.uid())
+ ├─ public/vendor/livekit-client.umd.js (pinned)      ├─ POST /api/v1/calls/remove    ├─ verify login (/auth/v1/user)
+ ├─ polls rpc call_incoming() every 4 s while open    ├─ POST /api/v1/calls/end       │  then DB function with   ├─ calls, call_participants,
+                                                      ├─ POST /api/v1/calls/fallback ─┘
  └─ rpc call_start / call_answer / call_hangup …      └─ signs LiveKit JWT (HS256, node:crypto)  the user's token  ├─ group_sessions, …members
                      │                                         │  RoomService RemoveParticipant / DeleteRoom
                      └──────── WebRTC media (wss + UDP/TCP/TURN) ─────────►  LiveKit Cloud (TEST project first)
@@ -38,19 +42,20 @@ Browser (existing app, plain JS)                    Node server (existing, no ne
   LiveKit room events give the live view (who is connected, speaking, muted).
 * **Incoming calls:** while the app is open and the person is logged in, `call_incoming()` is checked every 4 s
   (same approach as chat; no websocket exists in the app today). Supabase Realtime can replace polling later.
-* **Fallback:** if `LIVEKIT_*` is not configured, the server reports calls as off and the app keeps the existing
+* **Provider and fallback (decision D4, section 4):** `CALLS_PROVIDER=jitsi` is the default; LiveKit is used only when
+  `CALLS_PROVIDER=livekit` is set explicitly **and** `LIVEKIT_*` is configured. Otherwise the server reports LiveKit calls as off and the app keeps the existing
   Jitsi "Join" link exactly as today.
 
 ## 3. Database – migration 009 (draft, additive only)
 
 | Object | Purpose |
 |---|---|
-| `group_sessions` | host, title, voice/video, start, duration, capacity (2–50), status |
+| `group_sessions` | host, title, **voice only** (`video` is always false in this version: `check (video = false)`), start, duration, capacity (2–50), status |
 | `group_session_members` | invited / accepted / declined / removed, with the booking that authorised the invitation |
 | `calls` | room name (random, unguessable), voice/video, origin = exactly one of booking **or** group session, host, status, times |
 | `call_participants` | per person: host/guest, ringing / joined / declined / missed / left / removed, times |
 | `notifications.type` | adds `'call'` (missed call, group invitation) |
-| functions | `call_start`, `call_answer`, `call_hangup`, `call_join` (token gate), `call_incoming`, `call_state`, `call_end_all`, `call_remove`, `group_session_create/invite/respond/remove`, `group_call_start`; internal: `call_label`, `consultation_callable`, `call_housekeeping` (45 s → missed, window over → ended) |
+| functions | `call_start`, `call_answer`, `call_hangup`, `call_join` (token gate), `call_incoming`, `call_state`, `call_end_all`, `call_remove`, `group_session_create/invite/respond/remove`, `group_call_start`, `call_fallback_room` (Jitsi room under the same booking rules), `admin_get_settings`, `admin_set_setting` (admin only); internal: `call_label`, `consultation_callable`, `call_housekeeping` (45 s → missed, window over → ended), `group_host_ok`, `setting_bool`, `setting_int`, `setting_spec`, `setting_valid` |
 | views | `call_history`, `group_session_list` (only my rows) |
 
 * No client can read or write the 4 tables directly (`revoke all`); everything goes through the functions, which
@@ -58,31 +63,139 @@ Browser (existing app, plain JS)                    Node server (existing, no ne
 * No tokens, keys or secrets are stored.
 * Guard: `MISSING_PREVIOUS` before 008, `ALREADY_APPLIED` on a second run, one transaction.
 
-**Checked locally (throw-away database, 32 rule checks):** stranger / chat booking / cancelled / unpaid paid booking /
+**Checked by `tests/db7.test.mjs` (11 tests) and `tests/db8.test.mjs` (8 tests) on disposable databases, locally and in GitHub Actions (run #27):** stranger / chat booking / cancelled / unpaid paid booking /
 booking in 3 days → refused; client → scholar call works; anonymous client stays anonymous; busy refused; stranger
 and un-answered token requests refused; direct table read/insert refused; plain user cannot create a group; invite
 through a cancelled booking refused; member must accept before joining; late acceptance joins the running call;
 uninvited user refused; non-host cannot end for all; host removes a member who then cannot rejoin; 45-s missed call
-+ notification; visitors cannot run any call function. Existing database tests still pass with 009 applied (63/63).
-Still to do in implementation: health-check expectations for 009 (checks 3, 4, 5, 8, 9, 10, 13) and `tests/db7.test.mjs`.
++ notification; visitors cannot run any call function. All other database tests also pass with 009 applied.
+Done in Stage 1: health-check expectations for 009 (rows 1, 2, 3, 4, 5, 9, 13, 16 – see `docs/STAGE1_REPORT.md`) and
+`tests/db7.test.mjs` / `tests/db8.test.mjs`.
 
-## 4. Server endpoints (existing server, `server/calls.js`)
+## 4. Server – Stage 2 (decisions D1–D5)
 
-| Endpoint | Checks | Does |
+Decisions D1–D5 and the safeguards below were approved by the owner **for documentation** on 2026-11-29.
+**Stage 2 implementation is NOT approved yet** – it needs a separate approval. Stage 2 is server code only: no
+database migration, no browser call screen, no real LiveKit connection (LiveKit is mocked in every Stage 2 test).
+
+### 4.1 Decisions
+
+| # | Decision |
+|---|---|
+| D1 – payment safety | `server/payments.js` is **not modified**. No payment, refund or payment-related behaviour changes. The calling endpoints get their **own** helpers (login check, body reading, rate limit) in new files; payment code does not use them. |
+| D2 – token lifetime | The LiveKit JWT lives **120 seconds**. The browser renews it through the same token endpoint before it expires. **Every** request – first token and every renewal – runs `call_join()` again as that person, so the booking rules, the person's membership of the call and its state are checked again each time; a refused check returns no token. |
+| D3 – endpoints | Exactly four: `POST /api/v1/calls/token`, `POST /api/v1/calls/end`, `POST /api/v1/calls/remove`, `POST /api/v1/calls/fallback`. |
+| D4 – feature flags | `CALLS_PROVIDER` = `jitsi` (default) \| `livekit`. LiveKit only through explicit configuration (`CALLS_PROVIDER=livekit` and all `LIVEKIT_*` set); anything else behaves as `jitsi`. `CALLS_FALLBACK` controls the fallback (section 4.3). The browser receives only the public `FEATURES` values and `LIVEKIT_URL`. `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` stay on the server. |
+| D5 – maintenance mode | `MAINTENANCE_MODE` is **not part of Stage 2**. It needs its own future review and approval. |
+
+**Non-negotiable safeguards**
+
+1. Group calls **never** get camera permission – not for the host, not for an admin.
+2. Camera permission only for an eligible **one-to-one video booking** (`camera_allowed` from `call_join()`).
+3. Production calling stays **OFF by default** (`CALLS_PROVIDER` unset = `jitsi`, the behaviour of today).
+4. **No new database migration** in Stage 2 (it uses the functions of 009).
+5. **No payment or refund code changes.**
+6. LiveKit secrets never appear in the browser configuration, in any API response or in any log.
+
+### 4.2 Endpoints
+
+Common to all four: `POST` only; `Authorization: Bearer <user session>` verified with Supabase (`/auth/v1/user`); the
+database function runs **with the person's own token** (RLS / `auth.uid()`), never with the service key; the server
+never takes a user id, room, identity or permission from the browser; body at most 4 KB; ids must be UUIDs; a rate limit
+per person and endpoint – **the exact limit is PENDING OWNER APPROVAL** (no value is assumed); any refusal is a 4xx
+without details from the database.
+
+| Endpoint | Body | Checks | Does |
+|---|---|---|---|
+| `/api/v1/calls/token` | `{call_id}` | login; `call_join(call_id)` as that person – at the first request **and at every renewal** (D2) | returns `{url, token, expires_in: 120}`: room = that call's room only; identity = HMAC of the participant row (no user id); name = privacy label; publish = microphone, + camera **only** when `camera_allowed` (1:1 video booking; never a group); no room-admin, no hidden participant, no data publishing |
+| `/api/v1/calls/end` | `{call_id}` | login; `call_end_all()` (host only) | LiveKit `DeleteRoom` (mocked in Stage 2) |
+| `/api/v1/calls/remove` | `{call_id, participant}` | login; `call_remove()` (host only, a guest of that call) | LiveKit `RemoveParticipant` (mocked in Stage 2); the removed person's next renewal is refused by `call_join()` |
+| `/api/v1/calls/fallback` | `{consultation_id, video}` | login; `call_fallback_room()` – the same booking rules as a call | returns the Jitsi room only when `CALLS_FALLBACK=jitsi` and the person may call; never for a group session |
+
+Start / answer / hang-up go straight from the browser to the database functions (same as chat and booking today);
+the server is only needed for the LiveKit token, ending / removing in LiveKit and the fallback room.
+
+Without migration 009 on the database (production today) the endpoints answer "calls off" (4xx/503) instead of
+failing; with the default `CALLS_PROVIDER=jitsi` nothing calls the 009 functions at all.
+
+### 4.3 Configuration (server only; never in GitHub, never in chat)
+
+| Variable | Values / example | Notes |
 |---|---|---|
-| `POST /api/calls/token` `{call_id}` | Bearer login verified with Supabase; `call_join()` run **as that person**; rate limit 20/min/person | returns `{url, token}`: LiveKit JWT, **10 min**, room = that call's room, identity = random hash of the participant row, name = privacy label, publish sources = microphone (+ camera only for video calls), no room-admin rights |
-| `POST /api/calls/end` `{call_id}` | login; `call_end_all()` (host only) | LiveKit `DeleteRoom` |
-| `POST /api/calls/remove` `{call_id, participant}` | login; `call_remove()` (host only, guest of that call) | LiveKit `RemoveParticipant` |
+| `CALLS_PROVIDER` | `jitsi` (default) \| `livekit` | unset or unknown = `jitsi`; production stays `jitsi` until a separate approval |
+| `CALLS_FALLBACK` | `none` \| `jitsi` – **default PENDING OWNER APPROVAL** (proposed: `none`; not decided) | whether `/api/v1/calls/fallback` may return a Jitsi room (1:1 bookings only) |
+| `LIVEKIT_URL` | `wss://<project>.livekit.cloud` | public; the only LiveKit value the browser receives |
+| `LIVEKIT_API_KEY` | `API…` | **server only** |
+| `LIVEKIT_API_SECRET` | – | **secret, server only**; never in `config.js`, a response or a log |
+| `CALLS_MAX_PARTICIPANTS` | value **PENDING OWNER APPROVAL** | server cap for group calls, set from the LiveKit plan and never above it. Proposed (pending confirmation): the lower of this value and the database setting `groups.max_capacity` (2–50, migration 009) applies |
 
-* The server never takes a user id from the browser. `LIVEKIT_API_SECRET` is read from the environment only and is never
-  sent to the browser; `config.js` gets only `CALLS: true/false` and `LIVEKIT_URL`.
-* Start / answer / hang-up go straight from the browser to the database functions (same as chat and booking today).
+The browser's `config.js` gets only `FEATURES` (e.g. which provider is active, whether the fallback is on) and
+`LIVEKIT_URL`. With no calling variables set, `config.js` stays as today apart from the `FEATURES` defaults.
+
+**Security headers** change only when `CALLS_PROVIDER=livekit`: `Permissions-Policy` camera/microphone `(self)`, CSP
+`connect-src` + the LiveKit host (wss/https), `media-src blob:`. By default the headers stay exactly as today
+(`camera=(), microphone=()`).
+
+### 4.4 Likely files
+
+New: `server/calls/service.js`, `server/calls/jwt.js` (HS256 with `node:crypto`, no npm package),
+`server/calls/providers/jitsi.js`, `server/calls/providers/livekit.js`, `server/calls/http.js` (helpers for the calling
+endpoints only – D1), `server/features.js`. Changed: `server/config.js`, `server/server.js` (routes),
+`server/security.js` (conditional headers), `tests/server.test.mjs` or a new calls test file.
+**Not changed:** `server/payments.js`, payment / refund behaviour, `supabase/migrations/*`, browser files.
+
+### 4.5 Stage 2 tests (all with LiveKit mocked; nothing connects to LiveKit)
+
+| Test | Proves |
+|---|---|
+| A1 | all existing server tests still pass |
+| A2 | payment regression: payment endpoints answer exactly as before (D1) |
+| A3 | token: room, identity, grants and 120-second expiry exactly as in 4.2 |
+| A4 | room, identity or permissions sent by the browser are ignored |
+| A5 | no login → 401; someone else's call → 403; removed member, ended call, refunded or expired booking → renewal refused |
+| A6 | an expired token is not accepted / not renewed without a new database check |
+| A7 | `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` appear in no `config.js`, response or log line |
+| A8 | fallback: `none` → no room; `jitsi` → room only for an authorised 1:1 booking; group → never (the default value is PENDING OWNER APPROVAL, section 4.3) |
+| A10 | `jitsi` and `livekit` providers follow the same rules |
+| A11 | a group token never has camera permission – host and admin included |
+| A12 | camera only for an eligible one-to-one video booking |
+| H | headers: default exactly as today; `livekit` exactly the documented change |
+| R | rate limit (value PENDING OWNER APPROVAL; the test uses the approved value), 4 KB body limit, UUID check; database without 009 → "calls off", no crash |
+
+Plus the full regression (database suites, migrations, browser 29/0/0, cleanup audit, CI emulation) and a real GitHub
+Actions run after an approved push. (A9 belonged to `MAINTENANCE_MODE` and is dropped with D5.)
+
+### 4.6 Stage 2 risks
+
+| Risk | Protection |
+|---|---|
+| a token with the wrong room or a camera in a group | the server alone sets every field; A3, A4, A11, A12 |
+| a removed member returns with an old token | 120-second lifetime, full `call_join()` check at every renewal (A5, A6); the real behaviour on LiveKit is proven only in Stage 4 |
+| secret leak | server environment only; A7 |
+| payments affected | D1 – `server/payments.js` untouched; A2 |
+| headers loosened by default | H – default byte-identical to today |
+| production database without 009 | default `jitsi` calls no 009 function; R |
+
+Rollback of Stage 2: nothing is switched on by default and there is no migration, so there is nothing to undo in the
+database. Before a merge: revert the commit. After a later deploy (separate approval): leave / set
+`CALLS_PROVIDER=jitsi` or roll back the Render deploy.
+
+### 4.7 Stage 2 versus Stage 4
+
+| | Stage 2 (server) | Stage 4 (real calls) |
+|---|---|---|
+| LiveKit | mocked; no network connection | the LiveKit **TEST** project (section 8) |
+| Keys | none needed | `LIVEKIT_TEST_*` in the owner's personal environment |
+| Proves | token contents, permission checks, refusals, headers, no secret leak | real connect / renew / remove / end, voice and video, reconnect |
+
+No statement "calls work" is made after Stage 2 – only after the Stage 4 real-call tests.
 
 ## 5. Browser
 
 * `public/js/call.js` – one call screen (overlay) used everywhere: outgoing (calling…/ringing), incoming (accept /
   decline), active voice (timer, mute, speaker), active video (camera on/off, switch front/back where supported,
-  self preview, full screen), group (grid, active speaker, participant list, host: remove / end for all),
+  self preview, full screen; one-to-one video bookings only), group (**voice only – no camera controls at all**; names /
+  avatars, active speaker, participant list, host: remove / end for all),
   reconnecting banner, audio-only fallback when the camera is not available, busy / declined / missed messages.
   Video: preview before joining; adaptive stream + dynacast + simulcast; 720p max, lower on poor networks.
   Clean-up on every exit: room disconnect, all tracks stopped, listeners and timers removed.
@@ -91,28 +204,20 @@ Still to do in implementation: health-check expectations for 009 (checks 3, 4, 5
 * Incoming-call check every 4 s while open (paused when the tab is hidden), ringtone with the page's sound permission.
 * Library: `livekit-client` **2.x pinned**, copied into `public/vendor/` (no CDN), loaded only when a call screen opens.
 
-## 6. Configuration (server only; never in GitHub, never in chat)
+## 6. Configuration
 
-| Variable | Example | Notes |
-|---|---|---|
-| `LIVEKIT_URL` | `wss://<project>.livekit.cloud` | public |
-| `LIVEKIT_API_KEY` | `API…` | secret-ish |
-| `LIVEKIT_API_SECRET` | – | **secret** |
-| `CALLS_MAX_PARTICIPANTS` | `8` | server cap for group calls; set from the LiveKit plan, never above it |
-
-Security headers change only when calls are on: `Permissions-Policy` camera/microphone `(self)`, CSP `connect-src` +
-LiveKit host (wss/https), `media-src blob:`.
+See section 4.3 (decision D4). Production keys are added later, separately, in Render – only with the owner's approval.
 
 ## 7. Testing plan
 
 | Level | What | Needs |
 |---|---|---|
 | Database (`db7`) | every rule in section 1, RLS, cross-user access, busy, missed, group membership, host-only actions | local Postgres ✅ |
-| Server | token endpoint: no login → 401, other person's call → 403, valid → JWT with right room/identity/grants/expiry; secret never in `config.js`; rate limit | none ✅ |
+| Server (Stage 2) | tests A1–A8, A10–A12, H, R of section 4.5 (LiveKit mocked) | none ✅ |
 | Browser (mock LiveKit) | all screens and states, buttons only when allowed, clean-up, Jitsi fallback, phone layout | none ✅ |
 | **Real calls** | 2 browsers with fake camera/mic → LiveKit **TEST** project: voice, video, toggles, reconnect, group join/leave/remove/end | **TEST project keys available to the test server** (see 8) |
 | Devices | Android Chrome + desktop, by the owner, on a preview | owner |
-| Regression | all existing suites (server 35, database 63, browser 29) | ✅ |
+| Regression | all existing suites (last local run, commit `03ea281` content: server 35; database 131 = db 19, db3 12, db4 12, db5 13, db6 7, db7 11, db8 8, db9 6, contact 4, guard 33, browserci 6; migration scenarios all passed; browser 29/0/0) | ✅ |
 
 No statement "calls work" will be made before the real-call tests have connected to LiveKit.
 
@@ -134,11 +239,55 @@ picks them up. Production keys are added later, separately, in Render – only w
 
 ## 10. Stages (each one reviewable; nothing pushed without approval)
 
-1. Migration 009 final + health check + `db7` tests.
-2. Server: `calls.js` (JWT signing, 3 endpoints), config, security headers, server tests.
+1. **Done:** migration 009 final + health check + `db7` / `db8` tests (record: `docs/STAGE1_REPORT.md`).
+2. Server (section 4, decisions D1–D5): calling helpers, `FEATURES` / `CALLS_PROVIDER` / `CALLS_FALLBACK`, JWT signing
+   (120 s, renewal re-checked), the 4 `/api/v1/calls/*` endpoints, conditional security headers, tests A1–A12 (no A9).
+   No migration, no payment change, LiveKit mocked. **Needs a separate approval to start.**
 3. Browser: vendor library, `call.js`, entry points, `/calls` page, translations, mock-LiveKit browser tests.
 4. Real-call tests against the LiveKit TEST project (needs section 8), fixes.
 5. Full regression, security review, docs (env vars, deploy, rollback), report.
-Deploy steps (later, separate approval): run 009 in Supabase → add LiveKit **production** keys in Render → merge.
-Rollback: remove the `LIVEKIT_*` variables in Render (calls switch off, Jitsi returns) or roll back the deploy;
+Deploy steps (later, each with a separate approval): run 009 in Supabase → add LiveKit **production** keys in Render →
+merge → switch on with `CALLS_PROVIDER=livekit` (until then production stays on Jitsi).
+Rollback: set `CALLS_PROVIDER=jitsi` (or remove it) / remove the `LIVEKIT_*` variables in Render (LiveKit calls switch
+off, Jitsi returns) or roll back the deploy;
 009 tables can stay (unused) – nothing else depends on them.
+Migration 010 (contact-info digits) is **separate from calling**: it can run only after 009 (it refuses with
+`MISSING_PREVIOUS` otherwise) and needs its own explicit approval – see `docs/DATABASE_MIGRATIONS.md`.
+
+## 11. Confirmed database security decisions (planned migrations 011 / 012)
+
+Owner-confirmed design decisions, recorded on 2026-11-29. **Design only:** migrations 011 and 012 are **not written,
+not tested and not approved for implementation**; implementing them (Stage 1b) needs a separate written approval.
+
+### 11.1 Why 011 is needed (verified defect in 009)
+
+In migration 009 a **suspended group member** is not stopped: `group_session_respond`, `group_call_start`,
+`call_answer` and the group branch of `call_join` check only the **host's** suspension, not the member's own
+(009 lines 370–381, 396–414, 281–298, 473–483). This breaks "Suspended accounts cannot call" (section 1). One-to-one
+calls are not affected (`consultation_callable` checks both people). Found by reading the code; no test covers it yet.
+Migration 009 itself is **not edited** – the fix is a forward migration (011).
+
+### 11.2 Confirmed decisions
+
+| # | Decision |
+|---|---|
+| Predicate volatility | The shared authorisation predicate `call_participant_allowed(uuid)` is **`STABLE`**, not `VOLATILE`. |
+| Mandatory call order | Inside `call_join`: (1) housekeeping, (2) late-join insertion, (3) participant reactivation, then (4) the predicate in a **separate SQL statement**. The predicate must **never** be evaluated in the same SQL statement or CTE that performs those changes. Implementation and tests must keep this separation. |
+| Evidence for the above (E0) | Run on a disposable local PostgreSQL **16.15**: a `STABLE` function (SQL and PL/pgSQL) called in a separate statement saw the earlier `INSERT`, the changes of a `PERFORM`ed function and a later `UPDATE`, under READ COMMITTED, REPEATABLE READ and SERIALIZABLE; inside the **same** statement (data-modifying CTE) it did **not** see the change. |
+| OD1b – dependency | Migration 011 requires **009, not 010** (it only replaces 009 functions). Planned technical order: 008 → 009 → 011 → 012 and 009 → 010. |
+| OD7 – 012 security | Migration 012 (`call_room_status(text[])`) uses **`SECURITY DEFINER`**. |
+| OD16 – incoming calls | Migration 011 also covers `call_incoming`, so suspended users do not receive incoming calls. |
+| OD17 – deadline | Deadline checks are **strict** (`now() < deadline`): at the exact deadline the call is no longer allowed. |
+| `row_security = off` (012 only) | Approved **only together with** explicit checks of the expected function owner, `SECURITY DEFINER`, the pinned `search_path` and the execute ACL; an unexpected owner or privilege must make the migration fail. `row_security = off` alone is **not** an owner protection, and no unnecessary superuser privileges are used. |
+| Groups | Group calls stay **voice only**: no camera permission for anyone in a group call, host and admin included. |
+
+### 11.3 Still open (not decided)
+
+* **E1c** – behaviour with concurrent sessions and simultaneous commits: not verified.
+* **PostgreSQL 17** (production, assumed) – compatibility of the E0 result: not verified.
+* Exact LiveKit token claims, permission defaults, reconnection and revocation behaviour: **UNVERIFIED**.
+* Exact pinned `livekit-client` version.
+* `CALLS_FALLBACK` default, all rate-limit values, `CALLS_MAX_PARTICIPANTS`, limiter maximum entries:
+  **PENDING OWNER APPROVAL** (sections 4.2 and 4.3).
+* All other proposals from the security reviews (reconciler, identity scheme, further owner decisions) remain
+  proposals until separately approved.
