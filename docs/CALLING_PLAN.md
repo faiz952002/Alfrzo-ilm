@@ -291,3 +291,50 @@ Migration 009 itself is **not edited** – the fix is a forward migration (011).
   **PENDING OWNER APPROVAL** (sections 4.2 and 4.3).
 * All other proposals from the security reviews (reconciler, identity scheme, further owner decisions) remain
   proposals until separately approved.
+
+### 11.4 E1c test design – concurrent sessions (design only)
+
+Planned test of behaviour under concurrent sessions and simultaneous commits. **Not implemented and not run**;
+writing the tests, starting a test database and running them each need a separate written approval.
+
+**Facts from the code (009 / 007 / test tools):**
+
+* Row locks (`for update`): `call_start` locks the booking; `call_answer`, `call_hangup`, `call_end_all`,
+  `call_remove` and `call_join` lock the call row; `group_session_invite` and `group_call_start` lock the session.
+* `call_join` runs housekeeping **before** it locks the call row.
+* No call-row lock in `group_session_respond`, `group_session_remove` and `call_housekeeping` (only the implicit row
+  locks of its `UPDATE`s). The refund (`apply_payment_refund`, 007) locks only the payment row.
+* The guard's `run` command reads the whole script before psql starts, so a session cannot be driven step by step.
+
+**Harness (no new dependency, through the guard):** each session receives a complete, self-synchronising script via
+the existing `sqlAsync`. Sessions identify themselves with `set application_name = 'e1c_<scenario>_<role>'`; a lock
+holder takes the row lock, waits (polling `pg_stat_activity`) until the test session is blocked on that lock, then
+makes the concurrent change and commits. Every wait loop has a test-only maximum wait and then fails, so no test
+hangs. Interleavings can only be forced at **lock wait points**; points inside a running function rely on E0 and
+PostgreSQL's per-statement snapshots. Isolation: READ COMMITTED (assumed to be what the application uses –
+not verified); optionally REPEATABLE READ only to document serialization errors. Each scenario runs on 009 (today's
+behaviour, including the 11.1 defect) and later on 009 + 011 (+ 012).
+
+| ID | Scenario | Expected |
+|---|---|---|
+| E1c-1 | Capacity race: two members, one free slot, both blocked on the call lock | exactly one `joined`, the other `SESSION_FULL` |
+| E1c-2 | Refund committed while `call_join` waits on the lock / after `call_join` committed | refused / joined, then not allowed by the predicate |
+| E1c-3 | Suspension (member, host, client, scholar), same pattern | like E1c-2 (member case only with 011) |
+| E1c-4 | `call_remove` vs `call_join`, both orders | remove first → join refused; join first → removed afterwards |
+| E1c-5 | `group_session_remove` (no call lock) during `call_join` | join may succeed; afterwards not allowed (documented limit) |
+| E1c-6 | Two sessions run housekeeping on the same timed-out call | exactly one missed-call notification per participant |
+| E1c-7 | `call_start` twice for the same booking | one call, the second `BUSY` |
+| E1c-8 | `group_call_start` twice for the same session | one live call per session |
+| E1c-9 | `call_answer` vs ring timeout | either joined + active, or missed – never mixed |
+| E1c-10 | Deadlock probe: `call_join` holding the call lock vs housekeeping of another session on that call | desired: no deadlock (see risk below) |
+| E1c-11 | Accepting a session while `group_call_start` runs | the late member gets in through the late-join path |
+| E1c-12 | `call_room_status` during a concurrent commit | consistent per statement; only checkable at lock points |
+
+Invariants after every scenario: at most one live call per booking or session; no `joined` participant in a call
+that is not live (after housekeeping); joined count ≤ capacity; no `removed` person joined; no duplicate
+notifications; `unique(call_id, user_id)` holds.
+
+**Risk found by reading the code – NOT VERIFIED:** a `call_join` holding a call lock and another session's
+housekeeping updating a timed-out participant row of the same call could wait on each other, and PostgreSQL would
+abort one with a deadlock error (`40P01`). E1c-10 is meant to confirm or rule this out; if confirmed, how to fix it in
+011 (e.g. lock order) is a separate owner decision.
