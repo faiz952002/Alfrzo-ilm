@@ -264,7 +264,8 @@ not tested and not approved for implementation**; implementing them (Stage 1b) n
 In migration 009 a **suspended group member** is not stopped: `group_session_respond`, `group_call_start`,
 `call_answer` and the group branch of `call_join` check only the **host's** suspension, not the member's own
 (009 lines 370–381, 396–414, 281–298, 473–483). This breaks "Suspended accounts cannot call" (section 1). One-to-one
-calls are not affected (`consultation_callable` checks both people). Found by reading the code; no test covers it yet.
+calls are not affected (`consultation_callable` checks both people). Found by reading the code and confirmed by the
+E1c test run (section 11.5: the suspended member received a `call_join` result).
 Migration 009 itself is **not edited** – the fix is a forward migration (011).
 
 ### 11.2 Confirmed decisions
@@ -283,7 +284,8 @@ Migration 009 itself is **not edited** – the fix is a forward migration (011).
 
 ### 11.3 Still open (not decided)
 
-* **E1c** – behaviour with concurrent sessions and simultaneous commits: not verified.
+* **E1c** – behaviour with concurrent sessions and simultaneous commits: verified on 009 / PostgreSQL 16.15 within the
+  forceable lock wait points (section 11.5); the 011 / 012 cases and PostgreSQL 17 are not verified.
 * **PostgreSQL 17** (production, assumed) – compatibility of the E0 result: not verified.
 * Exact LiveKit token claims, permission defaults, reconnection and revocation behaviour: **UNVERIFIED**.
 * Exact pinned `livekit-client` version.
@@ -292,10 +294,10 @@ Migration 009 itself is **not edited** – the fix is a forward migration (011).
 * All other proposals from the security reviews (reconciler, identity scheme, further owner decisions) remain
   proposals until separately approved.
 
-### 11.4 E1c test design – concurrent sessions (design only)
+### 11.4 E1c test design – concurrent sessions
 
-Planned test of behaviour under concurrent sessions and simultaneous commits. **Not implemented and not run**;
-writing the tests, starting a test database and running them each need a separate written approval.
+Test of behaviour under concurrent sessions and simultaneous commits. Implemented in `tests/e1c.test.mjs` (not part
+of `npm run test:db` or CI); results in section 11.5.
 
 **Facts from the code (009 / 007 / test tools):**
 
@@ -337,4 +339,32 @@ notifications; `unique(call_id, user_id)` holds.
 **Risk found by reading the code – NOT VERIFIED:** a `call_join` holding a call lock and another session's
 housekeeping updating a timed-out participant row of the same call could wait on each other, and PostgreSQL would
 abort one with a deadlock error (`40P01`). E1c-10 is meant to confirm or rule this out; if confirmed, how to fix it in
-011 (e.g. lock order) is a separate owner decision.
+011 (e.g. lock order) is a separate owner decision. (Narrowed after a closer reading and the run in 11.5: a cycle
+seems to need a session window that ends exactly between two statements of `call_join`, which cannot be forced.)
+
+### 11.5 E1c results (local, disposable database)
+
+Run on 2026-11-29 on a disposable local PostgreSQL **16.15** (Unix socket only, no TCP; database rebuilt with
+`tests/reset-db.sh main`, migrations 001–010; **011 and 012 not present**), READ COMMITTED.
+Command: `node --test tests/e1c.test.mjs`. Result: **18 tests – 16 pass, 0 fail, 2 todo, 0 skipped.**
+
+| Test | Result |
+|---|---|
+| E1c-1 capacity race | exactly one member joined, the other `SESSION_FULL` |
+| E1c-2a / 2b refund during the wait / after the join | refused / next check refused |
+| E1c-3 suspension of client, scholar, group host | refused |
+| E1c-3 suspension of a group **member** (todo) | **admitted on 009** – confirms the 11.1 defect; expected to pass only with 011 |
+| E1c-4a / 4b `call_remove` vs `call_join`, both orders | refused / removed afterwards, no rejoin |
+| E1c-5a / 5b `group_session_remove` | refused during the wait; after the join the participant row stays `joined` (documented limit) and the renewal is refused |
+| E1c-6 two housekeeping runs | exactly one missed-call notification |
+| E1c-7 `call_start` twice | one call, the second `BUSY` |
+| E1c-8 `group_call_start` twice | one live call, both got the same id |
+| E1c-9 answer vs ring timeout | `gone`; participant and call `missed`; one notification |
+| E1c-10 deadlock probe (forceable part) | no deadlock |
+| E1c-11 accept during `group_call_start` | the member is part of the call |
+| E1c-12 `call_room_status` (todo) | not run – migration 012 not present |
+
+The invariants held after every passing scenario. A first run failed 6 tests because of a defect in the test harness
+(`pg_stat_activity` is a snapshot per transaction); after adding `pg_stat_clear_snapshot()` to the wait loop, the
+rerun above passed. **Limits:** only lock wait points can be forced; E1c-10 covers only the forceable part of the
+deadlock risk; only PostgreSQL 16.15 (production 17 not verified); E1c is not run by GitHub Actions.
