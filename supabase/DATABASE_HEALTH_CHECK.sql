@@ -210,7 +210,26 @@ miss(nr, area, item, list) as (values
         has_column_privilege('authenticated', 'public.profiles', 'role', 'update') or has_column_privilege('anon', 'public.profiles', 'role', 'update'))),
  (21, 'storage', 'bucket avatars: PRIVATE, 1 MB, jpeg/png/webp', array(select 'avatars' where not exists (
         select 1 from storage.buckets where id = 'avatars' and not public and file_size_limit = 1048576
-           and allowed_mime_types @> array['image/jpeg','image/png','image/webp'] and cardinality(allowed_mime_types) = 3)))
+           and allowed_mime_types @> array['image/jpeg','image/png','image/webp'] and cardinality(allowed_mime_types) = 3))),
+ (22, 'calls', '011: suspended members blocked; shared call predicate in place (internal, no client access)', array(select x from (values
+        ('call_participant_allowed: STABLE, SECURITY DEFINER, search_path pinned', coalesce((select p.provolatile = 's' and p.prosecdef
+             and p.proconfig @> array['search_path=public, pg_temp'] from pg_proc p where p.oid = to_regprocedure('public.call_participant_allowed(uuid)')), false)),
+        ('call_participant_allowed: no client access', coalesce((select not has_function_privilege('anon', p.oid, 'execute')
+             and not has_function_privilege('authenticated', p.oid, 'execute') from pg_proc p where p.oid = to_regprocedure('public.call_participant_allowed(uuid)')), false)),
+        ('call_join checks the shared predicate', coalesce((select def like '%call_participant_allowed(p.id)%' from f where proname = 'call_join'), false)),
+        ('suspended people cannot accept, answer, be rung or see incoming calls', coalesce((select bool_and(def like '%suspended%') and count(*) = 4 from f
+             where proname in ('group_session_respond', 'call_answer', 'group_call_start', 'call_incoming')), false))
+      ) v(x, good) where not good)),
+ (23, 'calls', '012: call_room_status read-only, owner-checked, server (service_role) only', array(select x from (values
+        ('call_room_status: STABLE, SECURITY DEFINER, search_path pinned, row_security off', coalesce((select p.provolatile = 's' and p.prosecdef
+             and p.proconfig @> array['search_path=public, pg_temp', 'row_security=off'] and cardinality(p.proconfig) = 2
+             from pg_proc p where p.oid = to_regprocedure('public.call_room_status(text[])')), false)),
+        ('call_room_status: owned by the owner of the call tables', coalesce((select p.proowner = (select relowner from pg_class where oid = to_regclass('public.calls'))
+             from pg_proc p where p.oid = to_regprocedure('public.call_room_status(text[])')), false)),
+        ('call_room_status: only service_role may execute', coalesce((select not has_function_privilege('anon', p.oid, 'execute')
+             and not has_function_privilege('authenticated', p.oid, 'execute') and has_function_privilege('service_role', p.oid, 'execute')
+             from pg_proc p where p.oid = to_regprocedure('public.call_room_status(text[])')), false))
+      ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,
                 case when coalesce(cardinality(list), 0) = 0 then '' else 'problem: ' || left(array_to_string(list, ', '), 300) end as details from miss)

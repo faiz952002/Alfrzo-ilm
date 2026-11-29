@@ -25,6 +25,13 @@ baseline_ok() {   # number of fixture cases whose answer on database $1 differs 
 }
 M010=$M/010_contact_info_digits.sql
 RB010=supabase/rollback/010_revert_contact_info_digits.sql
+M011=$M/011_call_member_suspension.sql
+RB011=supabase/rollback/011_revert_call_member_suspension.sql
+M012=$M/012_call_room_status.sql
+RB012=supabase/rollback/012_revert_call_room_status.sql
+# body md5 + attributes + ACL of the five call functions 011 replaces
+f011() { q "$1" "select string_agg(p.proname||'|'||md5(p.prosrc)||'|'||p.provolatile::text||'|'||p.prosecdef||'|'||coalesce(array_to_string(p.proconfig, ','), '')||'|'||coalesce(p.proacl::text, ''), ';' order by p.proname)
+                from pg_proc p where p.oid = any (array['public.call_answer(uuid, boolean)','public.group_session_respond(uuid, boolean)','public.group_call_start(uuid)','public.call_join(uuid)','public.call_incoming()']::regprocedure[])"; }
 data()   { q "$1" "select md5(coalesce(string_agg(x, '|' order by x), '')) from (
              select p::text x from (select id, display_name, role, language, default_anonymous, notify_answers, notify_followed, created_at, suspended from profiles) p
              union all select q::text from questions q union all select n::text from notifications n
@@ -56,15 +63,15 @@ inject_failure() { sed 's/^commit;$/select 1\/0;   -- injected failure\ncommit;/
 
 for mode in plain supabase; do
   say "[$mode]"
-  # M1 / M10-1 fresh 001-010
-  K="m_fresh_$mode"; fresh "$K" "$mode"; upto "$K" 10
-  expect "M1 / M10-1 fresh 001-010 health" "$(hc "$K")" "21 of 21 checks passed"
+  # M1 / M10-1 / M11-1 / M12-1 fresh 001-012
+  K="m_fresh_$mode"; fresh "$K" "$mode"; upto "$K" 12
+  expect "M1 / M10-1 / M11-1 / M12-1 fresh 001-012 health" "$(hc "$K")" "23 of 23 checks passed"
   # M2 upgrade with data 001-008 -> 009
   K="m_up_$mode"; fresh "$K" "$mode"; upto "$K" 8; seed "$K"; d1="$(data "$K")"
   run "$K" $M/009_calls.sql || { say "  FAIL 009 upgrade"; cat "$TMPD/err"; exit 1; }
   expect "M2 upgrade: existing data unchanged" "$(data "$K")" "$d1"
   expect "M2 upgrade: unusual existing name kept" "$(q "$K" "select display_name from profiles where id='11111111-1111-1111-1111-111111111111'")" "π ʒ^07 !"
-  expect "M2 upgrade: health (010 not yet applied: rows 3, 16)" "$(hc "$K") [$(hcf "$K")]" "19 of 21 checks passed [3 16]"
+  expect "M2 upgrade: health (010 / 011 / 012 not yet applied: rows 3, 16, 22, 23)" "$(hc "$K") [$(hcf "$K")]" "19 of 23 checks passed [3 16 22 23]"
   # M3 second run
   f1="$(fp "$K")"; msg="$(runmsg "$K" $M/009_calls.sql)"; f2="$(fp "$K")"
   expect "M3 second run refused" "$(echo "$msg" | grep -o ALREADY_APPLIED | head -1)" "ALREADY_APPLIED"
@@ -73,11 +80,28 @@ for mode in plain supabase; do
   d1="$(data "$K")"
   run "$K" "$M010" || { say "  FAIL 010 upgrade"; cat "$TMPD/err"; exit 1; }
   expect "M10-2 upgrade 009 -> 010: existing data unchanged" "$(data "$K")" "$d1"
-  expect "M10-2 upgrade 009 -> 010: health" "$(hc "$K")" "21 of 21 checks passed"
+  expect "M10-2 upgrade 009 -> 010: health (011 / 012 not yet applied: rows 22, 23)" "$(hc "$K") [$(hcf "$K")]" "21 of 23 checks passed [22 23]"
   # M10-3 second run of 010
   f1="$(fp "$K")"; msg="$(runmsg "$K" "$M010")"; f2="$(fp "$K")"
   expect "M10-3 second run of 010 refused" "$(echo "$msg" | grep -o ALREADY_APPLIED | head -1)" "ALREADY_APPLIED"
   expect "M10-3 database unchanged" "$f2" "$f1"
+  # M11-2 upgrade with data 001-010 -> 011
+  d1="$(data "$K")"
+  run "$K" "$M011" || { say "  FAIL 011 upgrade"; cat "$TMPD/err"; exit 1; }
+  expect "M11-2 upgrade 010 -> 011: existing data unchanged" "$(data "$K")" "$d1"
+  expect "M11-2 upgrade 010 -> 011: health (012 not yet applied: row 23)" "$(hc "$K") [$(hcf "$K")]" "22 of 23 checks passed [23]"
+  # M11-3 second run of 011
+  f1="$(fp "$K")"; msg="$(runmsg "$K" "$M011")"; f2="$(fp "$K")"
+  expect "M11-3 second run of 011 refused" "$(echo "$msg" | grep -o ALREADY_APPLIED | head -1)" "ALREADY_APPLIED"
+  expect "M11-3 database unchanged" "$f2" "$f1"
+  # M12-2 upgrade with data 001-011 -> 012; M12-3 second run
+  d1="$(data "$K")"
+  run "$K" "$M012" || { say "  FAIL 012 upgrade"; cat "$TMPD/err"; exit 1; }
+  expect "M12-2 upgrade 011 -> 012: existing data unchanged" "$(data "$K")" "$d1"
+  expect "M12-2 upgrade 011 -> 012: health" "$(hc "$K")" "23 of 23 checks passed"
+  f1="$(fp "$K")"; msg="$(runmsg "$K" "$M012")"; f2="$(fp "$K")"
+  expect "M12-3 second run of 012 refused" "$(echo "$msg" | grep -o ALREADY_APPLIED | head -1)" "ALREADY_APPLIED"
+  expect "M12-3 database unchanged" "$f2" "$f1"
   # M4 wrong order
   K="m_order_$mode"; fresh "$K" "$mode"; upto "$K" 7
   f1="$(fp "$K")"; msg="$(runmsg "$K" $M/009_calls.sql)"; f2="$(fp "$K")"
@@ -88,26 +112,46 @@ for mode in plain supabase; do
   f1="$(fp "$K")"; msg="$(runmsg "$K" "$M010")"; f2="$(fp "$K")"
   expect "M10-4 010 before 009 refused" "$(echo "$msg" | grep -o MISSING_PREVIOUS | head -1)" "MISSING_PREVIOUS"
   expect "M10-4 database unchanged" "$f2" "$f1"
+  # M11-4 011 before 009 (same database: 001-008)
+  f1="$(fp "$K")"; msg="$(runmsg "$K" "$M011")"; f2="$(fp "$K")"
+  expect "M11-4 011 before 009 refused" "$(echo "$msg" | grep -o MISSING_PREVIOUS | head -1)" "MISSING_PREVIOUS"
+  expect "M11-4 database unchanged" "$f2" "$f1"
+  # M12-4 012 before 011 (same database: 001-008)
+  f1="$(fp "$K")"; msg="$(runmsg "$K" "$M012")"; f2="$(fp "$K")"
+  expect "M12-4 012 before 011 refused" "$(echo "$msg" | grep -o MISSING_PREVIOUS | head -1)" "MISSING_PREVIOUS"
+  expect "M12-4 database unchanged" "$f2" "$f1"
   # M5 failure in the middle -> everything rolled back; the real file afterwards works
   K="m_fail_$mode"; fresh "$K" "$mode"; upto "$K" 8; seed "$K"
   inject_failure $M/009_calls.sql
   f1="$(fp "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "M5 broken file must fail" "applied" "refused"; fi; f2="$(fp "$K")"
   expect "M5 rolled back completely" "$f2" "$f1"
   run "$K" $M/009_calls.sql || { say "  FAIL real 009 after rollback"; cat "$TMPD/err"; exit 1; }
-  expect "M5 real 009 afterwards (010 not yet applied)" "$(hc "$K")" "19 of 21 checks passed"
+  expect "M5 real 009 afterwards (010 / 011 / 012 not yet applied)" "$(hc "$K")" "19 of 23 checks passed"
   # M10-5 failure inside 010 -> everything rolled back; the real 010 afterwards works
   inject_failure "$M010"
   f1="$(fp "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "M10-5 broken 010 must fail" "applied" "refused"; fi; f2="$(fp "$K")"
   expect "M10-5 rolled back completely" "$f2" "$f1"
   run "$K" "$M010" || { say "  FAIL real 010 after rollback"; cat "$TMPD/err"; exit 1; }
-  expect "M10-5 real 010 afterwards" "$(hc "$K")" "21 of 21 checks passed"
+  expect "M10-5 real 010 afterwards" "$(hc "$K")" "21 of 23 checks passed"
+  # M11-5 failure inside 011 -> everything rolled back; the real 011 afterwards works
+  inject_failure "$M011"
+  f1="$(fp "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "M11-5 broken 011 must fail" "applied" "refused"; fi; f2="$(fp "$K")"
+  expect "M11-5 rolled back completely" "$f2" "$f1"
+  run "$K" "$M011" || { say "  FAIL real 011 after rollback"; cat "$TMPD/err"; exit 1; }
+  expect "M11-5 real 011 afterwards" "$(hc "$K")" "22 of 23 checks passed"
+  # M12-5 failure inside 012 -> everything rolled back; the real 012 afterwards works
+  inject_failure "$M012"
+  f1="$(fp "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "M12-5 broken 012 must fail" "applied" "refused"; fi; f2="$(fp "$K")"
+  expect "M12-5 rolled back completely" "$f2" "$f1"
+  run "$K" "$M012" || { say "  FAIL real 012 after rollback"; cat "$TMPD/err"; exit 1; }
+  expect "M12-5 real 012 afterwards" "$(hc "$K")" "23 of 23 checks passed"
 done
 
 # H10: 001-009 (before 010) - only the 010 items fail
 say "[health check before 010]"
 K=m_b009; fresh "$K" supabase; upto "$K" 9
-expect "H10 001-009 result" "$(hc "$K")" "19 of 21 checks passed"
-expect "H10 001-009 failing rows (normalize_digits in 3, 010 checks in 16)" "$(hcf "$K")" "3 16"
+expect "H10 001-009 result" "$(hc "$K")" "19 of 23 checks passed"
+expect "H10 001-009 failing rows (normalize_digits in 3, 010 checks in 16, 011 in 22, 012 in 23)" "$(hcf "$K")" "3 16 22 23"
 
 # R1-R7: the rollback file, ONLY on the isolated disposable database m_rb010 (never production)
 say "[rollback 010 on m_rb010]"
@@ -118,18 +162,18 @@ f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB010")"; f2="$(fp "$K")"
 expect "R5 rollback without 010 refused" "$(echo "$msg" | grep -o NOT_APPLIED | head -1)" "NOT_APPLIED"
 expect "R5 database unchanged" "$f2" "$f1"
 run "$K" "$M010" || { say "  FAIL applying 010"; cat "$TMPD/err"; exit 1; }
-expect "R2 with 010: health" "$(hc "$K")" "21 of 21 checks passed"
+expect "R2 with 010: health (011 / 012 not applied: rows 22, 23)" "$(hc "$K") [$(hcf "$K")]" "21 of 23 checks passed [22 23]"
 run "$K" "$RB010" || { say "  FAIL rollback"; cat "$TMPD/err"; exit 1; }
 expect "R2 after rollback: properties, ACL and source md5 equal the 001 baseline" "$(props "$K")" "$P0"
 expect "R2 after rollback: normalize_digits removed" "$(q "$K" "select to_regprocedure('public.normalize_digits(text)') is null")" "t"
 expect "R2 after rollback: all 112 cases give the 001 baseline answer (mismatches)" "$(baseline_ok "$K")" "0"
 expect "R3 schema fingerprint equals F0 (before 010)" "$(sfp "$K")" "$F0"
-expect "R3 health after rollback: only the 010 items fail" "$(hcf "$K")" "3 16"
+expect "R3 health after rollback: only the 010 (and not-applied 011 / 012) items fail" "$(hcf "$K")" "3 16 22 23"
 f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB010")"; f2="$(fp "$K")"
 expect "R4 second rollback refused" "$(echo "$msg" | grep -o ALREADY_REVERTED | head -1)" "ALREADY_REVERTED"
 expect "R4 database unchanged" "$f2" "$f1"
 run "$K" "$M010" || { say "  FAIL re-applying 010"; cat "$TMPD/err"; exit 1; }
-expect "R6 010 re-applied after rollback: health" "$(hc "$K")" "21 of 21 checks passed"
+expect "R6 010 re-applied after rollback: health" "$(hc "$K")" "21 of 23 checks passed"
 inject_failure "$RB010"
 # a failed transaction may advance the audit_logs id sequence (PostgreSQL never rolls sequences back): compare everything
 # else, and check explicitly that no audit row was added and 010 is still in place
@@ -138,22 +182,77 @@ f1="$(fpns "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "R7 broken rollba
 expect "R7 failed rollback changed nothing (schema + data; audit rows; 010 still in place)" \
   "$f2|$(q "$K" "select count(*) from audit_logs")|$(q "$K" "select to_regprocedure('public.normalize_digits(text)') is not null")" "$f1|$a1|t"
 
+# R11: the 011 rollback, ONLY on the isolated disposable database m_rb010 (rebuilt: 001-010 + data)
+say "[rollback 011 on m_rb010]"
+K=m_rb010; fresh "$K" supabase; upto "$K" 10; seed "$K"
+F0="$(sfp "$K")"; A0="$(f011 "$K")"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB011")"; f2="$(fp "$K")"
+expect "R11-1 rollback without 011 refused" "$(echo "$msg" | grep -o NOT_APPLIED | head -1)" "NOT_APPLIED"
+expect "R11-1 database unchanged" "$f2" "$f1"
+run "$K" "$M011" || { say "  FAIL applying 011"; cat "$TMPD/err"; exit 1; }
+expect "R11-2 with 011: health" "$(hc "$K")" "22 of 23 checks passed"
+# the real 012 (which uses the 011 predicate) blocks the 011 rollback; reverting 012 first unblocks it
+run "$K" "$M012" || { say "  FAIL applying 012"; cat "$TMPD/err"; exit 1; }
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB011")"; f2="$(fp "$K")"
+expect "R11-3 rollback while 012 is present refused" "$(echo "$msg" | grep -o DEPENDENT_PRESENT | head -1)" "DEPENDENT_PRESENT"
+expect "R11-3 database unchanged" "$f2" "$f1"
+run "$K" "$RB012" || { say "  FAIL 012 rollback"; cat "$TMPD/err"; exit 1; }
+run "$K" "$RB011" || { say "  FAIL 011 rollback"; cat "$TMPD/err"; exit 1; }
+expect "R11-4 after rollback: exact 009 bodies, attributes and ACL" "$(f011 "$K")" "$A0"
+expect "R11-4 after rollback: predicate removed" "$(q "$K" "select to_regprocedure('public.call_participant_allowed(uuid)') is null")" "t"
+expect "R11-4 schema fingerprint equals the one before 011" "$(sfp "$K")" "$F0"
+expect "R11-4 health after rollback: only the 011 / 012 items fail" "$(hcf "$K")" "22 23"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB011")"; f2="$(fp "$K")"
+expect "R11-5 second rollback refused" "$(echo "$msg" | grep -o ALREADY_REVERTED | head -1)" "ALREADY_REVERTED"
+expect "R11-5 database unchanged" "$f2" "$f1"
+run "$K" "$M011" || { say "  FAIL re-applying 011"; cat "$TMPD/err"; exit 1; }
+expect "R11-6 011 re-applied after rollback: health" "$(hc "$K")" "22 of 23 checks passed"
+inject_failure "$RB011"
+a1="$(q "$K" "select count(*) from audit_logs")"
+f1="$(fpns "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "R11-7 broken rollback must fail" "applied" "refused"; fi; f2="$(fpns "$K")"
+expect "R11-7 failed rollback changed nothing (schema + data; audit rows; 011 still in place)" \
+  "$f2|$(q "$K" "select count(*) from audit_logs")|$(q "$K" "select to_regprocedure('public.call_participant_allowed(uuid)') is not null")" "$f1|$a1|t"
+
+# R12: the 012 rollback, ONLY on the isolated disposable database m_rb010 (rebuilt: 001-011 + data)
+say "[rollback 012 on m_rb010]"
+K=m_rb010; fresh "$K" supabase; upto "$K" 11; seed "$K"
+F0="$(sfp "$K")"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB012")"; f2="$(fp "$K")"
+expect "R12-1 rollback without 012 refused" "$(echo "$msg" | grep -o NOT_APPLIED | head -1)" "NOT_APPLIED"
+expect "R12-1 database unchanged" "$f2" "$f1"
+run "$K" "$M012" || { say "  FAIL applying 012"; cat "$TMPD/err"; exit 1; }
+expect "R12-2 with 012: health" "$(hc "$K")" "23 of 23 checks passed"
+run "$K" "$RB012" || { say "  FAIL 012 rollback"; cat "$TMPD/err"; exit 1; }
+expect "R12-3 after rollback: call_room_status removed, 011 kept" "$(q "$K" "select (to_regprocedure('public.call_room_status(text[])') is null)::text || (to_regprocedure('public.call_participant_allowed(uuid)') is not null)::text")" "truetrue"
+expect "R12-3 schema fingerprint equals the one before 012" "$(sfp "$K")" "$F0"
+expect "R12-3 health after rollback: only the 012 items fail" "$(hcf "$K")" "23"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB012")"; f2="$(fp "$K")"
+expect "R12-4 second rollback refused" "$(echo "$msg" | grep -o ALREADY_REVERTED | head -1)" "ALREADY_REVERTED"
+expect "R12-4 database unchanged" "$f2" "$f1"
+run "$K" "$M012" || { say "  FAIL re-applying 012"; cat "$TMPD/err"; exit 1; }
+expect "R12-5 012 re-applied after rollback: health" "$(hc "$K")" "23 of 23 checks passed"
+inject_failure "$RB012"
+a1="$(q "$K" "select count(*) from audit_logs")"
+f1="$(fpns "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "R12-6 broken rollback must fail" "applied" "refused"; fi; f2="$(fpns "$K")"
+expect "R12-6 failed rollback changed nothing (schema + data; audit rows; 012 still in place)" \
+  "$f2|$(q "$K" "select count(*) from audit_logs")|$(q "$K" "select to_regprocedure('public.call_room_status(text[])') is not null")" "$f1|$a1|t"
+
 # H1: a database with 001-008 only (production today) - the health check runs without error and reports exactly the 009 items
 say "[health check before 009]"
 K=m_h8; fresh "$K" supabase; upto "$K" 8
 # rows 1-5 (tables, views, functions, triggers, indexes of 009), 9 (view permissions of 009), 13 (009 functions), 16 (009 checks)
-expect "H1 001-008 result" "$(hc "$K")" "13 of 21 checks passed"
-expect "H1 001-008 failing rows" "$(hcf "$K")" "1 2 3 4 5 9 13 16"
+expect "H1 001-008 result" "$(hc "$K")" "13 of 23 checks passed"
+expect "H1 001-008 failing rows" "$(hcf "$K")" "1 2 3 4 5 9 13 16 22 23"
 
 # M6: disposable database deleted (exact allowlisted name, marker verified) and rebuilt from scratch; tests pass again
 say "[rebuild]"
 $G drop main >/dev/null
 expect "M6 main database gone" "$(printf '%s' "$($G verify main 2>&1 || true)" | grep -o 'verification query failed' | head -1)" "verification query failed"
 bash tests/reset-db.sh main >/dev/null
-expect "M6 rebuilt main: health" "$(hc main)" "21 of 21 checks passed"
+expect "M6 rebuilt main: health" "$(hc main)" "23 of 23 checks passed"
 $G drop main >/dev/null; $G drop main >/dev/null   # dropping an absent database is a no-op
 bash tests/reset-db.sh main >/dev/null
-expect "M6 rebuilt twice: health" "$(hc main)" "21 of 21 checks passed"
+expect "M6 rebuilt twice: health" "$(hc main)" "23 of 23 checks passed"
 
 # clean-up: each scenario database by its exact key (no pattern)
 for K in m_fresh_plain m_fresh_supabase m_up_plain m_up_supabase m_order_plain m_order_supabase m_fail_plain m_fail_supabase m_h8 m_b009 m_rb010; do $G drop "$K" >/dev/null; done

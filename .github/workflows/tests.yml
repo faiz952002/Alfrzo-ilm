@@ -67,6 +67,14 @@ jobs:
         run: bash tests/run-db-tests.sh db7
       - name: Calls - settings, capacity, fallback, voice-only groups, camera (migration 009)
         run: bash tests/run-db-tests.sh db8
+      - name: Contact-info digits of 12 scripts (migration 010)
+        run: bash tests/run-db-tests.sh db9
+      - name: Calls - suspended members, shared predicate, strict deadline (migration 011)
+        run: bash tests/run-db-tests.sh db11
+      - name: Calls - read-only room status for the server (migration 012)
+        run: bash tests/run-db-tests.sh db12
+      - name: Calls - concurrent sessions and commits (E1c)
+        run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
         run: bash tests/run-db-tests.sh contact
       - name: Migration safety + health check (upgrade, repeat, order, rollback, rebuild)

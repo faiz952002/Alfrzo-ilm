@@ -113,19 +113,53 @@ File: `supabase/migrations/010_contact_info_digits.sql` (run **after 009**). Rol
 1. Make a **backup** first (Supabase dashboard → Database → Backups, or your own `pg_dump`).
 2. **009 must already be applied.** Production today is at 008, so 010 cannot be run yet: it would stop with
    `MISSING_PREVIOUS` and change nothing. Apply 009 first (separate approval), then 010.
-3. Run `supabase/DATABASE_HEALTH_CHECK.sql` (read-only) **before** 010. Expected on a 001–009 project:
-   **19 of 21**, and the only rows with `ok = false` are:
+3. Run `supabase/DATABASE_HEALTH_CHECK.sql` (read-only) **before** 010. With the current health-check file (which
+   also checks 011 and 012), the expected result on a 001–009 project is **19 of 23**, and the only rows with
+   `ok = false` are:
    * row **3** “65 functions exist” – details `normalize_digits` (the function 010 adds);
-   * row **16** “newest security functions in place” – details `010 contact info reads the digits of 12 scripts`.
+   * row **16** “newest security functions in place” – details `010 contact info reads the digits of 12 scripts`;
+   * rows **22** and **23** – the 011 and 012 items (see below).
 
-   These two `ok = false` rows are **expected** before 010 and are not an error. **Any other row with `ok = false`
-   means: stop, do not run 010**, and check that row first.
+   These `ok = false` rows are **expected** before 010 / 011 / 012 and are not an error. **Any other row with
+   `ok = false` means: stop, do not run 010**, and check that row first.
 4. Run the whole 010 file once. It must end with `COMMIT`; any `MISSING_PREVIOUS`, `ALREADY_APPLIED` or
    `SELF_CHECK_FAILED` message means nothing was changed.
-5. Run the health check again: it must show **21 of 21**.
+5. Run the health check again: it must show **21 of 23** (only rows 22 and 23 – 011 and 012 – fail until those run).
 6. The rollback file is only for an emergency, only with the owner's explicit approval and after a backup.
 
-## Health check before 006 / 007 / 008 / 009 / 010
+## 011 – Suspended group members  *(NOT applied on production)*
+
+File: `supabase/migrations/011_call_member_suspension.sql` (requires **009**; conventionally run after 010).
+Rollback, never automatic: `supabase/rollback/011_revert_call_member_suspension.sql`.
+
+* Fixes a gap in 009: a **suspended group member** could accept a session, be rung, answer and pass `call_join`
+  (only the host's suspension was checked). Confirmed by test E1c (`docs/CALLING_PLAN.md` 11.5).
+* New internal predicate `call_participant_allowed(uuid)` – `STABLE`, `SECURITY DEFINER`, pinned `search_path`, no
+  client access: participant and host not suspended, booking / session rules, **strict** deadline.
+* `call_join` calls it in a **separate statement** after housekeeping, late join and reactivation; every 009 check
+  (answer first, capacity, …) stays. `call_answer` / `group_session_respond`: a suspended person cannot accept
+  (declining stays possible). `group_call_start` does not ring suspended members; `call_incoming` shows a suspended
+  person nothing.
+* The five replaced functions keep signature, language, security, `search_path`, volatility, owner and permissions –
+  checked at the end (`SELF_CHECK_FAILED` rolls everything back). Guard: `MISSING_PREVIOUS` without 009,
+  `ALREADY_APPLIED` a second time.
+* Rollback: refuses with `DEPENDENT_PRESENT` while 012 exists (revert 012 first); restores the **exact** 009 bodies
+  (md5-checked). **Warning:** the rollback brings the suspended-member gap back.
+
+## 012 – Room status for the server  *(NOT applied on production)*
+
+File: `supabase/migrations/012_call_room_status.sql` (requires **011**). Rollback, never automatic:
+`supabase/rollback/012_revert_call_room_status.sql`.
+
+* New function `call_room_status(text[])` for the server's LiveKit room reconciler: per room name `known`, `live`,
+  `seconds_remaining` and the ids of the allowed joined participants – no names, user ids, e-mails or booking data.
+* Read-only (`STABLE`, no housekeeping), room names must match `^c_[0-9a-f]{32}$`, at most 200 per call, unknown rooms
+  `known = false`. `SECURITY DEFINER`, pinned `search_path`, `row_security = off`, owned by the owner of the call
+  tables, **execute only for `service_role`** – owner, attributes and permissions are checked at the end
+  (`SELF_CHECK_FAILED`). Guard: `MISSING_PREVIOUS` without 011, `ALREADY_APPLIED` a second time.
+* Rollback removes only this function (switch LiveKit calls off first).
+
+## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
 rows of that file fail and nothing else. Migration history is never edited: a mistake in an applied file is fixed with a
@@ -137,12 +171,14 @@ new forward migration, never by changing or deleting the old one.
 | 001–005 (production before this release) | **11 of 20** | 1, 2, 3, 4, 5, 9, 12, 13, 16 |
 | 001–006 | **16 of 20** | 1, 3, 5, 16 (the 007 items) |
 | 001–007 (production after 007) | **16 of 21** | 4, 8, 9, 16, 21 (the 008 items) |
-| 001–008 (production today) | **13 of 21** with the 009 / 010 health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items; rows 3 and 16 also contain the 010 items |
-| 001–009 | **19 of 21** with the 010 health check (21 of 21 with the 009 version) | 3, 16 – only the 010 items (expected `ok = false` before 010) |
-| 001–010 | **21 of 21** | none |
+| 001–008 (production today) | **13 of 23** with the current health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items (rows 3 and 16 also contain the 010 items); 22, 23 – the 011 / 012 items |
+| 001–009 | **19 of 23** | 3, 16 – the 010 items; 22, 23 |
+| 001–010 | **21 of 23** | 22, 23 – the 011 / 012 items |
+| 001–011 | **22 of 23** | 23 – the 012 items |
+| 001–012 | **23 of 23** | none |
 
-The counts for 001–008, 001–009 and 001–010 were measured with the current health-check file on a local disposable
-test database built with `tests/reset-db.sh main 008 / 009 / 010` – not on a real Supabase project.
+The counts for 001–008 … 001–012 were measured with the current health-check file on a local disposable test database
+built with `tests/reset-db.sh main 008 / 009 / 010 / 011 / 012` – not on a real Supabase project.
 
 ## Tested (008)
 
