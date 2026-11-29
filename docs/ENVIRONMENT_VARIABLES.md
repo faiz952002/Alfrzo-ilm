@@ -39,8 +39,31 @@ Set automatically by Render – **do not add**: `PORT`.
 
 Payments switch on only when `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are all set.
 
+## Only for in-app calls with LiveKit (leave empty to keep today's Jitsi calls)
+Calling stays on **Jitsi** unless `CALLS_PROVIDER=livekit` is set **and every** value below is valid. If one is
+missing, LiveKit stays off and the server names the missing value at startup (`server/calls/config.js`). The numeric
+values are **PENDING OWNER APPROVAL** – the code has no defaults for them on purpose.
+
+| Name | Secret? | Notes |
+|---|---|---|
+| `CALLS_PROVIDER` | no | `jitsi` (default, also when unset or unknown) or `livekit` |
+| `LIVEKIT_URL` | no (public) | `wss://<project>.livekit.cloud` – the only LiveKit value the browser receives |
+| `LIVEKIT_API_KEY` | **server only** | never sent to the browser |
+| `LIVEKIT_API_SECRET` | **YES** | at least 32 characters; signs the 120-second call tokens |
+| `SUPABASE_SERVICE_ROLE_KEY` | **YES** | also required for LiveKit: the room reconciler reads `call_room_status` (migration 012) |
+| `CALLS_MAX_PARTICIPANTS` | no | 2–50, LiveKit room cap for group calls (the database also applies `groups.max_capacity`) – value pending |
+| `CALLS_ROOM_PREFIX` | no | per environment, e.g. `test-` / `prod-`; the reconciler only ever touches rooms with this prefix |
+| `CALLS_RECONCILE_INTERVAL_S` | no | seconds between reconciler sweeps – value pending |
+| `CALLS_RECONCILE_CONFIRM` | no | consecutive successful sweeps before a not-allowed participant is removed – value pending |
+| `CALLS_RATE_IP_PER_MIN` | no | calling requests per IP per minute (checked before the login) – value pending |
+| `CALLS_RATE_AUTH_FAIL_PER_IP_PER_MIN` | no | failed logins per IP per minute – value pending |
+| `CALLS_RATE_PERSON_PER_MIN` | no | requests per person and endpoint per minute – value pending |
+| `CALLS_LIMITER_MAX_ENTRIES` | no | size cap of the calling rate-limit table (≥ 100); when full, addresses share a coarser bucket – value pending |
+| `CALLS_FALLBACK` | no | `jitsi` lets `/api/v1/calls/fallback` return the booking's Jitsi room (1:1 only); `none` or unset = off. **Default pending** |
+
 ## What the browser receives (`/js/config.js`)
-Only: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAYMENTS {enabled, amountPaise, days, currency}`, `MEETING_BASE`, `CONTACT_EMAIL`.
+Only: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAYMENTS {enabled, amountPaise, days, currency}`, `MEETING_BASE`, `CONTACT_EMAIL`,
+`FEATURES {calls_provider, calls_fallback}` and `LIVEKIT_URL` (empty unless LiveKit is on).
 No secret is ever included (covered by an automated test).
 
 ## Supabase settings that are not environment variables
