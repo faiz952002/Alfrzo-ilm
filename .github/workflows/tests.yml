@@ -71,3 +71,59 @@ jobs:
         run: bash tests/run-db-tests.sh contact
       - name: Migration safety + health check (upgrade, repeat, order, rollback, rebuild)
         run: bash tests/run-db-tests.sh migrations
+
+  browser:
+    name: Browser (Chromium + verified PostgREST + disposable PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres   # throw-away service container of this job only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    # Same guard CI mode as the database job. No secrets, no production URL, no Supabase host. PostgREST gets a new
+    # random password per run from the guard (never in logs, arguments or environment).
+    env:
+      ALFRZO_CI_TEST_DB: "1"
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Guard must REFUSE a production-like configuration (this step passes only when the guard refuses)
+        run: |
+          if PGHOST=db.example.supabase.co bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if RENDER=true bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if ALFRZO_CI_TEST_DB= bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+      - name: Download PostgREST 12.2.3 and verify checksum + version (nothing runs on a mismatch)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pgrst-download" "$RUNNER_TEMP/pgrst"
+          curl -fsSL -o "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz
+          bash tests/lib/verify-postgrest.sh "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" "$RUNNER_TEMP/pgrst"
+          echo "ALFRZO_POSTGREST_BIN=$RUNNER_TEMP/pgrst/postgrest" >> "$GITHUB_ENV"
+      - name: Install exactly the locked Playwright (npm ci) and Chromium only
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$(npx --no-install playwright --version)" = "Version 1.63.0"
+          npx --no-install playwright install --with-deps chromium
+      - name: Install ffmpeg (needed by the video upload test)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Browser-CI safeguards (checksum, version, lock file, clean-up after a failing test)
+        run: bash tests/run-db-tests.sh browserci
+      - name: Browser tests - must be 29 passed, 0 failed, 0 skipped
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2e 2>&1 | tee "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# pass 29' "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2e.txt" || { echo "a browser test was SKIPPED (e.g. ffmpeg missing) - not accepted in CI"; exit 1; }
+      - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
+        if: always()
+        run: bash tests/lib/cleanup-audit.sh

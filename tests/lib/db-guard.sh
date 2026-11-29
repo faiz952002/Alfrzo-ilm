@@ -8,7 +8,7 @@
 #   bash tests/lib/db-guard.sh verify  <key>         + one read-only verification query on that database
 #   bash tests/lib/db-guard.sh run     <key> [flags] run SQL from stdin on a verified database
 #                                                     flags (only these): -q -t -A -X --csv -F <sep>
-#   bash tests/lib/db-guard.sh dump    <key>         pg_dump (schema + data) of a verified database to stdout
+#   bash tests/lib/db-guard.sh dump    <key> [--schema-only]  pg_dump of a verified database to stdout
 #   bash tests/lib/db-guard.sh create  <key>         create the allowlisted database + set its marker
 #   bash tests/lib/db-guard.sh drop    <key>         drop the allowlisted database (marker verified first)
 #   bash tests/lib/db-guard.sh reset   <key>         drop + create
@@ -31,6 +31,39 @@ G_SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 G_SHIM_DIR="$G_SELF_DIR/shims"
 die() { echo "GUARD REFUSED ($1): $2" >&2; exit "$1"; }
 
+# ---------------------------------------------------------------- clean-up for every way out ----------------
+# Installed FIRST, before the guard creates anything, so INT / TERM / HUP at any moment of the start-up (and every
+# error or normal end) runs it. Idempotent: does its work at most once. It touches only what THIS guard created:
+# its own child process ($G_CHILD, the PostgREST it started) and its own temporary folders. A child that has already
+# stopped is fine; a folder that cannot be removed is reported and makes the exit code non-zero.
+G_EMPTY_CONF=""; G_CDIR=""; G_CHILD=""; G_PW=""; G_CLEANED=0
+g_cleanup() {
+  local rc=$? n log d bad=0
+  [ "$G_CLEANED" = 1 ] && return 0
+  G_CLEANED=1
+  set +e
+  if [ -n "$G_CHILD" ] && kill -0 "$G_CHILD" 2>/dev/null; then
+    kill -TERM "$G_CHILD" 2>/dev/null
+    for ((n = 0; n < 20; n++)); do kill -0 "$G_CHILD" 2>/dev/null || break; sleep 0.1; done
+    if kill -0 "$G_CHILD" 2>/dev/null; then kill -KILL "$G_CHILD" 2>/dev/null; fi
+  fi
+  # PostgREST's own log, with the password masked
+  if [ -n "$G_CDIR" ] && [ -s "$G_CDIR/postgrest.log" ]; then
+    log="$(<"$G_CDIR/postgrest.log")"
+    if [ -n "$G_PW" ]; then log="${log//"$G_PW"/***}"; fi
+    printf '%s\n' "$log" | sed 's/^/[postgrest] /' >&2
+  fi
+  for d in "$G_CDIR" "$G_EMPTY_CONF"; do
+    [ -n "$d" ] && [ -e "$d" ] || continue
+    rm -rf -- "$d" 2>/dev/null
+    if [ -e "$d" ]; then echo "GUARD CLEAN-UP ERROR: could not remove $d" >&2; bad=1; fi
+  done
+  if [ "$bad" -ne 0 ] && [ "$rc" -eq 0 ]; then exit 70; fi
+}
+trap 'g_cleanup' EXIT
+# a signal ends the guard through the EXIT clean-up above (128 + signal number)
+trap 'exit 130' INT; trap 'exit 143' TERM; trap 'exit 129' HUP
+
 # ---------------------------------------------------------------- allowlist (exact names, no patterns) ----
 # key -> exact database name, per mode. Nothing else can ever be created, used or dropped.
 g_name() {
@@ -48,6 +81,8 @@ g_name() {
       m_fail_plain) echo alfrzo_disposable_m_fail_plain ;;
       m_fail_supabase) echo alfrzo_disposable_m_fail_supabase ;;
       m_h8) echo alfrzo_disposable_m_h8 ;;
+      m_b009) echo alfrzo_disposable_m_b009 ;;
+      m_rb010) echo alfrzo_disposable_m_rb010 ;;
       *) return 1 ;;
     esac
   else
@@ -63,6 +98,8 @@ g_name() {
       m_fail_plain) echo alfrzo_ci_disposable_m_fail_plain ;;
       m_fail_supabase) echo alfrzo_ci_disposable_m_fail_supabase ;;
       m_h8) echo alfrzo_ci_disposable_m_h8 ;;
+      m_b009) echo alfrzo_ci_disposable_m_b009 ;;
+      m_rb010) echo alfrzo_ci_disposable_m_rb010 ;;
       *) return 1 ;;
     esac
   fi
@@ -152,7 +189,34 @@ g_find_postgrest() {
   if [ -x /tmp/pgrst/postgrest ]; then echo /tmp/pgrst/postgrest; fi
   return 0
 }
-G_EMPTY_CONF="$(mktemp -d)"; trap 'rm -rf "$G_EMPTY_CONF"' EXIT
+G_TMP_PREFIX="${TMPDIR:-/tmp}/alfrzo-guard."
+# Removes the guard's OWN stale folders only: prefix alfrzo-guard., and either an .owner file naming a process that no
+# longer runs (a guard killed with SIGKILL cannot clean up), or no .owner file and older than 5 minutes. Running guards'
+# folders are never touched; nothing outside this prefix is ever touched.
+g_sweep() {
+  local d pid
+  for d in "${G_TMP_PREFIX}"*; do
+    [ -d "$d" ] && [ ! -L "$d" ] || continue
+    if [ -f "$d/.owner" ]; then
+      pid="$(head -c 16 "$d/.owner" 2>/dev/null || true)"
+      [[ "$pid" =~ ^[0-9]+$ ]] || continue
+      kill -0 "$pid" 2>/dev/null && continue
+    else
+      [ -n "$(find "$d" -maxdepth 0 -mmin +5 2>/dev/null)" ] || continue
+    fi
+    rm -rf -- "$d"
+  done
+}
+# A private folder of this guard. Its name (with this process id, so no other running process can have it) is stored
+# in the variable BEFORE the folder exists: whenever a signal arrives, the clean-up knows the folder.
+g_newdir() {   # $1 = name of the variable that holds the folder
+  local d="${G_TMP_PREFIX}$$.${RANDOM}${RANDOM}${RANDOM}"
+  printf -v "$1" '%s' "$d"
+  mkdir -m 700 -- "$d" 2>/dev/null || { printf -v "$1" '%s' ""; die 70 "could not create a private temporary folder"; }
+  echo "$$" > "$d/.owner"
+}
+g_sweep
+g_newdir G_EMPTY_CONF
 # a clean environment: only what the connection needs; no PGSERVICE, PGSERVICEFILE, PGHOSTADDR, PGDATABASE, PGOPTIONS ...
 g_exec() {
   env -i PATH="/usr/bin:/bin" HOME="${HOME:-/tmp}" LANG=C.UTF-8 PGSYSCONFDIR="$G_EMPTY_CONF" \
@@ -195,25 +259,30 @@ g_exists() {   # read-only, on the maintenance database
 
 # ---------------------------------------------------------------- stdin filter: no connection switching ----
 g_check_sql() {   # reads stdin, writes it to stdout if it contains no psql meta-command that could leave the verified database
-  local f; f="$(mktemp)"; cat >"$f"
-  if grep -qE '\\(c|connect|!|setenv|i|ir|include|include_relative|o|out|copy|cd|w|write|password|getenv)([[:space:]]|$)' "$f"; then
-    rm -f "$f"; die 77 "psql meta-commands that switch connection or touch files are not allowed"
+  # kept in memory, not in a temporary file, so an interrupted run leaves nothing behind (the "x" keeps final newlines)
+  local sql; sql="$(cat; printf x)"; sql="${sql%x}"
+  # here-string, not a pipe: with pipefail a pipe could fail (SIGPIPE) and let a forbidden command through
+  if grep -qE '\\(c|connect|!|setenv|i|ir|include|include_relative|o|out|copy|cd|w|write|password|getenv)([[:space:]]|$)' <<<"$sql"; then
+    die 77 "psql meta-commands that switch connection or touch files are not allowed"
   fi
-  cat "$f"; rm -f "$f"
+  printf '%s' "$sql"
 }
+
+# PostgREST clean-up: done by g_cleanup (top of this file) - child stopped, log shown with the password masked, files removed
 
 # ---------------------------------------------------------------- commands -----------------------------------
 main() {
   local cmd="${1:-}"; shift || true
   g_check_env
   local key="${1:-}" db
-  if [ "$cmd" != check ]; then
+  if [ "$cmd" != check ] && [ "$cmd" != sweep ]; then
     [ -n "$key" ] || die 73 "missing database key"
     db="$(g_name "$key")" || die 73 "unknown database key (not on the allowlist)"
     shift
   fi
   case "$cmd" in
     check) echo "guard ok ($G_MODE)" ;;
+    sweep) g_sweep; echo "swept stale guard folders" ;;
     name) echo "$db" ;;
     verify) g_verify_db "$db" "$(g_marker)"; echo "verified $db ($G_MODE)" ;;
     run)
@@ -230,9 +299,10 @@ main() {
       g_verify_db "$db" "$(g_marker)"
       printf '%s\n' "$sql" | g_exec "$(g_bin psql)" -X -v ON_ERROR_STOP=1 "${args[@]}" -d "$(g_conninfo "$db")" ;;
     dump)
-      [ $# -eq 0 ] || die 77 "dump takes no extra arguments"
+      local only=()
+      if [ $# -eq 1 ] && [ "$1" = --schema-only ]; then only=(--schema-only); elif [ $# -ne 0 ]; then die 77 "dump takes no extra arguments except --schema-only"; fi
       g_verify_db "$db" "$(g_marker)"
-      g_exec "$(g_bin pg_dump)" --no-owner -d "$(g_conninfo "$db")" ;;
+      g_exec "$(g_bin pg_dump)" --no-owner "${only[@]}" -d "$(g_conninfo "$db")" ;;
     create)
       [ $# -eq 0 ] || die 77 "create takes no extra arguments"
       g_verify_db postgres ''
@@ -248,34 +318,67 @@ main() {
       fi ;;
     reset) "$0" drop "$key"; "$0" create "$key" ;;
     postgrest)
-      [ "$G_MODE" = local ] || die 70 "PostgREST (browser tests) runs in local mode only"
       [ $# -eq 1 ] && [[ "$1" =~ ^[0-9]{4,5}$ ]] && [ "$1" -ge 1024 ] && [ "$1" -le 65535 ] || die 77 "postgrest needs one port number (1024-65535)"
-      local port="$1" secret bin runas="${ALFRZO_PGRST_RUNAS:-}" cdir uri
+      local port="$1" secret bin runas="${ALFRZO_PGRST_RUNAS:-}" cdir uri pw="" setpriv i
       IFS= read -r secret || true
       [[ "$secret" =~ ^[A-Za-z0-9_-]{32,128}$ ]] || die 77 "the JWT test secret (stdin) must be 32-128 letters, digits, - or _"
-      if [ -n "${ALFRZO_POSTGREST_BIN:-}" ]; then bin="$ALFRZO_POSTGREST_BIN"; else bin="$(g_find_postgrest)"; fi
+      if [ -n "${ALFRZO_POSTGREST_BIN:-}" ]; then bin="$ALFRZO_POSTGREST_BIN"
+      elif [ "$G_MODE" = local ]; then bin="$(g_find_postgrest)"
+      else bin=""; fi      # CI mode: no search, no fallback - only the binary the workflow verified
       [[ "$bin" == /* ]] && [ -x "$bin" ] || die 70 "PostgREST binary not found"
       if [ -n "$runas" ]; then
+        [ "$G_MODE" = local ] || die 77 "ALFRZO_PGRST_RUNAS is for local mode only"
         [[ "$runas" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && [ "$runas" != root ] && id -u "$runas" >/dev/null 2>&1 || die 77 "ALFRZO_PGRST_RUNAS must be an existing non-root user"
         G_RUNUSER="$(command -v runuser || true)"; [[ "$G_RUNUSER" == /* ]] || die 70 "runuser not found"
       fi
-      g_verify_db "$db" "$(g_marker)"
-      if [[ "$PGHOST" == /* ]]; then uri="postgres://authenticator@/$db?host=$PGHOST&port=$PGPORT"; else uri="postgres://authenticator@$PGHOST:$PGPORT/$db"; fi
-      cdir="$(mktemp -d)"; chmod 700 "$cdir"
-      printf '%s\n' "db-uri = \"$uri\"" 'db-schemas = "public"' 'db-anon-role = "anon"' "jwt-secret = \"$secret\"" \
-        "server-port = $port" 'server-host = "127.0.0.1"' 'log-level = "error"' > "$cdir/postgrest.conf"
-      chmod 600 "$cdir/postgrest.conf"
-      if [ -n "$runas" ]; then chown -R "$runas" "$cdir"; fi
-      # clean environment: no PG* / PGRST_* / DATABASE_URL ... reaches PostgREST; its only settings are the file above
-      if [ -n "$runas" ]; then
-        env -i PATH="/usr/bin:/bin" HOME=/tmp LANG=C.UTF-8 PGSYSCONFDIR="$G_EMPTY_CONF" "$G_RUNUSER" -u "$runas" -- "$bin" "$cdir/postgrest.conf" </dev/null &
-      else
-        env -i PATH="/usr/bin:/bin" HOME=/tmp LANG=C.UTF-8 PGSYSCONFDIR="$G_EMPTY_CONF" "$bin" "$cdir/postgrest.conf" </dev/null &
+      if [ "$G_MODE" = ci ]; then
+        # the same pinned hash as tests/lib/verify-postgrest.sh (read from that file, so there is one source)
+        local want got
+        want="$(sed -n "s/^PGRST_BINARY_SHA256='\([0-9a-f]\{64\}\)'.*/\1/p" "$G_SELF_DIR/verify-postgrest.sh")"
+        got="$(sha256sum "$bin" | cut -c1-64)"
+        [ -n "$want" ] && [ "$got" = "$want" ] || die 70 "PostgREST binary is not the verified release (sha256 mismatch)"
       fi
-      G_CHILD=$!; G_CDIR="$cdir"   # globals: the EXIT trap runs after this function has returned
-      trap 'kill "${G_CHILD:-}" 2>/dev/null || true; rm -rf "${G_CDIR:-}" "$G_EMPTY_CONF"' EXIT
-      trap 'exit 0' TERM INT
-      wait "$G_CHILD" ;;
+      setpriv="$(command -v setpriv || true)"; [[ "$setpriv" == /* ]] || die 70 "setpriv not found (needed so PostgREST stops when the guard stops)"
+      g_verify_db "$db" "$(g_marker)"
+      g_newdir G_CDIR; cdir="$G_CDIR"
+      # every way out (end, error, INT, TERM, HUP) runs g_cleanup: PostgREST stopped, files removed. A signal while
+      # PostgREST serves is the normal way to stop it, so from here on it ends with exit code 0 (as before).
+      trap 'exit 0' TERM INT HUP
+      if [ "$G_MODE" = ci ]; then
+        # CI: the service container needs a password for TCP logins. A new one per run, from /dev/urandom; it reaches
+        # PostgreSQL only through stdin (bash builtins only - never a process argument), in a session whose statement
+        # logging is switched off first, so it cannot appear in the container log printed by GitHub.
+        pw="$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+        [ "${#pw}" -eq 64 ] || die 70 "could not create a password"
+        G_PW="$pw"
+        printf '%s\n' "set log_statement = 'none';" "set log_min_error_statement = 'panic';" "set log_min_duration_statement = -1;" \
+          "do \$\$ begin if not exists (select 1 from pg_roles where rolname = 'authenticator') then create role authenticator noinherit login; end if; end \$\$;" \
+          "alter role authenticator with login password '$pw';" "grant anon, authenticated, service_role to authenticator;" \
+          | g_exec "$(g_bin psql)" -X -q -v ON_ERROR_STOP=1 -d "$(g_conninfo "$db")" >/dev/null 2>&1 || die 70 "could not prepare the PostgREST login role"
+        uri="postgres://authenticator:$pw@127.0.0.1:$PGPORT/$db"
+      elif [[ "$PGHOST" == /* ]]; then uri="postgres://authenticator@/$db?host=$PGHOST&port=$PGPORT"
+      else uri="postgres://authenticator@$PGHOST:$PGPORT/$db"; fi
+      ( umask 077; printf '%s\n' "db-uri = \"$uri\"" 'db-schemas = "public"' 'db-anon-role = "anon"' "jwt-secret = \"$secret\"" \
+          "server-port = $port" 'server-host = "127.0.0.1"' 'log-level = "error"' > "$cdir/postgrest.conf" )
+      chmod 600 "$cdir/postgrest.conf"; : > "$cdir/postgrest.log"; chmod 600 "$cdir/postgrest.log"
+      if [ -n "$runas" ]; then chown -R "$runas" "$cdir"; fi
+      # empty environment (no PG*, PGRST_*, DATABASE_URL, secrets); setpriv: PostgREST gets TERM if the guard dies
+      if [ -n "$runas" ]; then
+        env -i PATH="/usr/bin:/bin" HOME=/tmp LANG=C.UTF-8 PGSYSCONFDIR="$G_EMPTY_CONF" "$setpriv" --pdeathsig TERM -- "$G_RUNUSER" -u "$runas" -- "$bin" "$cdir/postgrest.conf" </dev/null >>"$cdir/postgrest.log" 2>&1 &
+      else
+        env -i PATH="/usr/bin:/bin" HOME=/tmp LANG=C.UTF-8 PGSYSCONFDIR="$G_EMPTY_CONF" "$setpriv" --pdeathsig TERM -- "$bin" "$cdir/postgrest.conf" </dev/null >>"$cdir/postgrest.log" 2>&1 &
+      fi
+      G_CHILD=$!
+      # ready = the port answers; then the configuration file (database URI, secrets) is deleted at once
+      for ((i = 0; i < 200; i++)); do
+        kill -0 "$G_CHILD" 2>/dev/null || die 70 "PostgREST stopped while starting"
+        if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
+        sleep 0.1
+      done
+      [ "$i" -lt 200 ] || die 70 "PostgREST did not open port $port"
+      rm -f "$cdir/postgrest.conf"
+      echo "postgrest ready on 127.0.0.1:$port (configuration file removed)" >&2
+      wait "$G_CHILD" || true ;;
     *) die 77 "unknown command '$cmd'" ;;
   esac
 }

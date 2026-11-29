@@ -94,7 +94,38 @@ The server (`server/payments.js`) passes Razorpay's refund id and amount from th
 * Nothing is removed; payments, refunds and the RLS rules of existing tables are not touched.
 * The app works on a database **without** 008: the photo option and the consultation switch are simply not shown.
 
-## Health check before 006 / 007 / 008 / 009
+## 010 – Contact info written with other digits  *(draft for review – NOT applied on production)*
+
+File: `supabase/migrations/010_contact_info_digits.sql` (run **after 009**). Rollback, never automatic:
+`supabase/rollback/010_revert_contact_info_digits.sql`.
+
+* New internal function `normalize_digits(text)`: the 120 digits of 12 scripts (Devanagari, Arabic-Indic, Extended
+  Arabic-Indic, Fullwidth, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam) become ASCII 0–9.
+  Letters are never changed. No client access (anon / authenticated cannot call it).
+* `contains_contact_info(text)` keeps the **same three expressions of 001**, the same signature, properties and
+  permissions; it only reads the normalised text. So a phone number written as `९८७६५४३२१०` is now refused like `9876543210`.
+* The 10 functions that call it are not changed. Existing rows are **not** re-checked or modified.
+* Guard: refuses `MISSING_PREVIOUS` before 009 and `ALREADY_APPLIED` a second time – the database stays unchanged.
+  A self-check at the end rolls everything back if a digit mapping is wrong (`SELF_CHECK_FAILED`).
+
+### Before applying 010 on production (owner only, in the Supabase SQL Editor)
+
+1. Make a **backup** first (Supabase dashboard → Database → Backups, or your own `pg_dump`).
+2. **009 must already be applied.** Production today is at 008, so 010 cannot be run yet: it would stop with
+   `MISSING_PREVIOUS` and change nothing. Apply 009 first (separate approval), then 010.
+3. Run `supabase/DATABASE_HEALTH_CHECK.sql` (read-only) **before** 010. Expected on a 001–009 project:
+   **19 of 21**, and the only rows with `ok = false` are:
+   * row **3** “65 functions exist” – details `normalize_digits` (the function 010 adds);
+   * row **16** “newest security functions in place” – details `010 contact info reads the digits of 12 scripts`.
+
+   These two `ok = false` rows are **expected** before 010 and are not an error. **Any other row with `ok = false`
+   means: stop, do not run 010**, and check that row first.
+4. Run the whole 010 file once. It must end with `COMMIT`; any `MISSING_PREVIOUS`, `ALREADY_APPLIED` or
+   `SELF_CHECK_FAILED` message means nothing was changed.
+5. Run the health check again: it must show **21 of 21**.
+6. The rollback file is only for an emergency, only with the owner's explicit approval and after a backup.
+
+## Health check before 006 / 007 / 008 / 009 / 010
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
 rows of that file fail and nothing else. Migration history is never edited: a mistake in an applied file is fixed with a
@@ -106,8 +137,12 @@ new forward migration, never by changing or deleting the old one.
 | 001–005 (production before this release) | **11 of 20** | 1, 2, 3, 4, 5, 9, 12, 13, 16 |
 | 001–006 | **16 of 20** | 1, 3, 5, 16 (the 007 items) |
 | 001–007 (production after 007) | **16 of 21** | 4, 8, 9, 16, 21 (the 008 items) |
-| 001–008 (production today) | **13 of 21** with the 009 health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – only the 009 items |
-| 001–009 | **21 of 21** | none |
+| 001–008 (production today) | **13 of 21** with the 009 / 010 health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items; rows 3 and 16 also contain the 010 items |
+| 001–009 | **19 of 21** with the 010 health check (21 of 21 with the 009 version) | 3, 16 – only the 010 items (expected `ok = false` before 010) |
+| 001–010 | **21 of 21** | none |
+
+The counts for 001–008, 001–009 and 001–010 were measured with the current health-check file on a local disposable
+test database built with `tests/reset-db.sh main 008 / 009 / 010` – not on a real Supabase project.
 
 ## Tested (008)
 

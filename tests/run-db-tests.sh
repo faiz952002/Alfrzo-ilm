@@ -10,15 +10,16 @@ cd "$(dirname "$0")/.."
 export PATH="$PWD/tests/lib/shims:$PATH"
 bash tests/lib/db-guard.sh check
 
-ALL=(db db3 db4 db5 db6 db7 db8)
+ALL=(db db3 db4 db5 db6 db7 db8 db9)
 SEL=("$@"); [ ${#SEL[@]} -gt 0 ] || SEL=("${ALL[@]}")
 for t in "${SEL[@]}"; do
   case "$t" in
-    db|db3|db4|db5|db6|db7|db8) bash tests/reset-db.sh main >/dev/null; node --test "tests/$t.test.mjs" ;;
+    db|db3|db4|db5|db6|db7|db8|db9) bash tests/reset-db.sh main >/dev/null; node --test "tests/$t.test.mjs" ;;
     contact) bash tests/reset-db.sh main >/dev/null; node --test tests/contact.test.mjs ;;
     guard) node --test tests/guard.test.mjs ;;
     migrations) bash tests/migrations.sh ;;
     e2e) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/flows.test.mjs ;;
+    browserci) bash tests/reset-db.sh main >/dev/null; node --test tests/browserci.test.mjs ;;
     *) echo "unknown test set: $t" >&2; exit 2 ;;
   esac
 done

@@ -3,6 +3,7 @@ import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
 import { h, icon, toast, confirmBox, busy, modal } from '../ui.js';
 import { pageTitle } from '../components.js';
+import { containsContactInfo } from '../rules.js';
 import { avatarEl, photosSupported, squareImage, forgetAvatar, PHOTO_TYPES } from '../avatar.js';
 import { emailConfirmed } from './profile.js';
 
@@ -11,7 +12,7 @@ export function nameProblem(raw) {
   const v = String(raw || '').replace(/\s+/g, ' ').trim();
   if (!v || v.length > 60 || !/\p{L}/u.test(v)) return 'err.name';
   if (/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/.test(v)) return 'err.name';
-  if (/(\+?\d[\s\-.]?){10,}/.test(v) || /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(v) || /(https?:\/\/|www\.|wa\.me|t\.me)/i.test(v)) return 'err.contact';
+  if (containsContactInfo(v)) return 'err.contact';   // same rule as the database (js/rules.js)
   return null;
 }
 export const pwProblem = pw => (pw.length < 8 || pw.length > 72 || !/\p{L}/u.test(pw) || !/\d/.test(pw)) ? 'set.pw.rule' : null;

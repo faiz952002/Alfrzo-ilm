@@ -1,6 +1,7 @@
 import { S, catName, errMsg, requireAuth } from '../store.js';
 import { t } from '../i18n.js';
-import { h, icon, toast, clear, CONTACT_RE, dirOf } from '../ui.js';
+import { h, icon, toast, clear, dirOf } from '../ui.js';
+import { containsContactInfo } from '../rules.js';
 import { pageTitle } from '../components.js';
 
 const MAX_IMG = 2 * 1024 * 1024, OK_IMG = ['image/jpeg', 'image/png', 'image/webp'];
@@ -46,7 +47,7 @@ export default async function ask(view, ctx) {
     const tt = title.value.trim(), bb = body.value.trim();
     if (tt.length < 10) { err.textContent = t('ask.err.short'); title.focus(); return; }
     if (!cat.value) { err.textContent = t('ask.err.cat'); cat.focus(); return; }
-    if (CONTACT_RE.test(tt + ' ' + bb)) { err.textContent = t('err.contact'); return; }
+    if (containsContactInfo(tt + ' ' + bb)) { err.textContent = t('err.contact'); return; }
     btn.disabled = true; btn.lastChild.textContent = t('ask.sending');
     let path = null;
     try {

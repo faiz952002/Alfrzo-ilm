@@ -7,6 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 G="bash tests/lib/db-guard.sh"
 KEY="${1:-main}"
+UPTO="${2:-999}"   # optional: build only up to this migration number (e.g. 009 for the pre-010 baseline)
+[[ "$UPTO" =~ ^[0-9]{3}$ ]] || { echo "bad migration number: $UPTO" >&2; exit 2; }
 
 apply() {   # apply one SQL file; show its output only when it fails
   local f="$1" out
@@ -27,6 +29,7 @@ else
     "alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;" | $G run "$KEY" -q
   for f in supabase/migrations/0[0-9][0-9]_*.sql; do
     case "$f" in *000_preflight_check.sql) continue;; esac
+    n="$(basename "$f" | cut -c1-3)"; [ "$((10#$n))" -le "$((10#$UPTO))" ] || continue
     apply "$f"
   done
   echo "db ready (migrations): $($G name "$KEY")"

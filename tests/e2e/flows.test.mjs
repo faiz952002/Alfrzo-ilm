@@ -43,7 +43,8 @@ let user, admin, scholar, visitor, qid, qpriv, SCH, convId;
 before(async () => {
   // a real one-second WebM (VP8) for the reel upload; Chromium can decode it
   VIDEO = path.join(os.tmpdir(), `reel-${process.pid}.webm`);
-  const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=180x320:rate=10', '-t', '1', '-c:v', 'libvpx', '-b:v', '150k', VIDEO]);
+  // ALFRZO_FFMPEG lets a test pretend ffmpeg is missing (V1); normally the system ffmpeg is used
+  const ff = spawnSync(process.env.ALFRZO_FFMPEG || 'ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=180x320:rate=10', '-t', '1', '-c:v', 'libvpx', '-b:v', '150k', VIDEO]);
   if (ff.status !== 0) VIDEO = null;
   stack = await startStack();
   browser = await chromium.launch();
@@ -315,7 +316,7 @@ test('cancelling a booking frees the time and closes the thread', async () => {
 
 // ============================== reels ==============================
 test('reels: only a verified scholar can upload; the video plays for visitors; likes are counted', { skip: false }, async t => {
-  if (!VIDEO) return t.skip('ffmpeg could not make a test video');
+  if (!VIDEO) return t.skip('ffmpeg missing: video upload not tested');
   const video = fs.readFileSync(VIDEO);
   const cfgUrl = await user.page.evaluate(() => window.ASKDEEN.SUPABASE_URL), userTok = await user.page.evaluate(() => JSON.parse(localStorage.getItem('askdeen.session.v1')).access_token);
   const denied = await fetch(`${cfgUrl}/storage/v1/object/reels/${uid('zaid@example.com')}/${crypto.randomUUID()}.webm`, { method: 'POST', headers: { Authorization: 'Bearer ' + userTok, 'Content-Type': 'video/webm' }, body: video });

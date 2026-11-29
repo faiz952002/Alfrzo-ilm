@@ -108,7 +108,12 @@ export async function startStack({ appCfg = {} } = {}) {
   // allowed configuration (exact database URI) and starts PostgREST with a clean environment. The JWT test secret goes
   // through stdin. Stopping kills the whole process group (guard + PostgREST); the guard then deletes its config.
   const pgrst = spawn('bash', [GUARD, 'postgrest', 'main', String(pgrstPort)], { detached: true, stdio: ['pipe', 'ignore', 'inherit'],
-    env: { ...process.env, ALFRZO_PGRST_RUNAS: process.env.ALFRZO_PGRST_RUNAS || 'claude' } });
+    // local mode only: runs as root start PostgREST as the unprivileged 'claude' user. In CI mode (ALFRZO_CI_TEST_DB set)
+    // nothing is added - the guard refuses ALFRZO_PGRST_RUNAS there, and a value set by the caller is passed on unchanged
+    // so that refusal still happens.
+    env: process.env.ALFRZO_CI_TEST_DB
+      ? { ...process.env }
+      : { ...process.env, ALFRZO_PGRST_RUNAS: process.env.ALFRZO_PGRST_RUNAS ?? (process.getuid?.() === 0 ? 'claude' : '') } });
   pgrst.stdin.end(JWT_SECRET + '\n');
   const shim = authShim(pgrstPort); const shimPort = await listen(shim);
   for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${pgrstPort}/categories?select=id&limit=1`, { headers: { Authorization: 'Bearer ' + ANON } })).ok) break; } catch {} await new Promise(r => setTimeout(r, 200)); }

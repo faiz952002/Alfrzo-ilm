@@ -1,167 +1,727 @@
 {
- "about": "Shared specification of the contact-info rule (phone numbers, emails, links). The SAME cases are checked against the database function public.contains_contact_info (migration 001, never edited) and the browser rule (public/js/ui.js CONTACT_RE). Both must give exactly these answers.",
- "known_gaps": "Cases marked known_gap describe CURRENT behaviour that is not wanted: phone numbers written in Devanagari or Arabic digits are not detected by either side. Fixing it needs a new forward migration plus a browser change; until then the test keeps both sides identical.",
+ "about": "Shared specification of the contact-info rule. 'baseline' = the answer of migration 001 (ASCII digits only), checked against the real 001 function on a 009 database. 'contact' = the required answer after migration 010 (digits of the 12 scripts in tests/fixtures/digit_scripts.json are read as 0-9), checked against the database AND the browser (public/js/rules.js). Letters are never normalised.",
+ "fixed_by_010": "The two cases marked fixed_by_010 were the documented known gap (Devanagari / Arabic-Indic phone numbers) before migration 010.",
  "cases": [
   {
+   "group": "original_40",
    "text": "Call me on 9876543210",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "+91 98765 43210",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "+91-98765-43210",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "98765.43210",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "0 9 8 7 6 5 4 3 2 1",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "phone: 022 2345 6789",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "my number +1 415 555 2671",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "9876543210",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "98765-43210 call",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "write to ali@example.com",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "ALI.KHAN+x@Mail.Example.org",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "a_b%c@sub.domain.co.in",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "visit https://example.com",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "http://x.y",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "see www.example.com",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "WWW.EXAMPLE.COM",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "wa.me/919876543210",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "join t.me/mychannel",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "WA.ME/123",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "T.ME/abc",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "Zakat on 2023 savings of 85000 rupees",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "I am 25 years old",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "Surah 2 ayah 255",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "Year 1445 Hijri, 9 Ramadan",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "Is zakat due on gold jewellery?",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "What is the ruling on Nikah?",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "123456789",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "12345 67890 is not a phone? (10 digits)",
+   "baseline": true,
    "contact": true
   },
   {
+   "group": "original_40",
    "text": "Price 1,00,000",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "5 + 5 = 10",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "email me at ali at example dot com",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "ali@example",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "example.com",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "mail.google",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "नमाज़ के बारे में सवाल",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "मेरा नंबर ९८७६५४३२१० है",
-   "contact": false,
-   "known_gap": true
+   "baseline": false,
+   "contact": true,
+   "fixed_by_010": true
   },
   {
+   "group": "original_40",
    "text": "٩٨٧٦٥٤٣٢١٠",
-   "contact": false,
-   "known_gap": true
+   "baseline": false,
+   "contact": true,
+   "fixed_by_010": true
   },
   {
+   "group": "original_40",
    "text": "Zaid Khan",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "Mufti Ahmad (Darul Uloom)",
+   "baseline": false,
    "contact": false
   },
   {
+   "group": "original_40",
    "text": "",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "devanagari",
+   "text": "९८७६५४३२१०",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "devanagari",
+   "text": "९८७६५ ४३२१०",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "devanagari",
+   "text": "+९१-९८७६५-४३२१०",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "devanagari",
+   "text": "९८७६५४३२१",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "arabic_indic",
+   "text": "٩٨٧٦٥٤٣٢١٠",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "arabic_indic",
+   "text": "٩٨٧٦٥ ٤٣٢١٠",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "arabic_indic",
+   "text": "+٩١-٩٨٧٦٥-٤٣٢١٠",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "arabic_indic",
+   "text": "٩٨٧٦٥٤٣٢١",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "extended_arabic_indic",
+   "text": "۹۸۷۶۵۴۳۲۱۰",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "extended_arabic_indic",
+   "text": "۹۸۷۶۵ ۴۳۲۱۰",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "extended_arabic_indic",
+   "text": "+۹۱-۹۸۷۶۵-۴۳۲۱۰",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "extended_arabic_indic",
+   "text": "۹۸۷۶۵۴۳۲۱",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "fullwidth",
+   "text": "９８７６５４３２１０",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "fullwidth",
+   "text": "９８７６５ ４３２１０",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "fullwidth",
+   "text": "+９１-９８７６５-４３２１０",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "fullwidth",
+   "text": "９８７６５４３２１",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "bengali",
+   "text": "৯৮৭৬৫৪৩২১০",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "bengali",
+   "text": "৯৮৭৬৫ ৪৩২১০",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "bengali",
+   "text": "+৯১-৯৮৭৬৫-৪৩২১০",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "bengali",
+   "text": "৯৮৭৬৫৪৩২১",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "gurmukhi",
+   "text": "੯੮੭੬੫੪੩੨੧੦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "gurmukhi",
+   "text": "੯੮੭੬੫ ੪੩੨੧੦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "gurmukhi",
+   "text": "+੯੧-੯੮੭੬੫-੪੩੨੧੦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "gurmukhi",
+   "text": "੯੮੭੬੫੪੩੨੧",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "gujarati",
+   "text": "૯૮૭૬૫૪૩૨૧૦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "gujarati",
+   "text": "૯૮૭૬૫ ૪૩૨૧૦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "gujarati",
+   "text": "+૯૧-૯૮૭૬૫-૪૩૨૧૦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "gujarati",
+   "text": "૯૮૭૬૫૪૩૨૧",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "oriya",
+   "text": "୯୮୭୬୫୪୩୨୧୦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "oriya",
+   "text": "୯୮୭୬୫ ୪୩୨୧୦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "oriya",
+   "text": "+୯୧-୯୮୭୬୫-୪୩୨୧୦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "oriya",
+   "text": "୯୮୭୬୫୪୩୨୧",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "tamil",
+   "text": "௯௮௭௬௫௪௩௨௧௦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "tamil",
+   "text": "௯௮௭௬௫ ௪௩௨௧௦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "tamil",
+   "text": "+௯௧-௯௮௭௬௫-௪௩௨௧௦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "tamil",
+   "text": "௯௮௭௬௫௪௩௨௧",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "telugu",
+   "text": "౯౮౭౬౫౪౩౨౧౦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "telugu",
+   "text": "౯౮౭౬౫ ౪౩౨౧౦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "telugu",
+   "text": "+౯౧-౯౮౭౬౫-౪౩౨౧౦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "telugu",
+   "text": "౯౮౭౬౫౪౩౨౧",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "kannada",
+   "text": "೯೮೭೬೫೪೩೨೧೦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "kannada",
+   "text": "೯೮೭೬೫ ೪೩೨೧೦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "kannada",
+   "text": "+೯೧-೯೮೭೬೫-೪೩೨೧೦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "kannada",
+   "text": "೯೮೭೬೫೪೩೨೧",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "script_phone",
+   "script": "malayalam",
+   "text": "൯൮൭൬൫൪൩൨൧൦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "malayalam",
+   "text": "൯൮൭൬൫ ൪൩൨൧൦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_phone",
+   "script": "malayalam",
+   "text": "+൯൧-൯൮൭൬൫-൪൩൨൧൦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "script_nine_digits",
+   "script": "malayalam",
+   "text": "൯൮൭൬൫൪൩൨൧",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "mixed_script",
+   "text": "९८७٦٥٤3२१०",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "mixed_script",
+   "text": "+९१ 98765 ४३२१०",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "mixed_script",
+   "text": "௯௮௭௬௫౪౩౨౧౦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "mixed_script",
+   "text": "৯৮৭৬৫.૪૩૨૧૦",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "email_digits",
+   "text": "ali٣@mail.com",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "email_digits",
+   "text": "user۱۲@example.org",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "email_digits",
+   "text": "ali@٣mail.com",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "email_digits",
+   "text": "ａｌｉ１@x.com",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "email_digits",
+   "text": "ａｌｉ@x.com",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "email_digits",
+   "text": "९८७@mail.in",
+   "baseline": false,
+   "contact": true
+  },
+  {
+   "group": "false_positive",
+   "text": "सन् २०२४ में",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "सूरह २:२५५",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "₹ ८५,०००",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "१५/०८/२०२४",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "हिजरी १४४५",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "٣ آيات",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "आयत १, २, ३, ४, ५",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "९८७٦٥٤3२१",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "१२/३४/५६७८/९०",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "false_positive",
+   "text": "१,२३,४५,६७,८९०",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "ascii_control",
+   "text": "9876543210",
+   "baseline": true,
+   "contact": true
+  },
+  {
+   "group": "ascii_control",
+   "text": "Zakat on 85000 rupees",
+   "baseline": false,
+   "contact": false
+  },
+  {
+   "group": "ascii_control",
+   "text": "see www.example.com",
+   "baseline": true,
+   "contact": true
+  },
+  {
+   "group": "ascii_control",
+   "text": "",
+   "baseline": false,
    "contact": false
   }
  ]
