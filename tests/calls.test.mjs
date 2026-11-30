@@ -7,7 +7,7 @@ import { loadConfig } from '../server/config.js';
 import { createServer } from '../server/server.js';
 import { verifyJwt, participantToken } from '../server/calls/jwt.js';
 import { ipKeys, BoundedLimiter } from '../server/calls/limiter.js';
-import { reconciler } from '../server/calls/reconciler.js';
+import { reconciler, UNKNOWN_SWEEPS, UNKNOWN_MIN_AGE_MS } from '../server/calls/reconciler.js';
 
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const ANON = `${b64({ alg: 'HS256' })}.${b64({ role: 'anon' })}.sig`, SERVICE = `${b64({ alg: 'HS256' })}.${b64({ role: 'service_role' })}.sig`;
@@ -255,7 +255,7 @@ function fakeLk(rooms) {
     deleteRoom: async r => { ops.push(['delete', r]); }, removeParticipant: async (r, i) => { ops.push(['remove', r, i]); } };
 }
 const recCfg = { calls: { roomPrefix: 'test-', reconcileConfirm: 2, reconcileIntervalS: 30 } };
-test('reconciler: prefix isolation, unknown untouched, ended rooms deleted, removal only after the confirmation count', async () => {
+test('reconciler: prefix isolation, unknown untouched (first sweeps), ended rooms deleted, removal only after the confirmation count', async () => {
   const live = 'test-' + ROOM, ended = 'test-' + GROOM, unknown = 'test-c_' + 'c'.repeat(32), foreign = 'prod-c_' + 'd'.repeat(32), odd = 'test-other';
   const lk = fakeLk({ [live]: ['p_' + PID, 'p_' + CALL, 'intruder'], [ended]: ['p_' + PID], [unknown]: ['p_' + PID], [foreign]: ['p_' + PID], [odd]: ['x'] });
   const asked = [];
@@ -269,7 +269,7 @@ test('reconciler: prefix isolation, unknown untouched, ended rooms deleted, remo
   assert.deepEqual(lk.ops.sort(), [['delete', ended], ['remove', live, 'intruder']].sort(), 'first sweep: ended room + foreign identity only');
   lk.ops.length = 0; await rec.sweep();
   assert.ok(lk.ops.some(o => o[0] === 'remove' && o[2] === 'p_' + CALL), 'not-allowed participant removed after 2 confirmations');
-  assert.ok(!lk.ops.some(o => o[1] === unknown || o[1] === foreign || o[1] === odd), 'unknown, foreign and odd rooms never touched');
+  assert.ok(!lk.ops.some(o => o[1] === unknown || o[1] === foreign || o[1] === odd), 'unknown (2 sweeps < N), foreign and odd rooms not touched');
   assert.ok(!lk.ops.some(o => o[2] === 'p_' + PID), 'allowed participant never removed');
 });
 
@@ -295,4 +295,109 @@ test('reconciler: one sweep at a time', async () => {
   const rec = reconciler(recCfg, { lk, roomStatus: async () => [], log: logSink });
   const first = rec.sweep(); await rec.sweep();
   assert.equal(rec.stats.skipped, 1); release(); await first;
+});
+
+// ---------------- S4: orphan rooms (call row gone, e.g. account deletion cascade) ----------------
+const ORPHAN = 'c_' + 'e'.repeat(32), LIVE2 = 'c_' + '9'.repeat(32);
+// a controllable world: LiveKit rooms, the database answer, and the monotonic clock
+function orphanWorld() {
+  const w = { t: 0, db: 'ok', rows: null, lkList: 'ok', failParts: new Set(), ops: [] };
+  w.rooms = { ['test-' + ORPHAN]: ['p_' + PID], ['test-' + LIVE2]: ['p_' + CALL], ['prod-' + ORPHAN]: ['p_' + PID], ['test-c_short']: [] };
+  w.lk = { listRooms: async () => { if (w.lkList !== 'ok') throw new Error('lk'); return Object.keys(w.rooms); },
+    listParticipants: async r => { if (w.failParts.has(r)) throw new Error('lk'); return w.rooms[r]; },
+    deleteRoom: async r => { w.ops.push(['delete', r]); delete w.rooms[r]; }, removeParticipant: async (r, i) => { w.ops.push(['remove', r, i]); } };
+  w.status = async names => {
+    if (w.db === 'down') throw new Error('db down');
+    if (w.rows) return w.rows(names);
+    return names.map(n => n === LIVE2 ? { room: n, known: true, live: true, seconds_remaining: 3600, allowed_participants: [CALL] }
+                                      : { room: n, known: false, live: false, seconds_remaining: null, allowed_participants: [] });
+  };
+  w.rec = reconciler(recCfg, { lk: w.lk, roomStatus: w.status, log: logSink, now: () => w.t });
+  w.step = async (dt = 60_000) => { w.t += dt; await w.rec.sweep(); };
+  w.deleted = r => w.ops.some(o => o[0] === 'delete' && o[1] === r);
+  return w;
+}
+
+test('S4: N and the time floor are as documented (3 sweeps, 2 minutes)', () => {
+  assert.equal(UNKNOWN_SWEEPS, 3); assert.equal(UNKNOWN_MIN_AGE_MS, 120_000);
+});
+
+test('S4: first unknown sweep and N-1 sweeps delete nothing; the Nth qualifying sweep deletes the orphan only', async () => {
+  const w = orphanWorld();
+  await w.step(0);               assert.equal(w.ops.length, 0, 'sweep 1');
+  await w.step();                assert.equal(w.ops.length, 0, `sweep 2 = N-1`);
+  await w.step();
+  assert.deepEqual(w.ops, [['delete', 'test-' + ORPHAN]], 'sweep 3 (N), 120 s after the first: only the orphan');
+  assert.ok(!w.deleted('prod-' + ORPHAN), 'another environment\'s prefix: never');
+  assert.ok(!w.deleted('test-c_short'), 'a name outside the room format: never');
+  assert.ok(!w.deleted('test-' + LIVE2), 'known live room: never');
+  assert.equal(w.rec.stats.orphansDeleted, 1);
+});
+
+test('S4: N sweeps faster than the 2-minute floor are not enough', async () => {
+  const w = orphanWorld();
+  await w.step(0); await w.step(10_000); await w.step(10_000); await w.step(10_000);
+  assert.equal(w.ops.length, 0, '4 sweeps within 30 s: still waiting');
+  await w.step(91_000);
+  assert.ok(w.deleted('test-' + ORPHAN), 'deleted once 2 minutes have passed since the first report');
+});
+
+test('S4: a database outage between sweeps resets the count (never a confirmation)', async () => {
+  const w = orphanWorld();
+  await w.step(0); await w.step();
+  w.db = 'down'; await w.step(); await w.step();
+  assert.equal(w.ops.length, 0, 'during the outage nothing is deleted');
+  w.db = 'ok'; await w.step(); await w.step();
+  assert.equal(w.ops.length, 0, 'after recovery the count starts again: 2 sweeps < N');
+  await w.step();
+  assert.ok(w.deleted('test-' + ORPHAN), 'recovery: deleted after N new qualifying sweeps');
+});
+
+test('S4: incomplete or malformed snapshots reset the count', async () => {
+  for (const bad of [
+    names => names.filter(n => n !== ORPHAN).map(n => ({ room: n, known: true, live: true, seconds_remaining: 60, allowed_participants: [CALL] })),   // row missing
+    names => names.map(n => ({ room: n, known: n === LIVE2 ? true : null, live: false, allowed_participants: [] })),                                       // known not boolean
+    names => [...names, names[0]].map(n => ({ room: n, known: false })),                                                                                     // duplicate rows
+    names => names.map(n => ({ room: n.toUpperCase(), known: false })),                                                                                      // rows for other names
+  ]) {
+    const w = orphanWorld();
+    await w.step(0); await w.step();
+    w.rows = bad; await w.step(); await w.step();
+    w.rows = null; await w.step(); await w.step();
+    assert.ok(!w.deleted('test-' + ORPHAN), 'no deletion: the bad snapshot broke the series');
+    assert.ok(w.rec.stats.incomplete >= 1 || w.rec.stats.dbFailures >= 1);
+    await w.step();
+    assert.ok(w.deleted('test-' + ORPHAN), 'N fresh qualifying sweeps afterwards: deleted');
+  }
+});
+
+test('S4: a failed LiveKit listing resets the count; a known room is never an orphan; deletion is idempotent', async () => {
+  const w = orphanWorld();
+  await w.step(0); await w.step();
+  w.lkList = 'down'; await w.step();                                  // rooms could not be listed
+  w.lkList = 'ok'; w.failParts.add('test-' + ORPHAN); await w.step();   // this room's participants could not be listed
+  w.failParts.clear(); await w.step(); await w.step();
+  assert.equal(w.ops.length, 0, 'series restarted twice');
+  // the call row comes back (known): the series is dropped for good
+  w.rows = names => names.map(n => ({ room: n, known: true, live: true, seconds_remaining: 600, allowed_participants: [PID, CALL] }));
+  await w.step(); w.rows = null; await w.step(); await w.step();
+  assert.equal(w.ops.length, 0, 'known in between: count reset again');
+  await w.step();
+  assert.deepEqual(w.ops, [['delete', 'test-' + ORPHAN]]);
+  await w.step(); await w.step(); await w.step(); await w.step();
+  assert.equal(w.ops.length, 1, 'repeated reconciliation: the gone room is not touched again, nothing else deleted');
+  assert.ok(!w.ops.some(o => o[0] === 'remove'), 'never removes the allowed participant of the known room');
+});
+
+test('S4: a DeleteRoom failure is retried only on a later qualifying sweep', async () => {
+  const w = orphanWorld();
+  let fail = true; const del = w.lk.deleteRoom;
+  w.lk.deleteRoom = async r => { if (fail) throw new Error('lk 503'); return del(r); };
+  await w.step(0); await w.step(); await w.step();
+  assert.equal(w.ops.length, 0, 'delete failed');
+  w.db = 'down'; await w.step(); w.db = 'ok';
+  fail = false; await w.step();
+  assert.equal(w.ops.length, 0, 'the outage reset the series: no retry on the first sweep after it');
+  await w.step(); await w.step();
+  assert.ok(w.deleted('test-' + ORPHAN));
 });

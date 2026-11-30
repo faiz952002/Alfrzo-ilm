@@ -48,7 +48,9 @@ export default async function calls(view) {
 
 function sessionCard(g, history, reload) {
   const act = async (btn, fn, args, ok) => { busy(btn, true); const r = await S.sb.rpc(fn, args); busy(btn, false); if (r.error) return toast(errMsg(r.error), true); if (ok) toast(ok); reload(); return r.data; };
-  const live = history.find(c => c.group_session_id === g.id && ['ringing', 'active'].includes(c.status));
+  // the running call: from the session list (migration 013 - also for members who accepted after the call started);
+  // without 013, only calls this person was already part of (call_history)
+  const liveId = g.live_call_id || history.find(c => c.group_session_id === g.id && ['ringing', 'active'].includes(c.status))?.id;
   const actions = h('div.row', { style: 'flex-wrap:wrap;gap:6px;margin-top:6px' });
   if (g.i_am_host && g.status === 'scheduled') {
     actions.append(h('button.btn.sm', { type: 'button', onclick: async e => { const id = await act(e.target, 'group_call_start', { p_session: g.id }); if (id) joinCall(id, g.title); } }, icon('phone'), t('calls.start')));
@@ -56,8 +58,8 @@ function sessionCard(g, history, reload) {
   } else if (g.my_status === 'invited') {
     actions.append(h('button.btn.sm', { type: 'button', onclick: e => act(e.target, 'group_session_respond', { p_session: g.id, p_accept: true }) }, t('calls.accept')),
       h('button.btn.ghost.sm', { type: 'button', onclick: e => act(e.target, 'group_session_respond', { p_session: g.id, p_accept: false }) }, t('calls.decline')));
-  } else if (g.my_status === 'accepted' && live) {
-    actions.append(h('button.btn.sm', { type: 'button', onclick: () => joinCall(live.id, g.title) }, icon('phone'), t('calls.join')));
+  } else if (g.my_status === 'accepted' && liveId) {
+    actions.append(h('button.btn.sm', { type: 'button', onclick: () => joinCall(liveId, g.title) }, icon('phone'), t('calls.join')));
   }
   return h('div.card', h('strong', { dir: 'auto' }, g.title), h('div.small.muted', `${new Date(g.starts_at).toLocaleString()} · ${t('consult.min', { n: g.duration_min })} · ${t('calls.free')}`),
     h('div.small', g.i_am_host ? t('calls.host') : (g.host_name || t('call.anon')), ` · ${g.accepted_count}/${g.capacity} · ${g.my_status}`), actions);

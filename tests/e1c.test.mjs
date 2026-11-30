@@ -1,6 +1,6 @@
 // E1c - behaviour of the call functions (migration 009, later 011 / 012) under CONCURRENT sessions and commits.
 // Design: docs/CALLING_PLAN.md section 11.4. Disposable test database only - every query goes through the guard
-// (tests/lib/db-guard.sh) via tests/lib/db.mjs. NOT part of `npm run test:db` / CI (wiring needs its own approval).
+// (tests/lib/db-guard.sh) via tests/lib/db.mjs. Part of `npm run test:db` and of the CI database job (PostgreSQL 16 and 17).
 //   ALFRZO_TEST_DB=1 PGHOST=... PGPORT=... PGUSER=postgres bash tests/reset-db.sh main && node --test tests/e1c.test.mjs
 //
 // How an interleaving is forced (the guard reads a whole script before psql starts, so sessions cannot be driven
@@ -334,3 +334,39 @@ test('E1c-12: call_room_status sees only committed changes (needs migration 012)
     assert.ok(!status().includes(p), 'participant no longer allowed after the committed refund');
     invariants();
   });
+
+// ---------------------------------------------------------------- E1c-13 / E1c-14 (migration 013) ----------
+// a member who accepted AFTER the call started (no participant row yet) - the late-join path of call_join
+function lateAcceptor(n0) {
+  const S = as('s1', `select group_session_create('E1c ${n0}', now(), 60, 5)`);
+  book(n0, 'c8', 's1', { start: '-2 days', status: 'completed' });
+  assert.equal(as('s1', `select group_session_invite('${S}', '${K(n0)}')`), 'invited');
+  const GC = as('s1', `select group_call_start('${S}')`);
+  assert.equal(as('c8', `select group_session_respond('${S}', true)`), 'accepted');
+  assert.equal(root(`select count(*) from call_participants where call_id = '${GC}' and user_id = '${U.c8}'`), '0');
+  return { S, GC };
+}
+
+test('E1c-13: the same late acceptor calls call_join twice at once (two tabs): one participant row, both succeed', async () => {
+  const { GC } = lateAcceptor(1300);
+  const r = await race({ key: 1015, lock: lockRow('calls', GC) }, [
+    { app: 'e1c_13_a', who: 'c8', sql: `select call_join('${GC}')` },
+    { app: 'e1c_13_b', who: 'c8', sql: `select call_join('${GC}')` },
+  ]);
+  assert.ok(r.every(x => x.ok), `both succeed: ${JSON.stringify(r)}`);
+  assert.equal(JSON.parse(r[0].out).participant, JSON.parse(r[1].out).participant, 'the same participant');
+  assert.equal(root(`select count(*) from call_participants where call_id = '${GC}' and user_id = '${U.c8}'`), '1');
+  assert.equal(pstatus(GC, 'c8'), 'joined');
+  invariants();
+});
+
+test('E1c-14: the host ends the call for everyone while a late acceptor\'s call_join waits: refused, no row left', async () => {
+  const { GC } = lateAcceptor(1400);
+  const [r] = await race({ key: 1016, lock: lockAs('s1', `select call_end_all('${GC}')`) }, [
+    { app: 'e1c_14_join', who: 'c8', sql: `select call_join('${GC}')` },
+  ]);
+  assert.ok(!r.ok && /CALL_NOT_ALLOWED/.test(r.err), `refused: ${JSON.stringify(r)}`);
+  assert.equal(root(`select count(*) from call_participants where call_id = '${GC}' and user_id = '${U.c8}'`), '0');
+  assert.equal(root(`select status from calls where id = '${GC}'`), 'ended');
+  invariants();
+});

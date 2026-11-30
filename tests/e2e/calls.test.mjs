@@ -16,13 +16,15 @@ let browser, stack, lkServer, lkPort; const lkCalls = []; const errors = [];
 
 // stand-in for livekit-client: records what the app asks for; never touches a camera or microphone
 const FAKE_LIB = `(() => {
-  const rec = window.__lk = { connects: [], mic: [], cam: [], disconnects: 0 };
+  const rec = window.__lk = { connects: [], mic: [], cam: [], disconnects: 0, rooms: [] };
+  // test hook: the connection is lost for good (what LiveKit reports with the Disconnected event)
+  rec.drop = () => { const r = rec.rooms.at(-1); (r.h.dc || []).slice().forEach(f => f()); };
   class Room {
-    constructor(opts) { this.opts = opts; this.h = {}; this.localParticipant = { trackPublications: new Map(),
+    constructor(opts) { rec.rooms.push(this); this.opts = opts; this.h = {}; this.localParticipant = { trackPublications: new Map(),
       setMicrophoneEnabled: async v => { rec.mic.push(v); }, setCameraEnabled: async v => { rec.cam.push(v); } }; }
     on(ev, fn) { (this.h[ev] ||= []).push(fn); return this; }
     removeAllListeners() { this.h = {}; }
-    async connect(url, token) { rec.connects.push({ url, token }); }
+    async connect(url, token) { if (window.__lkFail) throw new Error('could not establish signal connection'); rec.connects.push({ url, token }); }
     async disconnect() { rec.disconnects++; }
   }
   window.LivekitClient = { Room, RoomEvent: { TrackSubscribed: 'ts', TrackUnsubscribed: 'tu', Reconnecting: 'rc', Reconnected: 'rd', Disconnected: 'dc' } };
@@ -51,7 +53,7 @@ const LK_ENV = port => ({
   CALLS_PROVIDER: 'livekit', LIVEKIT_URL: `ws://127.0.0.1:${port}`, LIVEKIT_API_KEY: 'APIe2etest', LIVEKIT_API_SECRET: SECRET,
   SUPABASE_SERVICE_ROLE_KEY: SERVICE, CALLS_MAX_PARTICIPANTS: '10', CALLS_ROOM_PREFIX: 'e2e-', CALLS_RECONCILE_INTERVAL_S: '30',
   CALLS_RECONCILE_CONFIRM: '2', CALLS_RATE_IP_PER_MIN: '1000', CALLS_RATE_AUTH_FAIL_PER_IP_PER_MIN: '1000',
-  CALLS_RATE_PERSON_PER_MIN: '1000', CALLS_LIMITER_MAX_ENTRIES: '1000', CALLS_FALLBACK: 'none',
+  CALLS_RATE_PERSON_PER_MIN: '1000', CALLS_LIMITER_MAX_ENTRIES: '1000', CALLS_FALLBACK: 'jitsi',
 });
 
 let client, scholar, K;   // K = confirmed video booking starting now
@@ -75,7 +77,7 @@ before(async () => {
   sql(`insert into scholars (id, verified, verified_at) values ('${H}', true, now()) on conflict (id) do update set verified = true`);
   sql(`update profiles set role = 'scholar' where id = '${H}'`);
   K = sql(`insert into consultations (user_id, scholar_id, kind, price_paise, duration_min, starts_at, status, meeting_room)
-           values ('${C}', '${H}', 'video', 0, 30, now() - interval '1 minute', 'confirmed', 'e2eroom1234') returning id`).trim();
+           values ('${C}', '${H}', 'video', 0, 30, now() - interval '1 minute', 'confirmed', '0e2e0000aaaa4bbbb8ccc0123456789d') returning id`).trim();
   // reload so loadProfile sees the scholar row
   await go(scholar.page, '/');
 });
@@ -94,7 +96,7 @@ test('a confirmed video booking shows in-app voice + video buttons instead of th
   const { page } = client;
   await go(page, '/consultations'); await page.waitForSelector('button[data-call="video"]');
   assert.equal(await page.locator('button[data-call="voice"]').count(), 1);
-  assert.equal(await page.locator('a[href*="alfrzo-ilm-e2eroom1234"]').count(), 0, 'no Jitsi link while LiveKit is on');
+  assert.equal(await page.locator('a[href*="alfrzo-ilm-0e2e0000aaaa4bbbb8ccc0123456789d"]').count(), 0, 'no Jitsi link while LiveKit is on');
   lkCalls.length = 0;
   await page.click('button[data-call="video"]');
   await page.waitForFunction(() => window.__lk?.cam?.includes(true));
@@ -124,12 +126,41 @@ test('the other side sees the incoming call, accepts it and joins the same room'
   await client.page.waitForFunction(() => /In call/.test(document.querySelector('[role=dialog]')?.textContent || ''), null, { timeout: 10000 });
 });
 
+test('connection lost for good: the app asks for a NEW token (database re-check) and rejoins the same room', async () => {
+  const { page } = client;
+  const before = (await rec(page)).connects.length;
+  await page.evaluate(() => window.__lk.drop());
+  await page.waitForFunction(n => window.__lk.connects.length === n + 1, before);
+  const r = await rec(page);
+  assert.equal(claims(r.connects.at(-1).token).video.room, claims(r.connects[0].token).video.room, 'same room');
+  assert.equal(claims(r.connects.at(-1).token).sub, claims(r.connects[0].token).sub, 'same participant identity');
+  assert.equal(r.rooms.length, 2, 'a fresh room object');
+  assert.ok(r.cam.at(-1) === true, 'camera back on for the allowed 1:1 video call');
+  await page.waitForFunction(() => /In call/.test(document.querySelector('[role=dialog]')?.textContent || ''));
+});
+
 test('leaving ends the 1:1 call for both: overlay gone, room disconnected', async () => {
   await client.page.click('[role=dialog] button:has-text("Leave")');
   await client.page.waitForFunction(() => !document.querySelector('[role=dialog]'));
   assert.ok((await rec(client.page)).disconnects >= 1);
   await scholar.page.waitForFunction(() => !document.querySelector('[role=dialog]'), null, { timeout: 10000 });
   assert.equal(sql(`select status from calls where consultation_id='${K}' order by created_at desc limit 1`).trim(), 'ended');
+});
+
+test('LiveKit fails to connect (1:1): the in-app call is hung up and the booking\'s Jitsi room is offered (CALLS_FALLBACK=jitsi)', async () => {
+  const { page, ctx } = client;
+  await ctx.route('https://meet.jit.si/**', r => r.fulfill({ contentType: 'text/html', body: '<title>jitsi stub</title>' }));
+  await go(page, '/consultations'); await page.waitForSelector('button[data-call="voice"]');
+  await page.evaluate(() => { window.__lkFail = true; });
+  await page.click('button[data-call="voice"]');
+  await page.waitForSelector('[data-call-fallback]');
+  assert.equal(await page.locator('[role=dialog]').count(), 0, 'call overlay closed');
+  assert.equal(sql(`select count(*) from calls where consultation_id = '${K}' and status in ('ringing','active')`).trim(), '0', 'no live in-app call left (hung up)');
+  const [popup] = await Promise.all([ctx.waitForEvent('page'), page.click('[data-call-fallback] button:has-text("Open external call")')]);
+  await popup.waitForURL(/meet\.jit\.si\/alfrzo-ilm-0e2e0000aaaa4bbbb8ccc0123456789d$/);
+  assert.equal(await popup.evaluate(() => window.opener), null, 'no opener reference to the app');
+  await popup.close();
+  await page.evaluate(() => { window.__lkFail = false; });
 });
 
 test('a token for a call the database does not allow is refused with 403 and no database details', async () => {
@@ -177,6 +208,38 @@ test('group session: voice only for everyone - no camera right, no camera contro
   await C.waitForFunction(() => !document.querySelector('[role=dialog]'), null, { timeout: 10000 });
 });
 
+test('late acceptance (migration 013): a member who accepts after the host started finds the call and joins, voice only', async () => {
+  const S = scholar.page, C = client.page;
+  const H = uid('callscholar@example.org'), CL = uid('callclient@example.org');
+  // set-up as the owner: a session that starts now, the client only INVITED (not accepted) when the call starts
+  const GS = sql(`insert into group_sessions (host_id, title, starts_at, duration_min, capacity) values ('${H}', 'E2E late', now(), 60, 5) returning id`).trim();
+  sql(`insert into group_session_members (session_id, user_id, status, responded_at) values ('${GS}', '${H}', 'accepted', now());
+       insert into group_session_members (session_id, user_id, via_consultation) values ('${GS}', '${CL}', '${K}')`);
+  const card = p => p.locator('.card', { hasText: 'E2E late' });
+  await go(S, '/calls'); await card(S).locator('button:has-text("Start call")').click();
+  await S.waitForFunction(() => window.__lk?.connects?.length >= 1);
+  const host = claims((await rec(S)).connects.at(-1).token);
+  await go(C, '/calls'); await card(C).waitFor();
+  assert.equal(await card(C).locator('button:has-text("Join call")').count(), 0, 'invited only: no join button');
+  await card(C).locator('button:has-text("Accept")').click();
+  await card(C).locator('button:has-text("Join call")').waitFor({ timeout: 10000 });
+  await card(C).locator('button:has-text("Join call")').click();
+  await C.waitForFunction(() => window.__lk?.connects?.length >= 1);
+  const member = claims((await rec(C)).connects.at(-1).token);
+  assert.equal(member.video.room, host.video.room, 'the same room as the host');
+  assert.deepEqual(member.video.canPublishSources, ['microphone'], 'late member: microphone only');
+  assert.equal((await rec(C)).cam.length, 0);
+  assert.equal(sql(`select count(*) from call_participants p join calls c on c.id = p.call_id where c.group_session_id = '${GS}' and p.user_id = '${CL}'`).trim(), '1');
+  // removed by the host (database state), then the member's connection drops: the rejoin is refused, the call closes
+  sql(`update call_participants set status = 'removed', left_at = now() where user_id = '${CL}' and call_id = (select id from calls where group_session_id = '${GS}')`);
+  const n = (await rec(C)).connects.length;
+  await C.evaluate(() => window.__lk.drop());
+  await C.waitForFunction(() => !document.querySelector('[role=dialog]'), null, { timeout: 10000 });
+  assert.equal((await rec(C)).connects.length, n, 'no new connection after the refused token');
+  await S.click('[role=dialog] button:has-text("End for everyone")');
+  await S.waitForFunction(() => !document.querySelector('[role=dialog]'), null, { timeout: 10000 });
+});
+
 test('calls off (default config): the same booking shows the unchanged Jitsi link, /calls says off, no library loaded', async () => {
   // the new server runs on another port (another browser origin): carry the signed-in session over
   const session = await client.page.evaluate(() => localStorage.getItem('askdeen.session.v1'));
@@ -185,7 +248,7 @@ test('calls off (default config): the same booking shows the unchanged Jitsi lin
   stack = await startStack();
   const { ctx, page } = await mk('off');
   await ctx.addInitScript(v => { try { localStorage.setItem('askdeen.session.v1', v); } catch {} }, session);
-  await go(page, '/consultations'); await page.waitForSelector('a[href*="alfrzo-ilm-e2eroom1234"]');
+  await go(page, '/consultations'); await page.waitForSelector('a[href*="alfrzo-ilm-0e2e0000aaaa4bbbb8ccc0123456789d"]');
   assert.equal(await page.locator('button[data-call]').count(), 0);
   await go(page, '/calls'); await page.waitForSelector('p.muted');
   assert.match(await page.locator('main').innerText(), /not switched on/);

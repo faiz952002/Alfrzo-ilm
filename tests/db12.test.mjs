@@ -117,3 +117,13 @@ test('M012-6: read-only - it never runs housekeeping or changes any row', () => 
   assert.equal(snap(), before, 'no change at all (the timed-out ring is left for housekeeping)');
   assert.equal(root(`select status from calls where id = '${c}'`), 'ringing');
 });
+
+test('M012-7 (S4): account deletion cascade - the live call row disappears, its room is reported known=false (the reconciler\'s orphan case)', () => {
+  const c = oneToOne(700, 'c4', { start: '-1 minute' });
+  const r = room(c);
+  assert.equal(status([r])[0].known, true, 'live call: known');
+  // the client deletes the account (cascade profiles -> consultations -> calls), inside the same transaction as the read
+  const after = status([r], `delete from auth.users where id = '${U.c4}'`);
+  assert.deepEqual(after, [{ room: r, known: false, live: false, seconds_remaining: null, allowed_participants: [] }]);
+  assert.equal(status([r])[0].known, true, 'the test rolled the deletion back');
+});

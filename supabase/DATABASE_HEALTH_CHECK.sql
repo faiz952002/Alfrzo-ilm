@@ -2,7 +2,7 @@
 -- Alfrzo Ilm - DATABASE HEALTH CHECK  (READ-ONLY: it only reads, it changes nothing)
 -- Supabase > SQL Editor > New query > paste this whole file > Run.
 -- Every row must show ok = true. The last row is the overall result.
--- Expected values were generated from the tested migrations 001-010. A project that has not run them all yet fails some checks:
+-- Expected values were generated from the tested migrations 001-013. A project that has not run them all yet fails some checks:
 -- see docs/DATABASE_MIGRATIONS.md ("Health check before 006 / 007 / 008 / 009 / 010").
 -- =====================================================================
 with
@@ -229,6 +229,18 @@ miss(nr, area, item, list) as (values
         ('call_room_status: only service_role may execute', coalesce((select not has_function_privilege('anon', p.oid, 'execute')
              and not has_function_privilege('authenticated', p.oid, 'execute') and has_function_privilege('service_role', p.oid, 'execute')
              from pg_proc p where p.oid = to_regprocedure('public.call_room_status(text[])')), false))
+      ) v(x, good) where not good)),
+ (24, 'calls', '013: group_session_list shows the running call id (late acceptance); SELECT for authenticated only', array(select x from (values
+        ('group_session_list has live_call_id as its last column (uuid)', coalesce((select a.attname = 'live_call_id' and a.atttypid = 'uuid'::regtype
+             from pg_attribute a where a.attrelid = to_regclass('public.group_session_list') and a.attnum > 0 and not a.attisdropped
+             order by a.attnum desc limit 1), false)),
+        ('live_call_id only for host / accepted members, never when suspended', coalesce((select def like '%m.status = ''accepted''%' and def like '%suspended%'
+             from (select pg_get_viewdef(to_regclass('public.group_session_list')) as def) d), false)),
+        ('group_session_list: owned by the owner of the call tables; anon no access; authenticated SELECT only',
+             coalesce((select c.relowner = (select relowner from pg_class where oid = to_regclass('public.calls'))
+                 and not has_table_privilege('anon', c.oid, 'select') and has_table_privilege('authenticated', c.oid, 'select')
+                 and not has_table_privilege('authenticated', c.oid, 'insert,update,delete')
+               from pg_class c where c.oid = to_regclass('public.group_session_list')), false))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

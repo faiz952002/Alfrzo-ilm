@@ -16,7 +16,7 @@ addStrings({
   'call.endall': 'सबके लिए ख़त्म करें', 'call.remove': 'हटाएँ', 'call.people': 'लोग', 'call.voiceonly': 'ग्रुप कॉल सिर्फ़ आवाज़ में होती हैं',
   'call.err.mic': 'माइक्रोफ़ोन की अनुमति नहीं मिली', 'call.err.busy': 'वह व्यक्ति अभी दूसरी कॉल पर है', 'call.err.off': 'कॉल अभी उपलब्ध नहीं',
   'call.err.notallowed': 'यह कॉल अभी संभव नहीं', 'call.err.full': 'सेशन भरा हुआ है', 'call.declined': 'कॉल मना कर दी गई', 'call.missed': 'कॉल का जवाब नहीं मिला',
-  'call.anon': 'गुमनाम', 'call.you': 'आप', 'call.fallback': 'बाहरी कॉल खोलें', 'calls.title': 'कॉल और ग्रुप सेशन',
+  'call.anon': 'गुमनाम', 'call.you': 'आप', 'call.fallback': 'बाहरी कॉल खोलें', 'call.fallback.d': 'ऐप के अंदर कॉल नहीं जुड़ पाई। इस बुकिंग का बाहरी कॉल रूम खोल सकते हैं।', 'calls.title': 'कॉल और ग्रुप सेशन',
 }, {
   'call.voice': 'Voice call', 'call.video': 'Video call', 'call.calling': 'Calling…', 'call.incoming': 'Incoming call',
   'call.incoming.group': 'Group session call', 'call.accept': 'Accept', 'call.decline': 'Decline', 'call.connecting': 'Connecting…',
@@ -25,7 +25,7 @@ addStrings({
   'call.endall': 'End for everyone', 'call.remove': 'Remove', 'call.people': 'People', 'call.voiceonly': 'Group calls are voice only',
   'call.err.mic': 'Microphone permission was not given', 'call.err.busy': 'That person is on another call', 'call.err.off': 'Calls are not available right now',
   'call.err.notallowed': 'This call is not possible right now', 'call.err.full': 'The session is full', 'call.declined': 'The call was declined', 'call.missed': 'No answer',
-  'call.anon': 'Anonymous', 'call.you': 'You', 'call.fallback': 'Open external call', 'calls.title': 'Calls and group sessions',
+  'call.anon': 'Anonymous', 'call.you': 'You', 'call.fallback': 'Open external call', 'call.fallback.d': 'The in-app call could not connect. You can open this booking\'s external call room instead.', 'calls.title': 'Calls and group sessions',
 });
 
 const LIB = '/vendor/livekit-client-2.24.1.umd.js';
@@ -110,35 +110,70 @@ async function refreshState() {
   renderControls();
 }
 
-// connect to the LiveKit room of call `id` (the database already allowed it: call_join inside /token)
-async function connect(id, { title }) {
-  if (cur) await cleanup();
-  cur = { id, timers: [], mic: true, cam: false, group: false, host: false, cameraAllowed: false };
-  const c = cur;
-  c.ui = overlay(); c.ui.title.textContent = title || t('call.active'); setStatus(t('call.connecting')); renderControls();
-  let tok;
-  try { tok = await api('token', { call_id: id }); } catch (e) { toast(errText(e), true); return cleanup(); }
-  if (cur !== c) return;
-  c.group = !!tok.group; c.cameraAllowed = !!tok.camera_allowed && !c.group; c.cam = c.cameraAllowed && !!tok.camera_on_start;
-  let LK; try { LK = await loadLib(); } catch { toast(t('call.err.off'), true); return cleanup(); }
-  if (cur !== c) return;
+// a LiveKit room for call c with token tok: media handlers, connect, microphone (+ camera only for an allowed 1:1 video
+// call). Used for the first connection and for every rejoin (each with a NEW token - see rejoin()).
+async function openRoom(c, LK, tok) {
   const room = new LK.Room({ adaptiveStream: true, dynacast: true });
   c.room = room;
   room.on(LK.RoomEvent.TrackSubscribed, track => {
-    if (!cur || cur !== c) return;
+    if (!cur || cur !== c || c.room !== room) return;
     if (track.kind === 'audio') c.ui.media.append(track.attach());
     else if (track.kind === 'video' && !c.group) { const el = track.attach(); el.playsInline = true; el.style.width = '100%'; c.ui.media.append(el); }
   });
   room.on(LK.RoomEvent.TrackUnsubscribed, track => { track.detach().forEach(el => el.remove()); });
-  room.on(LK.RoomEvent.Reconnecting, () => setStatus(t('call.reconnecting')));
-  room.on(LK.RoomEvent.Reconnected, () => setStatus(t('call.active')));
-  room.on(LK.RoomEvent.Disconnected, () => { if (cur === c) cleanup(t('call.ended')); });
-  try {
-    await room.connect(tok.url, tok.token);
-    await room.localParticipant.setMicrophoneEnabled(true);
-    if (c.cam) await room.localParticipant.setCameraEnabled(true);     // only reachable for an allowed 1:1 video call
-  } catch (e) {
-    toast(/Permission|NotAllowed/i.test(e?.name || e?.message || '') ? t('call.err.mic') : t('call.err.off'), true);
+  room.on(LK.RoomEvent.Reconnecting, () => { if (c.room === room) setStatus(t('call.reconnecting')); });   // short network loss: the library resumes
+  room.on(LK.RoomEvent.Reconnected, () => { if (c.room === room) setStatus(t('call.active')); });
+  room.on(LK.RoomEvent.Disconnected, () => { if (cur === c && c.room === room) rejoin(c, LK); });
+  await room.connect(tok.url, tok.token);
+  await room.localParticipant.setMicrophoneEnabled(c.mic);
+  if (c.cam && c.cameraAllowed && !c.group) await room.localParticipant.setCameraEnabled(true);   // only an allowed 1:1 video call
+}
+
+// The room was lost for good (not a short reconnect, and not because we left: cleanup() clears `cur` first).
+// Ask the server for a NEW token - it runs call_join again, so the database re-checks everything (ended, removed,
+// suspended, refunded, deadline). At most MAX_REJOINS times per call; any refusal ends the call on this device.
+const MAX_REJOINS = 3;
+async function rejoin(c, LK) {
+  if (c.rejoining) return;
+  if ((c.rejoins = (c.rejoins || 0) + 1) > MAX_REJOINS) return cleanup(t('call.ended'));
+  c.rejoining = true; setStatus(t('call.reconnecting'));
+  const old = c.room;
+  try { old?.removeAllListeners?.(); } catch { /* ignore */ }
+  try { old?.localParticipant?.trackPublications?.forEach?.(p => p.track?.stop?.()); } catch { /* ignore */ }
+  c.ui?.media?.querySelectorAll('audio,video').forEach(el => el.remove());
+  let tok;
+  try { tok = await api('token', { call_id: c.id }); }
+  catch (e) { c.rejoining = false; if (cur === c) cleanup(e?.status === 403 || e?.status === 409 ? t('call.ended') : t('call.err.off')); return; }
+  if (cur !== c) return;
+  c.cameraAllowed = !!tok.camera_allowed && !c.group && !tok.group;
+  if (!c.cameraAllowed) c.cam = false;
+  try { await openRoom(c, LK, tok); c.rejoining = false; if (cur === c) { setStatus(t('call.active')); renderControls(); } }
+  catch { c.rejoining = false; if (cur === c) cleanup(t('call.err.off')); }
+}
+
+// connect to the LiveKit room of call `id` (the database already allowed it: call_join inside /token)
+async function connect(id, { title, fallback = null }) {
+  if (cur) await cleanup();
+  // LiveKit itself failed (not a refusal by the database): end the in-app call, then offer the booking's Jitsi room
+  const mediaFailed = async () => {
+    try { await S.sb.rpc('call_hangup', { p_call: id }); } catch { /* ignore */ }
+    await cleanup();
+    if (fallback && S.cfg?.FEATURES?.calls_fallback) offerFallback(fallback); else toast(t('call.err.off'), true);
+  };
+  cur = { id, timers: [], mic: true, cam: false, group: false, host: false, cameraAllowed: false };
+  const c = cur;
+  c.ui = overlay(); c.ui.title.textContent = title || t('call.active'); setStatus(t('call.connecting')); renderControls();
+  let tok;
+  try { tok = await api('token', { call_id: id }); }
+  catch (e) { if (e?.status === 503 && /unavailable/.test(e.message)) return mediaFailed(); toast(errText(e), true); return cleanup(); }
+  if (cur !== c) return;
+  c.group = !!tok.group; c.cameraAllowed = !!tok.camera_allowed && !c.group; c.cam = c.cameraAllowed && !!tok.camera_on_start;
+  let LK; try { LK = await loadLib(); } catch { return mediaFailed(); }
+  if (cur !== c) return;
+  try { await openRoom(c, LK, tok); }
+  catch (e) {
+    if (!/Permission|NotAllowed/i.test(e?.name || e?.message || '')) return mediaFailed();
+    toast(t('call.err.mic'), true);
     try { await S.sb.rpc('call_hangup', { p_call: id }); } catch { /* ignore */ }
     return cleanup();
   }
@@ -153,12 +188,28 @@ export async function startCall(consultationId, video, title) {
   const r = await S.sb.rpc('call_start', { p_consultation: consultationId, p_video: !!video });
   if (r.error) {
     if (/BUSY/.test(r.error.message || '')) return toast(t('call.err.busy'), true);
-    if (S.cfg?.FEATURES?.calls_fallback) {   // the booking's Jitsi room under exactly the same rules
-      try { const f = await api('fallback', { consultation_id: consultationId, video: !!video }); window.open(f.url, '_blank', 'noopener,noreferrer'); return; } catch { /* fall through */ }
-    }
-    return toast(errMsg(r.error), true);
+    return toast(errMsg(r.error), true);   // a refusal by the database: the fallback would be refused by the same rules
   }
-  return connect(r.data, { title });
+  return connect(r.data, { title, fallback: { consultationId, video: !!video } });
+}
+
+// The booking's Jitsi room (POST /api/v1/calls/fallback runs call_fallback_room: the same rules as an in-app call).
+// Offered only after LiveKit failed, only for one-to-one bookings, only when the server switched the fallback on.
+// The window opens from the person's click (no pop-up blocker problem).
+function offerFallback({ consultationId, video }) {
+  document.querySelector('[data-call-fallback]')?.remove();
+  const box = h('div.card', { role: 'alertdialog', 'data-call-fallback': '', 'aria-label': t('call.fallback'),
+    style: 'position:fixed;top:12px;left:12px;right:12px;max-width:420px;margin:0 auto;z-index:1001;box-shadow:0 8px 30px rgba(0,0,0,.4)' },
+    h('div', t('call.fallback.d')),
+    h('div.row', { style: 'gap:8px;margin-top:8px' },
+      h('button.btn.sm', { type: 'button', onclick: async () => {
+        const w = window.open('about:blank', '_blank');   // opened inside the click; filled once the server answers
+        try { const f = await api('fallback', { consultation_id: consultationId, video }); if (w) { w.opener = null; w.location.replace(f.url); } else window.open(f.url, '_blank', 'noopener,noreferrer'); box.remove(); }
+        catch (e) { try { w?.close(); } catch { /* ignore */ } toast(errText(e), true); box.remove(); }
+      } }, icon('phone'), t('call.fallback')),
+      h('button.btn.ghost.sm', { type: 'button', onclick: () => box.remove() }, t('cancel'))));
+  document.body.append(box);
+  setTimeout(() => box.remove(), 120_000);
 }
 // join an existing call (group session call, or rejoin after leaving)
 export const joinCall = (callId, title) => connect(callId, { title });

@@ -14,7 +14,11 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 007 | `007_premium_refund_correction.sql` | Premium refunds remove only the days the refunded payment bought; each refund applied once | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 006 is missing |
 | 008 | `008_profile_settings.sql` | Profile photo (private `avatars` bucket), consultation-notification preference, display-name check on change. Additive only | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 007 is missing |
 | 009 | `009_calls.sql` | **DRAFT – not approved for production.** In-app calls (booking-restricted), group sessions (voice only), app settings with fixed bounds, Jitsi fallback rule | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 008 is missing |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 21 checks for a project with **001–009**; every row must be `true` | always safe |
+| 010 | `010_contact_info_digits.sql` | Contact info written with other digits (see below) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 009 |
+| 011 | `011_call_member_suspension.sql` | Suspended group members blocked; shared call predicate | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 009 |
+| 012 | `012_call_room_status.sql` | Read-only room status for the server's LiveKit reconciler | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
+| 013 | `013_group_live_call.sql` | Late acceptance: running call id in `group_session_list` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 24 checks for a project with **001–013**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -159,7 +163,25 @@ File: `supabase/migrations/012_call_room_status.sql` (requires **011**). Rollbac
   (`SELF_CHECK_FAILED`). Guard: `MISSING_PREVIOUS` without 011, `ALREADY_APPLIED` a second time.
 * Rollback removes only this function (switch LiveKit calls off first).
 
-## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012
+## 013 – Late acceptance of a group session  *(NOT applied on production)*
+
+File: `supabase/migrations/013_group_live_call.sql` (requires **011**, not 012). Rollback, never automatic:
+`supabase/rollback/013_revert_group_live_call.sql`.
+
+* Fixes a gap in 009: a member who **accepts after the host started** the session's call could not find the call.
+  `call_join` already admits them (late-join insert, capacity, strict deadline, shared predicate), but the call id was
+  only in `call_history`, which lists calls the person already has a participant row for – a late acceptor has none.
+* `group_session_list` gets **one new last column**, `live_call_id`: the session's ringing / active call from
+  `calls` (the only source of call state), shown only to the host or an **accepted** member, only while the session
+  is scheduled and neither the viewer nor the host is suspended. Only the id – never the room name. Joining still goes
+  only through `call_join` (unchanged).
+* Existing columns, their order, owner, options and permissions (`SELECT` for `authenticated` only) are checked at the
+  end (`SELF_CHECK_FAILED`). Guard: `MISSING_PREVIOUS` without 011, `ALREADY_APPLIED` a second time.
+* Rollback: refuses with `DEPENDENT_PRESENT` if another view uses `group_session_list`; drops and recreates the view
+  exactly as 009 defined it and restores and checks owner and permissions. **Warning:** brings the gap back (the app
+  then falls back to `call_history`).
+
+## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
 rows of that file fail and nothing else. Migration history is never edited: a mistake in an applied file is fixed with a
@@ -171,14 +193,15 @@ new forward migration, never by changing or deleting the old one.
 | 001–005 (production before this release) | **11 of 20** | 1, 2, 3, 4, 5, 9, 12, 13, 16 |
 | 001–006 | **16 of 20** | 1, 3, 5, 16 (the 007 items) |
 | 001–007 (production after 007) | **16 of 21** | 4, 8, 9, 16, 21 (the 008 items) |
-| 001–008 (production today) | **13 of 23** with the current health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items (rows 3 and 16 also contain the 010 items); 22, 23 – the 011 / 012 items |
-| 001–009 | **19 of 23** | 3, 16 – the 010 items; 22, 23 |
-| 001–010 | **21 of 23** | 22, 23 – the 011 / 012 items |
-| 001–011 | **22 of 23** | 23 – the 012 items |
-| 001–012 | **23 of 23** | none |
+| 001–008 (production today) | **13 of 24** with the current health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items (rows 3 and 16 also contain the 010 items); 22, 23, 24 – the 011 / 012 / 013 items |
+| 001–009 | **19 of 24** | 3, 16 – the 010 items; 22, 23, 24 |
+| 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
+| 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
+| 001–012 | **23 of 24** | 24 – the 013 items |
+| 001–013 | **24 of 24** | none |
 
-The counts for 001–008 … 001–012 were measured with the current health-check file on a local disposable test database
-built with `tests/reset-db.sh main 008 / 009 / 010 / 011 / 012` – not on a real Supabase project.
+The counts for 001–008 … 001–013 were measured with the current health-check file (`tests/migrations.sh`) on local
+disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)
 

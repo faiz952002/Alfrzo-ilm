@@ -43,6 +43,8 @@ Payments switch on only when `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID` and 
 Calling stays on **Jitsi** unless `CALLS_PROVIDER=livekit` is set **and every** value below is valid. If one is
 missing, LiveKit stays off and the server names the missing value at startup (`server/calls/config.js`). The numeric
 values are **PENDING OWNER APPROVAL** – the code has no defaults for them on purpose.
+Recommended values with reasons: `docs/CALLING_PLAN.md` section 13.4 (recommendations only – nothing is set until the owner
+puts them into Render).
 
 | Name | Secret? | Notes |
 |---|---|---|

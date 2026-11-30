@@ -120,5 +120,5 @@ export async function startStack({ appCfg = {} } = {}) {
   const { loadConfig } = await import('../../server/config.js'); const { createServer } = await import('../../server/server.js');
   const cfg = loadConfig({ SUPABASE_URL: `http://127.0.0.1:${shimPort}`, SUPABASE_ANON_KEY: ANON, CONTACT_EMAIL: 'help@example.org', ...appCfg });
   const app = createServer(cfg, { error() {}, warn() {}, log() {} }); const appPort = await listen(app);
-  return { url: `http://127.0.0.1:${appPort}`, async stop() { app.close(); app.closeAllConnections?.(); shim.close(); try { process.kill(-pgrst.pid, 'SIGTERM'); } catch { /* already stopped */ } } };
+  return { url: `http://127.0.0.1:${appPort}`, app, async stop() { app.close(); app.closeAllConnections?.(); shim.close(); try { process.kill(-pgrst.pid, 'SIGTERM'); } catch { /* already stopped */ } } };
 }

@@ -372,7 +372,7 @@ The invariants held after every passing scenario. A first run failed 6 tests bec
 rerun above passed. **Limits:** only lock wait points can be forced; E1c-10 covers only the forceable part of the
 deadlock risk; only PostgreSQL 16.15 (production 17 not verified); E1c is not run by GitHub Actions.
 
-## 12. Implementation status (feature branch `feature/calling-livekit`, 2026-11-29)
+## 12. Implementation status (feature branch `feature/calling-livekit`, 2026-11-29; superseded by section 13)
 
 Nothing below is applied to production. Production stays on Jitsi until the deploy steps of section 10 are done.
 
@@ -396,9 +396,7 @@ deletes the room; a refused token request returns 403 without database details; 
   Stage 4 needs the TEST project (section 8).
 * **PostgreSQL 17:** the CI database job runs on `postgres:16` **and** `postgres:17` (with a step proving the server
   major version). Compatibility is claimed only for the runs that actually passed on 17.
-* **Gap – late acceptance in groups:** a member who accepts a group invitation *after* the host started the call
-  cannot find the live call in `/calls` (the call id is not in `group_session_list`, and they were not rung).
-  Needs a small migration 013 (e.g. a `live_call_id` column in `group_session_list`) – **owner decision needed**.
+* ~~Gap – late acceptance in groups~~ – fixed locally by migration 013 (section 13.3); not committed, not on production.
 * **OD20 – library version:** `livekit-client` 2.24.1 (UMD build, Apache-2.0, sha256
   `5527d144aeca06079576f0c0fd6e72d23752f424708023afd87a1d78837a46d9`) was chosen during implementation – owner review.
 * **Identity scheme:** LiveKit identity `p_<call participant id>` (option C), name = the database label.
@@ -407,3 +405,196 @@ deletes the room; a refused token request returns 403 without database details; 
   `CALLS_RECONCILE_CONFIRM`, `CALLS_ROOM_PREFIX`.
 * **Production (blocked – no access/credentials here):** backup, migrations 009 → 010 → 011 → 012 in Supabase,
   health check, LiveKit production keys and the values above in Render, then `CALLS_PROVIDER=livekit`.
+
+## 13. Current state (2026-11-30) – the authoritative description
+
+Sections 1–12 are the plan and its history; where they differ from this section (e.g. 4.2 "identity = HMAC" – the
+implementation uses option C, `p_<participant id>`), **this section describes the code as it is**. Nothing here is
+applied on production; production stays on Jitsi.
+
+### 13.1 Architecture
+
+```
+browser (public/js/call.js, pages/calls.js)
+  ├─ call_start / call_answer / call_hangup / call_state / call_incoming / group_* ──► Supabase (PostgREST, person's own JWT)
+  └─ POST /api/v1/calls/token | end | remove | fallback ──► our server (server/calls/*)
+        ├─ verifies the login (Supabase /auth/v1/user), rate limits, runs call_join / call_end_all / call_remove /
+        │   call_fallback_room WITH THE PERSON'S TOKEN (the database decides every permission)
+        ├─ signs a 120 s LiveKit token for exactly that room (server/calls/jwt.js) and calls LiveKit RoomService
+        │   (CreateRoom / DeleteRoom / RemoveParticipant) with short admin tokens
+        └─ reconciler (every CALLS_RECONCILE_INTERVAL_S): LiveKit rooms -> one call_room_status snapshot (service role)
+            -> deletes ended rooms, removes participants who lost permission (after CALLS_RECONCILE_CONFIRM sweeps),
+               deletes orphan rooms (unknown to the database) after 3 qualifying sweeps and 2 minutes (13.11)
+browser ──WebRTC──► LiveKit (media only; never sees a user id - identity p_<call participant id>)
+```
+
+Source of truth for call state: the `calls` / `call_participants` tables (migration 009, rules 011, read-only status
+012, late-accept discovery 013). LiveKit holds only media; the reconciler makes LiveKit follow the database.
+
+### 13.2 Behaviour
+
+| | One-to-one (booking) | Group session |
+|---|---|---|
+| Who | the two people of a confirmed booking, inside its time window, paid if not free, verified scholar, nobody suspended | the host (verified scholar / admin) and members invited through the host's own bookings who **accepted** |
+| Start | either person: `call_start`; the other side is rung (`call_incoming` poll, 4 s) and answers (`call_answer`) | host: `group_call_start` – accepted members are rung |
+| Media | microphone; camera **only** for a video booking (token `canPublishSources` = microphone + camera) | **microphone only for everyone, host and admin included** – no camera right in the token, no camera control |
+| Late join | – | a member who accepts after the start sees **Join call** (013 `live_call_id`) and joins through `call_join` (capacity, deadline, suspension re-checked) |
+| End | either person leaves → the call ends | host: **End for everyone** (`/end` → `call_end_all` + DeleteRoom); members leave individually; host can remove a member (`/remove`) |
+| Lost connection | short loss: the library resumes; lost for good: the app asks `/token` again (call_join re-check) and rejoins, at most 3 times; any refusal closes the call | same |
+| LiveKit fails | the in-app call is hung up; with `CALLS_FALLBACK=jitsi` the booking's Jitsi room is offered (same rules, `call_fallback_room`) | no fallback (groups have no Jitsi room) |
+| Calls off (default) | the unchanged Jitsi link of the booking | `/calls` says "not switched on" |
+
+### 13.3 Migrations
+
+| # | Purpose | Requires | Rollback | Tests |
+|---|---|---|---|---|
+| 009 | call tables, functions, views, settings | 008 | none (tables can stay unused) | db7, db8, E1c |
+| 010 | contact info with other digits (not calling) | 009 | `rollback/010_…` | db9, contact |
+| 011 | suspended members; shared STABLE predicate; strict deadline | 009 | `rollback/011_…` (refuses while 012 exists) | db11, E1c-3 |
+| 012 | `call_room_status(text[])` for the reconciler, service_role only | 011 | `rollback/012_…` | db12, E1c-12 |
+| 013 | `group_session_list.live_call_id` – late acceptance | 011 | `rollback/013_…` (refuses with a dependent view) | db13 (8), E1c-13/14, browser late-accept |
+
+013 root cause: `call_join` already admitted a late acceptor, but the only way to learn the call id was
+`call_history`, which lists calls the person already has a participant row for; a late acceptor has none and is not
+rung. Fix: the view shows the live call id (from `calls`, no second source of truth) to the host and accepted members
+only, never when the viewer or host is suspended, never the room name. Duplicate joins create no second row
+(`unique (call_id, user_id)` + the call row lock; E1c-13 forces two simultaneous joins).
+
+### 13.4 Configuration recommendations (owner decision – nothing is set by the code)
+
+| Variable | Current | Recommended | Reasoning / security / operations | Change needed |
+|---|---|---|---|---|
+| `CALLS_PROVIDER` | unset (= jitsi) | `jitsi` until Stage 4 passes, then `livekit` | switch-on is one Render variable; rollback = unset it | Render env only |
+| `CALLS_FALLBACK` | unset (off) | `jitsi` | now offered only when LiveKit itself fails on a 1:1 call, under the same database rules (`call_fallback_room`); Jitsi rooms are the bookings' 128-bit random rooms used today | Render env only |
+| `CALLS_RATE_IP_PER_MIN` | unset | `120` | mobile carriers / offices share one IP (CGNAT); a call needs 1 token + ≤ 3 rejoins + end/remove; 120 still stops loops | Render env |
+| `CALLS_RATE_AUTH_FAIL_PER_IP_PER_MIN` | unset | `10` | failed logins only; real users rarely fail more than a few times | Render env |
+| `CALLS_RATE_PERSON_PER_MIN` | unset | `20` (per endpoint) | a host removing several members or several rejoins stays far below; scripted abuse is cut | Render env |
+| `CALLS_LIMITER_MAX_ENTRIES` | unset | `50000` | about 10 MB at most; when full, new keys share a coarser bucket (fails closed, never unbounded memory) | Render env |
+| `CALLS_MAX_PARTICIPANTS` | unset | `50`, **and** set the database setting `groups.max_capacity` to the size actually wanted (default 50) | every group room is created with this LiveKit limit; if it were lower than a session's database capacity, LiveKit would refuse members the database admitted. The database stays the real limit | Render env (+ admin setting) |
+| `CALLS_RECONCILE_INTERVAL_S` | unset | `30` | an ended room is deleted within ~30 s; per sweep 1 ListRooms + 1 ListParticipants per live room + 1 database query | Render env |
+| `CALLS_RECONCILE_CONFIRM` | unset | `2` | a revoked participant is removed after 2 consecutive snapshots (≤ ~60–90 s), so a single racing snapshot never kicks someone; immediate cases (end / remove) do not wait for it | Render env |
+| `CALLS_ROOM_PREFIX` | unset | `prod-` (production), `test-` (TEST project) | the reconciler only ever touches rooms with its own prefix; use separate LiveKit projects per environment as well | Render env |
+| `livekit-client` | 2.24.1 (vendored, sha256 above) | keep for the first release; update only together with a Stage 4 run | pinned file, no CDN; Apache-2.0 licence shipped next to it | none |
+| identity | `p_<call participant id>` | keep | not the user id; one participant row per person and call, so a second device has the same identity and LiveKit keeps one connection (real test R5); the comment "hashed by the server" in 009 is outdated | none |
+
+The 009 database settings (`calls.window_before_min` 10, `calls.window_after_min` 15, `calls.ring_timeout_seconds` 45,
+`groups.max_capacity` 50) keep their defaults unless the owner changes them in the admin settings.
+
+### 13.5 Security audit (2026-11-30, code review + tests)
+
+Checked: authentication, authorisation, membership, suspension, refused / removed members, token contents and expiry,
+secrets, rate limits, room isolation, database access and RLS, races, group camera, clean-up, error responses.
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| S1 | Late acceptors could not find a live call (functional; not a permission leak) | medium | **fixed** (013) |
+| S2 | The browser never renewed a token: a call lost for good ended without a re-check, and the server's "renewal" path was unused | medium | **fixed**: rejoin with a new token (`call_join` re-check), max 3; tests 4 (rejoin) and 9 (removed → refused) |
+| S3 | The Jitsi fallback was only tried when the database refused `call_start` – where the same rules refuse it too – so it never helped when LiveKit failed | medium | **fixed**: offered after a LiveKit failure, 1:1 only; window opened from the click |
+| S4 | A `calls` row deleted by cascade (account deletion) makes its room `known=false`; the reconciler never touched unknown rooms, so a remaining participant stayed connected until they left | low | **fixed (owner decision "delete after N sweeps", 2026-11-30)** – see 13.11 |
+| S5 | `CALLS_MAX_PARTICIPANTS` lower than a session capacity would make LiveKit refuse admitted members | low (availability) | documented (13.4) |
+| S6 | LiveKit token claim names, permission enforcement, refresh and revocation behaviour are taken from public SDK knowledge | – | **UNVERIFIED** until the real suite runs (13.6) |
+| – | No secret in browser code or `config.js` (test 1 checks the served config); no token / key logged; refusals are 4xx without database text (test 7); every database call runs as the person; group tokens can never carry the camera (server forces it off even if the database said otherwise); room names 128-bit random + prefix; the reconciler only removes, never grants | – | verified by tests |
+
+### 13.6 Tests and evidence
+
+| Suite | What | Result (local, PostgreSQL 16.15) |
+|---|---|---|
+| `npm test` | server + calling API incl. S4 (Supabase / LiveKit faked) | 57 passed, 0 failed, 0 skipped |
+| `npm run test:db` | db … db13, E1c (20), contact, guard, browserci, migrations | 174 passed, 0 failed, 0 skipped (15 suites) + migration suite 139 checks, all passed |
+| `npm run test:e2e` | 29 app flows + 11 call flows (LiveKit library + RoomService faked) | 40 passed, 0 failed, 0 skipped |
+| `npm run test:livekit` | **real** LiveKit: R0–R14 (1:1 video / voice, group voice-only with camera refused by LiveKit, late accept, duplicate join, remove, reconciler removal, end for everyone, expired / forged token, max participants, reconnect, leave + room clean-up, unknown-room isolation, token lifetime) | **LiveKit TEST cloud project: NOT RUN** (no credentials). **LOCAL LIVEKIT SERVER** (official open-source `livekit-server` 1.9.4, sha256-verified, 127.0.0.1 only, deleted afterwards), 2026-11-30: **15 passed, 0 failed, 0 skipped** (13.12) |
+
+PostgreSQL 17: only in CI (`postgres:17` service, run #36 green for 009–012); 013 on 17 is verified only after the next
+CI run. Locally only PostgreSQL 16.15 is installed.
+
+### 13.7 Real-call testing (Stage 4) – how to run
+
+1. Create a LiveKit **TEST** project (never the production one). 2. On a machine or CI runner that can reach it and
+the disposable test database: set `LIVEKIT_TEST_URL`, `LIVEKIT_TEST_API_KEY`, `LIVEKIT_TEST_API_SECRET` as environment
+variables of that run only. 3. `ALFRZO_TEST_DB=1 PGHOST=… PGPORT=… PGUSER=postgres npm run test:livekit`.
+The suite refuses when the TEST values equal `LIVEKIT_URL` / `LIVEKIT_API_KEY`, uses a random room prefix and deletes
+only its own rooms. Manual checks still needed on real phones: audio quality, Bluetooth headsets, iOS Safari
+background behaviour, switching Wi-Fi ↔ mobile data.
+
+### 13.8 CI and branch protection
+
+Jobs: `Server (config, security headers, payments, SEO)`, `Database on PostgreSQL 16 (…)`, `Database on PostgreSQL 17
+(…)`, `Browser (Chromium + verified PostgREST + disposable PostgreSQL)`. On 2026-11-30 **no branch is protected**
+(GitHub branch list: `protected: false` for all, including `integration-release-v1` and `main`), so no required
+status check refers to the old job name. Recommendation (owner, GitHub settings): protect `integration-release-v1`
+and require exactly these four checks.
+
+### 13.9 Production deployment checklist (each step needs the owner's approval)
+
+1. Supabase backup (point-in-time or dump) and a restore test.
+2. Run `000_preflight_check.sql`, then 009 → 010 → 011 → 012 → 013 in the SQL editor, one at a time; the
+   health check must show **24 of 24**.
+3. Stage 4 suite green against the LiveKit TEST project; manual phone checks.
+4. LiveKit production project: keys into Render (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`) + the
+   values of 13.4 + `SUPABASE_SERVICE_ROLE_KEY` (already used by payments) – never in GitHub or chat.
+5. Merge to `integration-release-v1` (Render deploys); with `CALLS_PROVIDER` still unset, nothing changes for users.
+6. Set `CALLS_PROVIDER=livekit`; watch the server log line `Calls :` and the first calls.
+7. Rollback: unset `CALLS_PROVIDER` (Jitsi returns at once); database rollbacks only if really needed, newest first.
+
+### 13.10 External dependencies still open
+
+LiveKit TEST project credentials (Stage 4 against the real cloud project); LiveKit production project and keys; Supabase production access for
+backup and migrations; Render access for the variables; owner decision: the values in 13.4.
+
+### 13.11 S4 – orphan rooms (owner decision 2026-11-30: delete after N sweeps)
+
+`server/calls/reconciler.js` deletes a LiveKit room whose call row no longer exists (e.g. the account deletion cascade
+`auth.users → profiles → consultations / group_sessions → calls`) – and only such a room – when **all** of these hold:
+
+* the name is `<CALLS_ROOM_PREFIX>c_<32 hex>` (this environment's prefix; other prefixes and other names are never
+  listed for action), listed with this server's LiveKit keys (its own project);
+* the room was reported `known = false` in **N = 3 consecutive qualifying sweeps** and at least **2 minutes** passed
+  since the first of them (monotonic clock; with the recommended 30 s interval ≈ 90–120 s; a very short interval
+  cannot shorten the 2 minutes);
+* a sweep qualifies only if ListRooms and this room's ListParticipants worked and `call_room_status` answered with a
+  complete, well-formed snapshot (exactly one row per asked room, `known` a boolean) containing this room with
+  `known = false`.
+
+Anything else **resets** the series: a database error or outage, an incomplete or malformed snapshot, a missing row, a
+failed LiveKit listing, the room reported known, or the room gone. Only `DeleteRoom` is used – nothing is created or
+granted; a failed delete is retried only on a later qualifying sweep. Why these numbers: a call row is always committed
+before its room is created (`call_join` runs before `/token` creates the room), so a correctly configured environment
+never reports its own live room as unknown; three sweeps over two minutes rule out one-off anomalies (a single bad
+snapshot, a restart) while still ending an orphaned call within a few minutes. **Requirement:** every environment that
+shares a LiveKit project must use its own `CALLS_ROOM_PREFIX` (separate LiveKit projects are better still) – two
+environments with the same prefix would see each other's rooms as orphans.
+
+Tests: `tests/calls.test.mjs` S4 (7: N and the floor, first / N-1 / Nth sweep, time floor, outage, incomplete and
+malformed snapshots, failed listing, known in between, idempotent repetition, failed delete; two mutation checks showed
+the outage and incomplete-snapshot tests fail without the reset), `tests/db12.test.mjs` M012-7 (account deletion →
+`known = false`), real suite R13 (orphan after account deletion, unknown room, foreign prefix untouched).
+
+### 13.12 Local LiveKit server results (2026-11-30) – NOT the LiveKit TEST cloud project
+
+Official `livekit_1.9.4_linux_amd64.tar.gz` (sha256 `b52f868f…ec145`, equal to the release's `checksums.txt`), run in
+this container bound to **127.0.0.1 only** (HTTP/signalling 7880/tcp, media 7882/udp; the RTC TCP fallback was switched
+off because it listens on all interfaces; `enable_loopback_candidate` on), random throwaway keys, every socket of the
+process checked every 2 s (always 127.0.0.1). Binary, keys, configuration and server data were deleted after the run.
+Chromium with fake microphone and camera, the real app server, PostgREST and PostgreSQL.
+
+| Result | Tests |
+|---|---|
+| **15 passed, 0 failed, 0 skipped** (`npm run test:livekit`, run 3) | R0–R14 |
+
+What this shows against a real LiveKit server (1.9.4): our token format and every grant are read as written (server log:
+`CanPublishSources` `["microphone","camera"]` for 1:1 video, `["microphone"]` for voice and groups; data, metadata,
+admin, record, hidden all false); 1:1 video and voice media flow; the **camera is refused by LiveKit** in voice and
+group calls (host included); late acceptance (013) joins the same room; a second connection of the same participant
+replaces the first; `/remove` disconnects at once and the next token is refused (403); the reconciler removes a
+suspended member after 2 sweeps; `/end` deletes the room and disconnects everybody; expired and forged tokens and a
+third connection to a 1:1 room are refused; a simulated signal reconnect resumes; leave + database end → room
+deleted; **S4**: the orphan room of a deleted account survives 2 sweeps and is deleted after 3 sweeps + 2 minutes, an
+unknown prefixed room too, another prefix never; a participant stays connected after the 120 s token expired.
+
+Earlier runs, kept for honesty: run 1 was stopped before testing media because the RTC TCP port listened on 0.0.0.0;
+run 2 had 8 passed / 7 failed because the test left earlier calls open in the database (correct `BUSY` answers) – a
+test set-up bug, fixed (`freeLines()`), not an app or LiveKit defect.
+
+Still **not verified**: the LiveKit Cloud TEST project (TURN, regions, cloud limits), real phones and networks
+(Wi-Fi ↔ mobile switch, iOS background), a full ICE restart, and in-browser token refresh by the app during a lost
+connection against real LiveKit (the app's rejoin path is tested with the faked library only).
