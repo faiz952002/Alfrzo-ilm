@@ -22,6 +22,7 @@ for t in "${SEL[@]}"; do
     e2e) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/flows.test.mjs ;;
     e2ecalls) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls.test.mjs ;;
     livekit) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/livekit-real.test.mjs ;;   # real LiveKit TEST project (needs LIVEKIT_TEST_*)
+    livekit-r0) bash tests/reset-db.sh main >/dev/null; node --test --test-name-pattern="^R0:" tests/e2e/livekit-real.test.mjs ;;   # connectivity only
     browserci) bash tests/reset-db.sh main >/dev/null; node --test tests/browserci.test.mjs ;;
     *) echo "unknown test set: $t" >&2; exit 2 ;;
   esac

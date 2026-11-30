@@ -162,3 +162,90 @@ jobs:
       - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
         if: always()
         run: bash tests/lib/cleanup-audit.sh
+
+  # Real-call tests against the LiveKit Cloud TEST project (docs/CALLING_DEVICE_TESTS.md Part 2/4, CALLING_PLAN.md 13.7).
+  # ONLY when started by hand (Actions -> Tests -> Run workflow); never on push or pull request, so forks and normal CI
+  # never touch LiveKit. The three repository secrets go ONLY into the env of the steps that need them (never the job,
+  # never an install step) and are never printed; GitHub also masks them in the log. TEST project only - never the
+  # production LiveKit keys. Rooms use a random prefix per run and the suite deletes only its own rooms.
+  livekit-test:
+    name: LiveKit TEST Cloud (manual; real calls R0-R14)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: livekit-test-cloud
+      cancel-in-progress: false
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres   # throw-away service container of this job only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ALFRZO_CI_TEST_DB: "1"
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: TEST secrets present and well-formed (values are never printed)
+        env:
+          LIVEKIT_TEST_URL: ${{ secrets.LIVEKIT_TEST_URL }}
+          LIVEKIT_TEST_API_KEY: ${{ secrets.LIVEKIT_TEST_API_KEY }}
+          LIVEKIT_TEST_API_SECRET: ${{ secrets.LIVEKIT_TEST_API_SECRET }}
+        run: |
+          ok=1
+          [ -n "$LIVEKIT_TEST_URL" ] || { echo "::error::repository secret LIVEKIT_TEST_URL is missing"; ok=0; }
+          [ -n "$LIVEKIT_TEST_API_KEY" ] || { echo "::error::repository secret LIVEKIT_TEST_API_KEY is missing"; ok=0; }
+          [ -n "$LIVEKIT_TEST_API_SECRET" ] || { echo "::error::repository secret LIVEKIT_TEST_API_SECRET is missing"; ok=0; }
+          [ "$ok" = 1 ] || exit 1
+          case "$LIVEKIT_TEST_URL" in wss://*.livekit.cloud|wss://*.livekit.cloud/) echo "URL: wss://<project>.livekit.cloud format ok" ;; *) echo "::error::LIVEKIT_TEST_URL must be wss://<test-project>.livekit.cloud"; exit 1 ;; esac
+          [ "${#LIVEKIT_TEST_API_SECRET}" -ge 32 ] || { echo "::error::LIVEKIT_TEST_API_SECRET is shorter than 32 characters"; exit 1; }
+          echo "all three TEST secrets present (values not shown)"
+      - name: Guard must REFUSE a production-like configuration (this step passes only when the guard refuses)
+        run: |
+          if PGHOST=db.example.supabase.co bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if RENDER=true bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if ALFRZO_CI_TEST_DB= bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+      - name: Download PostgREST 12.2.3 and verify checksum + version (nothing runs on a mismatch)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pgrst-download" "$RUNNER_TEMP/pgrst"
+          curl -fsSL -o "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz
+          bash tests/lib/verify-postgrest.sh "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" "$RUNNER_TEMP/pgrst"
+          echo "ALFRZO_POSTGREST_BIN=$RUNNER_TEMP/pgrst/postgrest" >> "$GITHUB_ENV"
+      - name: Install exactly the locked Playwright (npm ci) and Chromium only
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$(npx --no-install playwright --version)" = "Version 1.63.0"
+          npx --no-install playwright install --with-deps chromium
+      - name: Connectivity first - R0 only (TEST project reachable, admin token accepted)
+        env:
+          LIVEKIT_TEST_URL: ${{ secrets.LIVEKIT_TEST_URL }}
+          LIVEKIT_TEST_API_KEY: ${{ secrets.LIVEKIT_TEST_API_KEY }}
+          LIVEKIT_TEST_API_SECRET: ${{ secrets.LIVEKIT_TEST_API_SECRET }}
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh livekit-r0 2>&1 | tee "$RUNNER_TEMP/livekit-r0.txt"
+          grep -qx '# pass 1' "$RUNNER_TEMP/livekit-r0.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/livekit-r0.txt"
+      - name: Real-call suite R0-R14 - must be 15 passed, 0 failed, 0 skipped
+        env:
+          LIVEKIT_TEST_URL: ${{ secrets.LIVEKIT_TEST_URL }}
+          LIVEKIT_TEST_API_KEY: ${{ secrets.LIVEKIT_TEST_API_KEY }}
+          LIVEKIT_TEST_API_SECRET: ${{ secrets.LIVEKIT_TEST_API_SECRET }}
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh livekit 2>&1 | tee "$RUNNER_TEMP/livekit.txt"
+          grep -qx '# pass 15' "$RUNNER_TEMP/livekit.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/livekit.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/livekit.txt" || { echo "a real-call test was SKIPPED - not accepted"; exit 1; }
+      - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
+        if: always()
+        run: bash tests/lib/cleanup-audit.sh
