@@ -1,6 +1,7 @@
 import { S, errMsg, requireAuth } from '../store.js';
 import { t, getLang } from '../i18n.js';
-import { h, icon, toast, clear, timeAgo, CONTACT_RE } from '../ui.js';
+import { h, icon, toast, clear, timeAgo } from '../ui.js';
+import { containsContactInfo } from '../rules.js';
 import { pageTitle, skeletons, empty, errorBox, avatar, verifiedBadge, reportModal } from '../components.js';
 
 const nameOf = c => c.other_name || t('consult.anon');
@@ -56,7 +57,7 @@ async function thread(view, ctx, id) {
   const sendBtn = h('button.btn', { type: 'submit', 'aria-label': t('msg.send') }, icon('send'));
   const form = h('form.composer', { onsubmit: async e => {
     e.preventDefault(); const body = input.value.trim(); if (!body) return;
-    if (CONTACT_RE.test(body)) return toast(t('err.contact'), true);
+    if (containsContactInfo(body)) return toast(t('err.contact'), true);
     sendBtn.disabled = true;
     const r = await S.sb.from('messages').insert({ conversation_id: id, sender_id: S.user.id, body }).select('id,sender_id,body,created_at').single();
     sendBtn.disabled = false;

@@ -29,13 +29,16 @@ export function securityHeaders(cfg, req) {
   const sb = cfg.supabaseUrl;
   let sbWs = '';
   try { if (sb) sbWs = ' ' + new URL(sb).origin.replace(/^http/, 'ws'); } catch { /* ignore */ }
+  // LiveKit only when calls are switched on (CALLS_PROVIDER=livekit, fully configured); otherwise exactly as before
+  let lk = '';
+  if (cfg.calls?.livekitReady) { try { const o = new URL(cfg.calls.livekit.url).origin; lk = ` ${o} ${o.replace(/^ws/, 'http')}`; } catch { lk = ''; } }
   const csp = [
     "default-src 'self'",
     "script-src 'self' https://checkout.razorpay.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     `img-src 'self' data: blob: https://cdn.razorpay.com${sb ? ' ' + sb : ''}`,
-    `connect-src 'self'${sb ? ' ' + sb : ''}${sbWs} https://api.razorpay.com https://lumberjack.razorpay.com`,
+    `connect-src 'self'${sb ? ' ' + sb : ''}${sbWs}${lk} https://api.razorpay.com https://lumberjack.razorpay.com`,
     `media-src 'self' blob:${sb ? ' ' + sb : ''}`,
     'frame-src https://api.razorpay.com https://checkout.razorpay.com',
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
@@ -44,7 +47,7 @@ export function securityHeaders(cfg, req) {
     'Content-Security-Policy': csp,
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(self)',
+    'Permissions-Policy': lk ? 'camera=(self), microphone=(self), geolocation=(), payment=(self)' : 'camera=(), microphone=(), geolocation=(), payment=(self)',
     'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
   };
   const proto = cfg.trustProxy ? String(req.headers['x-forwarded-proto'] || '').split(',')[0] : (req.socket.encrypted ? 'https' : 'http');

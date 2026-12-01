@@ -39,8 +39,34 @@ Set automatically by Render – **do not add**: `PORT`.
 
 Payments switch on only when `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are all set.
 
+## Only for in-app calls with LiveKit (leave empty to keep today's Jitsi calls)
+Calling stays on **Jitsi** unless `CALLS_PROVIDER=livekit` is set **and every** value below is valid. If one is
+missing, LiveKit stays off and the server names the missing value at startup (`server/calls/config.js`). The numeric
+values have **no defaults in the code** on purpose; the owner **approved** the values below on 2026-12-01
+(`docs/CALLING_PLAN.md` 13.4). Approved means decided – they are set only when the owner enters them in Render.
+Recommended values with reasons: `docs/CALLING_PLAN.md` section 13.4 (recommendations only – nothing is set until the owner
+puts them into Render).
+
+| Name | Secret? | Notes |
+|---|---|---|
+| `CALLS_PROVIDER` | no | `jitsi` (default, also when unset or unknown) or `livekit` |
+| `LIVEKIT_URL` | no (public) | `wss://<project>.livekit.cloud` – the only LiveKit value the browser receives |
+| `LIVEKIT_API_KEY` | **server only** | never sent to the browser |
+| `LIVEKIT_API_SECRET` | **YES** | at least 32 characters; signs the 120-second call tokens |
+| `SUPABASE_SERVICE_ROLE_KEY` | **YES** | also required for LiveKit: the room reconciler reads `call_room_status` (migration 012) |
+| `CALLS_MAX_PARTICIPANTS` | no | 2–50, LiveKit room cap for group calls (the database also applies `groups.max_capacity`) – **approved: `50`** |
+| `CALLS_ROOM_PREFIX` | no | per environment – **approved: `prod-` (production), `test-` (TEST / staging)**; the reconciler only ever touches rooms with this prefix |
+| `CALLS_RECONCILE_INTERVAL_S` | no | seconds between reconciler sweeps – **approved: `30`** |
+| `CALLS_RECONCILE_CONFIRM` | no | consecutive successful sweeps before a not-allowed participant is removed – **approved: `2`** |
+| `CALLS_RATE_IP_PER_MIN` | no | calling requests per IP per minute (checked before the login) – **approved: `120`** |
+| `CALLS_RATE_AUTH_FAIL_PER_IP_PER_MIN` | no | failed logins per IP per minute – **approved: `10`** |
+| `CALLS_RATE_PERSON_PER_MIN` | no | requests per person and endpoint per minute – **approved: `20`** |
+| `CALLS_LIMITER_MAX_ENTRIES` | no | size cap of the calling rate-limit table (≥ 100); when full, addresses share a coarser bucket – **approved: `50000`** |
+| `CALLS_FALLBACK` | no | `jitsi` lets `/api/v1/calls/fallback` return the booking's Jitsi room (1:1 only); `none` or unset = off. **Approved: `jitsi`** |
+
 ## What the browser receives (`/js/config.js`)
-Only: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAYMENTS {enabled, amountPaise, days, currency}`, `MEETING_BASE`, `CONTACT_EMAIL`.
+Only: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAYMENTS {enabled, amountPaise, days, currency}`, `MEETING_BASE`, `CONTACT_EMAIL`,
+`FEATURES {calls_provider, calls_fallback}` and `LIVEKIT_URL` (empty unless LiveKit is on).
 No secret is ever included (covered by an automated test).
 
 ## Supabase settings that are not environment variables

@@ -23,34 +23,229 @@ jobs:
       - run: npm test
 
   database:
-    name: Database (schema, RLS, RPCs on real PostgreSQL)
+    name: Database on PostgreSQL ${{ matrix.pg }} (schema, RLS, RPCs, migrations, guard - disposable PostgreSQL only)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ["16", "17"]   # PostgreSQL 17 compatibility is proven here, never assumed from 16 results
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.pg }}
         env:
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_PASSWORD: postgres   # throw-away service container of this job only
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    # CI mode of the mandatory database guard (tests/lib/db-guard.sh): loopback service container, exact database
+    # alfrzo_ci_disposable_test with its marker. No secrets, no production URL, no Supabase host anywhere in this job.
     env:
-      PGHOST: localhost
+      ALFRZO_CI_TEST_DB: "1"
+      PGHOST: 127.0.0.1
       PGPORT: "5432"
       PGUSER: postgres
-      PGPASSWORD: postgres   # throw-away CI database only
-      PGDATABASE: askdeen
+      PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: PostgreSQL ${{ matrix.pg }} client tools (same major version as the server; used only through the guard)
+        run: |
+          if [ ! -x "/usr/lib/postgresql/${{ matrix.pg }}/bin/pg_dump" ]; then
+            sudo apt-get install -y -q postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y -q "postgresql-client-${{ matrix.pg }}"
+          fi
+          echo "/usr/lib/postgresql/${{ matrix.pg }}/bin" >> "$GITHUB_PATH"
+          test -x "/usr/lib/postgresql/${{ matrix.pg }}/bin/pg_dump"
+      - name: Guard must REFUSE a production-like configuration (this step passes only when the guard refuses)
+        run: |
+          if PGHOST=db.example.supabase.co bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if RENDER=true bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if ALFRZO_CI_TEST_DB= bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+      - name: The database server really is PostgreSQL ${{ matrix.pg }}
+        run: |
+          bash tests/reset-db.sh main >/dev/null
+          echo "select 'PGMAJOR=' || (current_setting('server_version_num')::int / 10000);" | bash tests/lib/db-guard.sh run main -q | tee "$RUNNER_TEMP/pgv.txt"
+          grep -q "PGMAJOR=${{ matrix.pg }}\b" "$RUNNER_TEMP/pgv.txt"
+      - name: Guard tests (G-1 ... G-21)
+        run: bash tests/run-db-tests.sh guard
       - name: Core schema tests
-        run: bash tests/reset-db.sh && node --test tests/db.test.mjs
+        run: bash tests/run-db-tests.sh db
       - name: Consultations / messages / reels tests
-        run: bash tests/reset-db.sh && node --test tests/db3.test.mjs
+        run: bash tests/run-db-tests.sh db3
       - name: Phase 1 fixes (refunds, cancellations, slots, reel views, counters)
-        run: bash tests/reset-db.sh && node --test tests/db4.test.mjs
+        run: bash tests/run-db-tests.sh db4
       - name: Premium refund correction (migration 007)
-        run: bash tests/reset-db.sh && node --test tests/db5.test.mjs
+        run: bash tests/run-db-tests.sh db5
       - name: Profile and settings (migration 008)
-        run: bash tests/reset-db.sh && node --test tests/db6.test.mjs
+        run: bash tests/run-db-tests.sh db6
+      - name: Calls - nine booking rules (migration 009)
+        run: bash tests/run-db-tests.sh db7
+      - name: Calls - settings, capacity, fallback, voice-only groups, camera (migration 009)
+        run: bash tests/run-db-tests.sh db8
+      - name: Contact-info digits of 12 scripts (migration 010)
+        run: bash tests/run-db-tests.sh db9
+      - name: Calls - suspended members, shared predicate, strict deadline (migration 011)
+        run: bash tests/run-db-tests.sh db11
+      - name: Calls - read-only room status for the server (migration 012)
+        run: bash tests/run-db-tests.sh db12
+      - name: Calls - late acceptance of a group session (migration 013)
+        run: bash tests/run-db-tests.sh db13
+      - name: Calls - concurrent sessions and commits (E1c)
+        run: bash tests/run-db-tests.sh e1c
+      - name: Contact-info rule identical in database and browser
+        run: bash tests/run-db-tests.sh contact
+      - name: Migration safety + health check (upgrade, repeat, order, rollback, rebuild)
+        run: bash tests/run-db-tests.sh migrations
+
+  browser:
+    name: Browser (Chromium + verified PostgREST + disposable PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres   # throw-away service container of this job only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    # Same guard CI mode as the database job. No secrets, no production URL, no Supabase host. PostgREST gets a new
+    # random password per run from the guard (never in logs, arguments or environment).
+    env:
+      ALFRZO_CI_TEST_DB: "1"
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Guard must REFUSE a production-like configuration (this step passes only when the guard refuses)
+        run: |
+          if PGHOST=db.example.supabase.co bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if RENDER=true bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if ALFRZO_CI_TEST_DB= bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+      - name: Download PostgREST 12.2.3 and verify checksum + version (nothing runs on a mismatch)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pgrst-download" "$RUNNER_TEMP/pgrst"
+          curl -fsSL -o "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz
+          bash tests/lib/verify-postgrest.sh "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" "$RUNNER_TEMP/pgrst"
+          echo "ALFRZO_POSTGREST_BIN=$RUNNER_TEMP/pgrst/postgrest" >> "$GITHUB_ENV"
+      - name: Install exactly the locked Playwright (npm ci) and Chromium only
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$(npx --no-install playwright --version)" = "Version 1.63.0"
+          npx --no-install playwright install --with-deps chromium
+      - name: Install ffmpeg (needed by the video upload test)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Browser-CI safeguards (checksum, version, lock file, clean-up after a failing test)
+        run: bash tests/run-db-tests.sh browserci
+      - name: Browser tests - must be 29 passed, 0 failed, 0 skipped
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2e 2>&1 | tee "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# pass 29' "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2e.txt" || { echo "a browser test was SKIPPED (e.g. ffmpeg missing) - not accepted in CI"; exit 1; }
+      - name: Browser call tests (LiveKit faked) - must be 11 passed, 0 failed, 0 skipped
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2ecalls 2>&1 | tee "$RUNNER_TEMP/e2ecalls.txt"
+          grep -qx '# pass 11' "$RUNNER_TEMP/e2ecalls.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2ecalls.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2ecalls.txt"
+      - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
+        if: always()
+        run: bash tests/lib/cleanup-audit.sh
+
+  # Real-call tests against the LiveKit Cloud TEST project (docs/CALLING_DEVICE_TESTS.md Part 2/4, CALLING_PLAN.md 13.7).
+  # ONLY when started by hand (Actions -> Tests -> Run workflow); never on push or pull request, so forks and normal CI
+  # never touch LiveKit. The three repository secrets go ONLY into the env of the steps that need them (never the job,
+  # never an install step) and are never printed; GitHub also masks them in the log. TEST project only - never the
+  # production LiveKit keys. Rooms use a random prefix per run and the suite deletes only its own rooms.
+  livekit-test:
+    name: LiveKit TEST Cloud (manual; real calls R0-R14)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: livekit-test-cloud
+      cancel-in-progress: false
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres   # throw-away service container of this job only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ALFRZO_CI_TEST_DB: "1"
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: TEST secrets present and well-formed (values are never printed)
+        env:
+          LIVEKIT_TEST_URL: ${{ secrets.LIVEKIT_TEST_URL }}
+          LIVEKIT_TEST_API_KEY: ${{ secrets.LIVEKIT_TEST_API_KEY }}
+          LIVEKIT_TEST_API_SECRET: ${{ secrets.LIVEKIT_TEST_API_SECRET }}
+        run: |
+          ok=1
+          [ -n "$LIVEKIT_TEST_URL" ] || { echo "::error::repository secret LIVEKIT_TEST_URL is missing"; ok=0; }
+          [ -n "$LIVEKIT_TEST_API_KEY" ] || { echo "::error::repository secret LIVEKIT_TEST_API_KEY is missing"; ok=0; }
+          [ -n "$LIVEKIT_TEST_API_SECRET" ] || { echo "::error::repository secret LIVEKIT_TEST_API_SECRET is missing"; ok=0; }
+          [ "$ok" = 1 ] || exit 1
+          case "$LIVEKIT_TEST_URL" in wss://*.livekit.cloud|wss://*.livekit.cloud/) echo "URL: wss://<project>.livekit.cloud format ok" ;; *) echo "::error::LIVEKIT_TEST_URL must be wss://<test-project>.livekit.cloud"; exit 1 ;; esac
+          [ "${#LIVEKIT_TEST_API_SECRET}" -ge 32 ] || { echo "::error::LIVEKIT_TEST_API_SECRET is shorter than 32 characters"; exit 1; }
+          echo "all three TEST secrets present (values not shown)"
+      - name: Guard must REFUSE a production-like configuration (this step passes only when the guard refuses)
+        run: |
+          if PGHOST=db.example.supabase.co bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if RENDER=true bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+          if ALFRZO_CI_TEST_DB= bash tests/lib/db-guard.sh check; then echo "guard did not refuse"; exit 1; fi
+      - name: Download PostgREST 12.2.3 and verify checksum + version (nothing runs on a mismatch)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pgrst-download" "$RUNNER_TEMP/pgrst"
+          curl -fsSL -o "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz
+          bash tests/lib/verify-postgrest.sh "$RUNNER_TEMP/pgrst-download/postgrest.tar.xz" "$RUNNER_TEMP/pgrst"
+          echo "ALFRZO_POSTGREST_BIN=$RUNNER_TEMP/pgrst/postgrest" >> "$GITHUB_ENV"
+      - name: Install exactly the locked Playwright (npm ci) and Chromium only
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$(npx --no-install playwright --version)" = "Version 1.63.0"
+          npx --no-install playwright install --with-deps chromium
+      - name: Connectivity first - R0 only (TEST project reachable, admin token accepted)
+        env:
+          LIVEKIT_TEST_URL: ${{ secrets.LIVEKIT_TEST_URL }}
+          LIVEKIT_TEST_API_KEY: ${{ secrets.LIVEKIT_TEST_API_KEY }}
+          LIVEKIT_TEST_API_SECRET: ${{ secrets.LIVEKIT_TEST_API_SECRET }}
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh livekit-r0 2>&1 | tee "$RUNNER_TEMP/livekit-r0.txt"
+          grep -qx '# pass 1' "$RUNNER_TEMP/livekit-r0.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/livekit-r0.txt"
+      - name: Real-call suite R0-R14 - must be 15 passed, 0 failed, 0 skipped
+        env:
+          LIVEKIT_TEST_URL: ${{ secrets.LIVEKIT_TEST_URL }}
+          LIVEKIT_TEST_API_KEY: ${{ secrets.LIVEKIT_TEST_API_KEY }}
+          LIVEKIT_TEST_API_SECRET: ${{ secrets.LIVEKIT_TEST_API_SECRET }}
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh livekit 2>&1 | tee "$RUNNER_TEMP/livekit.txt"
+          grep -qx '# pass 15' "$RUNNER_TEMP/livekit.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/livekit.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/livekit.txt" || { echo "a real-call test was SKIPPED - not accepted"; exit 1; }
+      - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
+        if: always()
+        run: bash tests/lib/cleanup-audit.sh

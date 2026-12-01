@@ -2,27 +2,23 @@
 // It exists so the browser flows can run against real RLS. It is never used in production.
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 
-export const PG = { host: process.env.PGHOST || '/tmp/pgsock', port: process.env.PGPORT || '54329', db: process.env.PGDATABASE || 'askdeen' };
+import { sqlSync, guard, GUARD } from '../lib/db.mjs';
+// The browser tests use the same guarded disposable test database as every other test (tests/lib/db-guard.sh).
+export const PG = { host: process.env.PGHOST, port: process.env.PGPORT, get db() { return guard('name'); } };
 const JWT_SECRET = 'test-secret-test-secret-test-secret-123456';
 const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 export const sign = claims => { const h = b64({ alg: 'HS256', typ: 'JWT' }), p = b64(claims); return `${h}.${p}.${crypto.createHmac('sha256', JWT_SECRET).update(h + '.' + p).digest('base64url')}`; };
 export const ANON = sign({ role: 'anon' }), SERVICE = sign({ role: 'service_role' });
 const lit = s => `'${String(s).replace(/'/g, "''")}'`;
 
-export function sql(q) {
-  const r = spawnSync('psql', ['-X', '-At', '-h', PG.host, '-p', PG.port, '-U', 'postgres', '-d', PG.db, '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(r.stderr.trim());
-  return r.stdout.trim();
-}
+export function sql(q) { return sqlSync(q + ';'); }
 
 // Runs SQL as a logged-in user so Row Level Security applies exactly as it does for the browser.
 function asUser(uid, q) {
   const full = `begin; set local role authenticated; select set_config('request.jwt.claims', ${lit(JSON.stringify({ sub: uid, role: 'authenticated' }))}, true); ${q}; commit;`;
-  const r = spawnSync('psql', ['-X', '-q', '-At', '-h', PG.host, '-p', PG.port, '-U', 'postgres', '-d', PG.db, '-v', 'ON_ERROR_STOP=1', '-c', full], { encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(r.stderr.trim());
-  return r.stdout.trim().split('\n').pop();
+  return sqlSync(full).split('\n').pop();
 }
 const files = new Map();   // "bucket/path" -> { type, buf }
 const fileToken = key => crypto.createHmac('sha256', JWT_SECRET).update('file:' + key).digest('hex');
@@ -108,13 +104,21 @@ const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(s.address(
 export async function startStack({ appCfg = {} } = {}) {
   const pgrstPort = 3010 + Math.floor(Math.random() * 500);
   sql(`do $$ begin if not exists (select 1 from pg_roles where rolname='authenticator') then create role authenticator noinherit login; end if; end $$; grant anon, authenticated, service_role to authenticator;`);
-  const conf = `/tmp/pgrst-${pgrstPort}.conf`;
-  (await import('node:fs')).writeFileSync(conf, `db-uri = "postgres://authenticator@/${PG.db}?host=${PG.host}&port=${PG.port}"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${JWT_SECRET}"\nserver-port = ${pgrstPort}\nserver-host = "127.0.0.1"\nlog-level = "error"\n`);
-  const pgrst = spawn('runuser', ['-u', 'claude', '--', '/tmp/pgrst/postgrest', conf], { stdio: 'ignore' });
+  // PostgREST (the server under test) is started BY THE GUARD: it verifies the disposable database, writes the only
+  // allowed configuration (exact database URI) and starts PostgREST with a clean environment. The JWT test secret goes
+  // through stdin. Stopping kills the whole process group (guard + PostgREST); the guard then deletes its config.
+  const pgrst = spawn('bash', [GUARD, 'postgrest', 'main', String(pgrstPort)], { detached: true, stdio: ['pipe', 'ignore', 'inherit'],
+    // local mode only: runs as root start PostgREST as the unprivileged 'claude' user. In CI mode (ALFRZO_CI_TEST_DB set)
+    // nothing is added - the guard refuses ALFRZO_PGRST_RUNAS there, and a value set by the caller is passed on unchanged
+    // so that refusal still happens.
+    env: process.env.ALFRZO_CI_TEST_DB
+      ? { ...process.env }
+      : { ...process.env, ALFRZO_PGRST_RUNAS: process.env.ALFRZO_PGRST_RUNAS ?? (process.getuid?.() === 0 ? 'claude' : '') } });
+  pgrst.stdin.end(JWT_SECRET + '\n');
   const shim = authShim(pgrstPort); const shimPort = await listen(shim);
   for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${pgrstPort}/categories?select=id&limit=1`, { headers: { Authorization: 'Bearer ' + ANON } })).ok) break; } catch {} await new Promise(r => setTimeout(r, 200)); }
   const { loadConfig } = await import('../../server/config.js'); const { createServer } = await import('../../server/server.js');
   const cfg = loadConfig({ SUPABASE_URL: `http://127.0.0.1:${shimPort}`, SUPABASE_ANON_KEY: ANON, CONTACT_EMAIL: 'help@example.org', ...appCfg });
   const app = createServer(cfg, { error() {}, warn() {}, log() {} }); const appPort = await listen(app);
-  return { url: `http://127.0.0.1:${appPort}`, async stop() { app.close(); app.closeAllConnections?.(); shim.close(); pgrst.kill(); } };
+  return { url: `http://127.0.0.1:${appPort}`, app, async stop() { app.close(); app.closeAllConnections?.(); shim.close(); try { process.kill(-pgrst.pid, 'SIGTERM'); } catch { /* already stopped */ } } };
 }

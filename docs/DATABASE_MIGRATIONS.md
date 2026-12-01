@@ -13,7 +13,12 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 006 | `006_phase1_fixes.sql` | Phase 1 fixes (the SQL of `patch_004.sql`, unchanged) + exact permissions for what it adds | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 005 is missing |
 | 007 | `007_premium_refund_correction.sql` | Premium refunds remove only the days the refunded payment bought; each refund applied once | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 006 is missing |
 | 008 | `008_profile_settings.sql` | Profile photo (private `avatars` bucket), consultation-notification preference, display-name check on change. Additive only | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 007 is missing |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 21 checks for a project with **001–008**; every row must be `true` | always safe |
+| 009 | `009_calls.sql` | **DRAFT – not approved for production.** In-app calls (booking-restricted), group sessions (voice only), app settings with fixed bounds, Jitsi fallback rule | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 008 is missing |
+| 010 | `010_contact_info_digits.sql` | Contact info written with other digits (see below) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 009 |
+| 011 | `011_call_member_suspension.sql` | Suspended group members blocked; shared call predicate | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 009 |
+| 012 | `012_call_room_status.sql` | Read-only room status for the server's LiveKit reconciler | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
+| 013 | `013_group_live_call.sql` | Late acceptance: running call id in `group_session_list` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 24 checks for a project with **001–013**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -93,14 +98,110 @@ The server (`server/payments.js`) passes Razorpay's refund id and amount from th
 * Nothing is removed; payments, refunds and the RLS rules of existing tables are not touched.
 * The app works on a database **without** 008: the photo option and the consultation switch are simply not shown.
 
-## Health check before 006 / 007 / 008
+## 010 – Contact info written with other digits  *(draft for review – NOT applied on production)*
+
+File: `supabase/migrations/010_contact_info_digits.sql` (run **after 009**). Rollback, never automatic:
+`supabase/rollback/010_revert_contact_info_digits.sql`.
+
+* New internal function `normalize_digits(text)`: the 120 digits of 12 scripts (Devanagari, Arabic-Indic, Extended
+  Arabic-Indic, Fullwidth, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam) become ASCII 0–9.
+  Letters are never changed. No client access (anon / authenticated cannot call it).
+* `contains_contact_info(text)` keeps the **same three expressions of 001**, the same signature, properties and
+  permissions; it only reads the normalised text. So a phone number written as `९८७६५४३२१०` is now refused like `9876543210`.
+* The 10 functions that call it are not changed. Existing rows are **not** re-checked or modified.
+* Guard: refuses `MISSING_PREVIOUS` before 009 and `ALREADY_APPLIED` a second time – the database stays unchanged.
+  A self-check at the end rolls everything back if a digit mapping is wrong (`SELF_CHECK_FAILED`).
+
+### Before applying 010 on production (owner only, in the Supabase SQL Editor)
+
+1. Make a **backup** first (Supabase dashboard → Database → Backups, or your own `pg_dump`).
+2. **009 must already be applied.** Production today is at 008, so 010 cannot be run yet: it would stop with
+   `MISSING_PREVIOUS` and change nothing. Apply 009 first (separate approval), then 010.
+3. Run `supabase/DATABASE_HEALTH_CHECK.sql` (read-only) **before** 010. With the current health-check file (which
+   also checks 011 and 012), the expected result on a 001–009 project is **19 of 23**, and the only rows with
+   `ok = false` are:
+   * row **3** “65 functions exist” – details `normalize_digits` (the function 010 adds);
+   * row **16** “newest security functions in place” – details `010 contact info reads the digits of 12 scripts`;
+   * rows **22** and **23** – the 011 and 012 items (see below).
+
+   These `ok = false` rows are **expected** before 010 / 011 / 012 and are not an error. **Any other row with
+   `ok = false` means: stop, do not run 010**, and check that row first.
+4. Run the whole 010 file once. It must end with `COMMIT`; any `MISSING_PREVIOUS`, `ALREADY_APPLIED` or
+   `SELF_CHECK_FAILED` message means nothing was changed.
+5. Run the health check again: it must show **21 of 23** (only rows 22 and 23 – 011 and 012 – fail until those run).
+6. The rollback file is only for an emergency, only with the owner's explicit approval and after a backup.
+
+## 011 – Suspended group members  *(NOT applied on production)*
+
+File: `supabase/migrations/011_call_member_suspension.sql` (requires **009**; conventionally run after 010).
+Rollback, never automatic: `supabase/rollback/011_revert_call_member_suspension.sql`.
+
+* Fixes a gap in 009: a **suspended group member** could accept a session, be rung, answer and pass `call_join`
+  (only the host's suspension was checked). Confirmed by test E1c (`docs/CALLING_PLAN.md` 11.5).
+* New internal predicate `call_participant_allowed(uuid)` – `STABLE`, `SECURITY DEFINER`, pinned `search_path`, no
+  client access: participant and host not suspended, booking / session rules, **strict** deadline.
+* `call_join` calls it in a **separate statement** after housekeeping, late join and reactivation; every 009 check
+  (answer first, capacity, …) stays. `call_answer` / `group_session_respond`: a suspended person cannot accept
+  (declining stays possible). `group_call_start` does not ring suspended members; `call_incoming` shows a suspended
+  person nothing.
+* The five replaced functions keep signature, language, security, `search_path`, volatility, owner and permissions –
+  checked at the end (`SELF_CHECK_FAILED` rolls everything back). Guard: `MISSING_PREVIOUS` without 009,
+  `ALREADY_APPLIED` a second time.
+* Rollback: refuses with `DEPENDENT_PRESENT` while 012 exists (revert 012 first); restores the **exact** 009 bodies
+  (md5-checked). **Warning:** the rollback brings the suspended-member gap back.
+
+## 012 – Room status for the server  *(NOT applied on production)*
+
+File: `supabase/migrations/012_call_room_status.sql` (requires **011**). Rollback, never automatic:
+`supabase/rollback/012_revert_call_room_status.sql`.
+
+* New function `call_room_status(text[])` for the server's LiveKit room reconciler: per room name `known`, `live`,
+  `seconds_remaining` and the ids of the allowed joined participants – no names, user ids, e-mails or booking data.
+* Read-only (`STABLE`, no housekeeping), room names must match `^c_[0-9a-f]{32}$`, at most 200 per call, unknown rooms
+  `known = false`. `SECURITY DEFINER`, pinned `search_path`, `row_security = off`, owned by the owner of the call
+  tables, **execute only for `service_role`** – owner, attributes and permissions are checked at the end
+  (`SELF_CHECK_FAILED`). Guard: `MISSING_PREVIOUS` without 011, `ALREADY_APPLIED` a second time.
+* Rollback removes only this function (switch LiveKit calls off first).
+
+## 013 – Late acceptance of a group session  *(NOT applied on production)*
+
+File: `supabase/migrations/013_group_live_call.sql` (requires **011**, not 012). Rollback, never automatic:
+`supabase/rollback/013_revert_group_live_call.sql`.
+
+* Fixes a gap in 009: a member who **accepts after the host started** the session's call could not find the call.
+  `call_join` already admits them (late-join insert, capacity, strict deadline, shared predicate), but the call id was
+  only in `call_history`, which lists calls the person already has a participant row for – a late acceptor has none.
+* `group_session_list` gets **one new last column**, `live_call_id`: the session's ringing / active call from
+  `calls` (the only source of call state), shown only to the host or an **accepted** member, only while the session
+  is scheduled and neither the viewer nor the host is suspended. Only the id – never the room name. Joining still goes
+  only through `call_join` (unchanged).
+* Existing columns, their order, owner, options and permissions (`SELECT` for `authenticated` only) are checked at the
+  end (`SELF_CHECK_FAILED`). Guard: `MISSING_PREVIOUS` without 011, `ALREADY_APPLIED` a second time.
+* Rollback: refuses with `DEPENDENT_PRESENT` if another view uses `group_session_list`; drops and recreates the view
+  exactly as 009 defined it and restores and checks owner and permissions. **Warning:** brings the gap back (the app
+  then falls back to `call_history`).
+
+## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
+
+The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
+rows of that file fail and nothing else. Migration history is never edited: a mistake in an applied file is fixed with a
+new forward migration, never by changing or deleting the old one.
+
 
 | Database state | Health check | Failing rows |
 |---|---|---|
 | 001–005 (production before this release) | **11 of 20** | 1, 2, 3, 4, 5, 9, 12, 13, 16 |
 | 001–006 | **16 of 20** | 1, 3, 5, 16 (the 007 items) |
 | 001–007 (production after 007) | **16 of 21** | 4, 8, 9, 16, 21 (the 008 items) |
-| 001–008 | **21 of 21** | none |
+| 001–008 (production today) | **13 of 24** with the current health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items (rows 3 and 16 also contain the 010 items); 22, 23, 24 – the 011 / 012 / 013 items |
+| 001–009 | **19 of 24** | 3, 16 – the 010 items; 22, 23, 24 |
+| 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
+| 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
+| 001–012 | **23 of 24** | 24 – the 013 items |
+| 001–013 | **24 of 24** | none |
+
+The counts for 001–008 … 001–013 were measured with the current health-check file (`tests/migrations.sh`) on local
+disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)
 

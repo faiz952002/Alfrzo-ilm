@@ -3,6 +3,7 @@ import { t, getLang, setLang, initLang } from './i18n.js';
 import './i18n.v2.js';
 import './i18n.ui3.js';
 import { h, icon, logo, clear, toast } from './ui.js';
+import { callsOn, initCalls } from './call.js';
 
 const routes = [
   ['/', 'home'], ['/explore', 'explore'], ['/qa', 'feed'], ['/ask', 'ask'], ['/q/:id', 'detail'], ['/scholars', 'scholars'], ['/scholar/:id', 'scholar'],
@@ -10,7 +11,7 @@ const routes = [
   ['/following', 'following'], ['/settings', 'settings'], ['/notifications', 'notifications'], ['/login', 'auth'], ['/signup', 'auth'],
   ['/forgot', 'auth'], ['/reset', 'auth'], ['/dashboard', 'dashboard'], ['/become-scholar', 'becomescholar'], ['/admin', 'admin'],
   ['/premium', 'premium'], ['/privacy', 'privacy'],
-  ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'],
+  ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'],
 ].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
 
 let token = 0, cleanups = [], view, topbarEl, navEl, bellEl, msgEl;
@@ -150,6 +151,7 @@ function openDrawer() {
     S.user ? h('a', { href: '/messages' }, icon('chat'), t('menu.messages'), S.unreadMsgs > 0 ? h('span.tag.red', { style: 'margin-left:auto' }, String(S.unreadMsgs)) : null) : null,
     link('/reels', 'video', t('menu.reels')),
     link('/scholars', 'scholars', t('menu.book')), S.user ? link('/consultations', 'calendar', t('menu.consults')) : null,
+    S.user && callsOn() ? link('/calls', 'phone', t('calls.title')) : null,
     isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,
     h('hr'), link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
     h('button.dl', { type: 'button', onclick: () => switchLang() }, icon('globe'), t('lang.title'), h('span.muted.small', { style: 'margin-left:auto' }, t('lang.cur'))),
@@ -244,12 +246,14 @@ async function boot() {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }
       pollUnread();
-      if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult)/.test(location.pathname)) navigate('/login', true); }
+      if (ev === 'SIGNED_IN') initCalls();
+      if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult|calls)/.test(location.pathname)) navigate('/login', true); }
     });
     if (r?.type === 'recovery') history.replaceState(null, '', '/reset');
     setInterval(pollUnread, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); });
     pollUnread();
+    if (S.user) initCalls();   // in-app calls: only when the server reports LiveKit on (call.js)
   }
   // legacy "#/q/<id>" links created by database notifications
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));

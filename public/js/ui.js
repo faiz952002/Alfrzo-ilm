@@ -1,3 +1,4 @@
+import { containsContactInfo, CONTACT_RE as RAW_CONTACT_RE } from './rules.js';
 // DOM helpers, icons and small utilities. User content is ONLY ever inserted via textContent.
 const SVG = 'http://www.w3.org/2000/svg';
 const P = {
@@ -159,4 +160,6 @@ export const fmtMoney = (paise, cur = 'INR') => new Intl.NumberFormat('en-IN', {
 // Strip characters that would break a PostgREST or()/ilike expression.
 export const cleanSearch = s => s.replace(/[%*,()"\\:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 export const dirOf = txt => /[\u0600-\u06FF]/.test(txt || '') ? 'rtl' : 'ltr';
-export const CONTACT_RE = /((\+?\d[\s\-.]?){10,})|([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})|(https?:\/\/|www\.|wa\.me|t\.me)/i;
+// Contact-info check for the pages: same rule as the database (digits of 12 scripts read as 0-9, then migration 001's
+// expressions). Kept under its old name for the existing callers (CONTACT_RE.test(text)); see js/rules.js.
+export const CONTACT_RE = Object.freeze({ test: text => containsContactInfo(text), source: RAW_CONTACT_RE.source });

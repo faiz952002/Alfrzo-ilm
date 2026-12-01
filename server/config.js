@@ -3,6 +3,7 @@
 // publicConfig() -> the small, browser-safe subset served as /js/config.js
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadCallsConfig, publicCalls } from './calls/config.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const str = v => (v == null ? '' : String(v).trim());
@@ -56,6 +57,10 @@ export function loadConfig(env = process.env) {
   if ((razorpay.keyId || razorpay.keySecret) && !paymentsReady) problems.push('Razorpay keys are set but payments stay OFF: SUPABASE_SERVICE_ROLE_KEY, RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are all required');
   if (paymentsReady && !webhookReady) problems.push('RAZORPAY_WEBHOOK_SECRET is not set: payments work, but a buyer who closes the page before returning is only confirmed after a retry');
 
+  // calling (docs/CALLING_PLAN.md 4.3): LiveKit only when explicitly configured and complete; otherwise Jitsi as today
+  const calls = loadCallsConfig(env, { supabaseReady, serviceKeyOk: !!(serviceKey && keyRole(serviceKey) === 'service_role') });
+  problems.push(...calls.problems);
+
   return {
     port: int(env.PORT, 3000, 1, 65535),
     publicDir: path.resolve(here, '..', 'public'),
@@ -67,6 +72,7 @@ export function loadConfig(env = process.env) {
     amountPaise: int(env.PREMIUM_PRICE_PAISE, 9900, 100, 10_000_000),
     currency: 'INR',
     days: int(env.PREMIUM_DAYS, 30, 1, 366),
+    calls,
     problems,
   };
 }
@@ -79,5 +85,6 @@ export function publicConfig(cfg) {
     PAYMENTS: { enabled: cfg.paymentsReady, amountPaise: cfg.amountPaise, days: cfg.days, currency: cfg.currency },
     MEETING_BASE: cfg.meetingBase,
     CONTACT_EMAIL: cfg.contactEmail,
+    ...(cfg.calls ? publicCalls(cfg.calls) : {}),   // FEATURES + LIVEKIT_URL only - never the LiveKit key or secret
   };
 }
