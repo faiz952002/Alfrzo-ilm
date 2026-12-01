@@ -400,7 +400,7 @@ deletes the room; a refused token request returns 403 without database details; 
 * **OD20 – library version:** `livekit-client` 2.24.1 (UMD build, Apache-2.0, sha256
   `5527d144aeca06079576f0c0fd6e72d23752f424708023afd87a1d78837a46d9`) was chosen during implementation – owner review.
 * **Identity scheme:** LiveKit identity `p_<call participant id>` (option C), name = the database label.
-* **PENDING OWNER APPROVAL (no defaults in code; LiveKit stays off until set):** `CALLS_FALLBACK`, the four rate-limit
+* ~~PENDING OWNER APPROVAL~~ – **approved 2026-12-01** (13.4); still to be entered in Render: `CALLS_FALLBACK`, the four rate-limit
   values, `CALLS_LIMITER_MAX_ENTRIES`, `CALLS_MAX_PARTICIPANTS`, `CALLS_RECONCILE_INTERVAL_S`,
   `CALLS_RECONCILE_CONFIRM`, `CALLS_ROOM_PREFIX`.
 * **Production (blocked – no access/credentials here):** backup, migrations 009 → 010 → 011 → 012 in Supabase,
@@ -460,7 +460,10 @@ rung. Fix: the view shows the live call id (from `calls`, no second source of tr
 only, never when the viewer or host is suspended, never the room name. Duplicate joins create no second row
 (`unique (call_id, user_id)` + the call row lock; E1c-13 forces two simultaneous joins).
 
-### 13.4 Configuration recommendations (owner decision – nothing is set by the code)
+### 13.4 Configuration – APPROVED by the owner on 2026-12-01 ("Approve all recommended values")
+
+All 12 values in the "Recommended" column below are the owner's decision. The code still has no defaults: the
+values take effect only when the owner enters them in Render (production) or the staging service.
 
 | Variable | Current | Recommended | Reasoning / security / operations | Change needed |
 |---|---|---|---|---|
@@ -502,7 +505,7 @@ secrets, rate limits, room isolation, database access and RLS, races, group came
 | `npm test` | server + calling API incl. S4 (Supabase / LiveKit faked) | 57 passed, 0 failed, 0 skipped |
 | `npm run test:db` | db … db13, E1c (20), contact, guard, browserci, migrations | 174 passed, 0 failed, 0 skipped (15 suites) + migration suite 139 checks, all passed |
 | `npm run test:e2e` | 29 app flows + 11 call flows (LiveKit library + RoomService faked) | 40 passed, 0 failed, 0 skipped |
-| `npm run test:livekit` | **real** LiveKit: R0–R14 (1:1 video / voice, group voice-only with camera refused by LiveKit, late accept, duplicate join, remove, reconciler removal, end for everyone, expired / forged token, max participants, reconnect, leave + room clean-up, unknown-room isolation, token lifetime) | **LiveKit TEST cloud project: NOT RUN** (no credentials). **LOCAL LIVEKIT SERVER** (official open-source `livekit-server` 1.9.4, sha256-verified, 127.0.0.1 only, deleted afterwards), 2026-11-30: **15 passed, 0 failed, 0 skipped** (13.12) |
+| `npm run test:livekit` | **real** LiveKit: R0–R14 (1:1 video / voice, group voice-only with camera refused by LiveKit, late accept, duplicate join, remove, reconciler removal, end for everyone, expired / forged token, max participants, reconnect, leave + room clean-up, unknown-room isolation, token lifetime) | **LiveKit TEST cloud project: 15 passed, 0 failed, 0 skipped** (CI run #51, commit `f070ffd`, manual job "LiveKit TEST Cloud", 2026-12-01). **LOCAL LIVEKIT SERVER** (official open-source `livekit-server` 1.9.4, sha256-verified, 127.0.0.1 only, deleted afterwards), 2026-11-30: **15 passed, 0 failed, 0 skipped** (13.12) |
 
 PostgreSQL 17: only in CI (`postgres:17` service, run #36 green for 009–012); 013 on 17 is verified only after the next
 CI run. Locally only PostgreSQL 16.15 is installed.
@@ -568,6 +571,15 @@ Tests: `tests/calls.test.mjs` S4 (7: N and the floor, first / N-1 / Nth sweep, t
 malformed snapshots, failed listing, known in between, idempotent repetition, failed delete; two mutation checks showed
 the outage and incomplete-snapshot tests fail without the reset), `tests/db12.test.mjs` M012-7 (account deletion →
 `known = false`), real suite R13 (orphan after account deletion, unknown room, foreign prefix untouched).
+
+### 13.13 LiveKit Cloud TEST project results (2026-12-01)
+
+CI job "LiveKit TEST Cloud" (manual), run #51 on `f070ffd`: **R0–R14 15 passed, 0 failed, 0 skipped** against the
+separate LiveKit Cloud TEST project (EU, Frankfurt), secrets only as repository secrets, never printed. Earlier runs:
+#40–#41 URL secret missing / misnamed; #42–#48 `401 invalid token` (key / secret pasted wrongly – the diagnostic of
+`95c48b9` showed a 155-character secret with spaces); #49 13/15 – R12 / R13 read LiveKit Cloud's eventually
+consistent ListRooms too early (fixed in the test, `f070ffd`; no app change). Still not verified: real phones and
+networks (docs/CALLING_DEVICE_TESTS.md).
 
 ### 13.12 Local LiveKit server results (2026-11-30) – NOT the LiveKit TEST cloud project
 
