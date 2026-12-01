@@ -37,7 +37,7 @@ async function twirp(method, body, grants) {
   const r = await fetch(`${E.url.replace(/^ws/, 'http')}/twirp/livekit.RoomService/${method}`, { method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
   const text = await r.text(); let data = null; try { data = JSON.parse(text); } catch { /* not json */ }
-  return { status: r.status, data };
+  return { status: r.status, data, text: text.slice(0, 300) };
 }
 const participants = async room => (await twirp('ListParticipants', { room }, { roomAdmin: true, room })).data?.participants || [];
 const roomNames = async () => ((await twirp('ListRooms', {}, { roomList: true })).data?.rooms || []).map(r => r.name);
@@ -135,7 +135,11 @@ async function oneToOne(kind, video) {
 // ----------------------------------------------------------------- tests ---------------------------------------
 T('R0: TEST project reachable with an admin token from server/calls/jwt.js (claim format accepted by LiveKit)', async () => {
   const r = await twirp('ListRooms', {}, { roomList: true });
-  assert.equal(r.status, 200, 'ListRooms: ' + JSON.stringify(r.data));
+  // on failure: LiveKit's own reason + shape facts about the three values (lengths / flags only - never a value)
+  const shape = v => ({ length: v.length, hasWhitespace: /\s/.test(v), trimmedLength: v.trim().length });
+  const facts = { url: { ...shape(E.url), wss: E.url.startsWith('wss://'), livekitCloud: /\.livekit\.cloud\/?$/.test(E.url.trim()) },
+    key: { ...shape(E.key), startsWithAPI: E.key.startsWith('API') }, secret: shape(E.secret) };
+  assert.equal(r.status, 200, `ListRooms ${r.status}: ${r.text || '(empty body)'} | value shape (no values): ${JSON.stringify(facts)}`);
 });
 
 T('R1: one-to-one VIDEO call - both sides publish microphone + camera and receive each other', async () => {
