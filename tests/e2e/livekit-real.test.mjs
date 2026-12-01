@@ -274,7 +274,8 @@ T('R12: participant leaves - the other side sees it; the reconciler deletes the 
   H.sql(`update calls set status = 'ended', ended_at = now() where room_name = '${room.slice(PREFIX.length)}'`);
   await sweep();
   await until(async () => b.has('Disconnected'), 'remaining participant disconnected by DeleteRoom');
-  assert.ok(!(await roomNames()).includes(room));
+  // LiveKit Cloud's ListRooms is eventually consistent (seen in CI run #49): wait for the deleted room to drop out
+  await until(async () => !(await roomNames()).includes(room), 'deleted room no longer listed', 30000);
 });
 
 T('R13: S4 orphan rooms - after an account deletion the orphan is deleted only after N sweeps and 2 minutes; foreign prefixes never', async () => {
@@ -291,17 +292,19 @@ T('R13: S4 orphan rooms - after an account deletion the orphan is deleted only a
   const stranger = PREFIX + 'c_' + crypto.randomBytes(16).toString('hex');
   const foreign = 'zz' + crypto.randomBytes(2).toString('hex') + '-c_' + crypto.randomBytes(16).toString('hex');
   for (const n of [stranger, foreign]) assert.equal((await twirp('CreateRoom', { name: n, max_participants: 2 }, { roomCreate: true })).status, 200);
+  // LiveKit Cloud's ListRooms is eventually consistent (CI run #49): wait until all three rooms are listed
+  await until(async () => { const n = await roomNames(); return n.includes(orphan) && n.includes(stranger) && n.includes(foreign); }, 'rooms listed', 30000);
   H.sql(`delete from auth.users where id = '${oc.id}'`);
+  const st = stack.app.callsReconciler.stats, before = st.orphansDeleted;
   await sweep(); await sweep();
-  let names = await roomNames();
-  assert.ok(names.includes(orphan) && names.includes(stranger), 'N-1 sweeps: nothing deleted yet');
+  assert.equal(st.orphansDeleted, before, 'N-1 sweeps: nothing deleted yet (the reconciler\'s own count)');
   assert.equal(await s.state(), 'connected');
   await new Promise(r => setTimeout(r, 121_000));
-  await sweep();
-  names = await roomNames();
-  assert.ok(!names.includes(orphan), 'orphan of the deleted account deleted');
-  assert.ok(!names.includes(stranger), 'unknown prefixed room deleted');
-  assert.ok(names.includes(foreign), 'room with another prefix never touched');
+  // the 3rd qualifying sweep deletes both; a few more sweeps only retry a DeleteRoom call that failed
+  for (let i = 0; i < 6 && st.orphansDeleted < before + 2; i++) { await sweep(); if (st.orphansDeleted < before + 2) await new Promise(r => setTimeout(r, 3000)); }
+  assert.equal(st.orphansDeleted, before + 2, 'orphan of the deleted account + unknown prefixed room deleted');
+  await until(async () => { const n = await roomNames(); return !n.includes(orphan) && !n.includes(stranger); }, 'deleted rooms no longer listed', 30000);
+  assert.ok((await roomNames()).includes(foreign), 'room with another prefix never touched');
   await until(async () => s.has('Disconnected'), 'the remaining participant was disconnected');
   await twirp('DeleteRoom', { room: foreign }, { roomCreate: true });
 }, { timeout: 300_000 });
