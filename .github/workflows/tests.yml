@@ -7,6 +7,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      backup:
+        description: "ONLY the encrypted production database backup (job db-backup); all test jobs are skipped"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ permissions:
 jobs:
   server:
     name: Server (config, security headers, payments, SEO)
+    if: ${{ !inputs.backup }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +30,7 @@ jobs:
 
   database:
     name: Database on PostgreSQL ${{ matrix.pg }} (schema, RLS, RPCs, migrations, guard - disposable PostgreSQL only)
+    if: ${{ !inputs.backup }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -102,6 +109,7 @@ jobs:
 
   browser:
     name: Browser (Chromium + verified PostgREST + disposable PostgreSQL)
+    if: ${{ !inputs.backup }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -170,7 +178,7 @@ jobs:
   # production LiveKit keys. Rooms use a random prefix per run and the suite deletes only its own rooms.
   livekit-test:
     name: LiveKit TEST Cloud (manual; real calls R0-R14)
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.backup
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -249,3 +257,68 @@ jobs:
       - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
         if: always()
         run: bash tests/lib/cleanup-audit.sh
+
+  # Manual, READ-ONLY, ENCRYPTED backup of the production Supabase database (owner decision 2026-12-03: a backup before
+  # the calling migrations 009-013; the Free plan has no Supabase backups and a phone cannot hold the connection).
+  # It lives in this workflow because GitHub only lists a workflow that is on the default branch or has run once.
+  #   * ONLY when started by hand with the input backup = true; every other job is then skipped, and this job never
+  #     runs on push / pull request / a normal manual start
+  #   * pg_dump only reads; nothing here writes to any database (tests/workflow.test.mjs B1-B4 + guard G-19)
+  #   * the dump is encrypted (AES-256, PBKDF2 200 000 rounds) with the owner's passphrase BEFORE upload; the plain
+  #     file never leaves the runner and is deleted; the artifact is kept 7 days. This repository is PUBLIC: artifacts
+  #     can be downloaded by anyone signed in to GitHub, so only the encrypted file is ever uploaded.
+  #   * secrets: PROD_DB_URL (the Session pooler URI - runners have no IPv6, the direct host is IPv6-only) and
+  #     BACKUP_PASSPHRASE (at least 16 characters); only in the env of the steps that need them, never printed
+  # Decrypt (Termux / Linux / macOS):
+  #   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in alfrzo-<time>.dump.enc -out alfrzo.dump   (asks for the passphrase)
+  db-backup:
+    name: Encrypted read-only backup of the production database (manual, backup = true)
+    if: github.event_name == 'workflow_dispatch' && inputs.backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: db-backup
+      cancel-in-progress: false
+    steps:
+      - name: Secrets present and well-formed (values are never printed)
+        env:
+          PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          [ -n "$PROD_DB_URL" ] || { echo "::error::repository secret PROD_DB_URL is missing"; exit 1; }
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::repository secret BACKUP_PASSPHRASE is missing"; exit 1; }
+          [ "${#BACKUP_PASSPHRASE}" -ge 16 ] || { echo "::error::BACKUP_PASSPHRASE must be at least 16 characters"; exit 1; }
+          case "$PROD_DB_URL" in postgresql://*.pooler.supabase.com:5432/postgres) echo "Session pooler URI format ok" ;; *) echo "::error::PROD_DB_URL must be the Session pooler URI (...pooler.supabase.com:5432/postgres), without spaces or quotes"; exit 1 ;; esac
+      - name: PostgreSQL 17 client tools (official PGDG packages)
+        run: |
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+      - name: Read-only dump, check, encrypt, verify the encryption; the plain file is deleted
+        env:
+          PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          D="$RUNNER_TEMP/backup"; mkdir -p "$D"
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          /usr/lib/postgresql/17/bin/pg_dump "$PROD_DB_URL" --no-security-labels --format=custom --file "$D/alfrzo.dump"
+          TABLES="$(/usr/lib/postgresql/17/bin/pg_restore --list "$D/alfrzo.dump" | grep -c ' TABLE ')"
+          [ "$TABLES" -gt 0 ] || { echo "::error::the dump contains no tables"; exit 1; }
+          ORIG="$(sha256sum "$D/alfrzo.dump" | cut -c1-64)"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -in "$D/alfrzo.dump" -out "$D/alfrzo-$STAMP.dump.enc"
+          DEC="$(openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in "$D/alfrzo-$STAMP.dump.enc" | sha256sum | cut -c1-64)"
+          [ "$ORIG" = "$DEC" ] || { echo "::error::encryption check failed"; exit 1; }
+          rm -f "$D/alfrzo.dump"
+          echo "backup ok: $TABLES tables; encrypted file alfrzo-$STAMP.dump.enc ($(du -h "$D/alfrzo-$STAMP.dump.enc" | cut -f1)); decryption verified"
+      - name: Upload ONLY the encrypted file (kept 7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfrzo-db-backup-encrypted
+          path: ${{ runner.temp }}/backup/*.dump.enc
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove everything from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/backup"

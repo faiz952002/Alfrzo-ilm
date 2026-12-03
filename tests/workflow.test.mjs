@@ -22,19 +22,17 @@ const SECRET_LINE = /^ {10}(LIVEKIT_TEST_URL|LIVEKIT_TEST_API_KEY|LIVEKIT_TEST_A
 test('W1: the LiveKit TEST job exists and runs ONLY when started by hand (workflow_dispatch)', () => {
   const j = jobs['livekit-test'];
   assert.ok(j, 'job livekit-test');
-  assert.ok(j.some(l => l === "    if: github.event_name == 'workflow_dispatch'"), 'manual start only');
+  assert.ok(j.some(l => l === "    if: github.event_name == 'workflow_dispatch' && !inputs.backup"), 'manual start only (and never with the backup switch)');
   assert.ok(/\n {2}workflow_dispatch:\s*\n/.test(wf), 'the workflow can be started by hand');
 });
 
 test('W2: secrets appear only in the LiveKit TEST job, only as step env lines, only the three TEST names', () => {
-  lines.forEach((l, i) => {
-    if (!/secrets\./.test(l)) return;
-    assert.match(l, SECRET_LINE, `line ${i + 1}: a secret may only be passed as "NAME: \${{ secrets.NAME }}" in a step env`);
-  });
+  for (const l of jobs['livekit-test']) if (/secrets\./.test(l)) assert.match(l, SECRET_LINE, `a LiveKit secret may only be passed as "NAME: \${{ secrets.NAME }}" in a step env: ${l.trim()}`);
   for (const [name, body] of Object.entries(jobs)) {
-    if (name === 'livekit-test') continue;
-    assert.ok(!body.some(l => /secrets\.|LIVEKIT_TEST_/.test(l)), `job ${name} must not use LiveKit TEST secrets`);
+    if (name === 'livekit-test' || name === 'db-backup') continue;
+    assert.ok(!body.some(l => /secrets\.|LIVEKIT_TEST_|PROD_DB_URL|BACKUP_PASSPHRASE/.test(l)), `job ${name} must not use any secret`);
   }
+  assert.ok(!jobs['db-backup'].some(l => /LIVEKIT_TEST_/.test(l)), 'the backup job never sees the LiveKit TEST secrets');
   const body = jobs['livekit-test'];
   const jobEnv = body.slice(0, body.findIndex(l => /^ {4}steps:/.test(l)));
   assert.ok(!jobEnv.some(l => /secrets\./.test(l)), 'never at job level (install steps must not see them)');
@@ -55,15 +53,17 @@ test('W4: the LiveKit TEST job demands the full result: R0 alone first, then 15 
   assert.match(body, /cleanup-audit\.sh/);
 });
 
-// ---------------- the manual, encrypted production backup (.github/workflows/db-backup.yml) ----------------
-const bk = fs.readFileSync(new URL('../.github/workflows/db-backup.yml', import.meta.url), 'utf8');
-const bkLines = bk.split('\n');
+// ---------------- the manual, encrypted production backup (job db-backup in tests.yml) ----------------
+const bkLines = jobs['db-backup'] || [];
+const bk = bkLines.join('\n') + '\n';
 const BK_SECRET = /^ {10}(PROD_DB_URL|BACKUP_PASSPHRASE): \$\{\{ secrets\.\1 \}\}\s*$/;
 
-test('B1: the backup runs ONLY when started by hand, with read-only repository permissions', () => {
-  const on = bk.slice(bk.indexOf('\non:'), bk.indexOf('\npermissions:'));
-  assert.match(on, /^\non:\n {2}workflow_dispatch:\n*$/, 'workflow_dispatch is the only trigger');
-  assert.match(bk, /\npermissions:\n {2}contents: read\n/);
+test('B1: the backup runs ONLY when started by hand with backup = true; then every other job is skipped', () => {
+  assert.ok(bkLines.length, 'job db-backup exists');
+  assert.ok(bkLines.some(l => l === "    if: github.event_name == 'workflow_dispatch' && inputs.backup"), 'manual + backup switch only');
+  assert.match(wf, /\n {2}workflow_dispatch:\n {4}inputs:\n {6}backup:\n(?: {8}.*\n)*? {8}type: boolean\n {8}default: false\n/, 'backup switch: boolean, default false');
+  for (const name of ['server', 'database', 'browser']) assert.ok(jobs[name].includes('    if: ${{ !inputs.backup }}'), `${name} skipped when backup = true`);
+  assert.match(wf, /\npermissions:\n {2}contents: read\n/, 'read-only repository permissions');
 });
 
 test('B2: only PROD_DB_URL and BACKUP_PASSPHRASE, only as step env lines; nothing prints them', () => {
