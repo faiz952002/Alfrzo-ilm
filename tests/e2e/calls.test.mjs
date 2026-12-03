@@ -112,6 +112,7 @@ test('a confirmed video booking shows in-app voice + video buttons instead of th
   const cr = lkCalls.find(x => x.method === 'CreateRoom');
   assert.ok(cr, 'room created through the RoomService API'); assert.equal(cr.body.max_participants, 2); assert.equal(cr.body.name, c.video.room);
   assert.equal(await page.locator('[role=dialog] button', { hasText: 'Camera off' }).count(), 1, 'camera control for 1:1 video');
+  assert.ok(!/\bnull\b/.test(await page.locator('[role=dialog]').innerText()), 'no stray "null" text in the call controls');
 });
 
 test('the other side sees the incoming call, accepts it and joins the same room', async () => {
@@ -193,6 +194,7 @@ test('group session: voice only for everyone - no camera right, no camera contro
   assert.equal((await rec(S)).cam.length, 0, 'the camera is never switched on in a group');
   assert.equal(await S.locator('[role=dialog] button', { hasText: /Camera/ }).count(), 0);
   assert.match(await S.locator('[role=dialog]').innerText(), /voice only/);
+  assert.ok(!/\bnull\b/.test(await S.locator('[role=dialog]').innerText()), 'no stray "null" text in the call controls');
   assert.equal(lkCalls.find(x => x.method === 'CreateRoom')?.body.max_participants, 10);
   await C.waitForSelector('[role=alertdialog]', { timeout: 15000 });
   await C.click('[role=alertdialog] button:has-text("Accept")');

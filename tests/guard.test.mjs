@@ -237,6 +237,13 @@ test('G-19: no test, tool, server or workflow file runs a database tool or Postg
   // 'postgrest --version' with an empty environment - no server, no database connection)
   const allowed = new Set([GUARD, path.join(ROOT, 'tests/guard.test.mjs'), path.join(ROOT, 'tests/lib/verify-postgrest.sh')].map(p => path.resolve(p)));
   const allowedLine = l => /^\s*echo "ALFRZO_POSTGREST_BIN=\$RUNNER_TEMP\/pgrst\/postgrest" >> "\$GITHUB_ENV"$/.test(l);   // workflow: path only
+  // the owner-approved manual production backup (job db-backup in .github/workflows/tests.yml): exactly these two
+  // read-only lines - pg_dump reads the database, pg_restore --list only reads the dump file. Nothing else may match.
+  const BACKUP_FILE = path.resolve(path.join(ROOT, '.github/workflows/tests.yml'));
+  const BACKUP_LINES = new Set([
+    '/usr/lib/postgresql/17/bin/pg_dump "$PROD_DB_URL" --no-security-labels --format=custom --file "$D/alfrzo.dump"',
+    `TABLES="$(/usr/lib/postgresql/17/bin/pg_restore --list "$D/alfrzo.dump" | grep -c ' TABLE ')"`,
+  ]);
   const TOOL = '(psql|createdb|dropdb|pg_dump|pg_restore|pg_dumpall)';
   const jsRe = new RegExp(`(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\\s*\\(\\s*['"\`][^'"\`]*\\b${TOOL}\\b`);
   const shRe = new RegExp(`(^|[\\s;|&(\`$])(\\/[\\w./-]*\\/)?${TOOL}(\\s|$)`);
@@ -247,6 +254,7 @@ test('G-19: no test, tool, server or workflow file runs a database tool or Postg
     const lines = fs.readFileSync(f, 'utf8').split('\n');
     lines.forEach((l, i) => {
       const code = l.replace(/^\s*(#|\/\/).*$/, '');
+      if (path.resolve(f) === BACKUP_FILE && BACKUP_LINES.has(l.trim())) return;
       if (!allowedLine(l) && (jsRe.test(code) || pgrstRe.test(code) || (/\.(sh|ya?ml|json)$/.test(f) && shRe.test(code)))) hits.push(`${path.relative(ROOT, f)}:${i + 1}: ${l.trim()}`);
     });
   }

@@ -82,14 +82,15 @@ async function cleanup(statusText) {
 function renderControls() {
   const c = cur; if (!c) return;
   const btn = (label, ic, fn, cls = '') => h('button.btn.sm' + cls, { type: 'button', onclick: fn }, icon(ic), label);
-  c.ui.controls.replaceChildren(
+  // replaceChildren() turns null into the text "null" - only real elements go in (bug seen live, 2026-12-03)
+  c.ui.controls.replaceChildren(...[
     btn(c.mic ? t('call.mute') : t('call.unmute'), c.mic ? 'mute' : 'sound', async () => { c.mic = !c.mic; try { await c.room?.localParticipant.setMicrophoneEnabled(c.mic); } catch { /* ignore */ } renderControls(); }, '.ghost'),
     // camera control ONLY for an allowed one-to-one video call; never in a group
     c.cameraAllowed && !c.group ? btn(c.cam ? t('call.cam.off') : t('call.cam.on'), 'video', async () => { c.cam = !c.cam; try { await c.room?.localParticipant.setCameraEnabled(c.cam); } catch { c.cam = false; } renderControls(); }, '.ghost') : null,
     c.group ? h('span.small.muted', t('call.voiceonly')) : null,
     c.group && c.host ? btn(t('call.endall'), 'x', async () => { try { await api('end', { call_id: c.id }); } catch (e) { toast(errText(e), true); } cleanup(t('call.ended')); }, '.danger') : null,
     btn(t('call.leave'), 'phone', async () => { try { await S.sb.rpc('call_hangup', { p_call: c.id }); } catch { /* ignore */ } cleanup(t('call.ended')); }),
-  );
+  ].filter(Boolean));
 }
 
 async function refreshState() {
