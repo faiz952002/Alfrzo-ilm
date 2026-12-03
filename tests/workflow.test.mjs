@@ -54,3 +54,38 @@ test('W4: the LiveKit TEST job demands the full result: R0 alone first, then 15 
   assert.match(body, /grep -qx '# pass 15'/); assert.match(body, /grep -qx '# fail 0'/); assert.match(body, /grep -qx '# skipped 0'/);
   assert.match(body, /cleanup-audit\.sh/);
 });
+
+// ---------------- the manual, encrypted production backup (.github/workflows/db-backup.yml) ----------------
+const bk = fs.readFileSync(new URL('../.github/workflows/db-backup.yml', import.meta.url), 'utf8');
+const bkLines = bk.split('\n');
+const BK_SECRET = /^ {10}(PROD_DB_URL|BACKUP_PASSPHRASE): \$\{\{ secrets\.\1 \}\}\s*$/;
+
+test('B1: the backup runs ONLY when started by hand, with read-only repository permissions', () => {
+  const on = bk.slice(bk.indexOf('\non:'), bk.indexOf('\npermissions:'));
+  assert.match(on, /^\non:\n {2}workflow_dispatch:\n*$/, 'workflow_dispatch is the only trigger');
+  assert.match(bk, /\npermissions:\n {2}contents: read\n/);
+});
+
+test('B2: only PROD_DB_URL and BACKUP_PASSPHRASE, only as step env lines; nothing prints them', () => {
+  bkLines.forEach((l, i) => { if (/secrets\./.test(l)) assert.match(l, BK_SECRET, `line ${i + 1}: a secret only as "NAME: \${{ secrets.NAME }}" in a step env`); });
+  assert.equal(bkLines.filter(l => BK_SECRET.test(l)).length, 4, 'two steps x two secrets');
+  assert.ok(!/set -x|\bprintenv\b|^\s*env\s*$|\benv \|/m.test(bk), 'no tracing or environment dumps');
+  assert.ok(!/echo[^\n]*\$\{?(PROD_DB_URL|BACKUP_PASSPHRASE)\b/.test(bk), 'never echo a secret value');
+  assert.ok(/-pass env:BACKUP_PASSPHRASE/.test(bk) && !/-pass (pass|stdin|file):/.test(bk), 'the passphrase reaches openssl only through its environment');
+});
+
+test('B3: read-only - no tool that writes to a database; pg_dump / pg_restore --list only', () => {
+  const code = bkLines.filter(l => !/^\s*#/.test(l)).join('\n');
+  assert.ok(!/\b(psql|createdb|dropdb|pg_dumpall)\b/.test(code), 'no psql / createdb / dropdb / pg_dumpall');
+  assert.ok(!/pg_restore(?! --list)/.test(code), 'pg_restore only with --list (reads the file, never a database)');
+  assert.equal((code.match(/bin\/pg_dump /g) || []).length, 1, 'exactly one pg_dump');
+});
+
+test('B4: only the ENCRYPTED file is uploaded; the plain dump is deleted and the runner cleaned', () => {
+  assert.match(bk, /openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt/);
+  assert.match(bk, /rm -f "\$D\/alfrzo\.dump"/, 'plain dump deleted after the encryption check');
+  assert.match(bk, /path: \$\{\{ runner\.temp \}\}\/backup\/\*\.dump\.enc/, 'artifact path matches only .enc files');
+  assert.match(bk, /if-no-files-found: error/); assert.match(bk, /retention-days: 7/);
+  assert.match(bk, /if: always\(\)\n\s+run: rm -rf "\$RUNNER_TEMP\/backup"/);
+  assert.ok(!/upload-artifact[\s\S]*alfrzo\.dump(?!\.enc|")/.test(bk.slice(bk.indexOf('upload-artifact'))), 'no plain dump path in the upload');
+});
