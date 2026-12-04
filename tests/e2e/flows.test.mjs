@@ -53,6 +53,35 @@ before(async () => {
 after(async () => { await browser?.close(); await stack?.stop(); if (VIDEO) fs.rmSync(VIDEO, { force: true }); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
 
 // ============================== shell, home, explore ==============================
+test('voice search: one listening session at a time (no stacked messages), a second tap stops, the spoken words are searched, a refusal says why', async () => {
+  const { ctx, page } = await mk('en', 'voice');
+  await ctx.addInitScript(() => {
+    window.__sr = { starts: 0, stops: 0, last: null };
+    const Fake = class { constructor() { window.__sr.last = this; }
+      start() { window.__sr.starts++; } stop() { window.__sr.stops++; setTimeout(() => this.onend?.(), 10); } };
+    // Chromium has its own (read-only) speech recognition: replace it, so no real microphone is used
+    for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, k, { value: Fake, configurable: true, writable: true });
+  });
+  await go(page, '/'); await page.waitForSelector('form.h4-search button.mic');
+  await page.click('form.h4-search button.mic');
+  assert.equal(await page.getAttribute('form.h4-search button.mic', 'aria-pressed'), 'true');
+  assert.ok(await page.locator('form.h4-search button.mic.listening').count() === 1, 'the mic shows that it listens');
+  await page.click('form.h4-search button.mic');   // second tap: stop, not a second session
+  await page.waitForFunction(() => !document.querySelector('form.h4-search button.mic.listening'));
+  assert.deepEqual(await page.evaluate(() => [window.__sr.starts, window.__sr.stops]), [1, 1]);
+  assert.equal(await page.locator('#toasts .toast').count(), 0, 'no "listening" messages pile up');
+  // a refusal of the microphone is explained
+  await page.click('form.h4-search button.mic');
+  await page.evaluate(() => { const r = window.__sr.last; r.onerror?.({ error: 'not-allowed' }); r.onend?.(); });
+  await page.waitForSelector('#toasts .toast.bad');
+  assert.match(await page.locator('#toasts').innerText(), /Microphone access is blocked/);
+  // spoken words -> search
+  await page.click('form.h4-search button.mic');
+  await page.evaluate(() => { const r = window.__sr.last; r.onresult?.({ results: [[{ transcript: 'zakat' }]] }); r.onend?.(); });
+  await page.waitForFunction(() => location.pathname === '/search' && location.search === '?q=zakat');
+  await ctx.close();
+});
+
 test('home opens in Hindi for a new visitor: brand, category tiles, voice search, scholars, reels, six-item bottom bar with Reels', async () => {
   const { ctx, page } = await mk(null, 'hindi');
   await go(page, '/'); await page.waitForSelector('.h4-cats .h4-cat');

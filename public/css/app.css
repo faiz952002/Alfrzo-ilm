@@ -560,6 +560,11 @@ main.snap::before{background:var(--em-600)}
 input,select,textarea{box-shadow:inset 0 2px 4px rgba(20,60,140,.08)}
 @media (prefers-reduced-motion:reduce){.btn,.h4-cat,.h4-scholar,.h5-reel,.bottomnav a svg{transition:none}}
 
+/* voice search: the mic pulses while listening */
+.h4-search .mic.listening{background:linear-gradient(180deg,#ff4b40,#c81b14);box-shadow:0 4px 0 #8f1610,0 0 0 0 rgba(255,75,64,.55);animation:micpulse 1.2s ease-out infinite}
+@keyframes micpulse{to{box-shadow:0 4px 0 #8f1610,0 0 0 14px rgba(255,75,64,0)}}
+@media (prefers-reduced-motion:reduce){.h4-search .mic.listening{animation:none}}
+
 /* bigger touch area (at least ~44 px) for small text links, without moving the layout: padding is cancelled by a negative margin */
 .section-h a,a.tap{display:inline-flex;align-items:center;padding:12px 6px;margin:-12px -6px}
 /* profile + settings upgrade (008): stats, completion, activity, settings sections, profile photo */
