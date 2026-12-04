@@ -31,6 +31,13 @@ export const catById = id => S.cats.find(c => c.id === id);
 export const catName = c => c ? (getLang() === 'en' ? c.name_en : c.name_hi) : '';
 
 // Turn database / network errors into friendly, translated messages.
+const ERR_CODES = [
+  [/CANNOT_BOOK_SELF/, 'err.bookself'], [/SLOT_TAKEN/, 'err.slottaken'], [/SERVICE_UNAVAILABLE|SCHOLAR_UNAVAILABLE/, 'err.unavailable'],
+  [/NOT_CANCELLABLE/, 'err.notcancellable'], [/NOT_COMPLETABLE/, 'err.notcompletable'], [/SESSION_FULL/, 'err.full'],
+  [/MEMBER_REMOVED/, 'err.removed'], [/CAPACITY_TOO_LARGE/, 'err.capacity'], [/BAD_TIME/, 'err.badtime'],
+  [/NOTE_TOO_LONG/, 'err.toolong'], [/USER_NOT_FOUND/, 'err.nouser'], [/CONSULTATION_NOT_FOUND|NOT_FOUND/, 'err.notfound'],
+  [/CANNOT_CHANGE_SELF|CANNOT_CHANGE_ADMIN/, 'err.forbidden'], [/NOT_AUTHENTICATED/, 'err.signin'], [/CALL_NOT_ALLOWED/, 'err.call'],
+];
 export function errMsg(e) {
   const m = `${e?.message || ''} ${e?.code || ''}`;
   if (/CONTACT_INFO/.test(m)) return t('err.contact');
@@ -48,6 +55,10 @@ export function errMsg(e) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return t('err.network');
   if (/email.*not.*confirmed/i.test(m)) return t('err.unconfirmed');
   if (/weak|at least \d+ char/i.test(m)) return t('err.weak');
+  // database refusals a person can meet in the app: a readable sentence instead of the code
+  for (const [re, key] of ERR_CODES) if (re.test(m)) return t(key);
+  // any other bare database code (e.g. "NOT_PENDING") is never shown as it is
+  if (/^\s*[A-Z][A-Z0-9_]{3,}(:|\s|$)/.test(e?.message || '')) return t('err.generic');
   return e?.message || t('err.generic');
 }
 export function requireAuth(ctx) {

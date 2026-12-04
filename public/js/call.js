@@ -15,7 +15,7 @@ addStrings({
   'call.unmute': 'आवाज़ चालू', 'call.cam.on': 'कैमरा चालू', 'call.cam.off': 'कैमरा बंद', 'call.leave': 'कॉल छोड़ें',
   'call.endall': 'सबके लिए ख़त्म करें', 'call.remove': 'हटाएँ', 'call.people': 'लोग', 'call.voiceonly': 'ग्रुप कॉल सिर्फ़ आवाज़ में होती हैं',
   'call.err.mic': 'माइक्रोफ़ोन की अनुमति नहीं मिली', 'call.err.busy': 'वह व्यक्ति अभी दूसरी कॉल पर है', 'call.err.off': 'कॉल अभी उपलब्ध नहीं',
-  'call.err.notallowed': 'यह कॉल अभी संभव नहीं', 'call.err.window': 'यह कॉल अभी नहीं हो सकती। कॉल शुरू होने से 10 मिनट पहले खुलती है और बुक किए समय के 15 मिनट बाद बंद हो जाती है।', 'call.err.full': 'सेशन भरा हुआ है', 'call.declined': 'कॉल मना कर दी गई', 'call.missed': 'कॉल का जवाब नहीं मिला',
+  'call.err.notallowed': 'यह कॉल अभी संभव नहीं', 'call.tapsound': 'आवाज़ चालू करने के लिए यहाँ टैप करें', 'call.err.window': 'यह कॉल अभी नहीं हो सकती। कॉल शुरू होने से 10 मिनट पहले खुलती है और बुक किए समय के 15 मिनट बाद बंद हो जाती है।', 'call.err.full': 'सेशन भरा हुआ है', 'call.declined': 'कॉल मना कर दी गई', 'call.missed': 'कॉल का जवाब नहीं मिला',
   'call.anon': 'गुमनाम', 'call.you': 'आप', 'call.fallback': 'बाहरी कॉल खोलें', 'call.fallback.d': 'ऐप के अंदर कॉल नहीं जुड़ पाई। इस बुकिंग का बाहरी कॉल रूम खोल सकते हैं।', 'calls.title': 'कॉल और ग्रुप सेशन',
 }, {
   'call.voice': 'Voice call', 'call.video': 'Video call', 'call.calling': 'Calling…', 'call.incoming': 'Incoming call',
@@ -24,7 +24,7 @@ addStrings({
   'call.unmute': 'Unmute', 'call.cam.on': 'Camera on', 'call.cam.off': 'Camera off', 'call.leave': 'Leave',
   'call.endall': 'End for everyone', 'call.remove': 'Remove', 'call.people': 'People', 'call.voiceonly': 'Group calls are voice only',
   'call.err.mic': 'Microphone permission was not given', 'call.err.busy': 'That person is on another call', 'call.err.off': 'Calls are not available right now',
-  'call.err.notallowed': 'This call is not possible right now', 'call.err.window': 'This call is not possible now. Calls open 10 minutes before the start and close 15 minutes after the booked time.', 'call.err.full': 'The session is full', 'call.declined': 'The call was declined', 'call.missed': 'No answer',
+  'call.err.notallowed': 'This call is not possible right now', 'call.tapsound': 'Tap here to turn on the sound', 'call.err.window': 'This call is not possible now. Calls open 10 minutes before the start and close 15 minutes after the booked time.', 'call.err.full': 'The session is full', 'call.declined': 'The call was declined', 'call.missed': 'No answer',
   'call.anon': 'Anonymous', 'call.you': 'You', 'call.fallback': 'Open external call', 'call.fallback.d': 'The in-app call could not connect. You can open this booking\'s external call room instead.', 'calls.title': 'Calls and group sessions',
 });
 
@@ -122,6 +122,12 @@ async function openRoom(c, LK, tok) {
     else if (track.kind === 'video' && !c.group) { const el = track.attach(); el.playsInline = true; el.style.width = '100%'; c.ui.media.append(el); }
   });
   room.on(LK.RoomEvent.TrackUnsubscribed, track => { track.detach().forEach(el => el.remove()); });
+  // a browser that blocks sound until the person taps (autoplay rule, mostly phones): one button turns the sound on
+  room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
+    if (!cur || cur !== c || c.room !== room) return;
+    c.ui.media.querySelector('.call-sound')?.remove();
+    if (!room.canPlaybackAudio) c.ui.media.prepend(h('button.btn.block.call-sound', { type: 'button', onclick: async e => { try { await room.startAudio(); } catch { /* ignore */ } e.target.remove(); } }, t('call.tapsound')));
+  });
   room.on(LK.RoomEvent.Reconnecting, () => { if (c.room === room) setStatus(t('call.reconnecting')); });   // short network loss: the library resumes
   room.on(LK.RoomEvent.Reconnected, () => { if (c.room === room) setStatus(t('call.active')); });
   room.on(LK.RoomEvent.Disconnected, () => { if (cur === c && c.room === room) rejoin(c, LK); });

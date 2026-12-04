@@ -3,6 +3,7 @@ import { t, getLang } from '../i18n.js';
 import { h, icon, toast, clear, busy, fmtMoney, CONTACT_RE } from '../ui.js';
 import { pageTitle, skeletons, empty, avatar, verifiedBadge } from '../components.js';
 import { api, payOrder } from '../pay.js';
+import { callsOn } from '../call.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
 const loc = () => (getLang() === 'hi' ? 'hi-IN' : 'en-IN');
@@ -53,14 +54,16 @@ export default async function consult(view, ctx) {
       icon(KIND_ICON[x.kind]), t('consult.' + x.kind), h('b', priceText(x.price_paise)), h('small', t('consult.min', { n: x.duration_min })))));
     clear(dayBox); days.forEach(d => dayBox.append(h('button.chip', { type: 'button', 'aria-pressed': String(day === d), onclick: () => { day = d; slot = null; paint(); } },
       new Date(d + 'T12:00:00').toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' }))));
-    clear(timeBox); slots.filter(x => dayKey(x.starts_at) === day).forEach(x => timeBox.append(h('button.chip', { type: 'button', 'aria-pressed': String(slot === x.id), onclick: () => { slot = x.id; paint(); } },
+    const dayTimes = slots.filter(x => dayKey(x.starts_at) === day);
+    if (!slot && dayTimes.length === 1) slot = dayTimes[0].id;   // only one time that day: chosen at once (Book stays usable)
+    clear(timeBox); dayTimes.forEach(x => timeBox.append(h('button.chip', { type: 'button', 'aria-pressed': String(slot === x.id), onclick: () => { slot = x.id; paint(); } },
       new Date(x.starts_at).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' }))));
     const c = cur(), paid = c.price_paise > 0;
     total.textContent = priceText(c.price_paise);
     clear(warn); if (paid && !payOn) warn.append(h('div.notice.warn', icon('clock'), h('div', t('consult.payoff'))));
     clear(btn); btn.append(icon(paid ? 'lock' : 'check'), paid ? t('consult.pay') : t('consult.book'));
     btn.disabled = !slot || (paid && !payOn);
-    clear(hint); if (c.kind !== 'chat') hint.append(icon('info', ''), ' ', t('consult.joinhint'));
+    clear(hint); if (c.kind !== 'chat') hint.append(icon('info', ''), ' ', t(callsOn() ? 'consult.joinhint.app' : 'consult.joinhint'));
   }
   btn.onclick = async () => {
     err.textContent = '';

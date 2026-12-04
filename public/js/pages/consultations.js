@@ -50,7 +50,7 @@ export function consultCard(k, reload) {
     h('h3', { style: 'margin:8px 0 2px' }, who), h('div.small.muted', `${whenText(k.starts_at)} · ${t('consult.min', { n: k.duration_min })} · ${priceText(k.price_paise)}`),
     k.topic ? h('p.small', { dir: 'auto', style: 'margin:6px 0 0' }, k.topic) : null,
     k.status === 'pending_payment' && mine ? h('div.small.muted', { style: 'margin-top:6px' }, t(S.cfg.PAYMENTS?.enabled ? 'consult.holdnote' : 'consult.payoff')) : null,
-    k.status === 'confirmed' && k.kind !== 'chat' && now < start - 10 * 60000 ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.joinhint')) : null,
+    k.status === 'confirmed' && k.kind !== 'chat' && now < start - 10 * 60000 ? h('div.small.muted', { style: 'margin-top:6px' }, t(callsOn() ? 'consult.joinhint.app' : 'consult.joinhint')) : null,
     k.status === 'confirmed' && k.kind !== 'chat' && !mine ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.hosthint')) : null,
     k.status === 'confirmed' && mine && canCancel ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.cutoffnote')) : null,
     actions.children.length ? actions : null);
