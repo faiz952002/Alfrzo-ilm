@@ -189,12 +189,16 @@ export default async function dashboard(view, ctx) {
     const form = h('form.card', { novalidate: true, onsubmit: async e => {
       e.preventDefault(); err.textContent = '';
       const f = file.files[0], c = cap.value.trim();
-      if (!f || !OK[f.type] || f.size > MAX) { err.textContent = t('reel.file.err'); return; }
+      // some phones give an .mp4 / .webm file no type (or a generic one): the file name decides then
+      const ext = (/\.(mp4|webm)$/i.exec(f?.name || '') || [])[1]?.toLowerCase();
+      const type = OK[f?.type] ? f.type : ext ? 'video/' + ext : '';
+      if (!f || !type) { err.textContent = t('reel.file.err'); return; }
+      if (f.size > MAX) { err.textContent = t('reel.file.big', { mb: (f.size / 1048576).toFixed(1) }); return; }
       if (c.length < 3) { err.textContent = t('reel.err.caption'); cap.focus(); return; }
       if (CONTACT_RE.test(c)) { err.textContent = t('err.contact'); return; }
       btn.disabled = true; btn.lastChild.textContent = t('reel.uploading');
-      const path = `${S.user.id}/${crypto.randomUUID()}.${OK[f.type]}`;
-      const up = await S.sb.storage.upload('reels', path, f);
+      const path = `${S.user.id}/${crypto.randomUUID()}.${OK[type]}`;
+      const up = await S.sb.storage.upload('reels', path, f.type === type ? f : new File([f], f.name, { type }));
       const ins = up.error ? up : await S.sb.from('reels').insert({ scholar_id: S.user.id, video_path: path, caption: c, category_id: cat.value ? Number(cat.value) : null });
       btn.disabled = false; btn.lastChild.textContent = t('reel.upload');
       if (ins.error) { if (!up.error) S.sb.storage.remove('reels', [path]); err.textContent = errMsg(ins.error); return; }
