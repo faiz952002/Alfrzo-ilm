@@ -741,3 +741,10 @@ main.snap{position:relative}
 main.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--gold);z-index:60;animation:snapbar 1s ease-in-out infinite alternate}
 @keyframes snapbar{from{transform:translateX(-10%)}to{transform:translateX(160%)}}
 @media (prefers-reduced-motion:reduce){main.snap::before{animation:none;width:100%;opacity:.5}}
+
+/* laptop / desktop: the home page uses more of the screen (was 760px wide, the other pages up to 1040px) */
+@media(min-width:1100px){
+  .is-home main{max-width:960px}
+  .h4-scholar{flex-basis:calc((100% - 44px - 55px) / 6)}
+  .h4-scholar.empty{flex-basis:calc((100% - 44px - 55px) / 6 * 2 + 11px)}
+}
