@@ -2,6 +2,7 @@ import { S, isConfigured, initClient, loadProfile, loadCategories, isAdmin, isSc
 import { t, getLang, setLang, initLang } from './i18n.js';
 import './i18n.v2.js';
 import './i18n.ui3.js';
+import './i18n.home5.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 
@@ -123,12 +124,13 @@ function renderSetup() {
 }
 
 // ---------------- bottom navigation ----------------
-const NAV = [['/', 'home', 'nav.home'], ['/search', 'search', 'nav.search'], ['/saved', 'heart', 'nav.saved'], ['/consultations', 'calendar', 'nav.bookings'], ['/profile', 'user', 'nav.profile']];
+const NAV = [['/', 'home', 'nav.home'], ['/search', 'search', 'nav.search'], ['/saved', 'bookmark', 'nav.saved'], ['/reels', 'video', 'menu.reels'], ['/consultations', 'calendar', 'nav.bookings'], ['/profile', 'user', 'nav.profile']];
 function activeFor(p) {
   if (p === '/') return '/';
   if (p === '/saved') return '/saved';
   if (/^\/(consultations|consult\/)/.test(p)) return '/consultations';
-  if (/^\/(explore|search|categories|qa|q\/|scholars|scholar\/|reels)/.test(p)) return '/search';
+  if (p === '/reels') return '/reels';
+  if (/^\/(explore|search|categories|qa|q\/|scholars|scholar\/)/.test(p)) return '/search';
   if (/^\/(profile|settings|my-questions|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
   return null;
 }
@@ -168,11 +170,12 @@ function buildShell(root) {
   clear(root);
   bellEl = h('a.iconbtn', { href: '/notifications', 'aria-label': t('nav.notifications') }, icon('bell'));
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
-    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/home2/logo.png', alt: '', width: 36, height: 37 }), h('span', 'Alfrzo ', h('em', 'Ilm'), h('small', t('home3.tagline')))), bellEl);
+    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/home3/logo.png', alt: '', width: 50, height: 41 }), h('span', 'Alfrzo ', h('em', 'Ilm'), h('small', t('home3.tagline')))),
+    h('div.top-r', bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/home3/premium.png', alt: '', width: 52, height: 42 }))));
   navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, ic, key]) =>
     href === '/ask'
       ? h('a.ask', { href }, h('span.fab', icon(ic)), h('em', t(key)))
-      : h('a', { href, style: 'position:relative' }, icon(ic), h('span', t(key)))));
+      : h('a', { href, style: 'position:relative' }, icon(ic), h('span', t(key)), href === '/reels' ? h('i.new', t('home5.new')) : null)));
   msgEl = navEl.querySelector('a[href="/messages"]');
   view = h('main#view', { tabindex: '-1' });
   root.append(h('a.skip', { href: '#view' }, t('skip')), h('div.app', topbarEl, view, h('div.footwrap')), navEl, h('div#toasts.toasts', { 'aria-live': 'polite' }));
