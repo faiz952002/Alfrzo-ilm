@@ -53,19 +53,23 @@ before(async () => {
 after(async () => { await browser?.close(); await stack?.stop(); if (VIDEO) fs.rmSync(VIDEO, { force: true }); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
 
 // ============================== shell, home, explore ==============================
-test('home opens in Hindi for a new visitor: brand, category tiles, scholars, Quran banner, five-item bottom bar', async () => {
+test('home opens in Hindi for a new visitor: brand, category tiles, voice search, scholars, reels, six-item bottom bar with Reels', async () => {
   const { ctx, page } = await mk(null, 'hindi');
   await go(page, '/'); await page.waitForSelector('.h4-cats .h4-cat');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
   assert.match(await page.locator('.h4-hero h1').innerText(), /Alfrzo Ilm/);
   assert.equal(await page.locator('.h4-cats .h4-cat').count(), 10);
   assert.match(await page.locator('.h4-cats').innerText(), /नमाज़/);
-  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=zakat"]').count(), 1);
+  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=halal-haram"]').count(), 1, 'Fiqh tile -> halal-haram');
+  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=quran-hadith"]').count(), 1, 'Quran tile');
   assert.equal(await page.locator('form.h4-search input').count(), 1);
   assert.equal(await page.locator('a.h4-explore[href="/explore"]').count(), 1);
-  assert.equal(await page.locator('a.h4-banner[href="/qa?cat=quran-hadith"]').count(), 1);
+  assert.equal(await page.locator('form.h4-search button.mic').count(), 1, 'voice search button');
+  assert.equal(await page.locator('.h5-reels a.h5-pill[href="/reels"]').count(), 1, 'reels section with Watch More');
+  assert.equal(await page.locator('header.topbar a.premium-btn[href="/premium"]').count(), 1, 'Premium button in the header');
   await page.waitForSelector('.h4-sch-row .h4-scholar:not(.skel)');
-  assert.equal(await page.locator('nav.bottomnav a').count(), 5);
+  assert.equal(await page.locator('nav.bottomnav a').count(), 6);
+  assert.equal(await page.locator('nav.bottomnav a[href="/reels"] i.new').count(), 1, 'Reels with the New label');
   assert.match(await page.locator('nav.bottomnav').innerText(), /होम/);
   await shot(page, '01-home-empty-hi'); await ctx.close();
 });
