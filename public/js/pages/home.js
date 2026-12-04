@@ -3,6 +3,7 @@ import { t } from '../i18n.js';
 import '../i18n.ui3.js';
 import { h, icon } from '../ui.js';
 import { scholarFigure } from '../home-art.js';
+import { avatarUrl } from '../avatar.js';
 
 // Home (mockup v2: design/home-mockup-v2.png): hero, search, popular categories, our scholars, Quran & Hadith banner.
 // Images come from tools/extract_home_v2_images.py. Every tile links to an existing page.
@@ -46,11 +47,20 @@ export default async function home(view, ctx) {
 
   view.append(hero, h('div.h4-body', search, cats, scholars, banner));
 
-  const r = await S.sb.from('scholar_directory').select('id,display_name,qualifications').order('answers_count', { ascending: false }).limit(12);
+  const r = await S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false }).limit(12);
   if (!ctx.alive()) return;
   row.replaceChildren();
   const list = r.error ? [] : r.data || [];
-  list.forEach(s => row.append(h('a.h4-scholar', { href: `/scholar/${s.id}` }, h('span.fig', scholarFigure()), h('b', s.display_name))));
+  list.forEach(s => {
+    const fig = h('span.fig', scholarFigure());
+    row.append(h('a.h4-scholar', { href: `/scholar/${s.id}` }, fig, h('b', s.display_name)));
+    // 014: a verified scholar's own photo replaces the drawing when (and only if) it loads
+    if (s.avatar_path) avatarUrl(s.avatar_path).then(u => {
+      if (!u) return;
+      const img = h('img', { src: u, alt: '', decoding: 'async' });
+      img.onload = () => { fig.replaceChildren(img); fig.classList.add('photo'); };
+    });
+  });
   if (!list.length) row.append(h('a.h4-scholar.empty', { href: S.user ? '/become-scholar' : '/scholars' }, h('span.fig', scholarFigure()), h('b', t('home4.none')), S.user && !S.scholar ? h('small', t('home4.join')) : null));
   scholars.classList.toggle('few', list.length < 4);
 }

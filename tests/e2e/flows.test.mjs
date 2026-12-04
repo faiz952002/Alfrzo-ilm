@@ -489,6 +489,26 @@ test('settings: profile photo upload, private storage, change and remove', async
   await page.setInputFiles('#profile .photo-row input[type=file]', { name: 'me.png', mimeType: 'image/png', buffer: PNG }); await page.waitForSelector('#profile .photo-row .avatar img');
 });
 
+test('scholar photo (migration 014): a verified scholar\'s photo is shown to signed-out visitors; a regular user\'s photo stays private', async () => {
+  const sp = scholar.page, sid = SCH;
+  await go(sp, '/settings'); await sp.waitForSelector('#profile .photo-row input[type=file]', { state: 'attached' });
+  await sp.setInputFiles('#profile .photo-row input[type=file]', { name: 's.png', mimeType: 'image/png', buffer: PNG });
+  await sp.waitForSelector('#profile .photo-row .avatar img');
+  const sPath = sql(`select avatar_path from profiles where id='${sid}'`);
+  assert.equal(sql(`select avatar_path from scholar_directory where id='${sid}'`), sPath, 'the directory carries the photo path');
+  const { page } = visitor;
+  await go(page, '/'); await page.waitForSelector('.h4-scholar .fig.photo img'); await page.locator('.h4-scholar').first().scrollIntoViewIfNeeded(); await shot(page, '28-home-scholar-photo');
+  await go(page, '/scholars'); await page.waitForSelector('.card.scholar .avatar img');
+  await go(page, `/scholar/${sid}`); await page.waitForSelector('.sp-head .avatar img');
+  // the signed-out visitor cannot get a link to a regular user's photo
+  const cfg = await page.evaluate(() => window.ASKDEEN), zp = sql(`select avatar_path from profiles where id='${uid('zaid@example.com')}'`);
+  assert.ok(zp, 'the user still has a photo (previous test)');
+  const anonSign = p => fetch(`${cfg.SUPABASE_URL}/storage/v1/object/sign/avatars/${p}`, { method: 'POST', headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
+  assert.ok((await anonSign(zp)).status >= 400, 'a regular user\'s photo stays private');
+  assert.equal((await anonSign(sPath)).status, 200, 'the scholar\'s current photo can be linked');
+  await shot(page, '29-scholar-photo');
+});
+
 test('settings: password change needs the current password, a match and a letter + number', async () => {
   const { page } = user;
   await go(page, '/settings'); await page.waitForSelector('#cpw');
@@ -539,8 +559,10 @@ test('privacy page renders and the account can be deleted completely (bookings, 
   await go(page, '/settings'); await page.waitForSelector('button.danger'); await page.click('button.danger');
   await page.fill('#delpw', 'wrong-pass1'); await page.click('.sheet button.danger'); await page.waitForFunction(() => /not correct/.test(document.querySelector('.sheet .err').textContent));
   assert.equal(sql(`select count(*) from auth.users where email='zaid@example.com'`), '1', 'a wrong password deletes nothing');
+  const zid = uid('zaid@example.com');
   await page.fill('#delpw', 'NewPassw0rd!'); await page.click('.sheet button.danger'); await atHome(page);
-  assert.equal(sql(`select count(*) from storage.objects where bucket_id='avatars'`), '0', 'the profile photo file is deleted too');
+  assert.equal(sql(`select count(*) from storage.objects where bucket_id='avatars' and owner='${zid}'`), '0', 'the profile photo file is deleted too');
+  assert.equal(sql(`select count(*) from storage.objects where bucket_id='avatars' and owner='${SCH}'`), '1', 'the scholar\'s photo is not touched');
   assert.equal(sql(`select count(*) from auth.users where email='zaid@example.com'`), '0');
   assert.equal(sql(`select (select count(*) from questions) + (select count(*) from consultations) + (select count(*) from conversations) + (select count(*) from messages)`), '0');
   const v = await mk('en', 'relogin'); await go(v.page, '/login'); await v.page.fill('#em', 'zaid@example.com'); await v.page.fill('#pw', 'NewPassw0rd!'); await v.page.click('form button[type=submit]');

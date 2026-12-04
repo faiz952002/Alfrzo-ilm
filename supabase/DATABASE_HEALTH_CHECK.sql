@@ -2,7 +2,7 @@
 -- Alfrzo Ilm - DATABASE HEALTH CHECK  (READ-ONLY: it only reads, it changes nothing)
 -- Supabase > SQL Editor > New query > paste this whole file > Run.
 -- Every row must show ok = true. The last row is the overall result.
--- Expected values were generated from the tested migrations 001-013. A project that has not run them all yet fails some checks:
+-- Expected values were generated from the tested migrations 001-014. A project that has not run them all yet fails some checks:
 -- see docs/DATABASE_MIGRATIONS.md ("Health check before 006 / 007 / 008 / 009 / 010").
 -- =====================================================================
 with
@@ -148,10 +148,10 @@ miss(nr, area, item, list) as (values
  (11, 'security', 'visitors cannot read private tables', array(select t from unnest(array['profiles','questions','messages','conversations','consultations','payments','subscriptions','scholar_applications','notifications','audit_logs','reports','scholars','saved_answers','question_likes','answer_helpful','scholar_followers','reel_likes','reel_views','payment_refunds','calls','call_participants','group_sessions','group_session_members','app_settings']) t
         where to_regclass('public.' || t) is not null and has_table_privilege('anon', 'public.' || t, 'select'))),   -- a missing table is reported by check 1
  (12, 'functions', 'visitors may run exactly the 7 security-rule helpers (housekeeping and reel_viewed are logged-in only)', array(
-        (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified']))
+        (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified']) except select proname::text from can where anon))),
  (13, 'functions', 'logged-in users may run exactly: helpers + reel_viewed + consultation_housekeeping + 36 app actions (20 + 16 calls/settings)', array(
-        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']))
+        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']) except select proname::text from can where authd))),
  (14, 'functions', '7 payment functions: server (service_role) only', array(select proname::text from can
         where proname = any(array['activate_premium','apply_payment_refund','confirm_consultation_payment','fail_payment','mark_payment_refunded','record_consultation_order','record_payment_order']) and (anon or authd or not svc))),
@@ -241,6 +241,21 @@ miss(nr, area, item, list) as (values
                  and not has_table_privilege('anon', c.oid, 'select') and has_table_privilege('authenticated', c.oid, 'select')
                  and not has_table_privilege('authenticated', c.oid, 'insert,update,delete')
                from pg_class c where c.oid = to_regclass('public.group_session_list')), false))
+      ) v(x, good) where not good))
+,
+ (25, 'storage', '014: only the CURRENT photo of a verified, not suspended scholar is public; avatars bucket stays private', array(select x from (values
+        ('scholar_directory has avatar_path as its last column (text), hidden while suspended', coalesce((select a.attname = 'avatar_path' and a.atttypid = 'text'::regtype
+             and pg_get_viewdef(to_regclass('public.scholar_directory')) like '%suspended%'
+             from pg_attribute a where a.attrelid = to_regclass('public.scholar_directory') and a.attnum > 0 and not a.attisdropped
+             order by a.attnum desc limit 1), false)),
+        ('scholar_photo_visible: STABLE, SECURITY DEFINER, search_path pinned, exact current path of a verified scholar', coalesce((select p.provolatile = 's' and p.prosecdef
+             and p.proconfig @> array['search_path=public, pg_temp'] and def like '%s.verified%' and def like '%not p.suspended%' and def like '%p.avatar_path = p_name%'
+             from pg_proc p join f on f.oid = p.oid where p.oid = to_regprocedure('public.scholar_photo_visible(text)')), false)),
+        ('storage policy avatar_select_scholar: SELECT only, avatars bucket only, through scholar_photo_visible', coalesce((select cmd = 'SELECT'
+             and qual like '%avatars%' and qual like '%scholar_photo_visible%' from pg_policies
+             where schemaname = 'storage' and tablename = 'objects' and policyname = 'avatar_select_scholar'), false)),
+        ('no other new way into the avatars bucket (008 policies + 014 read policy only)', (select count(*) = 4 from pg_policies
+             where schemaname = 'storage' and tablename = 'objects' and policyname like 'avatar%'))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

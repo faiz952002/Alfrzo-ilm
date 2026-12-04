@@ -4,6 +4,7 @@ import { h, icon, clear, timeAgo } from '../ui.js';
 import { avatar, verifiedBadge, pageTitle, skeletons, empty, toggleFollow } from '../components.js';
 import { duskScene } from '../art.js';
 import { reelUrl } from './reels.js';
+import { avatarEl } from '../avatar.js';
 
 // Public profile of a verified scholar: cover, real counts, follow / book, then answers, reels and about.
 export default async function scholar(view, ctx) {
@@ -36,7 +37,7 @@ export default async function scholar(view, ctx) {
 
   view.append(
     h('div.sp-cover', duskScene(), h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/scholars')) }, icon('arrowL'))),
-    h('div.sp-head', avatar(sc.display_name), h('h1', sc.display_name, ' ', verifiedBadge()), sc.specialties?.length ? h('div.sub', sc.specialties.join(' · ')) : null),
+    h('div.sp-head', avatarEl(sc), h('h1', sc.display_name, ' ', verifiedBadge()), sc.specialties?.length ? h('div.sub', sc.specialties.join(' · ')) : null),
     h('div.sp-stats', cell(cnt, t('followers')), cell(h('b', String(sc.answers_count)), t('answers')), cell(h('b', String(reels.length)), t('reel.title'))),
     h('ul.sp-info', sc.qualifications ? h('li', icon('book'), h('span', { dir: 'auto' }, sc.qualifications)) : null, h('li', icon('badge'), h('span', t('sch.verifiednote')))),
     h('div.sp-actions', btn, h('a.btn.ghost', { href: `/consult/${id}` }, icon('calendar'), t('consult.title'))),

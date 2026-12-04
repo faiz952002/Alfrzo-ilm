@@ -17,7 +17,9 @@ export function sql(q) { return sqlSync(q + ';'); }
 
 // Runs SQL as a logged-in user so Row Level Security applies exactly as it does for the browser.
 function asUser(uid, q) {
-  const full = `begin; set local role authenticated; select set_config('request.jwt.claims', ${lit(JSON.stringify({ sub: uid, role: 'authenticated' }))}, true); ${q}; commit;`;
+  // uid null = a signed-out visitor (anon key only), as Supabase Storage runs such a request with role anon
+  const full = uid ? `begin; set local role authenticated; select set_config('request.jwt.claims', ${lit(JSON.stringify({ sub: uid, role: 'authenticated' }))}, true); ${q}; commit;`
+                   : `begin; set local role anon; ${q}; commit;`;
   return sqlSync(full).split('\n').pop();
 }
 const files = new Map();   // "bucket/path" -> { type, buf }
@@ -71,12 +73,14 @@ function authShim(pgrstPort) {
         const f = files.get(key); if (!f) return send(404, { message: 'Object not found' });
         res.writeHead(200, { 'Content-Type': f.type, 'Content-Length': f.buf.length, ...cors }); return res.end(f.buf);
       }
-      const me = bearerUser(req); if (!me) return send(401, { message: 'Unauthorized' });
+      const me = bearerUser(req);
+      // signing a link also works for a signed-out visitor; the anon role's storage policies decide (014: scholar photos)
       if (req.method === 'POST' && rest.startsWith('sign/')) {
         const key = rest.slice(5), [bucket, ...pp] = key.split('/');
         if (asUser(me, `select count(*) from storage.objects where bucket_id=${lit(bucket)} and name=${lit(pp.join('/'))}`) !== '1') return send(400, { message: 'Object not found' });
         return send(200, { signedURL: `/object/signed/${key}?token=${fileToken(key)}` });
       }
+      if (!me) return send(401, { message: 'Unauthorized' });
       if (req.method === 'POST') {
         const [bucket, ...pp] = rest.split('/'), name = pp.join('/'), type = String(req.headers['content-type'] || '').split(';')[0];
         const b = sql(`select coalesce(file_size_limit,0) || '|' || coalesce(array_to_string(allowed_mime_types, ','), '') from storage.buckets where id=${lit(bucket)}`);

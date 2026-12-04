@@ -1,8 +1,11 @@
-// Profile photos: private bucket "avatars" (migration 008). Only the owner can read their own photo, so it is shown
+// Profile photos: private bucket "avatars" (migration 008). Only the owner can read their own photo - except the CURRENT
+// photo of a verified scholar, which everyone may read (migration 014; scholar_directory.avatar_path). It is shown
 // through a short-lived signed link that is cached in memory (one request per photo, not one per page).
 import { S } from './store.js';
-import { h } from './ui.js';
-import { avatar } from './components.js';
+import { h, initial } from './ui.js';
+
+// same element as components.js avatar() (kept here so components.js can use avatarEl without an import cycle)
+const avatar = (name, cls = '') => h('div.avatar' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true' }, initial(name));
 
 const cache = new Map();   // path -> { url, until }
 export const photosSupported = () => !!S.profile && Object.prototype.hasOwnProperty.call(S.profile, 'avatar_path');

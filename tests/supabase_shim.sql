@@ -29,4 +29,5 @@ create or replace function storage.foldername(name text) returns text[] language
 $$;
 grant usage on schema auth, storage to anon, authenticated, service_role;
 grant select, insert, delete on storage.objects to authenticated;
+grant select on storage.objects to anon;   -- as on Supabase: anon may read only what a policy allows (none before 014)
 grant execute on function auth.uid() to anon, authenticated, service_role;

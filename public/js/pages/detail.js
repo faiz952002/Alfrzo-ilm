@@ -3,6 +3,7 @@ import { t, getLang } from '../i18n.js';
 import { h, icon, toast, clear, timeAgo, modal, confirmBox, busy, CONTACT_RE } from '../ui.js';
 import { pageTitle, statusTag, catTag, verifiedBadge, avatar, shareQuestion, reportModal, toggleLike, toggleSave, needLogin, skeletons, empty } from '../components.js';
 import { scholarMap } from '../data.js';
+import { avatarEl } from '../avatar.js';
 
 const SENSITIVE = new Set(['nikah', 'family', 'halal-haram', 'zakat', 'hajj', 'aqeedah']);
 
@@ -103,7 +104,7 @@ export default async function detail(view, ctx) {
     const refs = (a.quran_refs || a.hadith_refs) ? h('div.refs', h('div.small.muted', t('ans.refs.note')),
       a.quran_refs ? h('div', h('b', t('ans.quran') + ': '), h('span', { dir: 'auto' }, a.quran_refs)) : null,
       a.hadith_refs ? h('div', h('b', t('ans.hadith') + ': '), h('span', { dir: 'auto' }, a.hadith_refs)) : null) : null;
-    const card = h('article.card.ans', h('div.who', avatar(name), h('div.grow', h('a', { href: s ? `/scholar/${s.id}` : '#', style: 'font-weight:800;text-decoration:none;color:inherit' }, name, ' ', s ? verifiedBadge() : null),
+    const card = h('article.card.ans', h('div.who', s ? avatarEl(s) : avatar(name), h('div.grow', h('a', { href: s ? `/scholar/${s.id}` : '#', style: 'font-weight:800;text-decoration:none;color:inherit' }, name, ' ', s ? verifiedBadge() : null),
         h('div.small.muted', s?.qualifications || '', ' · ', timeAgo(a.created_at, getLang()), Math.abs(new Date(a.updated_at) - new Date(a.created_at)) > 5000 ? ' · ' + t('ans.edited') : '')),
       a.scholar_id === S.user?.id ? h('button.act', { type: 'button', onclick: () => card.replaceWith(editForm(a)) }, icon('edit'), t('edit')) : null),
       h('div.text', { dir: 'auto' }, a.body), refs,
