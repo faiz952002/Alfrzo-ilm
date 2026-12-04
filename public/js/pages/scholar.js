@@ -3,7 +3,7 @@ import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo } from '../ui.js';
 import { avatar, verifiedBadge, pageTitle, skeletons, empty, toggleFollow } from '../components.js';
 import { duskScene } from '../art.js';
-import { reelUrl } from './reels.js';
+import { withReelSrc } from './reels.js';
 import { avatarEl } from '../avatar.js';
 
 // Public profile of a verified scholar: cover, real counts, follow / book, then answers, reels and about.
@@ -52,7 +52,7 @@ export default async function scholar(view, ctx) {
     }
     if (tab === 'reels') {
       if (!reels.length) return body.append(empty('video', t('reel.empty')));
-      body.append(h('div.vgrid', reels.map(r => h('div', h('video', { src: reelUrl(r.video_path), controls: true, playsinline: true, preload: 'metadata', 'aria-label': r.caption }), h('div.cap', { dir: 'auto' }, r.caption)))));
+      body.append(h('div.vgrid', reels.map(r => h('div', withReelSrc(h('video', { controls: true, playsinline: true, preload: 'metadata', 'aria-label': r.caption }), r.video_path), h('div.cap', { dir: 'auto' }, r.caption)))));
       return;
     }
     if (!ans.data?.length) return body.append(empty('inbox', t('sch.noans')));

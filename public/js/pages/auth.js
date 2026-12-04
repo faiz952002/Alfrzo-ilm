@@ -1,6 +1,7 @@
 import { S, errMsg, loadProfile } from '../store.js';
 import { t } from '../i18n.js';
 import { h, icon, logo, toast, clear } from '../ui.js';
+import { codeForm } from '../mfa.js';
 
 const safeNext = n => (n && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/login') && !n.startsWith('/signup')) ? n : '/';
 
@@ -32,10 +33,18 @@ export default async function auth(view, ctx) {
       if (fails >= 5) { err.textContent = t('auth.slow'); await new Promise(r => setTimeout(r, 4000)); }
       const r = await S.sb.auth.signIn(em[1].value.trim(), pw[1].value);
       if (r.error) { fails++; throw r.error; }
-      await loadProfile(); S.pollUnread(); toast(t('auth.welcome')); S.go(next, true);
+      const done = async () => { await loadProfile(); S.pollUnread(); toast(t('auth.welcome')); S.go(next, true); };
+      // 015: an account with an authenticator asks for the code now (the password alone gives level aal1)
+      const mf = await S.sb.auth.mfa.factors().catch(() => ({ verified: [] }));
+      if (mf.verified?.length && S.sb.auth.mfa.level() !== 'aal2') {
+        clear(wrap); head(t('mfa.title'), '');
+        wrap.append(codeForm(mf.verified[0].id, done), h('p.center', h('a.tap', { href: next, onclick: e => { e.preventDefault(); done(); } }, t('mfa.later'))));
+        return;
+      }
+      await done();
     });
-    f.append(...em, ...pw, err, h('div', { style: 'text-align:right;margin-top:8px' }, h('a.small', { href: '/forgot' }, t('auth.forgot'))), h('button.btn.block', { type: 'submit', style: 'margin-top:14px' }, t('login')));
-    wrap.append(f, h('p.center', t('auth.noacct'), ' ', h('a', { href: '/signup' + (next !== '/' ? '?next=' + encodeURIComponent(next) : '') }, t('signup'))));
+    f.append(...em, ...pw, err, h('div', { style: 'text-align:right;margin-top:8px' }, h('a.small.tap', { href: '/forgot' }, t('auth.forgot'))), h('button.btn.block', { type: 'submit', style: 'margin-top:14px' }, t('login')));
+    wrap.append(f, h('p.center', t('auth.noacct'), ' ', h('a.tap', { href: '/signup' + (next !== '/' ? '?next=' + encodeURIComponent(next) : '') }, t('signup'))));
   } else if (mode === 'signup') {
     head(t('auth.signup.h'), t('auth.signup.d'));
     const nm = field('nm', t('auth.name'), { type: 'text', maxlength: 60, autocomplete: 'nickname' }), em = field('em', t('email'), { type: 'email', autocomplete: 'email', inputmode: 'email' }),
@@ -52,7 +61,7 @@ export default async function auth(view, ctx) {
     });
     f.append(...nm, ...em, ...pw, h('div.hint', t('auth.pw.hint')), h('label.switch', agree, h('span.small', t('auth.agree'), ' ', h('a', { href: '/privacy' }, t('privacy.title')))), err);
     f.append(h('button.btn.block', { type: 'submit' }, t('signup')));
-    wrap.append(f, h('p.center', t('auth.haveacct'), ' ', h('a', { href: '/login' }, t('login'))));
+    wrap.append(f, h('p.center', t('auth.haveacct'), ' ', h('a.tap', { href: '/login' }, t('login'))));
   } else if (mode === 'forgot') {
     head(t('auth.forgot.h'), t('auth.forgot.d'));
     const em = field('em', t('email'), { type: 'email', autocomplete: 'email' });
@@ -62,7 +71,7 @@ export default async function auth(view, ctx) {
       clear(wrap); head(t('auth.check.t'), t('auth.forgot.done')); wrap.append(h('a.btn.ghost.block', { href: '/login' }, t('login')));
     });
     f.append(...em, err, h('button.btn.block', { type: 'submit', style: 'margin-top:14px' }, t('auth.forgot.send')));
-    wrap.append(f, h('p.center', h('a', { href: '/login' }, t('login'))));
+    wrap.append(f, h('p.center', h('a.tap', { href: '/login' }, t('login'))));
   } else if (mode === 'reset') {
     if (!S.user) { head(t('auth.reset.h'), t('auth.reset.expired')); wrap.append(h('a.btn.block', { href: '/forgot' }, t('auth.forgot.send'))); return; }
     head(t('auth.reset.h'), t('auth.reset.d'));

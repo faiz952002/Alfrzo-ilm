@@ -1,3 +1,5 @@
+import { settingsSection } from '../mfa.js';
+import { callsOn } from '../call.js';
 import { S, errMsg, requireAuth, loadProfile } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
@@ -184,6 +186,9 @@ export default async function settings(view, ctx) {
         const paths = (imgs.data || []).map(x => x.image_path).filter(Boolean);
         if (paths.length) await S.sb.storage.remove('question-images', paths);
         if (S.profile.avatar_path) await S.sb.storage.remove('avatars', [S.profile.avatar_path]);
+        const apps = await S.sb.from('scholar_applications').select('documents').eq('user_id', me);   // 015: certificates
+        const docs = (apps.data || []).flatMap(a => a.documents || []);
+        if (docs.length) await S.sb.storage.remove('scholar-docs', docs);
         const r = await S.sb.rpc('delete_my_account');
         if (r.error) throw r.error;
         close(); await S.sb.auth.signOut();
@@ -196,10 +201,13 @@ export default async function settings(view, ctx) {
       h('div.row', { style: 'justify-content:flex-end;margin-top:14px;gap:8px' }, h('button.btn.ghost.sm', { type: 'button', onclick: close }, t('cancel')), go));
     setTimeout(() => dpw.focus(), 30);
   });
+  // 015: two-step verification - offered to admins (required for them once the owner switches it on)
+  const mfaSec = S.profile?.role === 'admin' ? await settingsSection() : null;
   const danger = h('section.card.set-sec.danger-zone', h('h3', { style: 'color:var(--danger)' }, icon('trash', ''), t('set.danger')), h('p.muted.small', t('set.del.d')), delBtn);
 
   const nav = h('nav.set-nav', { 'aria-label': t('set.title') }, [['profile', 'set.profile'], ['privacy', 'set.privacy'], ['notifications', 'set.notif'], ['security', 'set.security']]
     .map(([id, key]) => h('button.chip', { type: 'button', onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t(key))));
   view.append(pageTitle(t('set.title')), nav, h('div.stack',
-    section('profile', 'user', t('set.profile'), photoBox, profileForm), privacy, notif, security, danger));
+    section('profile', 'user', t('set.profile'), photoBox, profileForm), privacy, notif, security, mfaSec,
+    callsOn() ? h('a.btn.ghost.block.ct-link', { href: '/call-test' }, icon('sound'), t('ct.link')) : null, danger));
 }

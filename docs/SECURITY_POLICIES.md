@@ -118,8 +118,17 @@ All `SECURITY DEFINER` functions set `search_path = public` (or `public, auth`) 
 
 ## 6. Storage
 * `question-images`: private bucket; users upload only into `<their user id>/…`; read only by owner, verified scholars, admins (signed links, 10 minutes).
-* `reels`: public bucket (videos are public content); upload only verified scholars into their own folder; delete own (or admin).
-* Not present (not used by the app): profile pictures, scholar documents, attachments. A future scholar-documents bucket must be **private** with admin-only read.
+* `reels`: public bucket up to 014; **private from 015** – a signed link is issued only for the file of a published reel of a
+  verified, not suspended scholar (`reel_file_visible`), plus to the owner and admins. Upload only verified scholars into their
+  own folder; delete own (or admin). From 015 a new scholar's first reels (`reels.review_first`, default 3) wait for an admin.
+* `avatars` (008/014): private; a verified scholar's current photo is readable by everyone (014).
+* `scholar-docs` (015): **private**, 5 MB, PDF/JPEG/PNG/WebP; upload only into the own folder (max 10 files, not when
+  suspended); read and delete only owner and admins. An application may list only files really uploaded into the applicant's folder.
+
+## 6a. Admin two-step verification (015)
+`admin.mfa_required` (default off). When on, `is_admin()` – and with it every admin RPC and RLS rule – is true only for a session
+with `aal = 'aal2'` (Supabase Auth MFA, TOTP). It can only be switched on from such a session (`MFA_FIRST`), so the admin who
+switches it on cannot lock themselves out. Every other admin must turn on two-step verification in Settings first.
 
 ## 7. Evidence (local tests, PostgreSQL 16 + Supabase stand-in)
 Blocked as required: visitor reading private question / questions table / messages; visitor writing to views; visitor or user calling

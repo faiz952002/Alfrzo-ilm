@@ -103,6 +103,33 @@ export function createClient(baseUrl, anonKey) {
       if (session) { save({ ...session, user: data }); emit('USER_UPDATED'); }
       return { user: data };
     },
+    // ---- two-step verification (Supabase Auth MFA, TOTP authenticator apps) - used for admin accounts (015) ----
+    mfa: {
+      // 'aal1' after the password, 'aal2' after the authenticator code (read from the access token)
+      level() { try { return JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || 'aal1'; } catch { return 'aal1'; } },
+      async factors() {
+        const { res, data } = await http('/auth/v1/user');
+        if (!res.ok) return { error: fail(res, data) };
+        if (session) save({ ...session, user: data });
+        return { all: data?.factors || [], verified: (data?.factors || []).filter(f => f.status === 'verified' && (f.factor_type || 'totp') === 'totp') };
+      },
+      async enroll(friendlyName) {
+        const { res, data } = await http('/auth/v1/factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: friendlyName } });
+        return res.ok ? { id: data.id, qr: data.totp?.qr_code, secret: data.totp?.secret } : { error: fail(res, data) };
+      },
+      // challenge + verify in one step; on success the session is upgraded to aal2
+      async verify(factorId, code) {
+        const c = await http(`/auth/v1/factors/${factorId}/challenge`, { method: 'POST', body: {} });
+        if (!c.res.ok) return { error: fail(c.res, c.data) };
+        const { res, data } = await http(`/auth/v1/factors/${factorId}/verify`, { method: 'POST', body: { challenge_id: c.data.id, code: String(code).trim() } });
+        if (!res.ok) return { error: fail(res, data) };
+        save(toSession(data)); emit('MFA_VERIFIED'); return { session };
+      },
+      async unenroll(factorId) {
+        const { res, data } = await http(`/auth/v1/factors/${factorId}`, { method: 'DELETE' });
+        return res.ok ? {} : { error: fail(res, data) };
+      },
+    },
     // Email-confirmation and password-recovery links arrive as  #access_token=...&type=recovery
     async consumeUrlSession() {
       const h = new URLSearchParams(location.hash.replace(/^#/, ''));

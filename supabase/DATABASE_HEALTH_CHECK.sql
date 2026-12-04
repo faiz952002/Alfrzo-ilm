@@ -2,7 +2,7 @@
 -- Alfrzo Ilm - DATABASE HEALTH CHECK  (READ-ONLY: it only reads, it changes nothing)
 -- Supabase > SQL Editor > New query > paste this whole file > Run.
 -- Every row must show ok = true. The last row is the overall result.
--- Expected values were generated from the tested migrations 001-014. A project that has not run them all yet fails some checks:
+-- Expected values were generated from the tested migrations 001-015. A project that has not run them all yet fails some checks:
 -- see docs/DATABASE_MIGRATIONS.md ("Health check before 006 / 007 / 008 / 009 / 010").
 -- =====================================================================
 with
@@ -120,13 +120,15 @@ act_priv as (
   union all
   select 'column', c.relname || '.' || att.attname, a.grantee::regrole::text, a.privilege_type
     from pg_attribute att join pg_class c on c.oid = att.attrelid join pg_namespace n on n.oid = c.relnamespace, aclexplode(att.attacl) a
-   where n.nspname = 'public' and att.attacl is not null and a.grantee in ('anon'::regrole, 'authenticated'::regrole)
+   where n.nspname = 'public' and not att.attisdropped and att.attacl is not null and a.grantee in ('anon'::regrole, 'authenticated'::regrole)
   union all
   select 'sequence', c.relname, a.grantee::regrole::text, a.privilege_type
     from pg_class c join pg_namespace n on n.oid = c.relnamespace, aclexplode(c.relacl) a
    where n.nspname = 'public' and c.relkind = 'S' and a.grantee in ('anon'::regrole, 'authenticated'::regrole)),
 missing_priv as (select * from exp_priv except select * from act_priv),
-extra_priv   as (select * from act_priv except select * from exp_priv),
+-- 015 adds one column grant (documents of a scholar application); allowed here, required by check 26
+opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.documents','authenticated','INSERT')),
+extra_priv   as (select * from act_priv except select * from exp_priv except select * from opt_priv),
 can as (select f.proname, has_function_privilege('anon', f.oid, 'execute') as anon,
                has_function_privilege('authenticated', f.oid, 'execute') as authd,
                has_function_privilege('service_role', f.oid, 'execute') as svc
@@ -148,10 +150,10 @@ miss(nr, area, item, list) as (values
  (11, 'security', 'visitors cannot read private tables', array(select t from unnest(array['profiles','questions','messages','conversations','consultations','payments','subscriptions','scholar_applications','notifications','audit_logs','reports','scholars','saved_answers','question_likes','answer_helpful','scholar_followers','reel_likes','reel_views','payment_refunds','calls','call_participants','group_sessions','group_session_members','app_settings']) t
         where to_regclass('public.' || t) is not null and has_table_privilege('anon', 'public.' || t, 'select'))),   -- a missing table is reported by check 1
  (12, 'functions', 'visitors may run exactly the 7 security-rule helpers (housekeeping and reel_viewed are logged-in only)', array(
-        (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible']))
+        (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified']) except select proname::text from can where anon))),
  (13, 'functions', 'logged-in users may run exactly: helpers + reel_viewed + consultation_housekeeping + 36 app actions (20 + 16 calls/settings)', array(
-        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']))
+        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','admin_review_reel','my_admin_status','scholar_doc_upload_ok','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']) except select proname::text from can where authd))),
  (14, 'functions', '7 payment functions: server (service_role) only', array(select proname::text from can
         where proname = any(array['activate_premium','apply_payment_refund','confirm_consultation_payment','fail_payment','mark_payment_refunded','record_consultation_order','record_payment_order']) and (anon or authd or not svc))),
@@ -202,8 +204,10 @@ miss(nr, area, item, list) as (values
  (17, 'storage', 'bucket question-images: PRIVATE, 2 MB, jpeg/png/webp', array(select 'question-images' where not exists (
         select 1 from storage.buckets where id = 'question-images' and not public and file_size_limit = 2097152
            and allowed_mime_types @> array['image/jpeg','image/png','image/webp'] and cardinality(allowed_mime_types) = 3))),
- (18, 'storage', 'bucket reels: public, 30 MB, mp4/webm', array(select 'reels' where not exists (
-        select 1 from storage.buckets where id = 'reels' and public and file_size_limit = 31457280
+ (18, 'storage', 'bucket reels: 30 MB, mp4/webm; public before 015, private (signed links) from 015', array(select 'reels' where not exists (
+        select 1 from storage.buckets where id = 'reels'
+           and public = not exists (select 1 from pg_attribute where attrelid = 'public.scholar_applications'::regclass and attname = 'documents' and not attisdropped)
+           and file_size_limit = 31457280
            and allowed_mime_types @> array['video/mp4','video/webm'] and cardinality(allowed_mime_types) = 2))),
  (19, 'auth', 'every signed-up user has a profile', array(select u.id::text from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id))),
  (20, 'auth', 'nobody can make themselves admin (role column not writable by users)', array(select 'profiles.role writable' where
@@ -256,6 +260,34 @@ miss(nr, area, item, list) as (values
              where schemaname = 'storage' and tablename = 'objects' and policyname = 'avatar_select_scholar'), false)),
         ('no other new way into the avatars bucket (008 policies + 014 read policy only)', (select count(*) = 4 from pg_policies
              where schemaname = 'storage' and tablename = 'objects' and policyname like 'avatar%'))
+      ) v(x, good) where not good)),
+ (26, 'safety', '015: reels review + private reels bucket, private scholar documents, admin two-step verification (off by default)', array(select x from (values
+        ('reels bucket private; scholar-docs bucket private, 5 MB, PDF/JPEG/PNG/WebP', coalesce((select not r.public and not d.public and d.file_size_limit = 5242880
+             and d.allowed_mime_types @> array['application/pdf','image/jpeg','image/png','image/webp'] and cardinality(d.allowed_mime_types) = 4
+             from storage.buckets r, storage.buckets d where r.id = 'reels' and d.id = 'scholar-docs'), false)),
+        ('reels: status pending/rejected allowed, review_note column, first reels wait for review', coalesce((select pg_get_constraintdef(c.oid) like '%pending%' and pg_get_constraintdef(c.oid) like '%rejected%'
+             from pg_constraint c where c.conrelid = 'public.reels'::regclass and c.conname = 'reels_status_check'), false)
+             and exists (select 1 from pg_attribute where attrelid = 'public.reels'::regclass and attname = 'review_note' and not attisdropped)
+             and coalesce((select def like '%reels.review_first%' from f where proname = 'reels_before_insert'), false)),
+        ('reel_file_visible: STABLE, SECURITY DEFINER, published reels of verified, not suspended scholars only', coalesce((select p.provolatile = 's' and p.prosecdef
+             and def like '%r.status = ''published''%' and def like '%s.verified%' and def like '%not p.suspended%'
+             from pg_proc p join f on f.oid = p.oid where p.oid = to_regprocedure('public.reel_file_visible(text)')), false)),
+        ('storage policies: reels read (public file check / owner / admin), documents insert / read / delete own or admin', (select count(*) = 5 from pg_policies
+             where schemaname = 'storage' and tablename = 'objects' and (
+               (policyname = 'reels_obj_select' and cmd = 'SELECT' and qual like '%reel_file_visible%')
+               or (policyname = 'reels_obj_select_own' and cmd = 'SELECT' and qual like '%foldername%' and qual like '%is_admin%')
+               or (policyname = 'sdocs_insert' and cmd = 'INSERT' and with_check like '%scholar-docs%' and with_check like '%scholar_doc_upload_ok%' and roles = '{authenticated}')
+               or (policyname = 'sdocs_select' and cmd = 'SELECT' and qual like '%scholar-docs%' and roles = '{authenticated}')
+               or (policyname = 'sdocs_delete' and cmd = 'DELETE' and qual like '%scholar-docs%' and roles = '{authenticated}')))),
+        ('scholar_applications.documents: max 5, insert by users, checked by trigger', case when exists (select 1 from pg_attribute where attrelid = 'public.scholar_applications'::regclass and attname = 'documents' and not attisdropped)
+             then has_column_privilege('authenticated', 'public.scholar_applications', 'documents', 'insert') else false end   -- no error before 015
+             and exists (select 1 from pg_trigger where tgrelid = 'public.scholar_applications'::regclass and tgname = 'scholar_applications_docs')),
+        ('admin_review_reel / my_admin_status: logged-in only (admin checked inside)', coalesce((select not has_function_privilege('anon', to_regprocedure('public.admin_review_reel(uuid, boolean, text)'), 'execute')
+             and has_function_privilege('authenticated', to_regprocedure('public.admin_review_reel(uuid, boolean, text)'), 'execute')
+             and not has_function_privilege('anon', to_regprocedure('public.my_admin_status()'), 'execute')
+             and to_regprocedure('public.my_admin_status()') is not null), false)),   -- to_regprocedure: no error before 015
+        ('is_admin() honours admin.mfa_required (aal2); the requirement is off by default', coalesce((select def like '%admin.mfa_required%' and def like '%aal2%'
+             from f where proname = 'is_admin'), false) and coalesce((select def like '%(''admin.mfa_required'',%''bool'',%''false''::jsonb%' from f where proname = 'setting_spec'), false))   -- source text: no error before 009
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

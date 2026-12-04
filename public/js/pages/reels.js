@@ -3,7 +3,18 @@ import { t } from '../i18n.js';
 import { h, icon, toast, clear } from '../ui.js';
 import { skeletons, empty, errorBox, verifiedBadge, reportModal, needLogin } from '../components.js';
 
-export const reelUrl = path => `${S.cfg.SUPABASE_URL}/storage/v1/object/public/reels/${path}`;
+// 015: the reels bucket is private. A short-lived signed link is asked for each video; storage RLS only signs
+// published reels of verified scholars (plus the owner's own and, for admins, every reel).
+const signed = new Map();   // path -> { url, until }
+export async function reelSrc(path) {
+  const c = signed.get(path); if (c && c.until > Date.now()) return c.url;
+  const r = await S.sb.storage.signedUrl('reels', path, 3600).catch(() => ({ url: null }));
+  if (r.url) { signed.set(path, { url: r.url, until: Date.now() + 50 * 60 * 1000 }); return r.url; }
+  // before migration 015 the bucket is public and has no read policy to sign with: the public address still works there
+  return `${S.cfg.SUPABASE_URL}/storage/v1/object/public/reels/${path}`;
+}
+// sets the src once the link is known (the element is already on the page)
+export const withReelSrc = (v, path) => { reelSrc(path).then(u => { if (!u) return; v.src = u; if (v.dataset.want === '1') v.play().catch(() => {}); }); return v; };
 
 export default async function reels(view, ctx) {
   ctx.setTitle(t('reel.title'));
@@ -19,16 +30,16 @@ export default async function reels(view, ctx) {
   const io = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
     if (e.isIntersecting && e.intersectionRatio >= 0.6) {
-      v.muted = muted; v.play().catch(() => {});
+      v.dataset.want = '1'; v.muted = muted; if (v.src) v.play().catch(() => {});
       // views are counted once per logged-in person (patch_004); visitors simply watch
       if (S.user && !counted.has(v.dataset.id)) { counted.add(v.dataset.id); S.sb.rpc('reel_viewed', { p_id: v.dataset.id }).catch(() => {}); }
-    } else v.pause();
+    } else { v.dataset.want = '0'; v.pause(); }
   }), { threshold: [0, 0.6] });
   ctx.cleanup(() => { io.disconnect(); videos.forEach(v => v.pause()); });
 
   r.data.forEach(x => {
     let on = liked.has(x.id), likes = x.likes_count;
-    const v = h('video', { src: reelUrl(x.video_path), loop: true, playsinline: true, preload: 'metadata', 'data-id': x.id, 'aria-label': x.caption }); v.muted = true; videos.push(v);
+    const v = withReelSrc(h('video', { loop: true, playsinline: true, preload: 'metadata', 'data-id': x.id, 'aria-label': x.caption }), x.video_path); v.muted = true; videos.push(v);
     const cnt = h('span', String(likes));
     const likeBtn = h('button' + (on ? '.on' : ''), { type: 'button', 'aria-label': t('like'), 'aria-pressed': String(on) }, icon('heart'));
     likeBtn.onclick = async () => {
