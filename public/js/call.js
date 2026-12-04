@@ -17,6 +17,10 @@ addStrings({
   'call.endall': 'सबके लिए ख़त्म करें', 'call.remove': 'हटाएँ', 'call.people': 'लोग', 'call.voiceonly': 'ग्रुप कॉल सिर्फ़ आवाज़ में होती हैं',
   'call.err.mic': 'माइक्रोफ़ोन की अनुमति नहीं मिली', 'call.err.busy': 'वह व्यक्ति अभी दूसरी कॉल पर है', 'call.err.off': 'कॉल अभी उपलब्ध नहीं',
   'call.err.notallowed': 'यह कॉल अभी संभव नहीं', 'call.tapsound': 'आवाज़ चालू करने के लिए यहाँ टैप करें', 'call.err.window': 'यह कॉल अभी नहीं हो सकती। कॉल शुरू होने से 10 मिनट पहले खुलती है और बुक किए समय के 15 मिनट बाद बंद हो जाती है।', 'call.err.full': 'सेशन भरा हुआ है', 'call.declined': 'कॉल मना कर दी गई', 'call.missed': 'कॉल का जवाब नहीं मिला',
+  'call.mic.on': 'आपका माइक चालू है', 'call.mic.off': 'आपका माइक बंद है (म्यूट)', 'call.mic.paused': 'फ़ोन ने माइक रोक दिया है - दोबारा चालू करने के लिए "आवाज़ चालू" दबाएँ',
+  'call.other.muted': 'दूसरे व्यक्ति ने अपना माइक बंद किया है', 'call.err.mic.denied': 'माइक की अनुमति नहीं मिली। पता-बार में ताले पर टैप करके माइक की अनुमति दें, फिर दोबारा कॉल करें।',
+  'call.err.mic.none': 'इस डिवाइस पर माइक नहीं मिला।', 'call.err.mic.busy': 'माइक कोई दूसरा ऐप इस्तेमाल कर रहा है। उसे बंद करके दोबारा कोशिश करें।',
+  'call.err.mic.toggle': 'माइक बदल नहीं सका', 'call.err.cam': 'कैमरा शुरू नहीं हो सका - कॉल आवाज़ के साथ चलती रहेगी', 'call.test': 'माइक/स्पीकर जाँचें',
   'call.anon': 'गुमनाम', 'call.you': 'आप', 'call.fallback': 'बाहरी कॉल खोलें', 'call.fallback.d': 'ऐप के अंदर कॉल नहीं जुड़ पाई। इस बुकिंग का बाहरी कॉल रूम खोल सकते हैं।', 'calls.title': 'कॉल और ग्रुप सेशन',
 }, {
   'call.voice': 'Voice call', 'call.video': 'Video call', 'call.calling': 'Calling…', 'call.incoming': 'Incoming call',
@@ -26,6 +30,10 @@ addStrings({
   'call.endall': 'End for everyone', 'call.remove': 'Remove', 'call.people': 'People', 'call.voiceonly': 'Group calls are voice only',
   'call.err.mic': 'Microphone permission was not given', 'call.err.busy': 'That person is on another call', 'call.err.off': 'Calls are not available right now',
   'call.err.notallowed': 'This call is not possible right now', 'call.tapsound': 'Tap here to turn on the sound', 'call.err.window': 'This call is not possible now. Calls open 10 minutes before the start and close 15 minutes after the booked time.', 'call.err.full': 'The session is full', 'call.declined': 'The call was declined', 'call.missed': 'No answer',
+  'call.mic.on': 'Your microphone is on', 'call.mic.off': 'Your microphone is off (muted)', 'call.mic.paused': 'The phone paused your microphone - press "Unmute" to turn it on again',
+  'call.other.muted': 'The other person has turned off their microphone', 'call.err.mic.denied': 'Microphone access was not allowed. Tap the lock icon in the address bar, allow the microphone, then call again.',
+  'call.err.mic.none': 'No microphone was found on this device.', 'call.err.mic.busy': 'Another app is using the microphone. Close it and try again.',
+  'call.err.mic.toggle': 'The microphone could not be changed', 'call.err.cam': 'The camera could not start - the call continues with voice', 'call.test': 'Test mic/speaker',
   'call.anon': 'Anonymous', 'call.you': 'You', 'call.fallback': 'Open external call', 'call.fallback.d': 'The in-app call could not connect. You can open this booking\'s external call room instead.', 'calls.title': 'Calls and group sessions',
 });
 
@@ -48,6 +56,14 @@ async function api(path, body) {
   if (!r.ok) throw Object.assign(new Error(j.error || 'error'), { status: r.status });
   return j;
 }
+// what went wrong with the microphone (names from getUserMedia; LiveKit passes them through)
+const micErrText = e => {
+  const n = `${e?.name || ''} ${e?.message || ''}`;
+  if (/NotAllowed|Permission|SecurityError/i.test(n)) return t('call.err.mic.denied');
+  if (/NotFound|DevicesNotFound|OverconstrainedError/i.test(n)) return t('call.err.mic.none');
+  if (/NotReadable|TrackStart|AbortError|in use/i.test(n)) return t('call.err.mic.busy');
+  return null;
+};
 const errText = e => (e?.status === 409 ? t('call.err.full') : e?.status === 503 ? t('call.err.off') : /BUSY/.test(e?.message || '') ? t('call.err.busy') : t('call.err.notallowed'));
 
 // ---------------------------------------------------------------- one active call ---------------------------
@@ -55,15 +71,17 @@ let cur = null;   // { id, room, overlay, timers: [], mic, cam, group, host, cam
 
 function overlay() {
   const status = h('div.small.muted', { 'aria-live': 'polite' });
+  const micState = h('div.small.call-mic', { 'aria-live': 'polite', style: 'margin-top:4px;font-weight:600' });
+  const remoteState = h('div.small.muted.call-remote', { 'aria-live': 'polite' });
   const people = h('ul.small', { style: 'list-style:none;padding:0;margin:8px 0' });
   const media = h('div', { style: 'display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))' });
   const controls = h('div.row', { style: 'flex-wrap:wrap;gap:8px;justify-content:center' });
   const title = h('h3', { style: 'margin:0 0 4px' });
   const box = h('div.card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('call.active'),
     style: 'position:fixed;inset:auto 12px 12px 12px;max-width:520px;margin:0 auto;z-index:1000;box-shadow:0 8px 30px rgba(0,0,0,.4)' },
-    title, status, media, h('div.small', { style: 'margin-top:6px' }, t('call.people')), people, controls);
+    title, status, micState, remoteState, media, h('div.small', { style: 'margin-top:6px' }, t('call.people')), people, controls);
   document.body.append(box);
-  return { box, title, status, people, media, controls };
+  return { box, title, status, micState, remoteState, people, media, controls };
 }
 function setStatus(text) { if (cur?.ui) cur.ui.status.textContent = text; }
 function every(ms, fn) { const id = setInterval(fn, ms); cur.timers.push(id); }
@@ -75,19 +93,64 @@ async function cleanup(statusText) {
   try { c.room?.removeAllListeners?.(); } catch { /* ignore */ }
   try { await c.room?.disconnect?.(true); } catch { /* ignore */ }
   try { c.room?.localParticipant?.trackPublications?.forEach?.(p => p.track?.stop?.()); } catch { /* ignore */ }
-  c.ui?.media?.querySelectorAll('audio,video').forEach(el => { try { el.srcObject = null; } catch { /* ignore */ } el.remove(); });
+  try { c.room?.remoteParticipants?.forEach?.(rp => rp.trackPublications?.forEach?.(p => p.track?.detach?.())); } catch { /* ignore */ }
+  c.ui?.media?.querySelectorAll('audio,video').forEach(el => { try { el.pause?.(); el.srcObject = null; } catch { /* ignore */ } el.remove(); });
   if (statusText) toast(statusText);
   c.ui?.box.remove();
 }
 
+// The microphone / camera state shown is ALWAYS read back from LiveKit (never only our own guess), so the screen can
+// never say "on" while the track is really off - or the other way round. The microphone is never touched by the camera.
+const real = (v, fallback) => (typeof v === 'boolean' ? v : !!fallback);
+const micIsOn = c => real(c.room?.localParticipant?.isMicrophoneEnabled, c.mic);
+const camIsOn = c => real(c.room?.localParticipant?.isCameraEnabled, c.cam);
+function syncMedia() {
+  const c = cur; if (!c?.ui) return;
+  // while a room is still being set up, c.mic / c.cam are what we WANT (the camera is not published yet): reading
+  // them back then would switch the camera of a video call off before it started
+  // c.wantMic / c.wantCam are the person's own choice (only the buttons change them) and decide what a rejoin
+  // publishes: when the connection is lost LiveKit unpublishes our tracks, which is NOT the person muting
+  // (reading that back once made a rejoin start with the microphone off - found with a real LiveKit server)
+  const st = c.room?.state;
+  if (c.ready && (st === undefined || st === 'connected')) { c.mic = micIsOn(c); c.cam = camIsOn(c); }
+  c.ui.micState.textContent = c.mic ? t('call.mic.on') : c.micPaused ? t('call.mic.paused') : t('call.mic.off');
+  c.ui.micState.dataset.mic = c.mic ? 'on' : 'off';
+  renderControls();
+}
+// a tap anywhere in the call is a user gesture: use it to start sound that the browser blocked (autoplay rule)
+const unlockAudio = c => { if (c?.room && c.room.canPlaybackAudio === false) c.room.startAudio?.().catch?.(() => {}); };
+async function toggleMic(c) {
+  if (c.micBusy) return;
+  c.micBusy = true; unlockAudio(c);
+  const want = !(c.ready ? micIsOn(c) : c.mic);
+  try {
+    if (c.room?.localParticipant) await c.room.localParticipant.setMicrophoneEnabled(want, want ? captureOptions() : undefined);
+    else c.mic = want;   // not connected yet: applied when the room opens
+    c.wantMic = want;
+    if (want) c.micPaused = false;
+  } catch (e) { toast(micErrText(e) || t('call.err.mic.toggle'), true); }
+  c.micBusy = false;
+  if (cur === c) syncMedia();
+}
+async function toggleCam(c) {
+  if (c.camBusy) return;
+  c.camBusy = true; unlockAudio(c);
+  const want = !(c.ready ? camIsOn(c) : c.cam);
+  try { if (c.room?.localParticipant) await c.room.localParticipant.setCameraEnabled(want); else c.cam = want; c.wantCam = want; }
+  catch { toast(t('call.err.cam'), true); }   // only the camera failed: the microphone stays exactly as it was
+  c.camBusy = false;
+  if (cur === c) syncMedia();
+}
 function renderControls() {
   const c = cur; if (!c) return;
-  const btn = (label, ic, fn, cls = '') => h('button.btn.sm' + cls, { type: 'button', onclick: fn }, icon(ic), label);
+  const btn = (label, ic, fn, cls = '', extra = {}) => h('button.btn.sm' + cls, { type: 'button', onclick: fn, ...extra }, icon(ic), label);
   // replaceChildren() turns null into the text "null" - only real elements go in (bug seen live, 2026-12-03)
   c.ui.controls.replaceChildren(...[
-    btn(c.mic ? t('call.mute') : t('call.unmute'), c.mic ? 'mute' : 'sound', async () => { c.mic = !c.mic; try { await c.room?.localParticipant.setMicrophoneEnabled(c.mic, c.mic ? captureOptions() : undefined); } catch { /* ignore */ } renderControls(); }, '.ghost'),
+    // the button says what it DOES; the icon shows the CURRENT state (microphone, crossed out when off)
+    btn(c.mic ? t('call.mute') : t('call.unmute'), c.mic ? 'mic' : 'micoff', () => toggleMic(c), c.mic ? '.ghost' : '.danger',
+      { 'aria-pressed': String(!c.mic), 'data-mic': c.mic ? 'on' : 'off' }),
     // camera control ONLY for an allowed one-to-one video call; never in a group
-    c.cameraAllowed && !c.group ? btn(c.cam ? t('call.cam.off') : t('call.cam.on'), 'video', async () => { c.cam = !c.cam; try { await c.room?.localParticipant.setCameraEnabled(c.cam); } catch { c.cam = false; } renderControls(); }, '.ghost') : null,
+    c.cameraAllowed && !c.group ? btn(c.cam ? t('call.cam.off') : t('call.cam.on'), c.cam ? 'video' : 'videooff', () => toggleCam(c), '.ghost', { 'data-cam': c.cam ? 'on' : 'off' }) : null,
     c.group ? h('span.small.muted', t('call.voiceonly')) : null,
     c.group && c.host ? btn(t('call.endall'), 'x', async () => { try { await api('end', { call_id: c.id }); } catch (e) { toast(errText(e), true); } cleanup(t('call.ended')); }, '.danger') : null,
     btn(t('call.leave'), 'phone', async () => { try { await S.sb.rpc('call_hangup', { p_call: c.id }); } catch { /* ignore */ } cleanup(t('call.ended')); }),
@@ -109,32 +172,73 @@ async function refreshState() {
     c.group && c.host && !p.me && !p.host && (p.status === 'joined' || p.status === 'ringing')
       ? h('button.btn.ghost.sm', { type: 'button', onclick: async () => { try { await api('remove', { call_id: c.id, participant: p.id }); refreshState(); } catch (e) { toast(errText(e), true); } } }, t('call.remove')) : null)));
   if (st.status === 'active' && c.room) setStatus(t('call.active'));
-  renderControls();
+  syncMedia();
 }
 
 // a LiveKit room for call c with token tok: media handlers, connect, microphone (+ camera only for an allowed 1:1 video
 // call). Used for the first connection and for every rejoin (each with a NEW token - see rejoin()).
+// Audio for a SPEECH call: LiveKit 2.24 defaults to voiceIsolation:true and the 'music' preset. Voice isolation is
+// switched off (the browser's own default; echo cancellation, noise suppression and gain control stay on) and the
+// speech preset is used. A choice saved on /call-test (microphone, "phone audio fix") is used for every capture.
+function roomOptions(LK) {
+  const cap = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: false, ...(captureOptions() || {}) };
+  return { adaptiveStream: true, dynacast: true, audioCaptureDefaults: cap,
+    publishDefaults: { ...(LK.AudioPresets?.speech ? { audioPreset: LK.AudioPresets.speech } : {}), dtx: true, red: true },
+    ...(prefs.speaker ? { audioOutput: { deviceId: prefs.speaker } } : {}) };
+}
 async function openRoom(c, LK, tok) {
-  const room = new LK.Room({ adaptiveStream: true, dynacast: true, ...(prefs.speaker ? { audioOutput: { deviceId: prefs.speaker } } : {}) });
-  c.room = room;
-  room.on(LK.RoomEvent.TrackSubscribed, track => {
-    if (!cur || cur !== c || c.room !== room) return;
-    if (track.kind === 'audio') { const el = track.attach(); routeToSpeaker(el); c.ui.media.append(el); }
-    else if (track.kind === 'video' && !c.group) { const el = track.attach(); el.playsInline = true; el.style.width = '100%'; c.ui.media.append(el); }
+  const room = new LK.Room(roomOptions(LK));
+  c.room = room; c.ready = false;
+  const E = LK.RoomEvent, mine = () => cur === c && c.room === room;
+  room.on(E.TrackSubscribed, (track, _pub, participant) => {
+    if (!mine()) return;
+    // one element per track: a track that is subscribed again (after a short reconnect) reuses its element
+    const el = track.attachedElements?.[0] || track.attach();
+    if (track.kind === 'audio') { el.autoplay = true; routeToSpeaker(el); if (!el.isConnected) c.ui.media.append(el); }
+    else if (track.kind === 'video' && !c.group) { el.playsInline = true; el.muted = true; el.style.width = '100%'; if (!el.isConnected) c.ui.media.append(el); }
+    else track.detach();
+    if (track.kind === 'audio') remoteMuted(c, participant);
   });
-  room.on(LK.RoomEvent.TrackUnsubscribed, track => { track.detach().forEach(el => el.remove()); });
+  room.on(E.TrackUnsubscribed, track => { track.detach().forEach(el => el.remove()); });
+  // the other side's microphone state (so "I hear nothing" can be told apart from "they muted")
+  room.on(E.TrackMuted, (pub, participant) => {
+    if (!mine()) return;
+    if (participant === room.localParticipant) { if (pub.source === LK.Track?.Source?.Microphone && !c.micBusy) c.micPaused = true; syncMedia(); }
+    else remoteMuted(c, participant);
+  });
+  room.on(E.TrackUnmuted, (pub, participant) => {
+    if (!mine()) return;
+    if (participant === room.localParticipant) { c.micPaused = false; syncMedia(); } else remoteMuted(c, participant);
+  });
+  room.on(E.LocalTrackPublished, () => { if (mine()) syncMedia(); });
+  room.on(E.LocalTrackUnpublished, () => { if (mine()) syncMedia(); });
   // a browser that blocks sound until the person taps (autoplay rule, mostly phones): one button turns the sound on
-  room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
-    if (!cur || cur !== c || c.room !== room) return;
+  room.on(E.AudioPlaybackStatusChanged, () => {
+    if (!mine()) return;
     c.ui.media.querySelector('.call-sound')?.remove();
     if (!room.canPlaybackAudio) c.ui.media.prepend(h('button.btn.block.call-sound', { type: 'button', onclick: async e => { try { await room.startAudio(); } catch { /* ignore */ } e.target.remove(); } }, t('call.tapsound')));
   });
-  room.on(LK.RoomEvent.Reconnecting, () => { if (c.room === room) setStatus(t('call.reconnecting')); });   // short network loss: the library resumes
-  room.on(LK.RoomEvent.Reconnected, () => { if (c.room === room) setStatus(t('call.active')); });
-  room.on(LK.RoomEvent.Disconnected, () => { if (cur === c && c.room === room) rejoin(c, LK); });
+  room.on(E.Reconnecting, () => { if (c.room === room) setStatus(t('call.reconnecting')); });   // short network loss: the library resumes
+  room.on(E.Reconnected, () => { if (c.room === room) { setStatus(t('call.active')); syncMedia(); } });
+  room.on(E.Disconnected, () => { if (cur === c && c.room === room) rejoin(c, LK); });
+  if (!c.unlockBound) { c.unlockBound = true; c.ui.box.addEventListener('click', () => unlockAudio(c)); }   // once per call, not per rejoin
   await room.connect(tok.url, tok.token);
-  await room.localParticipant.setMicrophoneEnabled(c.mic, c.mic ? captureOptions() : undefined);   // choices from /call-test (none: defaults)
-  if (c.cam && c.cameraAllowed && !c.group) await room.localParticipant.setCameraEnabled(true);   // only an allowed 1:1 video call
+  // the microphone FIRST and on its own: a failure here is a microphone problem and is reported as one
+  c.mic = c.wantMic; c.cam = c.wantCam && c.cameraAllowed && !c.group;
+  if (c.wantMic) await room.localParticipant.setMicrophoneEnabled(true, captureOptions());
+  // the camera only for an allowed 1:1 video call, and never at the cost of the voice: if it fails the call goes on
+  if (c.cam) {
+    try { await room.localParticipant.setCameraEnabled(true); } catch { c.cam = c.wantCam = false; toast(t('call.err.cam'), true); }
+  }
+  c.ready = true;
+  unlockAudio(c);   // still close to the tap that started or accepted the call
+  syncMedia();
+}
+function remoteMuted(c, participant) {
+  if (!c?.ui || !participant) return;
+  const pub = participant.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Microphone) ||
+    [...(participant.audioTrackPublications?.values?.() || [])][0];
+  c.ui.remoteState.textContent = pub && pub.isMuted ? t('call.other.muted') : '';
 }
 
 // The room was lost for good (not a short reconnect, and not because we left: cleanup() clears `cur` first).
@@ -148,14 +252,15 @@ async function rejoin(c, LK) {
   const old = c.room;
   try { old?.removeAllListeners?.(); } catch { /* ignore */ }
   try { old?.localParticipant?.trackPublications?.forEach?.(p => p.track?.stop?.()); } catch { /* ignore */ }
-  c.ui?.media?.querySelectorAll('audio,video').forEach(el => el.remove());
+  try { old?.remoteParticipants?.forEach?.(rp => rp.trackPublications?.forEach?.(p => p.track?.detach?.())); } catch { /* ignore */ }
+  c.ui?.media?.querySelectorAll('audio,video').forEach(el => { try { el.srcObject = null; } catch { /* ignore */ } el.remove(); });
   let tok;
   try { tok = await api('token', { call_id: c.id }); }
   catch (e) { c.rejoining = false; if (cur === c) cleanup(e?.status === 403 || e?.status === 409 ? t('call.ended') : t('call.err.off')); return; }
   if (cur !== c) return;
   c.cameraAllowed = !!tok.camera_allowed && !c.group && !tok.group;
-  if (!c.cameraAllowed) c.cam = false;
-  try { await openRoom(c, LK, tok); c.rejoining = false; if (cur === c) { setStatus(t('call.active')); renderControls(); } }
+  if (!c.cameraAllowed) c.cam = c.wantCam = false;
+  try { await openRoom(c, LK, tok); c.rejoining = false; if (cur === c) { setStatus(t('call.active')); syncMedia(); } }
   catch { c.rejoining = false; if (cur === c) cleanup(t('call.err.off')); }
 }
 
@@ -168,25 +273,26 @@ async function connect(id, { title, fallback = null }) {
     await cleanup();
     if (fallback && S.cfg?.FEATURES?.calls_fallback) offerFallback(fallback); else toast(t('call.err.off'), true);
   };
-  cur = { id, timers: [], mic: true, cam: false, group: false, host: false, cameraAllowed: false };
+  cur = { id, timers: [], mic: true, cam: false, wantMic: true, wantCam: false, group: false, host: false, cameraAllowed: false };
   const c = cur;
   c.ui = overlay(); c.ui.title.textContent = title || t('call.active'); setStatus(t('call.connecting')); renderControls();
   let tok;
   try { tok = await api('token', { call_id: id }); }
   catch (e) { if (e?.status === 503 && /unavailable/.test(e.message)) return mediaFailed(); toast(errText(e), true); return cleanup(); }
   if (cur !== c) return;
-  c.group = !!tok.group; c.cameraAllowed = !!tok.camera_allowed && !c.group; c.cam = c.cameraAllowed && !!tok.camera_on_start;
+  c.group = !!tok.group; c.cameraAllowed = !!tok.camera_allowed && !c.group; c.cam = c.wantCam = c.cameraAllowed && !!tok.camera_on_start;
   let LK; try { LK = await loadLib(); } catch { return mediaFailed(); }
   if (cur !== c) return;
   try { await openRoom(c, LK, tok); }
   catch (e) {
-    if (!/Permission|NotAllowed/i.test(e?.name || e?.message || '')) return mediaFailed();
-    toast(t('call.err.mic'), true);
+    const why = micErrText(e);
+    if (!why) return mediaFailed();
+    toast(why, true);
     try { await S.sb.rpc('call_hangup', { p_call: id }); } catch { /* ignore */ }
     return cleanup();
   }
   if (cur !== c) return;
-  setStatus(t('call.calling')); renderControls(); refreshState().catch(() => {});
+  setStatus(t('call.calling')); syncMedia(); refreshState().catch(() => {});
   every(3000, () => { refreshState().catch(() => {}); });   // offline for a moment: try again next time
 }
 

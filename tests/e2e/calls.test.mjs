@@ -16,18 +16,60 @@ let browser, stack, lkServer, lkPort; const lkCalls = []; const errors = [];
 
 // stand-in for livekit-client: records what the app asks for; never touches a camera or microphone
 const FAKE_LIB = `(() => {
-  const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], disconnects: 0, rooms: [] };
+  const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], disconnects: 0, rooms: [], stopped: 0, detached: 0, startAudio: 0 };
+  const Source = { Microphone: 'microphone', Camera: 'camera' };
+  const RoomEvent = { TrackSubscribed: 'ts', TrackUnsubscribed: 'tu', Reconnecting: 'rc', Reconnected: 'rd', Disconnected: 'dc',
+    TrackMuted: 'tm', TrackUnmuted: 'tum', LocalTrackPublished: 'ltp', LocalTrackUnpublished: 'ltu', AudioPlaybackStatusChanged: 'aps' };
+  const room = () => rec.rooms.at(-1);
+  const fire = (r, ev, ...a) => (r.h[ev] || []).slice().forEach(f => f(...a));
   // test hook: the connection is lost for good (what LiveKit reports with the Disconnected event)
-  rec.drop = () => { const r = rec.rooms.at(-1); (r.h.dc || []).slice().forEach(f => f()); };
+  // like the real library: our tracks are unpublished first (LocalTrackUnpublished), then Disconnected
+  rec.drop = () => { const r = room(), st = r.localParticipant.state; r.state = 'disconnected'; st.micPub = st.camPub = false;
+    fire(r, RoomEvent.LocalTrackUnpublished, { source: Source.Microphone }, r.localParticipant); fire(r, RoomEvent.Disconnected); };
+  // test hooks: the other participant's track arrives / is muted / unmuted
+  rec.remote = (kind, id = 'r-' + kind) => {
+    const r = room(); const p = r.remote; let t = p.tracks.get(id);
+    if (!t) { t = { kind, sid: id, attachedElements: [], attach() { const el = document.createElement(kind); el.dataset.fake = id; this.attachedElements.push(el); return el; },
+      detach() { rec.detached++; const els = this.attachedElements; this.attachedElements = []; return els; } };
+      p.tracks.set(id, t); p.pubs.set(id, { source: kind === 'audio' ? Source.Microphone : Source.Camera, kind, isMuted: false, track: t }); }
+    fire(r, RoomEvent.TrackSubscribed, t, p.pubs.get(id), p);
+  };
+  rec.remoteMute = (muted, id = 'r-audio') => { const r = room(), p = r.remote, pub = p.pubs.get(id); pub.isMuted = muted; fire(r, muted ? RoomEvent.TrackMuted : RoomEvent.TrackUnmuted, pub, p); };
+  // test hook: the phone itself pauses the microphone (another app, a phone call): LiveKit reports TrackMuted for our track
+  rec.localPause = () => { const r = room(), lp = r.localParticipant; lp.state.micMuted = true; fire(r, RoomEvent.TrackMuted, { source: Source.Microphone }, lp); };
   class Room {
-    constructor(opts) { rec.rooms.push(this); this.opts = opts; this.h = {}; this.localParticipant = { trackPublications: new Map(),
-      setMicrophoneEnabled: async (v, o) => { rec.mic.push(v); rec.micOpts.push(o === undefined ? null : o); }, setCameraEnabled: async v => { rec.cam.push(v); } }; }
+    constructor(opts) {
+      rec.rooms.push(this); this.opts = opts; this.h = {}; this.canPlaybackAudio = true; this.state = 'disconnected';
+      const state = { micPub: false, micMuted: false, camPub: false, camMuted: false };
+      const remote = { identity: 'other', tracks: new Map(), pubs: new Map(), get audioTrackPublications() { return new Map([...this.pubs].filter(([, v]) => v.kind === 'audio')); },
+        get trackPublications() { return this.pubs; }, getTrackPublication(src) { return [...this.pubs.values()].find(v => v.source === src); } };
+      this.remote = remote; this.remoteParticipants = new Map([['other', remote]]);
+      const pubs = new Map();
+      this.localParticipant = { state,
+        get trackPublications() { return pubs; },
+        get isMicrophoneEnabled() { return state.micPub && !state.micMuted; },
+        get isCameraEnabled() { return state.camPub && !state.camMuted; },
+        setMicrophoneEnabled: async (v, o) => {
+          rec.mic.push(v); rec.micOpts.push(o === undefined ? null : o);
+          if (window.__lkMicError) { const e = new Error('mic failed'); e.name = window.__lkMicError; throw e; }
+          if (v && !state.micPub) { state.micPub = true; pubs.set('mic', { track: { stop: () => { rec.stopped++; } } }); }
+          state.micMuted = !v;
+          (this.h[v ? RoomEvent.TrackUnmuted : RoomEvent.TrackMuted] || []).slice().forEach(f => f({ source: Source.Microphone }, this.localParticipant));
+        },
+        setCameraEnabled: async v => {
+          rec.cam.push(v);
+          if (window.__lkCamError) { const e = new Error('camera failed'); e.name = window.__lkCamError; throw e; }
+          if (v && !state.camPub) { state.camPub = true; pubs.set('cam', { track: { stop: () => { rec.stopped++; } } }); }
+          state.camMuted = !v;
+        } };
+    }
     on(ev, fn) { (this.h[ev] ||= []).push(fn); return this; }
     removeAllListeners() { this.h = {}; }
-    async connect(url, token) { if (window.__lkFail) throw new Error('could not establish signal connection'); rec.connects.push({ url, token }); }
+    async startAudio() { rec.startAudio++; this.canPlaybackAudio = true; }
+    async connect(url, token) { if (window.__lkFail) throw new Error('could not establish signal connection'); rec.connects.push({ url, token }); this.state = 'connected'; }
     async disconnect() { rec.disconnects++; }
   }
-  window.LivekitClient = { Room, RoomEvent: { TrackSubscribed: 'ts', TrackUnsubscribed: 'tu', Reconnecting: 'rc', Reconnected: 'rd', Disconnected: 'dc' } };
+  window.LivekitClient = { Room, RoomEvent, Track: { Source }, AudioPresets: { speech: { maxBitrate: 24000 } } };
 })();`;
 
 const claims = jwt => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString());
@@ -132,6 +174,94 @@ test('the other side sees the incoming call, accepts it and joins the same room'
   await client.page.waitForFunction(() => /In call/.test(document.querySelector('[role=dialog]')?.textContent || ''), null, { timeout: 10000 });
 });
 
+// ---- audio regression (bug report 2026-12-04: "mute is reversed", "no voice in a video call") ----
+// With the mocked library these check OUR code: what is asked of LiveKit, what the screen says, which elements exist.
+// They do not prove that sound crosses a real network - see tests/e2e/calls-audio.test.mjs and docs/CALLING_DEVICE_TESTS.md.
+const micBtn = page => page.locator('[role=dialog] button[data-mic]');
+const micUi = page => page.evaluate(() => { const b = document.querySelector('[role=dialog] button[data-mic]'), lp = window.__lk.rooms.at(-1).localParticipant;
+  return { btn: b?.dataset.mic, pressed: b?.getAttribute('aria-pressed'), label: b?.textContent.trim(), text: document.querySelector('[role=dialog] .call-mic')?.textContent, lk: lp.isMicrophoneEnabled }; });
+const toastText = page => page.evaluate(() => [...document.querySelectorAll('#toasts .toast')].map(x => x.textContent).join(' | '));
+
+test('audio 1-4: mic on is published; Mute stops ONLY my outgoing audio; Unmute brings it back; the other side is independent', async () => {
+  const a = client.page, b = scholar.page;
+  // 1. mic ON while in the call: LiveKit really has it enabled, and the screen says so
+  let u = await micUi(a);
+  assert.deepEqual(u, { btn: 'on', pressed: 'false', label: 'Mute', text: 'Your microphone is on', lk: true });
+  // 2. Mute -> setMicrophoneEnabled(false), LiveKit reports it off, the screen says off
+  await micBtn(a).click(); await a.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'off');
+  u = await micUi(a);
+  assert.deepEqual(u, { btn: 'off', pressed: 'true', label: 'Unmute', text: 'Your microphone is off (muted)', lk: false });
+  assert.equal((await rec(a)).mic.at(-1), false, 'mute asks LiveKit to turn the microphone OFF (not on)');
+  // 4. the other person's microphone is untouched by my mute
+  assert.equal((await micUi(b)).lk, true, 'the other side is still sending');
+  // 3. Unmute -> setMicrophoneEnabled(true) with the saved capture options, audio flows again
+  await micBtn(a).click(); await a.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'on');
+  const r = await rec(a); assert.equal(r.mic.at(-1), true); assert.equal(r.micOpts.at(-1), null);
+  assert.equal((await micUi(a)).lk, true);
+  // 4. the other side mutes and unmutes on its own; my microphone stays on
+  await micBtn(b).click(); await b.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'off');
+  assert.equal((await micUi(a)).lk, true);
+  await micBtn(b).click(); await b.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'on');
+  assert.deepEqual((await rec(b)).micOpts.at(-1), { echoCancellation: true, noiseSuppression: false, autoGainControl: false, voiceIsolation: false }, 'unmute keeps the phone audio fix');
+  // speech settings for every call: voice isolation off, speech preset
+  const o = (await rec(a)).rooms.at(-1).opts;
+  assert.equal(o.audioCaptureDefaults.voiceIsolation, false); assert.equal(o.audioCaptureDefaults.echoCancellation, true);
+  assert.equal(o.publishDefaults.audioPreset.maxBitrate, 24000);
+});
+
+test('audio: remote audio gets exactly one playing element (also when subscribed again); the other side\'s mute is shown', async () => {
+  const b = scholar.page;
+  await b.evaluate(() => window.__lk.remote('audio'));
+  await b.waitForSelector('[role=dialog] audio[data-fake="r-audio"]', { state: 'attached' });
+  assert.equal(await b.evaluate(() => document.querySelector('[role=dialog] audio').autoplay), true);
+  await b.evaluate(() => window.__lk.remote('audio'));   // the same track subscribed again (short reconnect)
+  assert.equal(await b.locator('[role=dialog] audio').count(), 1, 'no duplicate audio element (would echo / double the voice)');
+  await b.evaluate(() => window.__lk.remoteMute(true));
+  assert.equal(await b.locator('[role=dialog] .call-remote').innerText(), 'The other person has turned off their microphone');
+  await b.evaluate(() => window.__lk.remoteMute(false));
+  assert.equal(await b.locator('[role=dialog] .call-remote').innerText(), '');
+});
+
+test('audio 5-7: video call has two-way audio; camera OFF / ON never touches the microphone', async () => {
+  const a = client.page;
+  await a.evaluate(() => { window.__lk.remote('audio'); window.__lk.remote('video'); });
+  await a.waitForSelector('[role=dialog] video[data-fake="r-video"]', { state: 'attached' });
+  assert.equal(await a.locator('[role=dialog] audio').count(), 1, 'the video call plays the other side\'s voice');
+  const micBefore = (await rec(a)).mic.length;
+  await a.click('[role=dialog] button[data-cam="on"]'); await a.waitForSelector('[role=dialog] button[data-cam="off"]');
+  assert.equal((await rec(a)).cam.at(-1), false);
+  assert.equal((await rec(a)).mic.length, micBefore, 'camera off did not call the microphone');
+  assert.equal((await micUi(a)).lk, true, 'still sending voice with the camera off');
+  await a.click('[role=dialog] button[data-cam="off"]'); await a.waitForSelector('[role=dialog] button[data-cam="on"]');
+  assert.equal((await rec(a)).cam.at(-1), true);
+  assert.equal((await rec(a)).mic.length, micBefore); assert.equal((await micUi(a)).lk, true, 'still sending voice with the camera on');
+  assert.equal(await a.locator('[role=dialog] audio').count(), 1);
+  // the camera fails while switching: a message, and the microphone is left exactly as it was
+  await a.evaluate(() => { window.__lkCamError = 'NotReadableError'; });
+  await a.click('[role=dialog] button[data-cam="on"]');
+  await a.waitForFunction(() => /camera could not start/.test(document.getElementById('toasts').textContent));
+  assert.equal((await micUi(a)).lk, true); assert.equal((await rec(a)).mic.length, micBefore);
+  assert.equal(await a.locator('[role=dialog] button[data-cam="on"]').count(), 1, 'the screen shows the real camera state');
+  await a.evaluate(() => { window.__lkCamError = ''; });
+});
+
+test('audio: a failed mic switch shows the reason and the screen keeps the REAL state; a mic paused by the phone is shown', async () => {
+  const a = client.page;
+  await micBtn(a).click(); await a.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'off');
+  await a.evaluate(() => { window.__lkMicError = 'NotAllowedError'; });
+  await micBtn(a).click();
+  await a.waitForFunction(() => /Microphone access was not allowed/.test(document.getElementById('toasts').textContent));
+  assert.equal((await micUi(a)).btn, 'off', 'not shown as on when LiveKit could not turn it on');
+  await a.evaluate(() => { window.__lkMicError = ''; });
+  await micBtn(a).click(); await a.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'on');
+  // the phone pauses the microphone on its own (another app / a phone call): the screen must not say "on"
+  await a.evaluate(() => window.__lk.localPause());
+  await a.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'off');
+  assert.match((await micUi(a)).text, /phone paused your microphone/);
+  await micBtn(a).click(); await a.waitForFunction(() => document.querySelector('[role=dialog] button[data-mic]')?.dataset.mic === 'on');
+  assert.equal((await micUi(a)).text, 'Your microphone is on');
+});
+
 test('connection lost for good: the app asks for a NEW token (database re-check) and rejoins the same room', async () => {
   const { page } = client;
   const before = (await rec(page)).connects.length;
@@ -142,6 +272,11 @@ test('connection lost for good: the app asks for a NEW token (database re-check)
   assert.equal(claims(r.connects.at(-1).token).sub, claims(r.connects[0].token).sub, 'same participant identity');
   assert.equal(r.rooms.length, 2, 'a fresh room object');
   assert.ok(r.cam.at(-1) === true, 'camera back on for the allowed 1:1 video call');
+  // 8. audio recovers: the microphone is published again in the new room, the old room's elements are gone
+  assert.equal(r.mic.at(-1), true, 'microphone back on after the rejoin');
+  assert.equal(await page.locator('[role=dialog] audio, [role=dialog] video').count(), 0, 'no element of the lost room left');
+  await page.evaluate(() => window.__lk.remote('audio'));
+  assert.equal(await page.locator('[role=dialog] audio').count(), 1, 'the new room\'s audio plays');
   await page.waitForFunction(() => /In call/.test(document.querySelector('[role=dialog]')?.textContent || ''));
 });
 
@@ -149,8 +284,15 @@ test('leaving ends the 1:1 call for both: overlay gone, room disconnected', asyn
   await client.page.click('[role=dialog] button:has-text("Leave")');
   await client.page.waitForFunction(() => !document.querySelector('[role=dialog]'));
   assert.ok((await rec(client.page)).disconnects >= 1);
+  // 10. everything is cleaned up: local tracks stopped, remote tracks detached, no element left playing
+  const r = await rec(client.page);
+  assert.ok(r.stopped >= 1, 'local microphone/camera stopped'); assert.ok(r.detached >= 1, 'remote tracks detached');
+  assert.equal(await client.page.locator('audio, video').count(), 0);
   await scholar.page.waitForFunction(() => !document.querySelector('[role=dialog]'), null, { timeout: 10000 });
   assert.equal(sql(`select status from calls where consultation_id='${K}' order by created_at desc limit 1`).trim(), 'ended');
+  const q = await rec(scholar.page);
+  assert.ok(q.disconnects >= 1 && q.stopped >= 1 && q.detached >= 1, 'the other side cleaned up too');
+  assert.equal(await scholar.page.locator('audio, video').count(), 0);
 });
 
 test('LiveKit fails to connect (1:1): the in-app call is hung up and the booking\'s Jitsi room is offered (CALLS_FALLBACK=jitsi)', async () => {
@@ -167,6 +309,33 @@ test('LiveKit fails to connect (1:1): the in-app call is hung up and the booking
   assert.equal(await popup.evaluate(() => window.opener), null, 'no opener reference to the app');
   await popup.close();
   await page.evaluate(() => { window.__lkFail = false; });
+});
+
+test('audio 9: microphone permission denied at the start: a clear message, the call is hung up, nothing left open', async () => {
+  const { page } = client;
+  await go(page, '/consultations'); await page.waitForSelector('button[data-call="voice"]');
+  await page.evaluate(() => { window.__lkMicError = 'NotAllowedError'; });
+  await page.click('button[data-call="voice"]');
+  await page.waitForFunction(() => /Microphone access was not allowed/.test(document.getElementById('toasts').textContent));
+  await page.waitForFunction(() => !document.querySelector('[role=dialog]'));
+  assert.equal(await page.locator('[data-call-fallback]').count(), 0, 'a permission problem is not a connection problem: no Jitsi offer');
+  for (let i = 0; i < 20 && sql(`select count(*) from calls where consultation_id = '${K}' and status in ('ringing','active')`).trim() !== '0'; i++) await new Promise(r => setTimeout(r, 250));
+  assert.equal(sql(`select count(*) from calls where consultation_id = '${K}' and status in ('ringing','active')`).trim(), '0', 'call hung up');
+  await page.evaluate(() => { window.__lkMicError = ''; });
+});
+
+test('audio 6: the camera fails when a video call starts: the call goes on WITH voice', async () => {
+  const { page } = client;
+  await go(page, '/consultations'); await page.waitForSelector('button[data-call="video"]');
+  await page.evaluate(() => { window.__lkCamError = 'NotReadableError'; });
+  await page.click('button[data-call="video"]');
+  await page.waitForFunction(() => /camera could not start/.test(document.getElementById('toasts').textContent));
+  assert.equal(await page.locator('[role=dialog]').count(), 1, 'call still open');
+  assert.deepEqual((await rec(page)).mic, [true]);
+  assert.equal((await micUi(page)).lk, true, 'voice is sent');
+  assert.equal(await page.locator('[role=dialog] button[data-cam="off"]').count(), 1, "shown as camera OFF - the real state");
+  await page.evaluate(() => { window.__lkCamError = ''; });
+  await page.click('[role=dialog] button:has-text("Leave")'); await page.waitForFunction(() => !document.querySelector('[role=dialog]'));
 });
 
 test('a token for a call the database does not allow is refused with 403 and no database details', async () => {

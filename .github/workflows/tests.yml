@@ -164,11 +164,11 @@ jobs:
           grep -qx '# pass 31' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2e.txt" || { echo "a browser test was SKIPPED (e.g. ffmpeg missing) - not accepted in CI"; exit 1; }
-      - name: Browser call tests (LiveKit faked) - must be 12 passed, 0 failed, 0 skipped
+      - name: Browser call tests (LiveKit faked) - must be 18 passed, 0 failed, 0 skipped
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2ecalls 2>&1 | tee "$RUNNER_TEMP/e2ecalls.txt"
-          grep -qx '# pass 12' "$RUNNER_TEMP/e2ecalls.txt"
+          grep -qx '# pass 18' "$RUNNER_TEMP/e2ecalls.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2ecalls.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2ecalls.txt"
       - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
