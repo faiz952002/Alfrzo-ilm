@@ -19,15 +19,27 @@ export const HOME_TILES = [
   ['calendar', '/qa?cat=roza'], ['knowledge', '/categories'],
 ];
 
-// voice search (Chrome / Edge / Safari: SpeechRecognition); without it the button explains that it is not available
-function voiceSearch(input, form) {
+// voice search (Chrome / Edge / Safari: SpeechRecognition); without it the button explains that it is not available.
+// One listening session at a time: tapping the mic again stops it. While listening the button pulses and the
+// search box says so (no stacked messages); every failure says why (permission, nothing heard, offline).
+function voiceSearch(input, form, btn) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  const ph = input.placeholder;
+  const done = () => { rec = null; btn.classList.remove('listening'); btn.setAttribute('aria-pressed', 'false'); input.placeholder = ph; };
   return () => {
     if (!SR) { toast(t('home5.mic.na'), true); input.focus(); return; }
-    const r = new SR(); r.lang = getLang() === 'hi' ? 'hi-IN' : 'en-IN'; r.interimResults = false; r.maxAlternatives = 1;
-    r.onresult = e => { const said = e.results?.[0]?.[0]?.transcript?.trim(); if (said) { input.value = said; form.requestSubmit(); } };
-    r.onerror = () => { input.focus(); };
-    try { r.start(); toast(t('home5.mic.listen')); } catch { /* already listening */ }
+    if (rec) { try { rec.stop(); } catch { /* already stopped */ } return; }
+    rec = new SR(); rec.lang = getLang() === 'hi' ? 'hi-IN' : 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.onresult = e => { const said = e.results?.[0]?.[0]?.transcript?.trim(); if (said) { input.value = said; form.requestSubmit(); } };
+    rec.onerror = e => {
+      const k = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'home5.mic.denied'
+        : e.error === 'no-speech' ? 'home5.mic.none' : e.error === 'network' ? 'home5.mic.net' : e.error === 'aborted' ? null : 'home5.mic.fail';
+      if (k) toast(t(k), true);
+    };
+    rec.onend = done;
+    try { rec.start(); btn.classList.add('listening'); btn.setAttribute('aria-pressed', 'true'); input.value = ''; input.placeholder = t('home5.mic.listen'); }
+    catch { done(); toast(t('home5.mic.fail'), true); }
   };
 }
 
@@ -53,7 +65,9 @@ export default async function home(view, ctx) {
   const search = h('form.h4-search', { role: 'search', onsubmit: e => {
     e.preventDefault(); const q = input.value.trim(); S.go('/search' + (q ? '?q=' + encodeURIComponent(q) : ''));
   } }, h('button.go', { type: 'submit', 'aria-label': t('home3.searchgo') }, icon('search')), input);
-  search.append(h('button.mic', { type: 'button', 'aria-label': t('home5.mic'), onclick: voiceSearch(input, search) }, icon('mic')));
+  const mic = h('button.mic', { type: 'button', 'aria-label': t('home5.mic'), 'aria-pressed': 'false' }, icon('mic'));
+  mic.onclick = voiceSearch(input, search, mic);
+  search.append(mic);
 
   const head = (title, href) => h('div.h4-head', h('h2', title), h('a', { href }, t('home3.viewall'), ' ', icon('arrowRs')));
 
