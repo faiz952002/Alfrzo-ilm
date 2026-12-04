@@ -31,7 +31,7 @@ export function consultCard(k, reload) {
     if (k.conversation_id) actions.append(h('a.btn.sm' + (k.kind === 'chat' ? '' : '.ghost'), { href: `/messages/${k.conversation_id}` }, icon('chat'), t('consult.chatopen')));
     // In-app calls (LiveKit) only when the server switched them on; the database (call_start) decides the time
     // window and who may call. Otherwise the Jitsi link stays exactly as before.
-    if (k.kind !== 'chat' && callsOn() && now >= start - 10 * 60000 && now <= end + 30 * 60000) {
+    if (k.kind !== 'chat' && callsOn() && now >= start - 10 * 60000 && now <= end + 15 * 60000) {   // = the database window (009: 10 before, 15 after)
       actions.append(h('button.btn.sm', { type: 'button', 'data-call': 'voice', onclick: () => startCall(k.id, false, who) }, icon('phone'), t('call.voice')));
       if (k.kind === 'video') actions.append(h('button.btn.sm', { type: 'button', 'data-call': 'video', onclick: () => startCall(k.id, true, who) }, icon('video'), t('call.video')));
     } else if (k.kind !== 'chat' && k.meeting_room && now >= start - 10 * 60000 && now <= end + 30 * 60000)
@@ -50,7 +50,7 @@ export function consultCard(k, reload) {
     h('h3', { style: 'margin:8px 0 2px' }, who), h('div.small.muted', `${whenText(k.starts_at)} · ${t('consult.min', { n: k.duration_min })} · ${priceText(k.price_paise)}`),
     k.topic ? h('p.small', { dir: 'auto', style: 'margin:6px 0 0' }, k.topic) : null,
     k.status === 'pending_payment' && mine ? h('div.small.muted', { style: 'margin-top:6px' }, t(S.cfg.PAYMENTS?.enabled ? 'consult.holdnote' : 'consult.payoff')) : null,
-    k.status === 'confirmed' && k.kind !== 'chat' && now < start - 10 * 60000 ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.joinhint')) : null,
+    k.status === 'confirmed' && k.kind !== 'chat' && now < start - 10 * 60000 ? h('div.small.muted', { style: 'margin-top:6px' }, t(callsOn() ? 'consult.joinhint.app' : 'consult.joinhint')) : null,
     k.status === 'confirmed' && k.kind !== 'chat' && !mine ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.hosthint')) : null,
     k.status === 'confirmed' && mine && canCancel ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.cutoffnote')) : null,
     actions.children.length ? actions : null);

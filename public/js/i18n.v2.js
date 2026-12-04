@@ -19,7 +19,7 @@ addStrings({
   'consult.mine': 'मेरी बुकिंग', 'consult.empty': 'आपकी कोई बुकिंग नहीं है।', 'consult.find': 'आलिम देखें',
   'consult.st.pending_payment': 'भुगतान बाक़ी', 'consult.st.confirmed': 'पक्की', 'consult.st.completed': 'पूरी हुई', 'consult.st.cancelled': 'रद्द',
   'consult.cancel': 'बुकिंग रद्द करें', 'consult.cancel.d': 'यह बुकिंग रद्द हो जाएगी। अगर भुगतान हुआ है तो रिफ़ंड एडमिन करेंगे।', 'consult.cancelled': 'बुकिंग रद्द हो गई।',
-  'consult.join': 'कॉल से जुड़ें', 'consult.joinhint': 'कॉल का बटन तय समय से 10 मिनट पहले खुलेगा। कॉल एक अलग वेबसाइट पर खुलती है।', 'consult.chatopen': 'चैट खोलें',
+  'consult.join': 'कॉल से जुड़ें', 'consult.joinhint': 'कॉल का बटन तय समय से 10 मिनट पहले खुलेगा। कॉल एक अलग वेबसाइट पर खुलती है।', 'consult.joinhint.app': 'कॉल का बटन तय समय से 10 मिनट पहले खुलेगा। कॉल ऐप के अंदर ही होती है और बुक किए समय के 15 मिनट बाद बंद हो जाती है।', 'consult.chatopen': 'चैट खोलें',
   'consult.refund': 'रिफ़ंड बाक़ी', 'consult.anon': 'गुमनाम यूज़र', 'consult.holdnote': 'भुगतान 15 मिनट में पूरा करें, नहीं तो यह समय छूट जाएगा।',
 
   'msg.title': 'संदेश', 'msg.empty': 'अभी कोई बातचीत नहीं है। मशविरा बुक करने पर आलिम से बातचीत यहाँ खुलती है।', 'msg.active': 'चालू', 'msg.past': 'पुरानी',
@@ -56,7 +56,7 @@ addStrings({
   'consult.mine': 'My bookings', 'consult.empty': 'You have no bookings.', 'consult.find': 'Browse scholars',
   'consult.st.pending_payment': 'Payment pending', 'consult.st.confirmed': 'Confirmed', 'consult.st.completed': 'Completed', 'consult.st.cancelled': 'Cancelled',
   'consult.cancel': 'Cancel booking', 'consult.cancel.d': 'This booking will be cancelled. If it was paid, an admin will handle the refund.', 'consult.cancelled': 'Booking cancelled.',
-  'consult.join': 'Join call', 'consult.joinhint': 'The call button opens 10 minutes before the start time. Calls open on a separate website.', 'consult.chatopen': 'Open chat',
+  'consult.join': 'Join call', 'consult.joinhint': 'The call button opens 10 minutes before the start time. Calls open on a separate website.', 'consult.joinhint.app': 'The call button opens 10 minutes before the start time. The call happens inside the app and closes 15 minutes after the booked time.', 'consult.chatopen': 'Open chat',
   'consult.refund': 'Refund pending', 'consult.anon': 'Anonymous user', 'consult.holdnote': 'Please pay within 15 minutes or this time will be released.',
 
   'msg.title': 'Messages', 'msg.empty': 'No conversations yet. A conversation with a scholar opens here when you book a consultation.', 'msg.active': 'Active', 'msg.past': 'Past',
