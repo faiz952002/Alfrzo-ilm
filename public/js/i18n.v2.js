@@ -27,7 +27,7 @@ addStrings({
   'msg.rule': 'निजता के लिए फ़ोन नंबर, ईमेल या लिंक शेयर नहीं किए जा सकते।', 'msg.report': 'बातचीत रिपोर्ट करें',
 
   'reel.title': 'रील्स', 'reel.empty': 'अभी कोई रील नहीं है।', 'reel.sound': 'आवाज़ चालू/बंद', 'reel.upload': 'रील अपलोड करें', 'reel.caption': 'कैप्शन',
-  'reel.caption.ph': 'इस वीडियो में क्या बताया गया है…', 'reel.file': 'वीडियो (MP4 या WebM, 30 MB तक)', 'reel.file.err': 'सिर्फ़ MP4 या WebM वीडियो, 30 MB से छोटा।',
+  'reel.caption.ph': 'इस वीडियो में क्या बताया गया है…', 'reel.file': 'वीडियो (MP4 या WebM, 30 MB तक)', 'reel.file.err': 'सिर्फ़ MP4 या WebM वीडियो, 30 MB से छोटा।', 'reel.file.big': 'यह वीडियो {mb} MB का है। सीमा 30 MB है - कृपया इसे छोटा करें या कम क्वालिटी में सेव करें।',
   'reel.uploading': 'अपलोड हो रहा है…', 'reel.uploaded': 'रील छप गई।', 'reel.deleted': 'रील हटा दी गई।', 'reel.mine': 'मेरी रील्स', 'reel.none': 'आपने अभी कोई रील नहीं डाली।', 'reel.err.caption': 'कैप्शन कम से कम 3 अक्षर का लिखें।',
 
   'dash.consults': 'मशविरे', 'dash.reels': 'रील्स', 'dash.svc': 'मेरी सेवाएँ', 'dash.svc.d': 'जो तरीक़ा चालू करेंगे वही लोगों को बुकिंग के लिए दिखेगा। क़ीमत 0 रखने पर मशविरा मुफ़्त होगा।',
@@ -64,7 +64,7 @@ addStrings({
   'msg.rule': 'For privacy, phone numbers, emails and links cannot be shared.', 'msg.report': 'Report conversation',
 
   'reel.title': 'Reels', 'reel.empty': 'No reels yet.', 'reel.sound': 'Sound on/off', 'reel.upload': 'Upload reel', 'reel.caption': 'Caption',
-  'reel.caption.ph': 'What is this video about…', 'reel.file': 'Video (MP4 or WebM, up to 30 MB)', 'reel.file.err': 'Only MP4 or WebM video, smaller than 30 MB.',
+  'reel.caption.ph': 'What is this video about…', 'reel.file': 'Video (MP4 or WebM, up to 30 MB)', 'reel.file.err': 'Only MP4 or WebM video, smaller than 30 MB.', 'reel.file.big': 'This video is {mb} MB. The limit is 30 MB - please trim it or save it in a lower quality.',
   'reel.uploading': 'Uploading…', 'reel.uploaded': 'Reel published.', 'reel.deleted': 'Reel deleted.', 'reel.mine': 'My reels', 'reel.none': 'You have not posted any reels yet.', 'reel.err.caption': 'Write a caption of at least 3 characters.',
 
   'dash.consults': 'Consultations', 'dash.reels': 'Reels', 'dash.svc': 'My services', 'dash.svc.d': 'Only the types you switch on are shown for booking. A price of 0 makes the consultation free.',
