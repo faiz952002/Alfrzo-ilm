@@ -31,7 +31,7 @@ export function consultCard(k, reload) {
     if (k.conversation_id) actions.append(h('a.btn.sm' + (k.kind === 'chat' ? '' : '.ghost'), { href: `/messages/${k.conversation_id}` }, icon('chat'), t('consult.chatopen')));
     // In-app calls (LiveKit) only when the server switched them on; the database (call_start) decides the time
     // window and who may call. Otherwise the Jitsi link stays exactly as before.
-    if (k.kind !== 'chat' && callsOn() && now >= start - 10 * 60000 && now <= end + 30 * 60000) {
+    if (k.kind !== 'chat' && callsOn() && now >= start - 10 * 60000 && now <= end + 15 * 60000) {   // = the database window (009: 10 before, 15 after)
       actions.append(h('button.btn.sm', { type: 'button', 'data-call': 'voice', onclick: () => startCall(k.id, false, who) }, icon('phone'), t('call.voice')));
       if (k.kind === 'video') actions.append(h('button.btn.sm', { type: 'button', 'data-call': 'video', onclick: () => startCall(k.id, true, who) }, icon('video'), t('call.video')));
     } else if (k.kind !== 'chat' && k.meeting_room && now >= start - 10 * 60000 && now <= end + 30 * 60000)

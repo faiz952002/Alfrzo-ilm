@@ -121,6 +121,8 @@ export function skyline() {
 let toasts;
 export function toast(msg, bad = false) {
   toasts ||= document.getElementById('toasts');
+  // the same ERROR twice (e.g. a button tapped again and again) is shown once, not stacked
+  if (bad) [...toasts.children].forEach(o => { if (o.classList.contains('bad') && o.textContent === String(msg)) o.remove(); });
   const el = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' }, msg);
   toasts.append(el); setTimeout(() => el.remove(), bad ? 5200 : 3000);
 }
