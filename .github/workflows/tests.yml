@@ -159,7 +159,7 @@ jobs:
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2e 2>&1 | tee "$RUNNER_TEMP/e2e.txt"
-          grep -qx '# pass 29' "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# pass 30' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2e.txt" || { echo "a browser test was SKIPPED (e.g. ffmpeg missing) - not accepted in CI"; exit 1; }
       - name: Browser call tests (LiveKit faked) - must be 11 passed, 0 failed, 0 skipped
