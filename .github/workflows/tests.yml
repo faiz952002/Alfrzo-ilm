@@ -100,6 +100,8 @@ jobs:
         run: bash tests/run-db-tests.sh db12
       - name: Calls - late acceptance of a group session (migration 013)
         run: bash tests/run-db-tests.sh db13
+      - name: Profile photos - verified scholars' photos are public, everyone else's private (migration 014)
+        run: bash tests/run-db-tests.sh db14
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser

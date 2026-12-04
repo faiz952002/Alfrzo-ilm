@@ -1,6 +1,7 @@
 import { S, catById, catName, errMsg } from './store.js';
 import { t, getLang } from './i18n.js';
 import { h, icon, toast, modal, timeAgo, initial, dirOf, busy } from './ui.js';
+import { avatarEl } from './avatar.js';
 
 export const skeletons = (n = 3) => Array.from({ length: n }, () => h('div.skeleton'));
 export const empty = (ic, text, action) => h('div.empty', icon(ic), h('p', text), action || null);
@@ -99,7 +100,7 @@ export function scholarCard(s, followed, onFollow) {
     const next = !on; if (await toggleFollow(s.id, next)) { on = next; btn.className = 'btn sm' + (on ? ' ghost' : ''); btn.textContent = on ? t('following.on') : t('follow'); onFollow?.(on); }
     btn.disabled = false;
   };
-  return h('a.card.scholar', { href: `/scholar/${s.id}` }, avatar(s.display_name),
+  return h('a.card.scholar', { href: `/scholar/${s.id}` }, avatarEl(s),
     h('div.grow', h('div', { style: 'font-weight:800' }, s.display_name, ' ', verifiedBadge()),
       h('div.small.muted', s.specialties?.length ? s.specialties.join(' · ') : s.qualifications),
       h('div.small.muted', `${s.answers_count} ${t('answers')} · ${s.followers_count} ${t('followers')}`)), btn);
