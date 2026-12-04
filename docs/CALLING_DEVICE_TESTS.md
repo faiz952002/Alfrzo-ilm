@@ -13,6 +13,8 @@ customers. Record for every case: device, OS version, browser version, network, 
 | Token contents, camera never in groups, 403 refusals, rate limits | `tests/calls.test.mjs`; browser `tests/e2e/calls.test.mjs` | – |
 | Media through a real LiveKit server (1:1 video/voice, group voice, camera refused, remove, end, reconciler, expired / forged tokens, max participants, reconnect, token lifetime, S4 orphan rooms) | `npm run test:livekit` – passed 15/15 against a **local** livekit-server 1.9.4; **not yet run against the LiveKit TEST cloud project** | – |
 | Rejoin with a new token after a lost connection; Jitsi offer when LiveKit fails | browser tests with a **faked** LiveKit library | yes – sections D and G |
+| Two-way audio through the **real app screens** (bug 2026-12-04): mic on → heard, Mute → silence one way only, Unmute → heard, both sides independently; video call audio; camera off/on keeps audio; rejoin restores audio; Leave releases microphone + camera | `tests/e2e/calls-audio.test.mjs` (`run-db-tests.sh calls-audio`, needs LIVEKIT_TEST_*) – measures the sound each browser **really receives**; passed 6/6 (3 runs) against a **local** livekit-server 1.9.4 with Chrome's fake microphone; **not yet run against LiveKit Cloud** | yes – section V |
+| Mute button state, permission-denied / busy / no-mic messages, camera failure keeps voice, one audio element per track, the other side's mute shown, cleanup | browser tests with a **faked** LiveKit library (`tests/e2e/calls.test.mjs`) | yes – section V |
 | Microphone / camera permission prompts, OS privacy settings | – (headless Chromium grants permissions) | yes – section A |
 | Audio quality, echo, speaker / earpiece / Bluetooth, screen lock, app in background, incoming phone call | – | yes – sections B, C, E |
 | Network change Wi-Fi ↔ mobile data, weak network, TURN over restrictive networks | – | yes – section D |
@@ -57,6 +59,30 @@ delete D. Bookings: a confirmed **voice** booking A↔S and a confirmed **video*
 | B8 | Start a call outside the booking window / on a cancelled or refunded booking | refused, no call |
 | B9 | A tries to call while S is in another call | "That person is on another call" |
 | B10 | Speaker / earpiece / Bluetooth headset switch (phone) | audio follows the OS route; no one-way audio |
+
+## V. Voice / video audio regression (bug report 2026-12-04: "heard only when muted", "no voice in video calls")
+
+Two phones (at least one Android with Chrome, e.g. the Vivo where it was reported) **and** one laptop. Speak a counted
+sentence ("one, two, three…") for each check. Repeat the whole section once with the "phone audio fix" on
+(`/call-test`, step 3) on the Android phone.
+
+| # | Step | Expected |
+|---|---|---|
+| V1 | Voice call, both unmuted | both hear each other; under the title: "Your microphone is on"; button shows **Mute** with a microphone icon |
+| V2 | Phone 1 taps **Mute** | phone 2 hears **nothing** from phone 1; phone 1 still hears phone 2; phone 1 shows "Your microphone is off (muted)", red **Unmute** button with a crossed microphone; phone 2 shows "The other person has turned off their microphone" |
+| V3 | Phone 1 taps **Unmute** | phone 2 hears phone 1 again within ~1 s; the note on phone 2 disappears |
+| V4 | Same as V2–V3 from phone 2 | independent of phone 1 |
+| V5 | Video call (video booking) | both see **and hear** each other from the first second |
+| V6 | Camera off, speak; camera on, speak | audio never stops; the microphone state does not change |
+| V7 | Cover / block the camera in another app first, then start a video call | toast "The camera could not start – the call continues with voice"; the call goes on with audio |
+| V8 | Deny the microphone, then call | "Microphone access was not allowed…" (how to allow it); the call is hung up; no overlay left |
+| V9 | Another app holds the microphone (voice recorder) | "Another app is using the microphone…" |
+| V10 | Airplane mode ~20 s during a call, then off | after "Reconnecting…" the call rejoins and **both** hear each other; a muted microphone stays muted |
+| V11 | Normal phone call arrives during the in-app call, then ends | if the phone paused the microphone: "The phone paused your microphone – press Unmute"; after Unmute the other side hears again |
+| V12 | Phone with sound blocked until a tap (autoplay) | a "Tap to turn on the sound" button appears (or a tap anywhere in the call starts the sound) |
+| V13 | Leave | the browser's / Android's microphone (and camera) indicator turns off on both phones within a few seconds |
+
+Record per row: device, Android/iOS version, browser version, network, pass/fail, note. A fail in V1–V6 blocks release.
 
 ## C. Group calls (voice only)
 
