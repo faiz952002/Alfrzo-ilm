@@ -748,3 +748,6 @@ main.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;ba
   .h4-scholar{flex-basis:calc((100% - 44px - 55px) / 6)}
   .h4-scholar.empty{flex-basis:calc((100% - 44px - 55px) / 6 * 2 + 11px)}
 }
+/* bigger touch area (at least ~44 px) for small text links, without moving the layout: padding is cancelled by a negative margin */
+.h4-head a,.section-h a,a.tap{display:inline-flex;align-items:center;padding:12px 6px;margin:-12px -6px}
+.h4-explore::after{content:'';position:absolute;inset:-8px -4px}

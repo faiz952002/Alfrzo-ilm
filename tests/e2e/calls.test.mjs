@@ -16,12 +16,12 @@ let browser, stack, lkServer, lkPort; const lkCalls = []; const errors = [];
 
 // stand-in for livekit-client: records what the app asks for; never touches a camera or microphone
 const FAKE_LIB = `(() => {
-  const rec = window.__lk = { connects: [], mic: [], cam: [], disconnects: 0, rooms: [] };
+  const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], disconnects: 0, rooms: [] };
   // test hook: the connection is lost for good (what LiveKit reports with the Disconnected event)
   rec.drop = () => { const r = rec.rooms.at(-1); (r.h.dc || []).slice().forEach(f => f()); };
   class Room {
     constructor(opts) { rec.rooms.push(this); this.opts = opts; this.h = {}; this.localParticipant = { trackPublications: new Map(),
-      setMicrophoneEnabled: async v => { rec.mic.push(v); }, setCameraEnabled: async v => { rec.cam.push(v); } }; }
+      setMicrophoneEnabled: async (v, o) => { rec.mic.push(v); rec.micOpts.push(o === undefined ? null : o); }, setCameraEnabled: async v => { rec.cam.push(v); } }; }
     on(ev, fn) { (this.h[ev] ||= []).push(fn); return this; }
     removeAllListeners() { this.h = {}; }
     async connect(url, token) { if (window.__lkFail) throw new Error('could not establish signal connection'); rec.connects.push({ url, token }); }
@@ -109,6 +109,8 @@ test('a confirmed video booking shows in-app voice + video buttons instead of th
   assert.deepEqual([...c.video.canPublishSources].sort(), ['camera', 'microphone']);
   for (const k of ['roomAdmin', 'roomRecord', 'canPublishData', 'canUpdateOwnMetadata', 'hidden']) assert.ok(c.video[k] !== true, k + ' must not be granted');
   assert.deepEqual(r.mic, [true]);
+  assert.deepEqual(r.micOpts, [null], 'nothing chosen on /call-test: the library defaults, exactly as before');
+  assert.equal(r.rooms[0].opts.audioOutput, undefined);
   const cr = lkCalls.find(x => x.method === 'CreateRoom');
   assert.ok(cr, 'room created through the RoomService API'); assert.equal(cr.body.max_participants, 2); assert.equal(cr.body.name, c.video.room);
   assert.equal(await page.locator('[role=dialog] button', { hasText: 'Camera off' }).count(), 1, 'camera control for 1:1 video');
@@ -120,8 +122,11 @@ test('the other side sees the incoming call, accepts it and joins the same room'
   await go(page, '/consultations');
   await page.waitForSelector('[role=alertdialog]', { timeout: 15000 });
   assert.match(await page.locator('[role=alertdialog]').innerText(), /Incoming call/);
+  // choices saved on /call-test (phone audio fix) are used by the real call on this device
+  await page.evaluate(() => localStorage.setItem('askdeen.call.raw', '1'));
   await page.click('[role=alertdialog] button:has-text("Accept")');
   await page.waitForFunction(() => window.__lk?.connects?.length === 1);
+  assert.deepEqual((await rec(page)).micOpts, [{ echoCancellation: true, noiseSuppression: false, autoGainControl: false, voiceIsolation: false }]);
   const mine = claims((await rec(page)).connects[0].token), theirs = claims((await rec(client.page)).connects[0].token);
   assert.equal(mine.video.room, theirs.video.room); assert.notEqual(mine.sub, theirs.sub);
   await client.page.waitForFunction(() => /In call/.test(document.querySelector('[role=dialog]')?.textContent || ''), null, { timeout: 10000 });
@@ -240,6 +245,45 @@ test('late acceptance (migration 013): a member who accepts after the host start
   assert.equal((await rec(C)).connects.length, n, 'no new connection after the refused token');
   await S.click('[role=dialog] button:has-text("End for everyone")');
   await S.waitForFunction(() => !document.querySelector('[role=dialog]'), null, { timeout: 10000 });
+});
+
+test('call test screen: the microphone level moves, a recording plays back, choices are saved on this device only', async () => {
+  // a separate Chromium with the built-in fake microphone (a beeping test signal) and the permission granted
+  const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  try {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('askdeen.lang', 'en'); } catch {} });
+    await ctx.grantPermissions(['microphone'], { origin: stack.url });
+    const page = await ctx.newPage(); const errs = [];
+    page.on('pageerror', e => errs.push(e.message));
+    const res = await page.goto(stack.url + '/call-test');
+    assert.equal(res.status(), 200, 'a real route (no 404)');
+    assert.match(res.headers()['permissions-policy'] || '', /microphone=\(self\)/);
+    await page.waitForSelector('button.ct-start'); await page.click('button.ct-start');
+    await page.waitForFunction(() => Number(document.querySelector('.ct-meter').getAttribute('aria-valuenow')) > 8, null, { timeout: 10000 });
+    await page.waitForSelector('.ct-status.ok'); assert.match(await page.locator('.ct-status').innerText(), /microphone works/);
+    assert.ok(await page.locator('#ctmic option').count() >= 2, 'the fake microphone is listed after permission');
+    // record 5 s and play back
+    await page.click('button.ct-rec'); await page.waitForSelector('audio.ct-play:not([hidden])', { timeout: 12000 });
+    assert.ok(await page.evaluate(() => document.querySelector('audio.ct-play').src.startsWith('blob:')), 'the recording stays in the browser');
+    // test tone
+    await page.click('button.ct-tone'); await page.waitForFunction(() => /beep/.test(document.querySelector('.ct-status').textContent));
+    // choices
+    const micId = await page.locator('#ctmic option').nth(1).getAttribute('value');
+    await page.selectOption('#ctmic', micId); await page.check('#ctraw');
+    assert.deepEqual(await page.evaluate(() => [localStorage.getItem('askdeen.call.mic'), localStorage.getItem('askdeen.call.raw')]), [micId, '1']);
+    assert.deepEqual(await page.evaluate(() => import('/js/audioprefs.js').then(m => m.captureOptions())),
+      { deviceId: micId, echoCancellation: true, noiseSuppression: false, autoGainControl: false, voiceIsolation: false });
+    // a saved microphone that disappeared: the default one is used again
+    await page.evaluate(() => localStorage.setItem('askdeen.call.mic', 'gone-device'));
+    await page.reload(); await page.click('button.ct-start'); await page.waitForSelector('.ct-status.ok', { timeout: 10000 });
+    assert.equal(await page.evaluate(() => localStorage.getItem('askdeen.call.mic')), null);
+    await page.uncheck('#ctraw'); assert.equal(await page.evaluate(() => localStorage.getItem('askdeen.call.raw')), null);
+    assert.deepEqual(errs, []);
+  } finally { await b.close(); }
+  // the link is on the calls page (signed in) and in the settings
+  await go(client.page, '/calls'); await client.page.waitForSelector('a.ct-link[href="/call-test"]');
+  await go(client.page, '/settings'); await client.page.waitForSelector('a.ct-link[href="/call-test"]');
 });
 
 test('calls off (default config): the same booking shows the unchanged Jitsi link, /calls says off, no library loaded', async () => {

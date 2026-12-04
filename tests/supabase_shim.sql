@@ -16,6 +16,10 @@ create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(coalesce(current_setting('request.jwt.claim.sub', true),
                          (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')), '')::uuid
 $$;
+-- the JWT claims of the request as jsonb (Supabase's auth.jwt(); 015 reads the 'aal' claim)
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)
+$$;
 create schema if not exists storage;
 create table if not exists storage.buckets (
   id text primary key, name text not null, public boolean default false,
@@ -31,3 +35,4 @@ grant usage on schema auth, storage to anon, authenticated, service_role;
 grant select, insert, delete on storage.objects to authenticated;
 grant select on storage.objects to anon;   -- as on Supabase: anon may read only what a policy allows (none before 014)
 grant execute on function auth.uid() to anon, authenticated, service_role;
+grant execute on function auth.jwt() to anon, authenticated, service_role;

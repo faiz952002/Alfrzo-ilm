@@ -12,6 +12,15 @@ const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toSt
 export const sign = claims => { const h = b64({ alg: 'HS256', typ: 'JWT' }), p = b64(claims); return `${h}.${p}.${crypto.createHmac('sha256', JWT_SECRET).update(h + '.' + p).digest('base64url')}`; };
 export const ANON = sign({ role: 'anon' }), SERVICE = sign({ role: 'service_role' });
 const lit = s => `'${String(s).replace(/'/g, "''")}'`;
+// RFC 6238 TOTP (SHA-1, 6 digits, 30 s) - the same codes an authenticator app shows; used by the MFA look-alike and the tests
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const b32decode = str => { let bits = ''; for (const c of str.replace(/=+$/, '')) bits += B32.indexOf(c).toString(2).padStart(5, '0'); return Buffer.from(bits.match(/.{8}/g).map(b => parseInt(b, 2))); };
+export function totp(secret, at = Date.now(), step = 0) {
+  const ctr = Buffer.alloc(8); ctr.writeBigUInt64BE(BigInt(Math.floor(at / 30000) + step));
+  const d = crypto.createHmac('sha1', b32decode(secret)).update(ctr).digest(), o = d[19] & 15;
+  return String((d.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
+}
+export const mfaFactors = new Map();   // user id -> [{ id, secret, status, friendly_name, factor_type }]
 
 export function sql(q) { return sqlSync(q + ';'); }
 
@@ -29,8 +38,12 @@ export const storedFiles = files;
 function authShim(pgrstPort) {
   const pw = new Map(), refresh = new Map();   // email -> scrypt hash, refresh token -> user id
   const hash = p => crypto.scryptSync(p, 'salt', 32).toString('hex');
-  const session = (id, email) => { const rt = crypto.randomUUID(); refresh.set(rt, id); return { access_token: sign({ sub: id, role: 'authenticated', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + 3600 }), refresh_token: rt, expires_in: 3600, token_type: 'bearer', user: { id, email } }; };
-  const bearerUser = req => { try { const t = (req.headers.authorization || '').replace('Bearer ', '').split('.'); const [h, p, s] = t; if (crypto.createHmac('sha256', JWT_SECRET).update(h + '.' + p).digest('base64url') !== s) return null; const c = JSON.parse(Buffer.from(p, 'base64url')); return c.sub && c.exp > Date.now() / 1000 ? c.sub : null; } catch { return null; } };
+  // like Supabase Auth: the password gives level aal1, the authenticator code aal2 (kept when the session is refreshed)
+  const pub = id => (mfaFactors.get(id) || []).map(({ secret, ...f }) => f);
+  const session = (id, email, aal = 'aal1') => { const rt = crypto.randomUUID(); refresh.set(rt, { id, aal }); return { access_token: sign({ sub: id, role: 'authenticated', aud: 'authenticated', aal, exp: Math.floor(Date.now() / 1000) + 3600 }), refresh_token: rt, expires_in: 3600, token_type: 'bearer', user: { id, email, factors: pub(id) } }; };
+  const bearerClaims = req => { try { const t = (req.headers.authorization || '').replace('Bearer ', '').split('.'); const [h, p, s] = t; if (crypto.createHmac('sha256', JWT_SECRET).update(h + '.' + p).digest('base64url') !== s) return null; const c = JSON.parse(Buffer.from(p, 'base64url')); return c.sub && c.exp > Date.now() / 1000 ? c : null; } catch { return null; } };
+  const bearerUser = req => bearerClaims(req)?.sub || null;
+  const challenges = new Map();   // challenge id -> factor id
   return http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c); const raw = Buffer.concat(chunks);
     const url = new URL(req.url, 'http://x'); const send = (s, o) => { res.writeHead(s, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); res.end(o === undefined ? '' : JSON.stringify(o)); };
@@ -47,13 +60,40 @@ function authShim(pgrstPort) {
     if (p === '/auth/v1/token') {
       const g = url.searchParams.get('grant_type');
       if (g === 'password') { const { email, password } = body(); const id = sql(`select id from auth.users where lower(email)=lower(${lit(email || '')})`); if (!id || pw.get(email.toLowerCase()) !== hash(password || '')) return send(400, { error: 'invalid_grant', error_description: 'Invalid login credentials' }); return send(200, session(id, email)); }
-      if (g === 'refresh_token') { const id = refresh.get(body().refresh_token); if (!id) return send(400, { error: 'invalid_grant', error_description: 'Invalid Refresh Token' }); return send(200, session(id, sql(`select email from auth.users where id=${lit(id)}`))); }
+      if (g === 'refresh_token') { const r = refresh.get(body().refresh_token); if (!r) return send(400, { error: 'invalid_grant', error_description: 'Invalid Refresh Token' }); return send(200, session(r.id, sql(`select email from auth.users where id=${lit(r.id)}`), r.aal)); }
     }
     if (p === '/auth/v1/user') {
       const id = bearerUser(req); if (!id) return send(401, { msg: 'invalid JWT' });
       const email = sql(`select email from auth.users where id=${lit(id)}`); if (!email) return send(401, { msg: 'user not found' });
       if (req.method === 'PUT') { const { password } = body(); if (password) { if (password.length < 8) return send(422, { msg: 'Password should be at least 8 characters.' }); pw.set(email.toLowerCase(), hash(password)); } }
-      return send(200, { id, email });
+      return send(200, { id, email, factors: pub(id) });
+    }
+    // ---- Supabase Auth MFA look-alike (TOTP): enroll, challenge, verify, unenroll ----
+    const fm = /^\/auth\/v1\/factors(?:\/([^/]+))?(?:\/(challenge|verify))?$/.exec(p);
+    if (fm) {
+      const c = bearerClaims(req); if (!c) return send(401, { msg: 'invalid JWT' });
+      const list = mfaFactors.get(c.sub) || []; mfaFactors.set(c.sub, list);
+      const hasVerified = list.some(f => f.status === 'verified');
+      if (!fm[1] && req.method === 'POST') {
+        if (hasVerified && c.aal !== 'aal2') return send(403, { code: 'insufficient_aal', msg: 'AAL2 required to enroll a new factor' });
+        const secret = [...crypto.randomBytes(20)].map(b => B32[b % 32]).join('');
+        const f = { id: crypto.randomUUID(), secret, status: 'unverified', factor_type: 'totp', friendly_name: body().friendly_name || '' }; list.push(f);
+        return send(200, { id: f.id, type: 'totp', totp: { secret, uri: `otpauth://totp/Test:${c.sub}?secret=${secret}`, qr_code: 'data:image/svg+xml;utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>') } });
+      }
+      const f = list.find(x => x.id === fm[1]); if (!f) return send(404, { code: 'mfa_factor_not_found', msg: 'Factor not found' });
+      if (fm[2] === 'challenge') { const id = crypto.randomUUID(); challenges.set(id, f.id); return send(200, { id, expires_at: Math.floor(Date.now() / 1000) + 300 }); }
+      if (fm[2] === 'verify') {
+        const { challenge_id, code } = body();
+        if (challenges.get(challenge_id) !== f.id) return send(422, { code: 'mfa_challenge_expired', msg: 'Challenge not found' });
+        challenges.delete(challenge_id);
+        if (![-1, 0, 1].some(k => totp(f.secret, Date.now(), k) === String(code))) return send(422, { code: 'mfa_verification_failed', msg: 'Invalid TOTP code entered' });
+        f.status = 'verified';
+        return send(200, session(c.sub, sql(`select email from auth.users where id=${lit(c.sub)}`), 'aal2'));
+      }
+      if (req.method === 'DELETE') {
+        if (f.status === 'verified' && c.aal !== 'aal2') return send(403, { code: 'insufficient_aal', msg: 'AAL2 required to unenroll a verified factor' });
+        list.splice(list.indexOf(f), 1); return send(200, { id: f.id });
+      }
     }
     if (p === '/auth/v1/logout') return send(204);
     if (p === '/auth/v1/resend') return send(200, {});

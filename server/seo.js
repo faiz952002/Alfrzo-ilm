@@ -23,7 +23,10 @@ export function seo(cfg, sb) {
 
   // Replaces the <!--seo:start-->…<!--seo:end--> block of index.html for /q/:id
   async function injectQuestion(html, id, origin) {
-    const q = await question(id); if (!q) return html;
+    const q = await question(id);
+    // not a published question (unknown, private, under review or deleted): the app still opens it for the person
+    // allowed to see it, but search engines must not index the page
+    if (!q) return cfg.supabaseReady && UUID.test(id) ? html.replace('<!--seo:end-->', '<meta name="robots" content="noindex">\n<!--seo:end-->') : html;
     const title = oneLine(q.title).slice(0, 70) + ' · Alfrzo Ilm';
     const desc = oneLine(q.body || q.title).slice(0, 155);
     const url = `${origin}/q/${id}`;

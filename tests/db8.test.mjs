@@ -52,7 +52,7 @@ test('D3: only a non-suspended admin can read or change settings; changes are au
   assert.equal(setting('calls.ring_timeout_seconds', '30'), '30');
   assert.equal(root(`select setting_int('calls.ring_timeout_seconds')`), '30');
   assert.equal(root(`select count(*) from audit_logs where action='setting_changed' and target='calls.ring_timeout_seconds' and actor_id='${U.admin}'`), '1');
-  assert.equal(as('admin', `select count(*) from admin_get_settings()`), '6');
+  assert.equal(as('admin', `select count(*) from admin_get_settings()`), '8')   // 6 from 009 + 2 from 015;
   setting('calls.ring_timeout_seconds', '45');
 });
 

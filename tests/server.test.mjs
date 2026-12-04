@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { loadConfig } from '../server/config.js';
-import { createServer } from '../server/server.js';
+import { createServer, APP_ROUTES } from '../server/server.js';
+import fs from 'node:fs';
 import { clientIp } from '../server/security.js';
 
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -168,8 +169,20 @@ test('path traversal, dotfiles and server code are never served', async () => {
 });
 test('SPA routes fall back to index.html, unknown files 404, non-GET is rejected', async () => {
   assert.equal((await call('/qa')).status, 200); assert.equal((await call('/scholar/abc')).status, 200);
+  assert.equal((await call('/messages/abc/')).status, 200); assert.equal((await call('/')).status, 200);
+  // an unknown page still gets the app (it shows its own "not found" page), but with status 404 for search engines
+  const nf = await call('/does-not-exist'); assert.equal(nf.status, 404); assert.match(await nf.text(), /<!doctype html>/i);
+  assert.equal((await call('/qa/extra')).status, 404);
   assert.equal((await call('/missing.png')).status, 404);
   assert.equal((await call('/', { method: 'POST' })).status, 405);
+});
+
+test("the server's route list is exactly the app's route list (public/js/app.js)", () => {
+  const src = fs.readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+  const block = /const routes = \[([\s\S]*?)\]\.map/.exec(src)[1];
+  const appRoutes = [...block.matchAll(/\['(\/[^']*)',/g)].map(m => m[1]);
+  assert.ok(appRoutes.length > 20);
+  assert.deepEqual([...APP_ROUTES].sort(), [...appRoutes].sort());
 });
 
 // =============================== payments ===============================
@@ -332,8 +345,11 @@ test('question pages get their own escaped title/description; unknown ids keep t
   assert.match(html, /<title>Is &lt;script&gt;alert\(1\)&lt;\/script&gt; &quot;zakat&quot; due\? · Alfrzo Ilm<\/title>/);
   assert.ok(!html.includes('<script>alert(1)'), 'raw script from a question title must never reach the page');
   assert.match(html, /<link rel="canonical" href="https:\/\/askdeen\.example\/q\/33333333-3333-4333-8333-333333333333">/);
-  const other = await (await call('/q/44444444-4444-4444-8444-444444444444')).text();
+  assert.ok(!html.includes('noindex'), 'a published question may be indexed');
+  const otherRes = await call('/q/44444444-4444-4444-8444-444444444444'), other = await otherRes.text();
+  assert.equal(otherRes.status, 200);                                          // the app still opens it (it may be the asker's private question)
   assert.match(other, /<title>Alfrzo Ilm/);
+  assert.match(other, /<meta name="robots" content="noindex">/);               // ...but search engines do not index it
 });
 test('sitemap lists published questions with the configured site URL', async () => {
   const xml = await (await call('/sitemap.xml')).text();

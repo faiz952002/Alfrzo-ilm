@@ -5,6 +5,7 @@
 // * Group calls are VOICE ONLY: the camera is never requested and there are no camera controls.
 // * One call at a time. Every exit disconnects the room, stops every local track and removes timers and listeners.
 import { S, errMsg } from './store.js';
+import { captureOptions, prefs, routeToSpeaker } from './audioprefs.js';
 import { t, addStrings } from './i18n.js';
 import { h, icon, toast } from './ui.js';
 
@@ -84,7 +85,7 @@ function renderControls() {
   const btn = (label, ic, fn, cls = '') => h('button.btn.sm' + cls, { type: 'button', onclick: fn }, icon(ic), label);
   // replaceChildren() turns null into the text "null" - only real elements go in (bug seen live, 2026-12-03)
   c.ui.controls.replaceChildren(...[
-    btn(c.mic ? t('call.mute') : t('call.unmute'), c.mic ? 'mute' : 'sound', async () => { c.mic = !c.mic; try { await c.room?.localParticipant.setMicrophoneEnabled(c.mic); } catch { /* ignore */ } renderControls(); }, '.ghost'),
+    btn(c.mic ? t('call.mute') : t('call.unmute'), c.mic ? 'mute' : 'sound', async () => { c.mic = !c.mic; try { await c.room?.localParticipant.setMicrophoneEnabled(c.mic, c.mic ? captureOptions() : undefined); } catch { /* ignore */ } renderControls(); }, '.ghost'),
     // camera control ONLY for an allowed one-to-one video call; never in a group
     c.cameraAllowed && !c.group ? btn(c.cam ? t('call.cam.off') : t('call.cam.on'), 'video', async () => { c.cam = !c.cam; try { await c.room?.localParticipant.setCameraEnabled(c.cam); } catch { c.cam = false; } renderControls(); }, '.ghost') : null,
     c.group ? h('span.small.muted', t('call.voiceonly')) : null,
@@ -114,11 +115,11 @@ async function refreshState() {
 // a LiveKit room for call c with token tok: media handlers, connect, microphone (+ camera only for an allowed 1:1 video
 // call). Used for the first connection and for every rejoin (each with a NEW token - see rejoin()).
 async function openRoom(c, LK, tok) {
-  const room = new LK.Room({ adaptiveStream: true, dynacast: true });
+  const room = new LK.Room({ adaptiveStream: true, dynacast: true, ...(prefs.speaker ? { audioOutput: { deviceId: prefs.speaker } } : {}) });
   c.room = room;
   room.on(LK.RoomEvent.TrackSubscribed, track => {
     if (!cur || cur !== c || c.room !== room) return;
-    if (track.kind === 'audio') c.ui.media.append(track.attach());
+    if (track.kind === 'audio') { const el = track.attach(); routeToSpeaker(el); c.ui.media.append(el); }
     else if (track.kind === 'video' && !c.group) { const el = track.attach(); el.playsInline = true; el.style.width = '100%'; c.ui.media.append(el); }
   });
   room.on(LK.RoomEvent.TrackUnsubscribed, track => { track.detach().forEach(el => el.remove()); });
@@ -132,7 +133,7 @@ async function openRoom(c, LK, tok) {
   room.on(LK.RoomEvent.Reconnected, () => { if (c.room === room) setStatus(t('call.active')); });
   room.on(LK.RoomEvent.Disconnected, () => { if (cur === c && c.room === room) rejoin(c, LK); });
   await room.connect(tok.url, tok.token);
-  await room.localParticipant.setMicrophoneEnabled(c.mic);
+  await room.localParticipant.setMicrophoneEnabled(c.mic, c.mic ? captureOptions() : undefined);   // choices from /call-test (none: defaults)
   if (c.cam && c.cameraAllowed && !c.group) await room.localParticipant.setCameraEnabled(true);   // only an allowed 1:1 video call
 }
 

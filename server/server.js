@@ -21,6 +21,12 @@ const MIME = {
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
 const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
+// The app's routes (same list as public/js/app.js - tests/server.test.mjs checks they match). Any other path still gets
+// the app (it shows its own "not found" page) but with HTTP status 404, so search engines do not index it.
+export const APP_ROUTES = ['/', '/explore', '/qa', '/ask', '/q/:id', '/scholars', '/scholar/:id', '/categories', '/search', '/profile',
+  '/my-questions', '/saved', '/following', '/settings', '/notifications', '/login', '/signup', '/forgot', '/reset', '/dashboard',
+  '/become-scholar', '/admin', '/premium', '/privacy', '/reels', '/consult/:id', '/consultations', '/messages', '/messages/:id', '/calls', '/call-test'];
+const ROUTE_RES = APP_ROUTES.map(p => new RegExp('^' + p.replace(/:\w+/g, '[^/]+') + '/?$'));
 
 export function createServer(cfg = loadConfig(), log = console) {
   const limiter = new RateLimiter();
@@ -71,7 +77,8 @@ export function createServer(cfg = loadConfig(), log = console) {
     let html = await getIndex();
     const m = /^\/q\/([0-9a-f-]{36})\/?$/i.exec(pathname);
     if (m) html = await seoApi.injectQuestion(html, m[1], origin(req));
-    text(res, 200, req.method === 'HEAD' ? '' : html, MIME['.html'], { 'Cache-Control': 'no-cache' });
+    const known = ROUTE_RES.some(re => re.test(pathname));
+    text(res, known ? 200 : 404, req.method === 'HEAD' ? '' : html, MIME['.html'], { 'Cache-Control': 'no-cache' });
   }
 
   async function handler(req, res) {

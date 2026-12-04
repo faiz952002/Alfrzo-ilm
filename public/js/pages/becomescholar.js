@@ -46,10 +46,12 @@ export default async function becomeScholar(view, ctx) {
       if (!(await confirmBox(t('bs.withdraw'), t('bs.withdraw.d'), t('bs.withdraw'), t('cancel'), true))) return;
       const d = await S.sb.from('scholar_applications').delete().eq('id', latest.id);
       if (d.error) return toast(errMsg(d.error), true);
+      if (latest.documents?.length) S.sb.storage.remove('scholar-docs', latest.documents).catch(() => {});
       toast(t('bs.withdrawn')); S.go('/become-scholar', true);
     } }, t('bs.withdraw'));
     holder.append(h('div.card.center', h('span.tag.warn', icon('clock', ''), t('bs.pending')),
-      h('p.muted', t('bs.pending.d')), h('div.small.muted', t('bs.sent') + ' ' + timeAgo(latest.created_at, getLang())), h('div', { style: 'margin-top:12px' }, withdraw)));
+      h('p.muted', t('bs.pending.d')), h('div.small.muted', t('bs.sent') + ' ' + timeAgo(latest.created_at, getLang())),
+      latest.documents?.length ? h('div.small.muted', icon('lock', ''), ' ', t('bs.docs.n', { n: latest.documents.length })) : null, h('div', { style: 'margin-top:12px' }, withdraw)));
     return;
   }
 
@@ -61,6 +63,9 @@ export default async function becomeScholar(view, ctx) {
   const bio = h('textarea', { id: 'bb', maxlength: 1500, style: 'min-height:110px', dir: 'auto', placeholder: t('bs.bio.ph') });
   const note = h('textarea', { id: 'bn', maxlength: 1000, style: 'min-height:90px', dir: 'auto', required: true, placeholder: t('bs.note.ph') });
   const picker = specialtyPicker([]);
+  // 015: certificates go into the private scholar-docs bucket (own folder); the application lists them
+  const DOC = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }, DOC_MAX = 5 * 1024 * 1024;
+  const docs = h('input', { id: 'bd', type: 'file', multiple: true, accept: 'application/pdf,image/jpeg,image/png,image/webp', style: 'padding:9px' });
   const err = h('div.err', { role: 'alert' });
   const btn = h('button.btn.block', { type: 'submit' }, icon('send'), t('bs.submit'));
   const form = h('form.card', { novalidate: true, onsubmit: async e => {
@@ -70,10 +75,26 @@ export default async function becomeScholar(view, ctx) {
     if (n.length < 10) { err.textContent = t('bs.err.note'); note.focus(); return; }
     if (!sp.length) { err.textContent = t('bs.err.spec'); return; }
     if (CONTACT_RE.test(q + ' ' + b)) { err.textContent = t('err.contact'); return; }
+    const files = [...docs.files];
+    if (files.length > 5) { err.textContent = t('bs.docs.many'); return; }
+    if (files.some(f => !DOC[f.type])) { err.textContent = t('bs.docs.type'); return; }
+    if (files.some(f => f.size > DOC_MAX)) { err.textContent = t('bs.docs.big'); return; }
     busy(btn, true);
-    const ins = await S.sb.from('scholar_applications').insert({ user_id: S.user.id, qualifications: q, specialties: sp, bio: b, credentials_note: n });
+    const paths = [];
+    for (const f of files) {
+      const path = `${S.user.id}/${crypto.randomUUID()}.${DOC[f.type]}`;
+      const up = await S.sb.storage.upload('scholar-docs', path, f);
+      if (up.error) { if (paths.length) S.sb.storage.remove('scholar-docs', paths).catch(() => {}); busy(btn, false); err.textContent = errMsg(up.error); return; }
+      paths.push(path);
+    }
+    const row = { user_id: S.user.id, qualifications: q, specialties: sp, bio: b, credentials_note: n };
+    if (paths.length) row.documents = paths;   // only sent when there are files (works before and after 015)
+    const ins = await S.sb.from('scholar_applications').insert(row);
     busy(btn, false);
-    if (ins.error) { err.textContent = /ALREADY_SCHOLAR/.test(ins.error.message) ? t('bs.already') : errMsg(ins.error); return; }
+    if (ins.error) {
+      if (paths.length) S.sb.storage.remove('scholar-docs', paths).catch(() => {});
+      err.textContent = /ALREADY_SCHOLAR/.test(ins.error.message) ? t('bs.already') : errMsg(ins.error); return;
+    }
     toast(t('bs.done')); S.go('/become-scholar', true);
   } },
     h('div.notice', icon('info'), h('div', t('bs.intro'))),
@@ -81,6 +102,7 @@ export default async function becomeScholar(view, ctx) {
     h('label.f', t('bs.spec')), picker.el, h('div.hint', t('bs.spec.d')),
     h('label.f', { for: 'bb' }, t('bs.bio')), bio,
     h('label.f', { for: 'bn' }, t('bs.note')), note, h('div.hint', icon('lock', ''), ' ', t('bs.note.d')),
+    h('label.f', { for: 'bd' }, t('bs.docs')), docs, h('div.hint', icon('lock', ''), ' ', t('bs.docs.d')),
     err, h('div', { style: 'margin-top:14px' }, btn));
   holder.append(form);
 }

@@ -44,7 +44,7 @@ if [ -n "${ALFRZO_POSTGREST_BIN:-}" ]; then
   step "e2e (must be 29 passed, 0 failed, 0 skipped)"
   run_ci env ALFRZO_POSTGREST_BIN="$ALFRZO_POSTGREST_BIN" bash tests/run-db-tests.sh e2e > "$TMP_RUNNER/e2e.txt" 2>&1 || { tail -40 "$TMP_RUNNER/e2e.txt"; exit 1; }
   grep -E '^# (pass|fail|skipped) ' "$TMP_RUNNER/e2e.txt"
-  grep -qx '# pass 30' "$TMP_RUNNER/e2e.txt" && grep -qx '# fail 0' "$TMP_RUNNER/e2e.txt" && grep -qx '# skipped 0' "$TMP_RUNNER/e2e.txt" || { echo "browser results not 30/0/0"; exit 1; }
+  grep -qx '# pass 31' "$TMP_RUNNER/e2e.txt" && grep -qx '# fail 0' "$TMP_RUNNER/e2e.txt" && grep -qx '# skipped 0' "$TMP_RUNNER/e2e.txt" || { echo "browser results not 31/0/0"; exit 1; }
   step "clean-up audit"; run_ci bash tests/lib/cleanup-audit.sh
   echo "=== BROWSER JOB STEPS PASSED"
 fi

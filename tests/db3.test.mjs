@@ -15,6 +15,7 @@ let CAT, slotFree, slotPaid, slotPaid2;
 
 before(() => {
   root(`truncate auth.users cascade; truncate audit_logs, payments restart identity cascade; delete from storage.objects`);
+  root(`delete from app_settings where key='reels.review_first'`); root(`insert into app_settings(key,value) values('reels.review_first','0')`);   // 015: reels of new scholars wait for review; these tests check what happens after it (db15 tests the review); after the truncate, which cascades to app_settings
   for (const [k, id] of Object.entries(U)) root(`insert into auth.users(id,email,raw_user_meta_data) values('${id}','${k}@example.test','{"display_name":"${k.toUpperCase()}"}')`);
   root(`update profiles set role='admin' where id='${U.admin}'`);
   root(`update profiles set role='scholar' where id in ('${U.sch}','${U.sch2}')`);

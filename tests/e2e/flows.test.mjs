@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { startStack, sql } from './harness.mjs';
+import { startStack, sql, totp } from './harness.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const SHOTS = process.env.SHOTS || '';
@@ -154,6 +154,21 @@ test('admin: non-admin is refused, promoted admin sees stats and approves both q
   await page.click('.card.q button:has-text("Approve")'); await page.waitForFunction(() => document.querySelectorAll('.card.q').length === 0);
   assert.equal(sql(`select string_agg(status, ',') from questions`), 'open,open');
   assert.equal(sql(`select count(*) from audit_logs where action='moderate_question'`), '2');
+  // settings screen (D3 / 015): read, refuse an out-of-range number in the browser, save, audited, put back
+  await go(page, '/admin?tab=settings'); const ring = page.locator('.card:has-text("calls.ring_timeout_seconds")'); await ring.waitFor();
+  assert.equal(await page.locator('main .card').count(), 8, 'all eight settings are listed');
+  assert.equal(await ring.locator('input').inputValue(), '45');
+  await ring.locator('input').fill('500'); await ring.locator('button:has-text("Save")').click();
+  assert.match(await toastText(page), /whole number from 15 to 120/); assert.equal(sql(`select count(*) from app_settings`), '0');
+  await page.waitForSelector('.toast', { state: 'detached', timeout: 9000 });
+  await ring.locator('input').fill('30'); await ring.locator('button:has-text("Save")').click(); assert.match(await toastText(page), /Saved/);
+  assert.equal(sql(`select value from app_settings where key='calls.ring_timeout_seconds'`), '30');
+  assert.equal(sql(`select count(*) from audit_logs where action='setting_changed' and target='calls.ring_timeout_seconds'`), '1');
+  await page.waitForSelector('.toast', { state: 'detached', timeout: 9000 });
+  const mfa = page.locator('.card:has-text("admin.mfa_required")');
+  await mfa.locator('select').selectOption('true'); await mfa.locator('button:has-text("Save")').click();
+  assert.match(await toastText(page), /MFA_FIRST/, 'two-step verification cannot be made compulsory without using it first');
+  sql(`delete from app_settings`);
 });
 
 test('visitor sees the public question in "All questions" (asker hidden) and never the private one', async () => {
@@ -179,14 +194,32 @@ test('scholar: applies, admin verifies, scholar answers the public and the priva
   await page.fill('#bq', 'Alimiyyah, Ifta course 2018'); await page.click('button.chip:has-text("Zakat")'); await page.fill('#bn', 'Studied at Madrasa X, graduated 2016, teacher Mufti Y can confirm.');
   await page.fill('#bb', 'Call me on 9876543210'); await page.click('form button[type=submit]'); await page.waitForSelector('.err:not(:empty)');
   assert.match(await page.locator('.err').innerText(), /phone numbers/i);
-  await page.fill('#bb', 'Teaches fiqh of worship and family matters.'); await page.click('form button[type=submit]'); await page.waitForSelector('.tag.warn');
+  // 015: a certificate goes into the private scholar-docs bucket; a wrong file type is refused in the browser
+  await page.setInputFiles('#bd', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await page.fill('#bb', 'Teaches fiqh of worship and family matters.'); await page.click('form button[type=submit]'); await page.waitForSelector('.err:not(:empty)');
+  assert.match(await page.locator('.err').innerText(), /PDF, JPG, PNG or WebP/);
+  await page.setInputFiles('#bd', { name: 'sanad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%test certificate\n') });
+  await page.click('form button[type=submit]'); await page.waitForSelector('.tag.warn');
   assert.equal(sql(`select status from scholar_applications`), 'pending');
+  const docPath = sql(`select documents[1] from scholar_applications`);
+  assert.match(docPath, new RegExp(`^${SCH}/[0-9a-f-]{36}\\.pdf$`)); assert.equal(sql(`select cardinality(documents) from scholar_applications`), '1');
+  await page.waitForSelector('text=1 file(s) attached');
+  const otherSign = await api(user.page, `/storage/v1/object/sign/scholar-docs/${docPath}`, { method: 'POST', body: '{"expiresIn":60}' });
+  assert.equal(otherSign.status, 400, 'another user cannot open the certificate');
 
   const sv = await api(page, '/rest/v1/profiles?id=eq.' + SCH, { method: 'PATCH', body: JSON.stringify({ role: 'admin' }) });
   assert.ok(sv.status >= 400, 'role escalation must be rejected'); assert.equal(sql(`select role from profiles where id='${SCH}'`), 'user');
 
   const ap = admin.page; await go(ap, '/admin?tab=scholars'); await ap.waitForSelector('button:has-text("Approve & verify")');
   assert.match(await ap.content(), /Madrasa X/);
+  await ap.waitForSelector('.app-docs button:has-text("File 1 (PDF)")');
+  const adminSign = await api(ap, `/storage/v1/object/sign/scholar-docs/${docPath}`, { method: 'POST', body: '{"expiresIn":60}' });
+  assert.equal(adminSign.status, 200, 'the admin can open the certificate');
+  await ap.click('.app-docs button:has-text("File 1 (PDF)")'); await ap.waitForSelector('.sheet a.doc-open');
+  const link = await ap.getAttribute('.sheet a.doc-open', 'href');
+  assert.match(link, /\/storage\/v1\/object\/signed\/scholar-docs\//);
+  const file = await fetch(link); assert.equal(file.status, 200); assert.match(await file.text(), /test certificate/);
+  await ap.keyboard.press('Escape'); await ap.waitForSelector('.sheet', { state: 'detached' });
   await ap.click('button:has-text("Approve & verify")'); await ap.waitForSelector('.toast');
   assert.equal(sql(`select verified from scholars where id='${SCH}'`), 't');
 
@@ -326,10 +359,23 @@ test('reels: only a verified scholar can upload; the video plays for visitors; l
   await go(s, '/dashboard?tab=reels'); await s.waitForSelector('#rf');
   await s.setInputFiles('#rf', VIDEO); await s.fill('#rc', 'WhatsApp me on 9876543210'); await s.click('form button[type=submit]'); await s.waitForSelector('.err:not(:empty)');
   await s.fill('#rc', 'The purpose of the five daily prayers'); await s.click('form button[type=submit]');
-  assert.match(await toastText(s), /Reel published/);
-  assert.equal(sql('select count(*) from reels'), '1'); assert.equal(sql(`select count(*) from storage.objects where bucket_id='reels'`), '1');
-
+  // 015: a new scholar's first reels wait for an admin; nobody else can see or fetch the file meanwhile
+  assert.match(await toastText(s), /Reel received/);
+  assert.equal(sql('select status from reels'), 'pending'); assert.equal(sql(`select count(*) from storage.objects where bucket_id='reels'`), '1');
+  await s.waitForSelector('.tag.warn:has-text("Waiting for review")');
   const v = visitor.page;
+  await go(v, '/reels'); await v.waitForSelector('.empty');
+  const path = sql('select video_path from reels');
+  assert.equal((await fetch(`${cfgUrl}/storage/v1/object/public/reels/${path}`)).status, 400, 'the reels bucket is not public');
+  const anonKey = await v.evaluate(() => window.ASKDEEN.SUPABASE_ANON_KEY);
+  const sig = await fetch(`${cfgUrl}/storage/v1/object/sign/reels/${path}`, { method: 'POST', headers: { apikey: anonKey, Authorization: 'Bearer ' + anonKey, 'Content-Type': 'application/json' }, body: '{"expiresIn":60}' });
+  assert.equal(sig.status, 400, 'a visitor cannot get a link to a reel that waits for review');
+  const ap = admin.page; await go(ap, '/admin?tab=reels'); await ap.waitForSelector('.reel-review video');
+  await ap.waitForFunction(() => document.querySelector('.reel-review video').readyState >= 1, null, { timeout: 10000 });
+  await ap.click('.reel-review button:has-text("Approve")'); assert.match(await toastText(ap), /Reel published/);
+  assert.equal(sql('select status from reels'), 'published');
+  assert.equal(sql(`select count(*) from audit_logs where action='reel_approved'`), '1');
+
   await go(v, '/reels'); await v.waitForSelector('article.reel video');
   await v.waitForFunction(() => document.querySelector('article.reel video').readyState >= 1, null, { timeout: 10000 });
   assert.ok(await v.evaluate(() => document.querySelector('article.reel video').videoWidth) > 0, 'the uploaded video really decodes');
@@ -567,6 +613,44 @@ test('privacy page renders and the account can be deleted completely (bookings, 
   assert.equal(sql(`select (select count(*) from questions) + (select count(*) from consultations) + (select count(*) from conversations) + (select count(*) from messages)`), '0');
   const v = await mk('en', 'relogin'); await go(v.page, '/login'); await v.page.fill('#em', 'zaid@example.com'); await v.page.fill('#pw', 'NewPassw0rd!'); await v.page.click('form button[type=submit]');
   await v.page.waitForSelector('.err:not(:empty)');
+});
+
+// ============================== admin two-step verification (015) ==============================
+test('admin two-step verification: set up with an authenticator, made compulsory, then admin work needs the code', async () => {
+  const ap = admin.page;
+  await go(ap, '/settings'); await ap.waitForSelector('.mfa-sec button:has-text("Turn on")');
+  await ap.click('.mfa-sec button:has-text("Turn on")'); await ap.waitForSelector('.mfa-secret');
+  assert.ok(await ap.locator('img.mfa-qr').count() === 1, 'a QR code is shown');
+  const secret = (await ap.locator('.mfa-secret').innerText()).trim();
+  await ap.fill('#mfae', '000000'); await ap.click('.mfa-form button[type=submit]');
+  await ap.waitForSelector('.mfa-form .err:not(:empty)'); assert.match(await ap.locator('.mfa-form .err').innerText(), /Wrong or expired/);
+  await ap.fill('#mfae', totp(secret)); await ap.click('.mfa-form button[type=submit]');
+  assert.match(await toastText(ap), /Two-step verification is on/); await ap.waitForSelector('.mfa-sec .tag:has-text("On")');
+  // this session used the code: the requirement can be switched on now
+  await go(ap, '/admin?tab=settings'); const mfa = ap.locator('.card:has-text("admin.mfa_required")'); await mfa.waitFor();
+  await mfa.locator('select').selectOption('true'); await mfa.locator('button:has-text("Save")').click(); assert.match(await toastText(ap), /Saved/);
+  assert.equal(sql(`select value from app_settings where key='admin.mfa_required'`), 'true');
+
+  // a new sign-in: the password alone is not enough for admin work
+  const fresh = await mk('en', 'admin2fa'); const p = fresh.page;
+  await go(p, '/login'); await p.fill('#em', 'boss@example.com'); await p.fill('#pw', PW); await p.click('form button[type=submit]');
+  await p.waitForSelector('#mfac');
+  await p.click('a:has-text("Later")'); await atHome(p);
+  const denied = await api(p, '/rest/v1/rpc/admin_stats', { method: 'POST', body: '{}' });
+  assert.ok(denied.status >= 400 && /FORBIDDEN/.test(await denied.text()), 'the database refuses admin work without the code');
+  await go(p, '/admin'); await p.waitForSelector('#mfaa'); assert.equal(await p.locator('.kpis').count(), 0);
+  await p.fill('#mfaa', totp(secret)); await p.click('.mfa-form button[type=submit]');
+  await p.waitForSelector('.kpis .kpi');
+  assert.equal((await api(p, '/rest/v1/rpc/admin_stats', { method: 'POST', body: '{}' })).status, 200);
+  // sign-in with the code straight away
+  const third = await mk('en', 'admin2fa-b'); const q = third.page;
+  await go(q, '/login?next=/admin'); await q.fill('#em', 'boss@example.com'); await q.fill('#pw', PW); await q.click('form button[type=submit]');
+  await q.fill('#mfac', totp(secret)); await q.click('.mfa-form button[type=submit]'); await q.waitForSelector('.kpis .kpi');
+  // switch the requirement off again (an aal2 session) so the following checks run as before
+  await go(q, '/admin?tab=settings'); const m2 = q.locator('.card:has-text("admin.mfa_required")'); await m2.waitFor();
+  await m2.locator('select').selectOption('false'); await m2.locator('button:has-text("Save")').click(); assert.match(await toastText(q), /Saved/);
+  assert.equal(sql(`select value from app_settings where key='admin.mfa_required'`), 'false');
+  await fresh.ctx?.close?.(); await third.ctx?.close?.();
 });
 
 test('no uncaught JavaScript errors happened in any flow', () => { assert.deepEqual(errors, []); });

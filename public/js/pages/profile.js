@@ -12,7 +12,7 @@ export default async function profile(view, ctx) {
   const row = (href, ic, key, right) => h('a.li', { href }, icon(ic, 'l'), h('span.grow', t(key)), right || null, icon('chev', 'chev'));
   const langRow = () => h('button.li', { type: 'button', onclick: () => S.switchLang() }, icon('globe', 'l'), h('span.grow', t('lang.title')), h('span.muted.small', t('lang.cur')));
   if (!S.user) {
-    view.append(h('div.card.center', { style: 'padding:28px 18px' }, h('div', { style: 'color:var(--em-600)' }, icon('user')), h('h2', t('prof.guest')), h('p.muted', t('prof.guest.d')),
+    view.append(h('div.card.center', { style: 'padding:28px 18px' }, h('div', { style: 'color:var(--em-600)' }, icon('user')), h('h1', { style: 'font-size:1.3rem' }, t('prof.guest')), h('p.muted', t('prof.guest.d')),
       h('div.stack', h('a.btn.block', { href: '/login' }, t('login')), h('a.btn.ghost.block', { href: '/signup' }, t('signup')))),
       h('div.card.list', row('/premium', 'crown', 'prem.title'), row('/privacy', 'shield', 'privacy.title'), langRow()));
     return;

@@ -18,7 +18,9 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 011 | `011_call_member_suspension.sql` | Suspended group members blocked; shared call predicate | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 009 |
 | 012 | `012_call_room_status.sql` | Read-only room status for the server's LiveKit reconciler | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
 | 013 | `013_group_live_call.sql` | Late acceptance: running call id in `group_session_list` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 24 checks for a project with **001–013**; every row must be `true` | always safe |
+| 014 | `014_scholar_public_photo.sql` | Verified scholars' current photo readable by everyone; everyone else's stays private | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 008 |
+| 015 | `015_trust_safety.sql` | Reels review for new scholars + private reels bucket, private scholar documents, admin two-step verification (off) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 014 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 26 checks for a project with **001–015**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -181,6 +183,30 @@ File: `supabase/migrations/013_group_live_call.sql` (requires **011**, not 012).
   exactly as 009 defined it and restores and checks owner and permissions. **Warning:** brings the gap back (the app
   then falls back to `call_history`).
 
+## 015 – Trust and safety  *(NOT applied on production)*
+
+File: `supabase/migrations/015_trust_safety.sql` (requires **014** and `auth.jwt()`, which every Supabase project has).
+Rollback, never automatic: `supabase/rollback/015_revert_trust_safety.sql`.
+
+* **Reels review.** A scholar's first reels (setting `reels.review_first`, default 3, 0–50, 0 = off) start as `pending`
+  and appear only after an admin approves them (`admin_review_reel`, audited `reel_approved` / `reel_rejected`, optional
+  note shown to the scholar). Existing reels keep their status. The `reels` bucket becomes **private**: a video file
+  can be read (signed link) only when its reel is published and its scholar verified and not suspended
+  (`reel_file_visible`), plus by the owner and admins. Before 015 the app falls back to the public address.
+* **Scholar documents.** New private bucket `scholar-docs` (5 MB, PDF/JPEG/PNG/WebP, own folder, 10 files per person;
+  only the owner and admins read or delete). `scholar_applications.documents` (max 5) may only list files that were
+  really uploaded into the applicant's own folder (trigger). Optional – an application without files works as before.
+* **Admin two-step verification.** `admin.mfa_required` (default **off**). When on, `is_admin()` is true only in a
+  session that used the authenticator code (`aal2`), so every admin right (RPCs and RLS) needs it. It can only be
+  switched on from such a session (`MFA_FIRST`). `my_admin_status()` tells the admin screen what is missing.
+  **Before switching it on:** every admin turns on two-step verification in Settings (Supabase Auth MFA/TOTP must be
+  enabled in the Supabase dashboard), otherwise that admin loses admin access until they set it up.
+* Rollback: puts back the 014 functions, makes the reels bucket public again, turns `pending`/`rejected` reels into
+  `hidden`, removes the documents column (files stay in the private bucket) and both settings rows; audit row
+  `migration_reverted`. Refuses `NOT_APPLIED` / `ALREADY_REVERTED`.
+* Tested: `tests/db15.test.mjs` (12 tests) and `tests/migrations.sh` M15-1…5, R15-1…7 (upgrade with data, second run,
+  wrong order, failure inside, rollback, schema fingerprint equal to 014, re-apply).
+
 ## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
@@ -198,9 +224,11 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 24** | none |
+| 001–013 | **24 of 26** | 25, 26 – the 014 / 015 items |
+| 001–014 | **25 of 26** | 26 – the 015 items |
+| 001–015 | **26 of 26** | none |
 
-The counts for 001–008 … 001–013 were measured with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–015 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)

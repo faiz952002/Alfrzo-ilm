@@ -199,10 +199,10 @@ export default async function dashboard(view, ctx) {
       btn.disabled = true; btn.lastChild.textContent = t('reel.uploading');
       const path = `${S.user.id}/${crypto.randomUUID()}.${OK[type]}`;
       const up = await S.sb.storage.upload('reels', path, f.type === type ? f : new File([f], f.name, { type }));
-      const ins = up.error ? up : await S.sb.from('reels').insert({ scholar_id: S.user.id, video_path: path, caption: c, category_id: cat.value ? Number(cat.value) : null });
+      const ins = up.error ? up : await S.sb.from('reels').insert({ scholar_id: S.user.id, video_path: path, caption: c, category_id: cat.value ? Number(cat.value) : null }).select('status').single();
       btn.disabled = false; btn.lastChild.textContent = t('reel.upload');
       if (ins.error) { if (!up.error) S.sb.storage.remove('reels', [path]); err.textContent = errMsg(ins.error); return; }
-      file.value = ''; cap.value = ''; toast(t('reel.uploaded')); loadMine();
+      file.value = ''; cap.value = ''; toast(t(ins.data?.status === 'pending' ? 'reel.sent' : 'reel.uploaded')); loadMine();
     } }, h('h3', t('reel.upload')), h('label.f', { for: 'rf' }, t('reel.file')), file, h('label.f', { for: 'rc' }, t('reel.caption')), cap, h('label.f', { for: 'rk' }, t('ask.cat')), cat, err, h('div', { style: 'margin-top:12px' }, btn));
     async function loadMine() {
       clear(mineBox);
@@ -210,7 +210,9 @@ export default async function dashboard(view, ctx) {
       if (!ctx.alive() || tab !== 'reels') return;
       if (!(r.data || []).length) return mineBox.append(h('p.small.muted.center', t('reel.none')));
       r.data.forEach(x => mineBox.append(h('div.card.row', h('div.grow', h('div', { dir: 'auto', style: 'font-weight:700' }, x.caption),
-          h('div.small.muted', `♥ ${x.likes_count} · ▶ ${x.views_count} · ${timeAgo(x.created_at, getLang())}`), x.status === 'hidden' ? h('span.tag.red', t('dash.hidden')) : null),
+          h('div.small.muted', `♥ ${x.likes_count} · ▶ ${x.views_count} · ${timeAgo(x.created_at, getLang())}`), x.status === 'hidden' ? h('span.tag.red', t('dash.hidden')) : x.status === 'pending' ? h('span.tag.warn', t('reel.pending'))
+            : x.status === 'rejected' ? h('span.tag.red', t('reel.rejected')) : null,
+          x.status === 'rejected' && x.review_note ? h('div.small', { dir: 'auto' }, t('reel.note') + ' ' + x.review_note) : null),
         h('button.act', { type: 'button', 'aria-label': t('delete'), onclick: async () => {
           if (!(await confirmBox(t('delete'), x.caption, t('delete'), t('cancel'), true))) return;
           const d = await S.sb.from('reels').delete().eq('id', x.id); if (d.error) return toast(errMsg(d.error), true);

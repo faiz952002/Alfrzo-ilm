@@ -1,24 +1,35 @@
 import { S, errMsg, requireAuth, isAdmin, catName, loadCategories } from '../store.js';
 import { h, icon, toast, clear, timeAgo, confirmBox, modal, busy, fmtMoney, debounce } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox, catTag } from '../components.js';
+import { withReelSrc } from './reels.js';
+import { codeForm } from '../mfa.js';
 
 // Admin panel. The UI check below is only for convenience: every action is an RPC / table write that the
 // database authorises with is_admin() (see supabase/schema.sql), so a non-admin gets "FORBIDDEN" from the server.
 // Admin tooling is English-only on purpose (operator-facing).
-const TABS = [['overview', 'Overview'], ['moderation', 'Questions'], ['reports', 'Reports'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['audit', 'Audit log']];
+const TABS = [['overview', 'Overview'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
 const ago = d => timeAgo(d, 'en');
 
 export default async function admin(view, ctx) {
   ctx.setTitle('Admin');
   if (!requireAuth(ctx)) return;
   if (!isAdmin()) { view.append(pageTitle('Admin'), h('div.notice.bad', icon('alert'), h('div', 'Administrators only.'))); return; }
+  // 015: once the owner makes two-step verification compulsory, the database refuses admin actions without it (aal2)
+  const st = await S.sb.rpc('my_admin_status'); if (!ctx.alive()) return;   // missing before 015: nothing to check
+  if (st.data && st.data.admin_role && !st.data.admin) {
+    view.append(pageTitle('Admin'));
+    const f = await S.sb.auth.mfa.factors(); if (!ctx.alive()) return;
+    if (f.verified?.length) view.append(h('div.notice.warn', icon('lock'), h('div', 'Two-step verification is required for admin work.')), codeForm(f.verified[0].id, async () => S.go('/admin?tab=' + (ctx.query.get('tab') || 'overview'), true), { id: 'mfaa', intro: 'Enter the 6-digit code from your authenticator app.' }));
+    else view.append(h('div.notice.bad', icon('lock'), h('div', 'Two-step verification is required for admin work. Turn it on in ', h('a', { href: '/settings' }, 'Settings'), ' first.')));
+    return;
+  }
   let tab = ctx.query.get('tab') || 'overview';
   const chips = h('div.chips', { style: 'margin-bottom:12px' }), body = h('div');
   view.append(pageTitle('Admin panel'), chips, body);
   const paintTabs = () => { clear(chips); TABS.forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(tab === k), onclick: () => { tab = k; history.replaceState(null, '', '/admin?tab=' + k); paintTabs(); show(); } }, l))); };
   const live = () => ctx.alive();
   const loading = () => { clear(body); body.append(...skeletons(2)); };
-  const show = () => { loading(); const fn = { overview, moderation, reports, scholars, consults, users, categories, payments, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
+  const show = () => { loading(); const fn = { overview, moderation, reports, reels, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
   // run an RPC, toast the result, then refresh the current tab
   const act = async (btn, fn, args, ok) => {
     busy(btn, true); const r = await S.sb.rpc(fn, args); busy(btn, false);
@@ -93,6 +104,29 @@ export default async function admin(view, ctx) {
   }
 
   // ---------------------------------------------------------------------------
+  // 015: the first reels of every scholar wait here ('pending') until an admin approves or rejects them
+  async function reels() {
+    const r = await S.sb.from('reels').select('id,scholar_id,video_path,caption,created_at').eq('status', 'pending').order('created_at').limit(50);
+    if (!live()) return; clear(body);
+    if (r.error) return body.append(errorBox(show));
+    if (!r.data.length) return body.append(empty('check', 'No reels are waiting for review.'));
+    const ids = [...new Set(r.data.map(x => x.scholar_id))];
+    const names = await S.sb.from('profiles').select('id,display_name').in('id', ids); if (!live()) return;
+    const nm = new Map((names.data || []).map(p => [p.id, p.display_name]));
+    body.append(h('p.small.muted', `${r.data.length} reel(s) waiting. Approved reels appear in the public feed; rejected ones stay visible only to the scholar, with your note.`));
+    r.data.forEach(x => {
+      const note = h('input', { maxlength: 300, placeholder: 'Note to the scholar (optional, shown if rejected)', 'aria-label': 'Note to the scholar' });
+      const card = h('div.card.reel-review', h('div.row', { style: 'flex-wrap:wrap' }, h('b', nm.get(x.scholar_id) || 'Scholar'), h('span.tag.warn', 'pending'), h('span.small.muted', ago(x.created_at))),
+        withReelSrc(h('video', { controls: true, playsinline: true, preload: 'metadata', 'aria-label': x.caption, style: 'width:100%;max-height:360px;border-radius:12px;margin:8px 0;background:#000' }), x.video_path),
+        h('p', { dir: 'auto', style: 'margin:4px 0 8px' }, x.caption), note,
+        h('div.row', { style: 'margin-top:8px' },
+          btn('Approve', '', async e => { if (await act(e.target, 'admin_review_reel', { p_reel: x.id, p_approve: true, p_note: null }, 'Reel published')) card.remove(); }),
+          btn('Reject', 'danger', async e => { if (await act(e.target, 'admin_review_reel', { p_reel: x.id, p_approve: false, p_note: note.value.trim() || null }, 'Reel rejected')) card.remove(); })));
+      body.append(card);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   async function consults() {
     const r = await S.sb.from('consultation_list').select('*').order('starts_at', { ascending: false }).limit(100); if (!live()) return; clear(body);
     if (r.error) return body.append(errorBox(show));
@@ -106,8 +140,19 @@ export default async function admin(view, ctx) {
 
   // ---------------------------------------------------------------------------
   async function scholars() {
-    const [apps, list] = await Promise.all([S.sb.rpc('admin_list_applications'), S.sb.rpc('admin_list_scholars')]); if (!live()) return; clear(body);
+    const [apps, list, docRows] = await Promise.all([S.sb.rpc('admin_list_applications'), S.sb.rpc('admin_list_scholars'),
+      S.sb.from('scholar_applications').select('id,documents')]); if (!live()) return; clear(body);
     if (apps.error || list.error) return body.append(errorBox(show));
+    // 015: certificates in the private scholar-docs bucket; a short-lived link is made only when the admin opens one
+    const docsOf = new Map((docRows.data || []).map(d => [d.id, d.documents || []]));
+    const openDoc = async path => {
+      const u = await S.sb.storage.signedUrl('scholar-docs', path, 120);
+      if (u.error || !u.url) return toast(errMsg(u.error || {}), true);
+      // a real link (a click by the admin) - window.open after an await is blocked by many phone browsers
+      modal(sheet => sheet.append(h('h3', 'Certificate'),
+        /\.pdf$/.test(path) ? h('p.small.muted', 'PDF file. The link works for 2 minutes.') : h('img', { src: u.url, alt: 'Certificate', style: 'max-width:100%;border-radius:12px' }),
+        h('a.btn.block.doc-open', { href: u.url, target: '_blank', rel: 'noopener noreferrer', style: 'margin-top:10px' }, 'Open file')));
+    };
     body.append(h('div.section-h', h('h2', `Applications (${apps.data.filter(a => a.status === 'pending').length} pending)`)));
     if (!apps.data.length) body.append(empty('inbox', 'No applications yet.'));
     apps.data.forEach(a => {
@@ -116,6 +161,8 @@ export default async function admin(view, ctx) {
         h('p', { style: 'margin:8px 0 2px' }, h('b', 'Qualifications: '), a.qualifications), a.specialties?.length ? h('div.small', h('b', 'Specialties: '), a.specialties.join(', ')) : null,
         a.bio ? h('p.small', { style: 'margin:4px 0' }, h('b', 'Bio: '), a.bio) : null,
         h('div.notice', { style: 'margin:8px 0' }, icon('lock'), h('div', h('b', 'Private credentials note: '), a.credentials_note)),
+        (docsOf.get(a.id) || []).length ? h('div.row.app-docs', { style: 'flex-wrap:wrap;gap:6px;margin:4px 0 8px' }, h('b.small', 'Certificates:'),
+          docsOf.get(a.id).map((d, i) => btn(`File ${i + 1} (${d.split('.').pop().toUpperCase()})`, 'ghost', () => openDoc(d)))) : null,
         a.admin_note ? h('div.small.muted', 'Decision note: ' + a.admin_note) : null);
       if (a.status === 'pending') card.append(note, h('div.row', { style: 'margin-top:8px' },
         btn('Approve & verify', '', async e => { if (await act(e.target, 'admin_review_application', { p_id: a.id, p_approve: true, p_note: note.value }, 'Scholar verified')) show(); }),
@@ -201,5 +248,42 @@ export default async function admin(view, ctx) {
       h('tbody', r.data.map(x => h('tr', h('td', ago(x.created_at)), h('td', x.action), h('td', { style: 'word-break:break-all;max-width:140px' }, x.target || '—'), h('td', { style: 'word-break:break-all' }, JSON.stringify(x.meta || {}))))))));
   }
 
+  // ---------------------------------------------------------------------------
+  // App settings (table app_settings). The database checks every value (setting_valid) and writes the change to the audit log.
+  async function settings() {
+    const r = await S.sb.rpc('admin_get_settings'); if (!live()) return; clear(body);
+    if (r.error) return body.append(errorBox(show));
+    body.append(h('p.small.muted', 'Changes apply at once to new calls, bookings and uploads. Every change is written to the audit log.'),
+      h('div.notice', icon('lock'), h('div', 'Two-step verification for admins: every admin must first turn it on in Settings, otherwise they lose admin access when it becomes required. It can only be switched on from a session that used the code.')));
+    r.data.forEach(x => {
+      const label = SETTING_LABEL[x.key] || x.key;
+      const isBool = x.kind === 'bool';
+      const input = isBool
+        ? h('select', { 'aria-label': label }, h('option', { value: 'true' }, 'On'), h('option', { value: 'false' }, 'Off'))
+        : h('input', { type: 'number', inputmode: 'numeric', min: String(x.min_value), max: String(x.max_value), step: '1', 'aria-label': label, style: 'max-width:110px' });
+      input.value = String(x.value);
+      const save = btn('Save', '', async e => {
+        let v;
+        if (isBool) v = input.value === 'true';
+        else { v = Number(input.value); if (!Number.isInteger(v) || v < x.min_value || v > x.max_value) return toast(`Enter a whole number from ${x.min_value} to ${x.max_value}`, true); }
+        if (await act(e.target, 'admin_set_setting', { p_key: x.key, p_value: v }, 'Saved')) show();
+      });
+      body.append(h('div.card', h('div.row', { style: 'flex-wrap:wrap;gap:10px;align-items:center' },
+        h('div.grow', { style: 'min-width:180px' }, h('b', label), h('div.small.muted', x.key + ' · default ' + String(x.default_value) + (isBool ? '' : ` · ${x.min_value}–${x.max_value}`) + (x.updated_at ? ' · changed ' + ago(x.updated_at) : ''))),
+        input, save)));
+    });
+  }
+
   paintTabs(); show();
 }
+
+const SETTING_LABEL = {
+  'calls.ring_timeout_seconds': 'Ringing time before "no answer" (seconds)',
+  'calls.window_before_min': 'Calls open before the booked time (minutes)',
+  'calls.window_after_min': 'Calls stay open after the booked time ends (minutes)',
+  'calls.max_starts_per_10min': 'Call attempts per person per 10 minutes',
+  'groups.max_capacity': 'Largest group session (people)',
+  'calls.one_to_one_camera_on': 'Camera on at the start of 1:1 video calls',
+  'reels.review_first': 'New scholars: reels need admin approval (number of first reels)',
+  'admin.mfa_required': 'Admins must use two-step verification (2FA)',
+};
