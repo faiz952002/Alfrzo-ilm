@@ -2,6 +2,7 @@ import { S, errMsg, requireAuth, isScholarRole, isVerifiedScholar, loadProfile, 
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
 import { h, icon, toast, clear, timeAgo, busy, confirmBox, CONTACT_RE } from '../ui.js';
+import '../i18n.articles.js';
 import { pageTitle, skeletons, empty, errorBox, catTag, catSelect } from '../components.js';
 import { specialtyPicker } from './becomescholar.js';
 import { consultCard, housekeeping } from './consultations.js';
@@ -19,7 +20,7 @@ export default async function dashboard(view, ctx) {
 
   view.append(pageTitle(t('dash.title')));
   if (!isVerifiedScholar()) view.append(h('div.notice.warn', icon('clock'), h('div', t(S.profile.suspended ? 'err.suspended' : 'sa.notverified'))));
-  view.append(stats, tabs, body);
+  view.append(stats, h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin:0 0 10px' }, h('a.btn.ghost.sm', { href: '/my-articles' }, icon('book'), t('art.mine')), h('a.btn.ghost.sm', { href: '/write' }, icon('edit'), t('art.write'))), tabs, body);
 
   const paintTabs = () => {
     clear(tabs);

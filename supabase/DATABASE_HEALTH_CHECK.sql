@@ -127,7 +127,28 @@ act_priv as (
    where n.nspname = 'public' and c.relkind = 'S' and a.grantee in ('anon'::regrole, 'authenticated'::regrole)),
 missing_priv as (select * from exp_priv except select * from act_priv),
 -- 015 adds one column grant (documents of a scholar application); allowed here, required by check 26
-opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.documents','authenticated','INSERT')),
+-- 017 adds the grants of articles / article_saves / article_feed; allowed here, checked by check 28
+opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.documents','authenticated','INSERT'),
+    ('column','articles.category_id','authenticated','INSERT'),
+    ('column','articles.title','authenticated','INSERT'),
+    ('column','articles.summary','authenticated','INSERT'),
+    ('column','articles.body','authenticated','INSERT'),
+    ('column','articles.lang','authenticated','INSERT'),
+    ('column','articles.status','authenticated','INSERT'),
+    ('column','articles.category_id','authenticated','UPDATE'),
+    ('column','articles.title','authenticated','UPDATE'),
+    ('column','articles.summary','authenticated','UPDATE'),
+    ('column','articles.body','authenticated','UPDATE'),
+    ('column','articles.lang','authenticated','UPDATE'),
+    ('column','articles.status','authenticated','UPDATE'),
+    ('column','articles.review_note','authenticated','UPDATE'),
+    ('column','article_saves.article_id','authenticated','INSERT'),
+    ('table','articles','authenticated','SELECT'),
+    ('table','articles','authenticated','DELETE'),
+    ('table','article_saves','authenticated','SELECT'),
+    ('table','article_saves','authenticated','DELETE'),
+    ('table','article_feed','anon','SELECT'),
+    ('table','article_feed','authenticated','SELECT')),
 extra_priv   as (select * from act_priv except select * from exp_priv except select * from opt_priv),
 can as (select f.proname, has_function_privilege('anon', f.oid, 'execute') as anon,
                has_function_privilege('authenticated', f.oid, 'execute') as authd,
@@ -301,6 +322,26 @@ miss(nr, area, item, list) as (values
              and not exists (select 1 from public.reels r join public.categories c on c.id = r.category_id where coalesce((to_jsonb(c)->>'is_group')::boolean, false))),
         ('categories RLS unchanged: read for everyone, write for admins only', (select count(*) = 2 from pg_policies where schemaname = 'public' and tablename = 'categories'
              and policyname in ('categories_read','categories_admin_write')) and (select relrowsecurity from pg_class where oid = 'public.categories'::regclass))
+      ) v(x, good) where not good)),
+ (28, 'data', '017: articles (drafts private, public read only through article_feed, saves private)', array(select x from (values
+        ('tables articles, article_saves and view article_feed', to_regclass('public.articles') is not null and to_regclass('public.article_saves') is not null
+             and to_regclass('public.article_feed') is not null),
+        ('RLS on articles and article_saves, 4 + 3 policies', coalesce((select bool_and(relrowsecurity) and count(*) = 2 from pg_class
+             where oid in (to_regclass('public.articles'), to_regclass('public.article_saves'))), false)
+             and (select count(*) = 4 from pg_policies where schemaname = 'public' and tablename = 'articles')
+             and (select count(*) = 3 from pg_policies where schemaname = 'public' and tablename = 'article_saves')),
+        ('visitors: no direct access to articles / saves; article_feed readable', coalesce((select not has_table_privilege('anon', to_regclass('public.articles'), 'select')
+             and not has_table_privilege('anon', to_regclass('public.article_saves'), 'select')
+             and has_table_privilege('anon', to_regclass('public.article_feed'), 'select')), false)),   -- regclass: no error before 017
+        ('author and publish date not writable by users', coalesce((select not has_column_privilege('authenticated', to_regclass('public.articles'), 'author_id', 'update')
+             and not has_column_privilege('authenticated', to_regclass('public.articles'), 'published_at', 'update')), false)),
+        ('triggers articles_rules, article_saves_rules, article_saves_limit; functions not callable', (select count(*) = 3 from pg_trigger
+             where not tgisinternal and tgname in ('articles_rules','article_saves_rules','article_saves_limit'))
+             and coalesce((select count(*) = 2 and bool_and(not has_function_privilege('anon', p, 'execute') and not has_function_privilege('authenticated', p, 'execute'))
+             from (values (to_regprocedure('public.articles_before_write()')), (to_regprocedure('public.article_saves_before_insert()'))) v(p) where p is not null), false)),
+        ('all 20 permissions of 017 in place (14 column + 6 table / view; any other is reported by check 10)', (select count(*) = 20 from act_priv
+             where obj in ('articles','article_saves','article_feed') or obj like 'articles.%' or obj like 'article\_saves.%')),
+        ('article_feed shows only published articles', coalesce((select pg_get_viewdef(to_regclass('public.article_feed')) like '%''published''%'), false))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

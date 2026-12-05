@@ -6,6 +6,7 @@ import { skeletons, empty, errorBox, pageTitle, catIcon } from '../components.js
 import { fetchFeed, PAGE } from '../data.js';
 import { questionRow } from './feed.js';
 import { rememberCat, isSaved, toggleSaved } from '../catprefs.js';
+import { articlesSection } from '../articles.js';
 
 // /c/<group>        a group's dashboard: its topics, search inside the group, trending and latest questions
 // /c/<group>/<sub>  a topic's page: search inside the topic, latest / popular / unanswered questions, related topics
@@ -93,6 +94,7 @@ export default async function category(view, ctx) {
     const normal = h('div',
       h('div.section-h', h('h2', t('cat.topics'))), h('nav.cat-grid', { 'aria-label': t('cat.topics') }, subs.map(tile)),
       h('div.section-h', h('h2', t('cat.trending'))), trending.el,
+      articlesSection(ctx, ids, { limit: 3 }),
       h('div.section-h', h('h2', t('cat.latest')), askBtn(null)), latest.el);
     const found = questionList(ctx, ids);
     view.append(pageTitle(t('cat.title'), true, h('a.iconbtn', { href: '/categories', 'aria-label': t('cats.all') }, icon('grid'))),
@@ -117,6 +119,7 @@ export default async function category(view, ctx) {
   const related = subsOf(g).filter(c => c.id !== sub.id);
   view.append(pageTitle(catName(g), true, askBtn(sub)), header(sub, true, g),
     searchBox(catName(sub), q => { term = q; list.load(q); }), tabs, list.el,
+    articlesSection(ctx, [sub.id], { limit: 5, writeCat: sub }),
     related.length ? h('div.section-h', h('h2', t('cat.related')), h('a', { href: catHref(g) }, t('viewall'))) : null,
     related.length ? h('nav.cat-grid.small', { 'aria-label': t('cat.related') }, related.map(tile)) : null);
   paint();
