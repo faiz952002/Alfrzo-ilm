@@ -2,7 +2,7 @@ import { S, catName, errMsg, requireAuth } from '../store.js';
 import { t } from '../i18n.js';
 import { h, icon, toast, clear, dirOf } from '../ui.js';
 import { containsContactInfo } from '../rules.js';
-import { pageTitle } from '../components.js';
+import { pageTitle, catSelect } from '../components.js';
 
 const MAX_IMG = 2 * 1024 * 1024, OK_IMG = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -14,7 +14,9 @@ export default async function ask(view, ctx) {
   const body = h('textarea', { id: 'qb', maxlength: 4000, placeholder: t('ask.detail.ph'), dir: 'auto', style: 'min-height:120px' });
   const count = h('span.hint', '0 / 200');
   const lang = h('select', { id: 'ql' }, [['hi', 'हिन्दी'], ['en', 'English'], ['ur', 'اردو']].map(([v, l]) => h('option', { value: v, selected: v === lang0 }, l)));
-  const cat = h('select', { id: 'qc', required: true }, h('option', { value: '' }, t('ask.pickcat')), S.cats.map(c => h('option', { value: c.id }, c.icon + ' ' + catName(c))));
+  // ?cat=<slug> (from a category page) picks that category
+  const pre = S.cats.find(c => c.slug === ctx.query.get('cat') && !c.is_group);
+  const cat = catSelect({ id: 'qc', required: true }, pre?.id);
   const anon = h('input', { type: 'checkbox', id: 'qa', checked: S.profile.default_anonymous });
   const file = h('input', { type: 'file', accept: OK_IMG.join(','), id: 'qi', style: 'padding:9px' });
   const prev = h('div'), err = h('div.err', { role: 'alert' });

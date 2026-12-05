@@ -288,6 +288,19 @@ miss(nr, area, item, list) as (values
              and to_regprocedure('public.my_admin_status()') is not null), false)),   -- to_regprocedure: no error before 015
         ('is_admin() honours admin.mfa_required (aal2); the requirement is off by default', coalesce((select def like '%admin.mfa_required%' and def like '%aal2%'
              from f where proname = 'is_admin'), false) and coalesce((select def like '%(''admin.mfa_required'',%''bool'',%''false''::jsonb%' from f where proname = 'setting_spec'), false))   -- source text: no error before 009
+      ) v(x, good) where not good)),
+ (27, 'data', '016: category groups (8 groups with subcategories; a question or reel is never filed under a group)', array(select x from (values
+        ('categories: parent_id, is_group, color, image, description_hi, description_en', (select count(*) = 6 from pg_attribute
+             where attrelid = 'public.categories'::regclass and not attisdropped and attname in ('parent_id','is_group','color','image','description_hi','description_en'))),
+        ('triggers categories_tree, questions_category_not_group, reels_category_not_group', (select count(*) = 3 from pg_trigger
+             where not tgisinternal and tgname in ('categories_tree','questions_category_not_group','reels_category_not_group'))),
+        ('trigger functions: not callable by visitors or users', coalesce((select count(*) = 2 and bool_and(not has_function_privilege('anon', p, 'execute') and not has_function_privilege('authenticated', p, 'execute'))
+             from (values (to_regprocedure('public.category_not_group_check()')), (to_regprocedure('public.categories_tree_check()'))) v(p) where p is not null), false)),   -- to_regprocedure: no error before 016
+        ('8 groups', (select count(*) = 8 from public.categories c where coalesce((to_jsonb(c)->>'is_group')::boolean, false))),   -- to_jsonb: no error before 016
+        ('no question or reel under a group', not exists (select 1 from public.questions q join public.categories c on c.id = q.category_id where coalesce((to_jsonb(c)->>'is_group')::boolean, false))
+             and not exists (select 1 from public.reels r join public.categories c on c.id = r.category_id where coalesce((to_jsonb(c)->>'is_group')::boolean, false))),
+        ('categories RLS unchanged: read for everyone, write for admins only', (select count(*) = 2 from pg_policies where schemaname = 'public' and tablename = 'categories'
+             and policyname in ('categories_read','categories_admin_write')) and (select relrowsecurity from pg_class where oid = 'public.categories'::regclass))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

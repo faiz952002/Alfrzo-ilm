@@ -1,4 +1,4 @@
-import { S, catName, catById } from '../store.js';
+import { S, catName, catById, catGroups, groupOf, subsOf, catHref } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo } from '../ui.js';
 import { skeletons, empty, errorBox, pageTitle } from '../components.js';
@@ -31,7 +31,11 @@ export default async function feed(view, ctx) {
   const paintCats = () => {
     clear(cats);
     cats.append(h('button.chip', { type: 'button', 'aria-pressed': String(!cat), onclick: () => { cat = null; paintCats(); load(true); } }, t('cat.all')));
-    S.cats.forEach(c => cats.append(h('button.chip', { type: 'button', 'aria-pressed': String(cat === c.slug), onclick: () => { cat = c.slug; paintCats(); load(true); } }, catName(c))));
+    // 016: 80+ categories - the chosen topic's own group, or the groups (each opens its page)
+    const g = groupOf(S.cats.find(c => c.slug === cat));
+    if (g) subsOf(g).forEach(c => cats.append(h('button.chip', { type: 'button', 'aria-pressed': String(cat === c.slug), onclick: () => { cat = c.slug; paintCats(); load(true); } }, catName(c))));
+    else if (catGroups().length) catGroups().forEach(c => cats.append(h('a.chip', { href: catHref(c), style: 'text-decoration:none' }, c.icon + ' ' + catName(c))));
+    else S.cats.forEach(c => cats.append(h('button.chip', { type: 'button', 'aria-pressed': String(cat === c.slug), onclick: () => { cat = c.slug; paintCats(); load(true); } }, catName(c))));
   };
   view.append(pageTitle(cobj ? catName(cobj) : t('feed.all'), true, h('a.iconbtn', { href: '/explore', 'aria-label': t('search') }, icon('search'))), tabs, cats, list, more);
   paintTabs(); paintCats();

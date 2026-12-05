@@ -8,7 +8,7 @@ import { callsOn, initCalls } from './call.js';
 
 const routes = [
   ['/', 'home'], ['/explore', 'explore'], ['/qa', 'feed'], ['/ask', 'ask'], ['/q/:id', 'detail'], ['/scholars', 'scholars'], ['/scholar/:id', 'scholar'],
-  ['/categories', 'categories'], ['/search', 'search'], ['/profile', 'profile'], ['/my-questions', 'myquestions'], ['/saved', 'saved'],
+  ['/categories', 'categories'], ['/c/:group', 'category'], ['/c/:group/:sub', 'category'], ['/search', 'search'], ['/profile', 'profile'], ['/my-questions', 'myquestions'], ['/saved', 'saved'],
   ['/following', 'following'], ['/settings', 'settings'], ['/notifications', 'notifications'], ['/login', 'auth'], ['/signup', 'auth'],
   ['/forgot', 'auth'], ['/reset', 'auth'], ['/dashboard', 'dashboard'], ['/become-scholar', 'becomescholar'], ['/admin', 'admin'],
   ['/premium', 'premium'], ['/privacy', 'privacy'],
@@ -130,7 +130,7 @@ function activeFor(p) {
   if (p === '/saved') return '/saved';
   if (/^\/(consultations|consult\/)/.test(p)) return '/consultations';
   if (p === '/reels') return '/reels';
-  if (/^\/(explore|search|categories|qa|q\/|scholars|scholar\/)/.test(p)) return '/search';
+  if (/^\/(explore|search|categories|c\/|qa|q\/|scholars|scholar\/)/.test(p)) return '/search';
   if (/^\/(profile|settings|my-questions|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
   return null;
 }

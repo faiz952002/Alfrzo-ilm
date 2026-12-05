@@ -1,8 +1,8 @@
-import { S, errMsg, requireAuth, isScholarRole, isVerifiedScholar, loadProfile, catById, catName } from '../store.js';
+import { S, errMsg, requireAuth, isScholarRole, isVerifiedScholar, loadProfile, catById, catName, catGroups } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
 import { h, icon, toast, clear, timeAgo, busy, confirmBox, CONTACT_RE } from '../ui.js';
-import { pageTitle, skeletons, empty, errorBox, catTag } from '../components.js';
+import { pageTitle, skeletons, empty, errorBox, catTag, catSelect } from '../components.js';
 import { specialtyPicker } from './becomescholar.js';
 import { consultCard, housekeeping } from './consultations.js';
 import { whenText } from './consult.js';
@@ -49,7 +49,12 @@ export default async function dashboard(view, ctx) {
       clear(chips);
       chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(onlyMine), onclick: () => { onlyMine = !onlyMine; paintChips(); render(); } }, icon('star', ''), t('dash.mine.spec')));
       chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(!cat), onclick: () => { cat = null; paintChips(); render(); } }, t('cat.all')));
-      S.cats.forEach(c => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(cat === c.id), onclick: () => { cat = c.id; paintChips(); render(); } }, c.icon + ' ' + catName(c))));
+      // 016: with 80+ categories a list to choose from instead of one chip each
+      if (catGroups().length) {
+        const sel = catSelect({ 'aria-label': t('cat.title'), style: 'width:auto;padding:6px 8px' }, cat);
+        sel.onchange = () => { cat = Number(sel.value) || null; paintChips(); render(); };
+        chips.append(sel);
+      } else S.cats.forEach(c => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(cat === c.id), onclick: () => { cat = c.id; paintChips(); render(); } }, c.icon + ' ' + catName(c))));
     };
     body.append(h('p.muted.small', { style: 'margin:0 0 8px' }, t('dash.queue.d')), chips, list); paintChips(); list.append(...skeletons(3));
     const [q, a] = await Promise.all([
@@ -184,7 +189,7 @@ export default async function dashboard(view, ctx) {
     const OK = { 'video/mp4': 'mp4', 'video/webm': 'webm' }, MAX = 30 * 1024 * 1024;
     const file = h('input', { type: 'file', id: 'rf', accept: 'video/mp4,video/webm', style: 'padding:9px' });
     const cap = h('textarea', { id: 'rc', maxlength: 300, style: 'min-height:70px', dir: 'auto', placeholder: t('reel.caption.ph') });
-    const cat = h('select', { id: 'rk' }, h('option', { value: '' }, t('ask.pickcat')), S.cats.map(c => h('option', { value: c.id }, c.icon + ' ' + catName(c))));
+    const cat = catSelect({ id: 'rk' });
     const err = h('div.err', { role: 'alert' }), btn = h('button.btn.block', { type: 'submit' }, icon('upload'), t('reel.upload')), mineBox = h('div');
     const form = h('form.card', { novalidate: true, onsubmit: async e => {
       e.preventDefault(); err.textContent = '';

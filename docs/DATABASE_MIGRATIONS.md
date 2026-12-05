@@ -20,7 +20,8 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 013 | `013_group_live_call.sql` | Late acceptance: running call id in `group_session_list` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
 | 014 | `014_scholar_public_photo.sql` | Verified scholars' current photo readable by everyone; everyone else's stays private | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 008 |
 | 015 | `015_trust_safety.sql` | Reels review for new scholars + private reels bucket, private scholar documents, admin two-step verification (off) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 014 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 26 checks for a project with **001–015**; every row must be `true` | always safe |
+| 016 | `016_category_groups.sql` | Category groups: 8 groups + 80 subcategories (existing categories reused, names kept); a question or reel is never filed under a group | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 015; `SLUG_TAKEN` if a group slug is in use |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 27 checks for a project with **001–016**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -207,6 +208,27 @@ Rollback, never automatic: `supabase/rollback/015_revert_trust_safety.sql`.
 * Tested: `tests/db15.test.mjs` (12 tests) and `tests/migrations.sh` M15-1…5, R15-1…7 (upgrade with data, second run,
   wrong order, failure inside, rollback, schema fingerprint equal to 014, re-apply).
 
+## 016 – Category groups  *(NOT applied on production)*
+
+File: `supabase/migrations/016_category_groups.sql` (requires **015**). Pictures: `public/img/cats/` (made by
+`tools/extract_categories.py` from `design/categories-mockup.png`).
+Rollback, never automatic: `supabase/rollback/016_revert_category_groups.sql`.
+
+* `categories` gets `parent_id` (its group), `is_group`, `color` (8 names), `image` (file in `/img/cats/`),
+  `description_hi` / `description_en`. RLS and permissions of `categories` are unchanged (read: everyone; write: admins).
+* 8 groups and 80 subcategories (`design/categories-mockup.png`). Existing categories with the same slug are reused –
+  same id, same names (aqeedah, namaz, zakat, family, nikah); quran-hadith, halal-haram, roza, hajj and akhlaq are put
+  in "Islamic & Spirituality". A category an admin added keeps no group. Old questions keep their category.
+* Triggers: a parent must be a group (`PARENT_NOT_GROUP`); a group with subcategories stays a group
+  (`GROUP_HAS_SUBCATEGORIES`); a question or reel can never be filed under a group (`CATEGORY_IS_GROUP`).
+* The ids 016 created and the old order of reused categories are kept in the audit row `migration_016_created`.
+* Rollback: removes the triggers, the groups, the new subcategories that nothing uses (one used by a question stays
+  as a plain category, the question keeps it), the new columns; restores the old order; audit row `migration_reverted`.
+* The app works before and after 016: without groups it shows the plain category list as before.
+* Tested: `tests/migrations.sh` M16-1…5, R16-1…7 (fresh, upgrade with data, admin-added category kept, second run,
+  wrong order, failure inside, rollback with a question in a new category, schema fingerprint equal to 015, re-apply)
+  and the browser tests (every group and every one of the 85 topics opens its own page).
+
 ## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
@@ -224,11 +246,12 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 26** | 25, 26 – the 014 / 015 items |
-| 001–014 | **25 of 26** | 26 – the 015 items |
-| 001–015 | **26 of 26** | none |
+| 001–013 | **24 of 27** | 25, 26, 27 – the 014 / 015 / 016 items |
+| 001–014 | **25 of 27** | 26, 27 – the 015 / 016 items |
+| 001–015 | **26 of 27** | 27 – the 016 items |
+| 001–016 | **27 of 27** | none |
 
-The counts for 001–013 … 001–015 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–016 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)

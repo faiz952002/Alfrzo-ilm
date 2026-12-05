@@ -1,7 +1,7 @@
-import { S } from '../store.js';
+import { S, catGroups, catName, catHref } from '../store.js';
 import { t } from '../i18n.js';
 import { h, icon, clear } from '../ui.js';
-import { scholarCard, skeletons, catTile } from '../components.js';
+import { scholarCard, skeletons, catTile, catIcon } from '../components.js';
 
 export default async function explore(view, ctx) {
   ctx.setTitle(t('nav.explore'), t('meta.feed'));
@@ -11,8 +11,9 @@ export default async function explore(view, ctx) {
   const popular = h('div.chips', { style: 'flex-wrap:wrap' }), scholars = h('div', skeletons(1));
   view.append(h('div.page-title', h('h1', t('nav.explore'))), form,
     h('div.section-h', h('h2', t('ex.popular')), h('a', { href: '/qa?tab=popular' }, t('viewall'))), popular,
-    h('div.section-h', h('h2', t('ex.cats'))),
-    h('div.tiles.v2', S.cats.map(catTile)),
+    h('div.section-h', h('h2', t('ex.cats')), catGroups().length ? h('a', { href: '/categories' }, t('viewall')) : null),
+    catGroups().length ? h('nav.cat-grid.groups', catGroups().map(g => h(`a.cat-tile.${g.color}`, { href: catHref(g) }, h('span.ci', catIcon(g)), h('b', catName(g)))))
+      : h('div.tiles.v2', S.cats.map(catTile)),
     h('div.section-h', h('h2', t('ex.scholars')), h('a', { href: '/scholars' }, t('viewall'))), scholars,
     h('div', { style: 'margin:14px 0' }, h('a.btn.ghost.block', { href: '/reels' }, icon('video'), t('home.reels'))));
 

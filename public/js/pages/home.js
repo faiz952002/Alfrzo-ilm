@@ -12,11 +12,12 @@ import { reelSrc } from './reels.js';
 // "Our Scholars" and "Reels" show the verified scholars and the published reels from the database - never the
 // people or videos pictured in the mockup.
 const IMG = name => `/img/home3/${name}.jpg`;
-// tile -> where it leads (a category of the database, or a search where there is no category of that name)
+// Popular categories (pictures from mockup v4, tools/extract_home_v4_cats.py) as small coloured tiles in the
+// style of mockup v3. tile -> colour, where it leads (a category of the database, or a search where there is none)
 export const HOME_TILES = [
-  ['aqeedah', '/qa?cat=aqeedah'], ['quran', '/qa?cat=quran-hadith'], ['namaz', '/qa?cat=namaz'], ['dua', '/search?q=dua'],
-  ['fiqh', '/qa?cat=halal-haram'], ['family', '/qa?cat=family'], ['health', '/search?q=health'], ['hajj', '/qa?cat=hajj'],
-  ['calendar', '/qa?cat=roza'], ['knowledge', '/categories'],
+  ['family', 'blue', '/qa?cat=family'], ['health', 'red', '/search?q=health'], ['finance', 'orange', '/search?q=money'],
+  ['career', 'purple', '/search?q=career'], ['goals', 'green', '/search?q=goals'], ['addiction', 'teal', '/search?q=addiction'],
+  ['marriage', 'red', '/qa?cat=nikah'], ['dua', 'green', '/search?q=dua'], ['education', 'blue', '/search?q=education'],
 ];
 
 // voice search (Chrome / Edge / Safari: SpeechRecognition); without it the button explains that it is not available.
@@ -72,9 +73,12 @@ export default async function home(view, ctx) {
   const head = (title, href) => h('div.h4-head', h('h2', title), h('a', { href }, t('home3.viewall'), ' ', icon('arrowRs')));
 
   // ---- popular categories
-  const tiles = HOME_TILES.map(([k, href]) => h('a.h4-cat', { href, style: `background-image:url("${IMG('cat-' + k)}")` },
-    h('span', h('b', t('c5.' + k)), h('small', t('c5.' + k + '.s')))));
-  const cats = h('section.h4-sec', head(t('home4.cats'), '/categories'), h('nav.h4-cats', { 'aria-label': t('home4.cats') }, tiles));
+  const tiles = HOME_TILES.map(([k, col, href]) => h(`a.h6-cat.${col}`, { href },
+    h('img', { src: `/img/home4/cat-${k}.png`, alt: '', decoding: 'async', loading: 'lazy' }),
+    h('span', h('b', t('c6.' + k)), h('small', t('c6.' + k + '.s')))));
+  tiles.push(h('a.h6-cat.teal.more', { href: '/categories' }, h('i', { 'aria-hidden': 'true' }, icon('grid')),
+    h('span', h('b', t('c6.more')), h('small', t('c6.more.s')))));
+  const cats = h('section.h4-sec', head(t('home4.cats'), '/categories'), h('nav.h4-cats.h6-cats', { 'aria-label': t('home4.cats') }, tiles));
 
   // ---- our scholars (verified scholars from the database)
   const sch = carousel('h4-sch-row', t('home4.prev'), t('home4.next'));

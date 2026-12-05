@@ -213,20 +213,25 @@ export default async function admin(view, ctx) {
     const r = await S.sb.from('categories').select('*').order('sort_order'); if (!live()) return; clear(body);
     if (r.error) return body.append(errorBox(show));
     const save = async (id, vals) => { const x = await S.sb.from('categories').update(vals).eq('id', id); if (x.error) { toast(errMsg(x.error), true); return false; } await loadCategories(); toast('Saved'); return true; };
+    // 016: groups and their subcategories (a question can only be filed under a subcategory)
+    const groups = r.data.filter(c => c.is_group);
+    const parentSel = (cur) => h('select', { 'aria-label': 'Group', style: 'width:auto' }, h('option', { value: '' }, '— no group —'), groups.map(g => h('option', { value: g.id, selected: g.id === cur }, g.icon + ' ' + g.name_en)));
+    const fp = groups.length ? parentSel(null) : null;
     const f = { slug: h('input', { placeholder: 'slug (a-z, 0-9, -)', maxlength: 40 }), hi: h('input', { placeholder: 'Hindi name', maxlength: 40 }), en: h('input', { placeholder: 'English name', maxlength: 40 }), ic: h('input', { placeholder: 'Emoji', maxlength: 4, style: 'max-width:90px' }), ord: h('input', { type: 'number', placeholder: 'Order', value: r.data.length + 1, style: 'max-width:90px' }) };
     body.append(h('form.card', { novalidate: true, onsubmit: async e => {
       e.preventDefault();
       if (!/^[a-z0-9-]{2,40}$/.test(f.slug.value.trim()) || !f.hi.value.trim() || !f.en.value.trim()) return toast('Fill slug, Hindi and English names (slug: a-z, 0-9, -).', true);
-      const x = await S.sb.from('categories').insert({ slug: f.slug.value.trim(), name_hi: f.hi.value.trim(), name_en: f.en.value.trim(), icon: f.ic.value.trim() || '📖', sort_order: Number(f.ord.value) || 0 });
+      const x = await S.sb.from('categories').insert({ slug: f.slug.value.trim(), name_hi: f.hi.value.trim(), name_en: f.en.value.trim(), icon: f.ic.value.trim() || '📖', sort_order: Number(f.ord.value) || 0, ...(fp ? { parent_id: Number(fp.value) || null } : {}) });
       if (x.error) return toast(errMsg(x.error), true);
       await loadCategories(); toast('Category added'); show();
-    } }, h('h3', 'Add category'), h('div.stack', f.slug, f.hi, f.en, h('div.row', f.ic, f.ord)), h('div', { style: 'margin-top:10px' }, h('button.btn.sm', { type: 'submit' }, 'Add'))));
+    } }, h('h3', 'Add category'), h('div.stack', f.slug, f.hi, f.en, h('div.row', f.ic, f.ord), fp), h('div', { style: 'margin-top:10px' }, h('button.btn.sm', { type: 'submit' }, 'Add'))));
     r.data.forEach(c => {
       const hi = h('input', { value: c.name_hi, maxlength: 40 }), en = h('input', { value: c.name_en, maxlength: 40 }), ic = h('input', { value: c.icon, maxlength: 4, style: 'max-width:90px' }), ord = h('input', { type: 'number', value: c.sort_order, style: 'max-width:90px' });
       const act2 = h('input', { type: 'checkbox', checked: c.active });
-      body.append(h('div.card', h('div.small.muted', c.slug), h('div.stack', hi, en, h('div.row', ic, ord)),
+      const par = groups.length && !c.is_group ? parentSel(c.parent_id) : null;
+      body.append(h('div.card', h('div.small.muted', c.slug, c.is_group ? ' · GROUP' : ''), h('div.stack', hi, en, h('div.row', ic, ord), par),
         h('label.switch', act2, h('span', 'Visible to users')),
-        h('div', btn('Save', '', e => save(c.id, { name_hi: hi.value.trim(), name_en: en.value.trim(), icon: ic.value.trim() || '📖', sort_order: Number(ord.value) || 0, active: act2.checked })))));
+        h('div', btn('Save', '', e => save(c.id, { name_hi: hi.value.trim(), name_en: en.value.trim(), icon: ic.value.trim() || '📖', sort_order: Number(ord.value) || 0, active: act2.checked, ...(par ? { parent_id: Number(par.value) || null } : {}) })))));
     });
   }
 
