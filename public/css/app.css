@@ -672,3 +672,14 @@ main.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;ba
 .h6-cat.sp i>svg{width:40%;height:auto;max-height:78%;stroke-width:2.2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
 .h6-cat.sp i .fig{display:block;flex:none;height:100%;width:auto;aspect-ratio:1/1;border-radius:50%;background:rgba(255,255,255,.28);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 .h6-cat.sp i .fig svg{display:block;width:100%;height:100%;filter:none}
+/* ===== v10: category extras - save button, saved / recently viewed rows (this phone only) ===== */
+.cat-acts{display:flex;gap:6px;align-self:flex-start}
+.cat-head .iconbtn.save[aria-pressed="true"]{background:#ffd45a;color:#5a3d00}
+.cat-head .iconbtn.save[aria-pressed="true"] svg{fill:currentColor}
+.cat-mine{margin:0 0 12px;padding:10px 12px;border-radius:16px;background:var(--card,#fff);box-shadow:0 4px 12px rgba(20,60,140,.10)}
+.cat-mine .cp-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.cat-mine h2{font-size:15px;margin:0}
+.cat-mine .linkbtn{background:none;border:0;padding:6px 4px;min-height:36px;color:var(--blue,#1652c4);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.cat-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(78px,96px);gap:7px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.cat-strip .cat-tile{scroll-snap-align:start}
+.cat-strip .cat-tile{background:linear-gradient(180deg,var(--p1),var(--p2))}.cat-strip .cat-tile b{color:var(--ink)}

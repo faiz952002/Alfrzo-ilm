@@ -1,6 +1,6 @@
 # Alfrzo Ilm — Upgrade Plan (categories + dashboards + Ulama calling)
 
-Status: **Phase 1 merged, migration 016 applied on production by you, deployed. Phase 2 (home Popular Categories: Quran, Hadith, Fiqh, Health, Career, Personal Finance, Education, Family, Ask Scholar, Video Call with Ulama) built and tested locally, not deployed. Phases 3–8: plan only.**
+Status: **Phase 1 merged, migration 016 applied on production by you, deployed. Phase 2 (home Popular Categories incl. Ask Scholar + Video Call with Ulama) merged. Phase 3 (save a category + recently viewed, both on this phone only; trending / latest / related / share already in Phase 1) built and tested locally, not deployed. Phases 4–8: plan only.**
 Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 groups × 10 subcategories).
 
 ---

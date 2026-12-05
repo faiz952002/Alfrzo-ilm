@@ -5,6 +5,7 @@ import { h, icon, clear, toast, debounce } from '../ui.js';
 import { skeletons, empty, errorBox, pageTitle, catIcon } from '../components.js';
 import { fetchFeed, PAGE } from '../data.js';
 import { questionRow } from './feed.js';
+import { rememberCat, isSaved, toggleSaved } from '../catprefs.js';
 
 // /c/<group>        a group's dashboard: its topics, search inside the group, trending and latest questions
 // /c/<group>/<sub>  a topic's page: search inside the topic, latest / popular / unanswered questions, related topics
@@ -21,7 +22,16 @@ function header(c, sub, crumb) {
     h('span.ci', catIcon(c)),
     h('div.grow', crumb ? h('a.crumb', { href: catHref(crumb) }, catName(crumb), ' ', icon('arrowRs')) : null,
       h('h1', catName(c)), catDesc(c) ? h('p', catDesc(c)) : sub ? null : h('p', t('cat.n', { n: subsOf(c).length }))),
-    h('button.iconbtn', { type: 'button', 'aria-label': t('cat.share'), onclick: () => share(catName(c)) }, icon('share')));
+    h('div.cat-acts', saveBtn(c), h('button.iconbtn', { type: 'button', 'aria-label': t('cat.share'), onclick: () => share(catName(c)) }, icon('share'))));
+}
+
+// save / unsave this category on this phone (shown on All Categories under "Saved")
+function saveBtn(c) {
+  const b = h('button.iconbtn.save', { type: 'button' }, icon('bookmark'));
+  const paint = on => { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'cat.unsave' : 'cat.save')); b.title = t(on ? 'cat.unsave' : 'cat.save'); };
+  paint(isSaved(c));
+  b.onclick = () => { const on = toggleSaved(c); paint(on); toast(t(on ? 'cat.saved' : 'cat.removed')); };
+  return b;
 }
 
 // a list of questions in the given categories with "load more"; returns { el, load(q) }
@@ -72,6 +82,7 @@ export default async function category(view, ctx) {
   const askBtn = c => h('a.btn.sm', { href: askHref(c) }, icon('plus'), t('cat.ask'));
   const askPlain = c => h('a.btn.sm', { href: askHref(c) }, t('cat.ask'));   // inside an empty state (its icons are drawn large)
 
+  rememberCat(sub || g);
   if (!sub) {
     // ---- group dashboard
     ctx.setTitle(catName(g), catDesc(g) || t('meta.feed'));
