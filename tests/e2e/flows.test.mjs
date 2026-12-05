@@ -98,6 +98,7 @@ test('home opens in Hindi for a new visitor: brand, category tiles, voice search
   assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="call"] i svg').count(), 1, 'Video Call icon');
   await page.click('.h4-cats a[data-k="quran"]'); await page.waitForURL('**/c/islamic-spirituality/quran'); await page.waitForSelector('.cat-head h1');
   await page.goBack(); await page.waitForSelector('.h4-cats .h6-cat');
+  await page.waitForFunction(() => document.querySelectorAll('form.h4-search').length === 1);   // a cached copy is replaced by the fresh page
   assert.equal(await page.locator('form.h4-search input').count(), 1);
   assert.equal(await page.locator('a.h4-explore[href="/explore"]').count(), 1);
   assert.equal(await page.locator('form.h4-search button.mic').count(), 1, 'voice search button');
@@ -536,6 +537,55 @@ test('reporting: user reports an answer and a reel, admin hides both, they disap
     assert.equal(sql('select status from reels'), 'hidden');
     await go(visitor.page, '/reels'); await visitor.page.waitForSelector('.empty'); assert.equal(await visitor.page.locator('article.reel').count(), 0);
   }
+});
+
+// ============================== articles (017) ==============================
+test('articles: a scholar writes, it waits for an admin, then everyone can read, save and find it in the topic', async () => {
+  const sp = scholar.page, ap = admin.page, vp = visitor.page, up = user.page;
+  const BODY = 'Zakat is paid once a year on savings above the nisab.\n\nThis article shows how to work it out with a simple example from daily life.';
+  // a normal user cannot write
+  await go(up, '/write'); await up.waitForSelector('.empty'); assert.match(await up.locator('.empty').innerText(), /Only verified scholars and admins/);
+  // the scholar: contact details are refused in the browser already
+  await go(sp, '/write?cat=zakat'); await sp.waitForSelector('#ab');
+  assert.equal(await sp.locator('#ac').inputValue(), catId('zakat'), 'topic pre-selected from ?cat=');
+  await sp.fill('#at', 'How to work out zakat on savings'); await sp.fill('#as', 'A short step by step guide.'); await sp.fill('#ab', BODY + ' Call 9876543210');
+  await sp.click('button:has-text("Send for review")'); assert.match(await toastText(sp), /phone|contact|e-mail|link/i);
+  assert.equal(sql(`select count(*) from articles`), '0');
+  await sp.fill('#ab', BODY); await sp.click('button:has-text("Send for review")');
+  await sp.waitForURL(/\/articles\/[0-9a-f-]{36}$/); const id = sp.url().split('/').pop();
+  await sp.waitForSelector('.art-view .notice.warn'); assert.match(await sp.locator('.art-view .notice').innerText(), /not public yet \(In review\)/);
+  assert.equal(sql(`select status from articles where id='${id}'`), 'pending');
+  // nobody else sees it yet
+  await go(vp, '/articles/' + id); await vp.waitForSelector('.empty'); assert.match(await vp.locator('.empty').innerText(), /not found/);
+  // the admin publishes it
+  await go(ap, '/admin?tab=articles'); await ap.waitForSelector('.card:has-text("How to work out zakat on savings")');
+  await shot(ap, '17-admin-articles');
+  await ap.locator('.card:has-text("How to work out zakat on savings") button:has-text("Publish")').click(); assert.match(await toastText(ap), /Article published/);
+  assert.equal(sql(`select status||'|'||(published_at is not null) from articles where id='${id}'`), 'published|true');
+  assert.equal(sql(`select count(*) from audit_logs where action='article_review' and target='${id}'`), '1');
+  // the visitor finds it on the topic page and the group dashboard, and reads it
+  await go(vp, '/c/islamic-spirituality'); await vp.waitForSelector('.art-sec a.art-card');
+  await go(vp, '/c/islamic-spirituality/zakat'); await vp.waitForSelector('.art-sec a.art-card');
+  assert.equal(await vp.locator('.art-sec a.btn:has-text("Write an article")').count(), 0, 'no write button for a visitor');
+  await vp.click('.art-sec a.art-card'); await vp.waitForSelector('.art-view h1');
+  assert.equal(await vp.locator('.art-view h1').innerText(), 'How to work out zakat on savings');
+  assert.equal(await vp.locator('.art-body p').count(), 2, 'paragraphs from the empty line');
+  assert.equal(await vp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'no sideways scroll');
+  await shot(vp, '18-article');
+  // a signed-in user saves it; it shows on Saved
+  await go(up, '/articles/' + id); await up.waitForSelector('.art-save');
+  await up.click('.art-save'); await up.waitForSelector('.art-save[aria-pressed="true"]');
+  await go(up, '/saved'); await up.waitForSelector('.art-list a.art-card'); assert.match(await up.locator('main').innerText(), /Saved articles/);
+  // the scholar sees it as published in "My articles" and editing sends it back for review
+  await go(sp, '/my-articles'); await sp.waitForSelector('.art-mine .tag'); assert.equal(await sp.locator('.art-mine .tag').first().innerText(), 'Published');
+  await go(sp, `/write/${id}`); await sp.waitForSelector('#ab'); await sp.fill('#at', 'How to work out zakat on your savings');
+  await sp.click('button:has-text("Send for review")'); await sp.waitForURL('**/articles/' + id);
+  assert.equal(sql(`select status from articles where id='${id}'`), 'pending');
+  await go(vp, '/articles/' + id); await vp.waitForSelector('.empty');
+  // the scholar deletes it
+  await go(sp, `/write/${id}`); await sp.waitForSelector('#ab'); await sp.click('button:has-text("Delete article")');
+  await sp.locator('.sheet button:has-text("Delete article")').click(); await sp.waitForURL('**/my-articles');
+  assert.equal(sql(`select count(*) from articles`), '0');
 });
 
 // ============================== instant revisits ==============================

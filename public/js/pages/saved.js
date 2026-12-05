@@ -3,11 +3,21 @@ import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo, toast } from '../ui.js';
 import { pageTitle, skeletons, empty, toggleSave, verifiedBadge } from '../components.js';
 import { scholarMap } from '../data.js';
+import { articlesReady, articleCard, FIELDS } from '../articles.js';
 
 export default async function saved(view, ctx) {
   ctx.setTitle(t('saved.title'));
   if (!requireAuth(ctx)) return;
-  const list = h('div'); view.append(pageTitle(t('saved.title')), list); list.append(...skeletons(2));
+  const arts = h('div'), list = h('div'); view.append(pageTitle(t('saved.title')), arts, list); list.append(...skeletons(2));
+  (async () => {   // saved articles (017); nothing before 017 or when none are saved
+    if (!(await articlesReady())) return;
+    const sv = await S.sb.from('article_saves').select('article_id,created_at').order('created_at', { ascending: false }).limit(50);
+    if (!ctx.alive() || !sv.data?.length) return;
+    const a = await S.sb.from('article_feed').select(FIELDS).in('id', sv.data.map(x => x.article_id));
+    if (!ctx.alive() || !a.data?.length) return;
+    const by = new Map(a.data.map(x => [x.id, x]));
+    arts.append(h('div.section-h', h('h2', t('art.savedlist'))), h('div.art-list', sv.data.map(x => by.get(x.article_id)).filter(Boolean).map(articleCard)), h('div.section-h', h('h2', t('saved.title'))));
+  })();
   const sv = await S.sb.from('saved_answers').select('answer_id,created_at').order('created_at', { ascending: false });
   if (!ctx.alive()) return;
   clear(list);

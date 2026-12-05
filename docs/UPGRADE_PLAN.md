@@ -1,6 +1,6 @@
 # Alfrzo Ilm — Upgrade Plan (categories + dashboards + Ulama calling)
 
-Status: **Phase 1 merged, migration 016 applied on production by you, deployed. Phase 2 (home Popular Categories incl. Ask Scholar + Video Call with Ulama) merged. Phase 3 (save a category + recently viewed, both on this phone only; trending / latest / related / share already in Phase 1) built and tested locally, not deployed. Phases 4–8: plan only.**
+Status: **Phases 1–3 merged (016 applied on production by you). Phase 4 (articles, migration 017) built and tested on local test databases - 017 NOT applied on production, not deployed. Phases 5–8: plan only.**
 Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 groups × 10 subcategories).
 
 ---

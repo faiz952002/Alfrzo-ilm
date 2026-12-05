@@ -21,7 +21,8 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 014 | `014_scholar_public_photo.sql` | Verified scholars' current photo readable by everyone; everyone else's stays private | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 008 |
 | 015 | `015_trust_safety.sql` | Reels review for new scholars + private reels bucket, private scholar documents, admin two-step verification (off) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 014 |
 | 016 | `016_category_groups.sql` | Category groups: 8 groups + 80 subcategories (existing categories reused, names kept); a question or reel is never filed under a group | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 015; `SLUG_TAKEN` if a group slug is in use |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 27 checks for a project with **001–016**; every row must be `true` | always safe |
+| 017 | `017_articles.sql` | Articles per subcategory (scholars write, admins review and publish) + saved articles; public read only through `article_feed` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 016 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 28 checks for a project with **001–017**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -208,7 +209,7 @@ Rollback, never automatic: `supabase/rollback/015_revert_trust_safety.sql`.
 * Tested: `tests/db15.test.mjs` (12 tests) and `tests/migrations.sh` M15-1…5, R15-1…7 (upgrade with data, second run,
   wrong order, failure inside, rollback, schema fingerprint equal to 014, re-apply).
 
-## 016 – Category groups  *(NOT applied on production)*
+## 016 – Category groups  *(applied on production by the owner)*
 
 File: `supabase/migrations/016_category_groups.sql` (requires **015**). Pictures: `public/img/cats/` (made by
 `tools/extract_categories.py` from `design/categories-mockup.png`).
@@ -229,6 +230,27 @@ Rollback, never automatic: `supabase/rollback/016_revert_category_groups.sql`.
   wrong order, failure inside, rollback with a question in a new category, schema fingerprint equal to 015, re-apply)
   and the browser tests (every group and every one of the 85 topics opens its own page).
 
+## 017 – Articles  *(NOT applied on production)*
+
+File: `supabase/migrations/017_articles.sql` (requires **016**). No data is added (no made-up articles).
+Rollback, never automatic: `supabase/rollback/017_revert_articles.sql`.
+
+* `articles` (subcategory, author, title, summary, body, language, status draft / pending / published / rejected /
+  hidden, admin note) and `article_saves` (user, article). RLS on both.
+* Writing: verified scholars and admins only, never under a group (`CATEGORY_IS_GROUP`), no phone / e-mail / links
+  (`CONTACT_INFO`), at most 20 new articles a day (`RATE_LIMIT`), not while suspended (`SUSPENDED`).
+* A scholar can only save a draft or send it for review (`pending`); only an admin publishes, sends back or hides.
+  Editing a published article sends it back for review; a hidden article cannot be edited by its author.
+  Author, publish date and created date cannot be set by users. Every admin review is an `article_review` audit row.
+* Reading: the public reads only `article_feed` (published, author not suspended, no admin note). Drafts and the
+  review queue are visible to the author and admins only. Saves are private to each user; only published articles
+  can be saved.
+* Rollback: refuses (`HAS_ARTICLES`) while any article exists, so no written content is lost; otherwise removes the
+  view, both tables and the trigger functions; audit row `migration_reverted`. Refuses `NOT_APPLIED` / `ALREADY_REVERTED`.
+* The app works before and after 017: without it the article sections are simply not shown.
+* Tested: `tests/db17.test.mjs` (8 tests), `tests/migrations.sh` M17-1…5, R17-1…7 and the browser test
+  (scholar writes → admin publishes → visitor reads in the topic → user saves → edit goes back to review → delete).
+
 ## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
@@ -246,12 +268,13 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 27** | 25, 26, 27 – the 014 / 015 / 016 items |
-| 001–014 | **25 of 27** | 26, 27 – the 015 / 016 items |
-| 001–015 | **26 of 27** | 27 – the 016 items |
-| 001–016 | **27 of 27** | none |
+| 001–013 | **24 of 28** | 25, 26, 27, 28 – the 014 / 015 / 016 / 017 items |
+| 001–014 | **25 of 28** | 26, 27, 28 – the 015 / 016 / 017 items |
+| 001–015 | **26 of 28** | 27, 28 – the 016 / 017 items |
+| 001–016 (production today) | **27 of 28** | 28 – the 017 items |
+| 001–017 | **28 of 28** | none |
 
-The counts for 001–013 … 001–016 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–017 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)

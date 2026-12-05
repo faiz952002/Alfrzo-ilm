@@ -1,4 +1,4 @@
-import { S, errMsg, requireAuth, isAdmin, catName, loadCategories } from '../store.js';
+import { S, errMsg, requireAuth, isAdmin, catName, catById, loadCategories } from '../store.js';
 import { h, icon, toast, clear, timeAgo, confirmBox, modal, busy, fmtMoney, debounce } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox, catTag } from '../components.js';
 import { withReelSrc } from './reels.js';
@@ -7,7 +7,7 @@ import { codeForm } from '../mfa.js';
 // Admin panel. The UI check below is only for convenience: every action is an RPC / table write that the
 // database authorises with is_admin() (see supabase/schema.sql), so a non-admin gets "FORBIDDEN" from the server.
 // Admin tooling is English-only on purpose (operator-facing).
-const TABS = [['overview', 'Overview'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
+const TABS = [['overview', 'Overview'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['articles', 'Articles'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
 const ago = d => timeAgo(d, 'en');
 
 export default async function admin(view, ctx) {
@@ -29,7 +29,7 @@ export default async function admin(view, ctx) {
   const paintTabs = () => { clear(chips); TABS.forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(tab === k), onclick: () => { tab = k; history.replaceState(null, '', '/admin?tab=' + k); paintTabs(); show(); } }, l))); };
   const live = () => ctx.alive();
   const loading = () => { clear(body); body.append(...skeletons(2)); };
-  const show = () => { loading(); const fn = { overview, moderation, reports, reels, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
+  const show = () => { loading(); const fn = { overview, moderation, reports, reels, articles, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
   // run an RPC, toast the result, then refresh the current tab
   const act = async (btn, fn, args, ok) => {
     busy(btn, true); const r = await S.sb.rpc(fn, args); busy(btn, false);
@@ -124,6 +124,44 @@ export default async function admin(view, ctx) {
           btn('Reject', 'danger', async e => { if (await act(e.target, 'admin_review_reel', { p_reel: x.id, p_approve: false, p_note: note.value.trim() || null }, 'Reel rejected')) card.remove(); })));
       body.append(card);
     });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 017: articles of scholars wait here ('pending') until an admin publishes them or sends them back with a note;
+  // a published article can be hidden. Every review is written to the audit log by the database.
+  async function articles() {
+    let st = 'pending';
+    const list = h('div'), sub = h('div.chips');
+    const paint = () => { clear(sub); [['pending', 'Waiting for review'], ['published', 'Published'], ['hidden', 'Hidden']].forEach(([k, l]) => sub.append(h('button.chip', { type: 'button', 'aria-pressed': String(st === k), onclick: () => { st = k; paint(); load(); } }, l))); };
+    clear(body); body.append(h('p.small', h('a', { href: '/write' }, 'Write an article'), ' · ', h('a', { href: '/my-articles' }, 'My articles')), sub, list); paint();
+    async function load() {
+      clear(list); list.append(...skeletons(2));
+      const r = await S.sb.from('articles').select('id,author_id,category_id,title,summary,body,lang,status,review_note,updated_at').eq('status', st).order('updated_at', { ascending: st === 'pending' }).limit(50);
+      if (!live()) return; clear(list);
+      if (r.error) { list.append(/relation|does not exist|42P01/.test(r.error.message || '') ? empty('book', 'Articles need migration 017.') : errorBox(load)); return; }
+      if (!r.data.length) { list.append(empty('check', st === 'pending' ? 'No articles are waiting for review.' : 'Nothing here.')); return; }
+      const names = await S.sb.from('profiles').select('id,display_name').in('id', [...new Set(r.data.map(x => x.author_id))]); if (!live()) return;
+      const nm = new Map((names.data || []).map(p => [p.id, p.display_name]));
+      r.data.forEach(x => {
+        const note = h('input', { maxlength: 300, placeholder: 'Note to the author (shown when sent back or hidden)', 'aria-label': 'Note to the author' });
+        const set = async (b, status, ok) => {
+          busy(b, true); const u = await S.sb.from('articles').update({ status, review_note: note.value.trim() || null }).eq('id', x.id).select('id'); busy(b, false);
+          if (u.error || !u.data?.length) { toast(errMsg(u.error || { message: 'FORBIDDEN' }), true); return; }
+          toast(ok); card.remove();
+        };
+        const card = h('div.card', h('div.row', { style: 'flex-wrap:wrap' }, h('b', nm.get(x.author_id) || 'Author'), h('span.tag' + (st === 'pending' ? '.warn' : ''), x.status), h('span.small.muted', `${catName(catById(x.category_id)) || ''} · ${x.lang} · ${ago(x.updated_at)}`)),
+          h('h3', { dir: 'auto', style: 'margin:8px 0 4px' }, h('a', { href: `/articles/${x.id}` }, x.title)),
+          x.summary ? h('p.small', { dir: 'auto' }, x.summary) : null,
+          h('details', h('summary.small', 'Read the article'), h('div', { dir: 'auto', style: 'white-space:pre-wrap;margin-top:6px' }, x.body)),
+          st === 'hidden' ? null : note,
+          h('div.row', { style: 'margin-top:8px;flex-wrap:wrap' },
+            st !== 'published' ? btn('Publish', '', e => set(e.target, 'published', 'Article published')) : null,
+            st === 'pending' ? btn('Send back', 'danger', e => set(e.target, 'rejected', 'Sent back to the author')) : null,
+            st === 'published' ? btn('Hide', 'danger', async e => { if (await confirmBox('Hide article', 'It will be hidden from everyone.', 'Hide', 'Cancel', true)) set(e.target, 'hidden', 'Article hidden'); }) : null));
+        list.append(card);
+      });
+    }
+    load();
   }
 
   // ---------------------------------------------------------------------------
