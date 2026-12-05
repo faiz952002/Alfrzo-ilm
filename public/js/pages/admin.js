@@ -7,7 +7,7 @@ import { codeForm } from '../mfa.js';
 // Admin panel. The UI check below is only for convenience: every action is an RPC / table write that the
 // database authorises with is_admin() (see supabase/schema.sql), so a non-admin gets "FORBIDDEN" from the server.
 // Admin tooling is English-only on purpose (operator-facing).
-const TABS = [['overview', 'Overview'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['articles', 'Articles'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
+const TABS = [['overview', 'Overview'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['articles', 'Articles'], ['reviews', 'Reviews'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
 const ago = d => timeAgo(d, 'en');
 
 export default async function admin(view, ctx) {
@@ -29,7 +29,7 @@ export default async function admin(view, ctx) {
   const paintTabs = () => { clear(chips); TABS.forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(tab === k), onclick: () => { tab = k; history.replaceState(null, '', '/admin?tab=' + k); paintTabs(); show(); } }, l))); };
   const live = () => ctx.alive();
   const loading = () => { clear(body); body.append(...skeletons(2)); };
-  const show = () => { loading(); const fn = { overview, moderation, reports, reels, articles, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
+  const show = () => { loading(); const fn = { overview, moderation, reports, reels, articles, reviews, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
   // run an RPC, toast the result, then refresh the current tab
   const act = async (btn, fn, args, ok) => {
     busy(btn, true); const r = await S.sb.rpc(fn, args); busy(btn, false);
@@ -162,6 +162,29 @@ export default async function admin(view, ctx) {
       });
     }
     load();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 018: reviews after finished consultations. An admin can hide an unfair or abusive review (audited) or show it again.
+  async function reviews() {
+    const r = await S.sb.from('scholar_reviews').select('id,scholar_id,rating,comment,hidden,created_at').order('created_at', { ascending: false }).limit(100);
+    if (!live()) return; clear(body);
+    if (r.error) return body.append(/relation|does not exist|42P01/.test(r.error.message || '') ? empty('star', 'Reviews need migration 018.') : errorBox(show));
+    if (!r.data.length) return body.append(empty('star', 'No reviews yet.'));
+    const names = await S.sb.from('profiles').select('id,display_name').in('id', [...new Set(r.data.map(x => x.scholar_id))]); if (!live()) return;
+    const nm = new Map((names.data || []).map(p => [p.id, p.display_name]));
+    body.append(h('p.small.muted', 'Newest 100 reviews. Reviewer names are never shown to the public.'));
+    r.data.forEach(x => {
+      const tag = h('span.tag' + (x.hidden ? '.red' : ''), x.hidden ? 'hidden' : 'shown');
+      const b = btn(x.hidden ? 'Show' : 'Hide', x.hidden ? '' : 'danger', async e => {
+        busy(e.target, true); const u = await S.sb.from('scholar_reviews').update({ hidden: !x.hidden }).eq('id', x.id).select('id'); busy(e.target, false);
+        if (u.error || !u.data?.length) { toast(errMsg(u.error || { message: 'FORBIDDEN' }), true); return; }
+        x.hidden = !x.hidden; tag.className = 'tag' + (x.hidden ? ' red' : ''); tag.textContent = x.hidden ? 'hidden' : 'shown';
+        e.target.textContent = x.hidden ? 'Show' : 'Hide'; e.target.className = 'btn sm' + (x.hidden ? '' : ' danger'); toast(x.hidden ? 'Review hidden' : 'Review shown');
+      });
+      body.append(h('div.card', h('div.row', { style: 'flex-wrap:wrap' }, h('b', nm.get(x.scholar_id) || 'Scholar'), h('span.stars', '★'.repeat(x.rating) + '☆'.repeat(5 - x.rating)), tag, h('span.small.muted', ago(x.created_at))),
+        x.comment ? h('p', { dir: 'auto', style: 'margin:6px 0' }, x.comment) : null, h('div', b)));
+    });
   }
 
   // ---------------------------------------------------------------------------

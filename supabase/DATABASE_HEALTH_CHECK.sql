@@ -128,6 +128,7 @@ act_priv as (
 missing_priv as (select * from exp_priv except select * from act_priv),
 -- 015 adds one column grant (documents of a scholar application); allowed here, required by check 26
 -- 017 adds the grants of articles / article_saves / article_feed; allowed here, checked by check 28
+-- 018 adds the grants of the scholar profile fields and of scholar_reviews / scholar_review_feed; checked by check 29
 opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.documents','authenticated','INSERT'),
     ('column','articles.category_id','authenticated','INSERT'),
     ('column','articles.title','authenticated','INSERT'),
@@ -148,7 +149,22 @@ opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.docum
     ('table','article_saves','authenticated','SELECT'),
     ('table','article_saves','authenticated','DELETE'),
     ('table','article_feed','anon','SELECT'),
-    ('table','article_feed','authenticated','SELECT')),
+    ('table','article_feed','authenticated','SELECT'),
+    -- 018: scholar profile fields, reviews and their public view; checked by check 29
+    ('column','scholars.languages','authenticated','UPDATE'),
+    ('column','scholars.experience_years','authenticated','UPDATE'),
+    ('column','scholars.education','authenticated','UPDATE'),
+    ('column','scholars.available_now','authenticated','UPDATE'),
+    ('column','scholar_reviews.consultation_id','authenticated','INSERT'),
+    ('column','scholar_reviews.rating','authenticated','INSERT'),
+    ('column','scholar_reviews.comment','authenticated','INSERT'),
+    ('column','scholar_reviews.rating','authenticated','UPDATE'),
+    ('column','scholar_reviews.comment','authenticated','UPDATE'),
+    ('column','scholar_reviews.hidden','authenticated','UPDATE'),
+    ('table','scholar_reviews','authenticated','SELECT'),
+    ('table','scholar_reviews','authenticated','DELETE'),
+    ('table','scholar_review_feed','anon','SELECT'),
+    ('table','scholar_review_feed','authenticated','SELECT')),
 extra_priv   as (select * from act_priv except select * from exp_priv except select * from opt_priv),
 can as (select f.proname, has_function_privilege('anon', f.oid, 'execute') as anon,
                has_function_privilege('authenticated', f.oid, 'execute') as authd,
@@ -269,10 +285,9 @@ miss(nr, area, item, list) as (values
       ) v(x, good) where not good))
 ,
  (25, 'storage', '014: only the CURRENT photo of a verified, not suspended scholar is public; avatars bucket stays private', array(select x from (values
-        ('scholar_directory has avatar_path as its last column (text), hidden while suspended', coalesce((select a.attname = 'avatar_path' and a.atttypid = 'text'::regtype
+        ('scholar_directory has avatar_path as its 9th column (text; the last one before 018), hidden while suspended', coalesce((select a.attname = 'avatar_path' and a.atttypid = 'text'::regtype
              and pg_get_viewdef(to_regclass('public.scholar_directory')) like '%suspended%'
-             from pg_attribute a where a.attrelid = to_regclass('public.scholar_directory') and a.attnum > 0 and not a.attisdropped
-             order by a.attnum desc limit 1), false)),
+             from pg_attribute a where a.attrelid = to_regclass('public.scholar_directory') and a.attnum = 9 and not a.attisdropped), false)),
         ('scholar_photo_visible: STABLE, SECURITY DEFINER, search_path pinned, exact current path of a verified scholar', coalesce((select p.provolatile = 's' and p.prosecdef
              and p.proconfig @> array['search_path=public, pg_temp'] and def like '%s.verified%' and def like '%not p.suspended%' and def like '%p.avatar_path = p_name%'
              from pg_proc p join f on f.oid = p.oid where p.oid = to_regprocedure('public.scholar_photo_visible(text)')), false)),
@@ -342,6 +357,30 @@ miss(nr, area, item, list) as (values
         ('all 20 permissions of 017 in place (14 column + 6 table / view; any other is reported by check 10)', (select count(*) = 20 from act_priv
              where obj in ('articles','article_saves','article_feed') or obj like 'articles.%' or obj like 'article\_saves.%')),
         ('article_feed shows only published articles', coalesce((select pg_get_viewdef(to_regclass('public.article_feed')) like '%''published''%'), false))
+      ) v(x, good) where not good)),
+ (29, 'data', '018: scholar profile fields, available-now switch, reviews after a finished consultation', array(select x from (values
+        ('scholars: languages, experience_years, education, available_now, available_since', (select count(*) = 5 from pg_attribute
+             where attrelid = 'public.scholars'::regclass and not attisdropped and attname in ('languages','experience_years','education','available_now','available_since'))),
+        ('table scholar_reviews (RLS, 4 policies) and view scholar_review_feed', to_regclass('public.scholar_reviews') is not null and to_regclass('public.scholar_review_feed') is not null
+             and coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.scholar_reviews')), false)
+             and (select count(*) = 4 from pg_policies where schemaname = 'public' and tablename = 'scholar_reviews')),
+        ('scholar_directory: 9 old columns + languages, experience_years, education, available_now, rating_avg, reviews_count', (select count(*) = 15 from pg_attribute
+             where attrelid = to_regclass('public.scholar_directory') and attnum > 0 and not attisdropped)
+             and coalesce((select string_agg(attname, ',' order by attnum) from pg_attribute where attrelid = to_regclass('public.scholar_directory') and attnum > 9 and not attisdropped)
+                 = 'languages,experience_years,education,available_now,rating_avg,reviews_count', false)),
+        ('triggers scholars_profile_check, scholar_reviews_rules, scholar_reviews_limit; functions not callable', (select count(*) = 3 from pg_trigger
+             where not tgisinternal and tgname in ('scholars_profile_check','scholar_reviews_rules','scholar_reviews_limit'))
+             and coalesce((select count(*) = 2 and bool_and(not has_function_privilege('anon', p, 'execute') and not has_function_privilege('authenticated', p, 'execute'))
+             from (values (to_regprocedure('public.scholars_profile_check()')), (to_regprocedure('public.scholar_reviews_before_write()'))) v(p) where p is not null), false)),
+        ('visitors: no direct access to reviews; verified / available_since / reviewer not writable', coalesce((select not has_table_privilege('anon', to_regclass('public.scholar_reviews'), 'select')
+             and not has_column_privilege('authenticated', 'public.scholars', 'verified', 'update')
+             and not has_column_privilege('authenticated', to_regclass('public.scholar_reviews'), 'user_id', 'update')), false)
+             and not exists (select 1 from pg_attribute where attrelid = 'public.scholars'::regclass and attname = 'available_since' and not attisdropped
+                             and has_column_privilege('authenticated', attrelid, attnum, 'update'))),   -- by number: no error before 018
+        ('all 14 permissions of 018 in place (any other is reported by check 10)', (select count(*) = 14 from act_priv
+             where obj in ('scholar_reviews','scholar_review_feed') or obj like 'scholar\_reviews.%'
+                or obj in ('scholars.languages','scholars.experience_years','scholars.education','scholars.available_now'))),
+        ('available_now counts 12 hours and never while suspended', coalesce((select pg_get_viewdef(to_regclass('public.scholar_directory')) like '%12:00:00%'), false))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

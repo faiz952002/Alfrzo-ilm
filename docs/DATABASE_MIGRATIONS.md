@@ -22,7 +22,8 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 015 | `015_trust_safety.sql` | Reels review for new scholars + private reels bucket, private scholar documents, admin two-step verification (off) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 014 |
 | 016 | `016_category_groups.sql` | Category groups: 8 groups + 80 subcategories (existing categories reused, names kept); a question or reel is never filed under a group | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 015; `SLUG_TAKEN` if a group slug is in use |
 | 017 | `017_articles.sql` | Articles per subcategory (scholars write, admins review and publish) + saved articles; public read only through `article_feed` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 016 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 28 checks for a project with **001–017**; every row must be `true` | always safe |
+| 018 | `018_scholar_profile_reviews.sql` | Scholar languages / experience / education, "available now" switch, reviews after a finished consultation; rating in `scholar_directory` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 017 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 29 checks for a project with **001–018**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -251,6 +252,31 @@ Rollback, never automatic: `supabase/rollback/017_revert_articles.sql`.
 * Tested: `tests/db17.test.mjs` (8 tests), `tests/migrations.sh` M17-1…5, R17-1…7 and the browser test
   (scholar writes → admin publishes → visitor reads in the topic → user saves → edit goes back to review → delete).
 
+## 018 – Scholar profile and reviews  *(NOT applied on production)*
+
+File: `supabase/migrations/018_scholar_profile_reviews.sql` (requires **017**). No data is added (no made-up reviews).
+Rollback, never automatic: `supabase/rollback/018_revert_scholar_profile_reviews.sql`.
+
+* `scholars` gets `languages` (up to 8, kept in the order typed, repeats removed), `experience_years` (0–80),
+  `education` (up to 300), `available_now` + `available_since`. A scholar edits only these four of the new columns
+  (`available_since` is set by the database). No phone / e-mail / links (`CONTACT_INFO`). Only a verified scholar who is
+  not suspended can switch "available now" on (`NOT_ALLOWED`); it counts for 12 hours.
+* `scholar_reviews`: one per **completed** consultation (`NOT_COMPLETED`), only by the person who booked it
+  (`NOT_ALLOWED`), not while suspended (`SUSPENDED`), 1–5 stars + optional comment (up to 500, no contact info).
+  The writer may change or delete it; only an admin hides / shows it (`review_hidden` / `review_shown` audit rows);
+  a hidden review is locked for its writer. RLS: the writer, the reviewed scholar and admins read the row itself.
+* Public read: `scholar_review_feed` (not hidden, reviewer not suspended, no reviewer name or id).
+* `scholar_directory`: the 014 columns, same order, owner and permissions (checked by the migration itself), plus
+  `languages`, `experience_years`, `education`, `available_now`, `rating_avg`, `reviews_count` at the end.
+* Rollback: refuses (`HAS_REVIEWS`) while any review exists; otherwise puts back the 014 `scholar_directory`
+  (same owner and permissions), removes the reviews table, feed view, triggers and the new columns; audit row
+  `migration_reverted` (records how many profiles had the new fields filled). Refuses `NOT_APPLIED` / `ALREADY_REVERTED`.
+* The app works before and after 018: without it the new fields, the switch, the rating and reviews are not shown;
+  `/ulama` lists scholars without them.
+* Tested: `tests/db18.test.mjs` (6 tests), `tests/migrations.sh` M18-1…5, R18-1…7 and the browser test
+  (scholar fills the profile and goes available → visitor filters on `/ulama` → client rates a finished
+  consultation → rating on the profile → admin hides it).
+
 ## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
@@ -268,13 +294,14 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 28** | 25, 26, 27, 28 – the 014 / 015 / 016 / 017 items |
-| 001–014 | **25 of 28** | 26, 27, 28 – the 015 / 016 / 017 items |
-| 001–015 | **26 of 28** | 27, 28 – the 016 / 017 items |
-| 001–016 (production today) | **27 of 28** | 28 – the 017 items |
-| 001–017 | **28 of 28** | none |
+| 001–013 | **24 of 29** | 25, 26, 27, 28, 29 – the 014 … 018 items |
+| 001–014 | **25 of 29** | 26, 27, 28, 29 – the 015 … 018 items |
+| 001–015 | **26 of 29** | 27, 28, 29 – the 016 / 017 / 018 items |
+| 001–016 (production today) | **27 of 29** | 28, 29 – the 017 / 018 items |
+| 001–017 | **28 of 29** | 29 – the 018 items |
+| 001–018 | **29 of 29** | none |
 
-The counts for 001–013 … 001–017 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–018 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)

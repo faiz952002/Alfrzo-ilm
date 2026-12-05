@@ -92,7 +92,7 @@ test('home opens in Hindi for a new visitor: brand, category tiles, voice search
   const hrefs = await page.locator('.h4-cats .h6-cat').evaluateAll(a => a.map(x => [x.dataset.k, x.getAttribute('href')]));
   assert.deepEqual(hrefs, [['quran', '/c/islamic-spirituality/quran'], ['hadith', '/c/islamic-spirituality/hadith'], ['fiqh', '/c/islamic-spirituality/fiqh'],
     ['health', '/c/health-wellness'], ['career', '/c/career-education/career-guidance'], ['finance', '/c/wealth-finance/personal-finance'],
-    ['education', '/c/career-education/higher-education'], ['family', '/c/family-life/family'], ['ask', '/ask'], ['call', '/scholars']], 'every tile opens its dashboard');
+    ['education', '/c/career-education/higher-education'], ['family', '/c/family-life/family'], ['ask', '/ask'], ['call', '/ulama']], 'every tile opens its dashboard');
   assert.ok(await page.locator('.h4-cats .h6-cat img').evaluateAll(a => a.length === 8 && a.every(i => i.complete && i.naturalWidth > 0)), 'category pictures load');
   assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="ask"] .fig svg').count(), 1, 'Ask Scholar drawing');
   assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="call"] i svg').count(), 1, 'Video Call icon');
@@ -586,6 +586,51 @@ test('articles: a scholar writes, it waits for an admin, then everyone can read,
   await go(sp, `/write/${id}`); await sp.waitForSelector('#ab'); await sp.click('button:has-text("Delete article")');
   await sp.locator('.sheet button:has-text("Delete article")').click(); await sp.waitForURL('**/my-articles');
   assert.equal(sql(`select count(*) from articles`), '0');
+});
+
+// ============================== Ulama directory + reviews (018) ==============================
+test('ulama: a scholar fills languages and goes "available now"; visitors filter; a client rates a finished consultation; an admin hides it', async () => {
+  const sp = scholar.page, vp = visitor.page, up = user.page, ap = admin.page;
+  // the scholar fills the new profile fields and switches "available now" on
+  await go(sp, '/dashboard?tab=profile'); await sp.waitForSelector('#avnow');
+  await sp.locator('input[aria-label^="Languages"]').fill('Urdu, Hindi, English');
+  await sp.locator('input[aria-label="Experience (years)"]').fill('12');
+  await sp.locator('input[aria-label^="Education"]').fill('Darul Uloom, Alimiyat');
+  await sp.click('form.card button[type=submit]'); assert.match(await toastText(sp), /saved/i);
+  assert.equal(sql(`select cardinality(languages)||'|'||experience_years||'|'||education from scholars where id='${SCH}'`), '3|12|Darul Uloom, Alimiyat');
+  await sp.waitForSelector('.toast', { state: 'detached', timeout: 9000 });
+  await sp.click('label.avail-switch'); assert.match(await toastText(sp), /available/i);
+  assert.equal(sql(`select available_now from scholar_directory where id='${SCH}'`), 't');
+  // the home tile opens /ulama; the visitor sees the badge, the facts and can filter
+  await go(vp, '/'); await vp.waitForSelector('.h4-cats a[data-k="call"]'); await vp.click('.h4-cats a[data-k="call"]');
+  await vp.waitForURL('**/ulama'); await vp.waitForSelector('a.ul-card');
+  const card = vp.locator(`a.ul-card[href="/scholar/${SCH}"]`);
+  assert.match(await card.innerText(), /Available now[\s\S]*No reviews yet[\s\S]*Urdu, Hindi, English[\s\S]*12 years of experience/);
+  await vp.click('button.chip.avail'); assert.equal(await vp.locator('a.ul-card').count(), 1, 'available now: only this scholar');
+  await vp.click('button.chip:has-text("Urdu")'); assert.equal(await vp.locator('a.ul-card').count(), 1);
+  assert.equal(await vp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'no sideways scroll');
+  await shot(vp, '19-ulama');
+  sql(`update scholars set available_now=false where id='${SCH}'`);
+  await vp.reload(); await vp.waitForSelector('a.ul-card'); await vp.click('button.chip.avail'); await vp.waitForSelector('.empty');
+  // a finished consultation of the user with this scholar: the user rates it
+  const zaid = uid('zaid@example.com');
+  const k = sql(`insert into consultations(user_id,scholar_id,kind,price_paise,duration_min,starts_at,status) values ('${zaid}','${SCH}','video',0,30,now()-interval '3 hours','completed') returning id`).split('\n')[0];
+  await go(up, '/consultations'); await up.waitForSelector(`button[data-rate="${k}"]`); await up.click(`button[data-rate="${k}"]`);
+  await up.click('.sheet button:has-text("Send review")'); assert.match(await up.locator('.sheet .err').innerText(), /at least one star/);
+  await up.click('.rate-stars button[aria-label="5 / 5"]'); await up.fill('.sheet textarea', 'Very patient and clear.');
+  await up.click('.sheet button:has-text("Send review")'); assert.match(await toastText(up), /Thank you/);
+  await up.waitForSelector(`button[data-rate="${k}"]:has-text("Your rating: 5")`);
+  // everyone sees it on the scholar's page, without the reviewer's name
+  await go(vp, `/scholar/${SCH}`); await vp.waitForSelector('.sp-rating .stars'); assert.match(await vp.locator('.sp-rating').innerText(), /5\.0 \(1\)/);
+  await vp.click('.utabs button:has-text("Reviews")'); await vp.waitForSelector('.review');
+  const rtext = await vp.locator('.review').innerText(); assert.match(rtext, /Very patient and clear/); assert.ok(!/Zaid/.test(rtext), 'no reviewer name');
+  await shot(vp, '20-scholar-reviews');
+  // the admin hides it; it disappears for the public
+  await go(ap, '/admin?tab=reviews'); await ap.waitForSelector('.card:has-text("Very patient and clear.")');
+  await ap.locator('.card:has-text("Very patient and clear.") button:has-text("Hide")').click(); assert.match(await toastText(ap), /Review hidden/);
+  assert.equal(sql(`select count(*) from audit_logs where action='review_hidden'`), '1');
+  await go(vp, `/scholar/${SCH}`); await vp.waitForSelector('.sp-rating'); assert.match(await vp.locator('.sp-rating').innerText(), /No reviews yet/);
+  sql(`delete from scholar_reviews; delete from consultations where id='${k}'`);
 });
 
 // ============================== instant revisits ==============================

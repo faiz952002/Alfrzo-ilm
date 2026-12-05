@@ -69,7 +69,8 @@ test('M014-6: nobody else can upload, delete or list other people\'s files; buck
 });
 
 test('M014-7: the directory keeps its old columns and permissions; the helper is STABLE SECURITY DEFINER', () => {
-  assert.equal(root(`select string_agg(attname::text, ',' order by attnum) from pg_attribute where attrelid = 'public.scholar_directory'::regclass and attnum > 0 and not attisdropped`),
+  // the 014 columns come first, in this order (018 adds more columns after them; db18 checks those)
+  assert.equal(root(`select string_agg(attname::text, ',' order by attnum) from pg_attribute where attrelid = 'public.scholar_directory'::regclass and attnum between 1 and 9 and not attisdropped`),
     'id,display_name,qualifications,specialties,bio,verified,answers_count,followers_count,avatar_path');
   assert.equal(root(`select has_table_privilege('anon','public.scholar_directory','select') and not has_table_privilege('anon','public.scholar_directory','insert')`), 't');
   assert.equal(root(`select provolatile::text || prosecdef::text || array_to_string(proconfig, ';') from pg_proc where oid = 'public.scholar_photo_visible(text)'::regprocedure`), 'struesearch_path=public, pg_temp');

@@ -1,0 +1,61 @@
+import { S } from '../store.js';
+import { t } from '../i18n.js';
+import { h, icon, clear, debounce, cleanSearch } from '../ui.js';
+import { pageTitle, skeletons, empty, errorBox, verifiedBadge } from '../components.js';
+import { avatarEl } from '../avatar.js';
+import { has018, stars } from '../ulama.js';
+
+// /ulama - "Video Call with Ulama": the verified scholars (scholar_directory) with what helps to choose one:
+// available now, languages, experience, rating. Booking and calls happen on the scholar's page (/scholar/:id ->
+// /consult/:id) exactly as before; nothing here starts a call by itself. Before migration 018 the extra filters
+// are simply not shown.
+export default async function ulama(view, ctx) {
+  ctx.setTitle(t('ul.title'), t('ul.sub'));
+  const q = h('input', { type: 'search', placeholder: t('ul.search'), 'aria-label': t('ul.search'), maxlength: 60 });
+  const chips = h('div.chips'), list = h('div.ul-list');
+  let avail = false, lang = '', sort = 'rating', term = '', all = [];
+  view.append(pageTitle(t('ul.title')), h('p.muted', { style: 'margin:-4px 0 10px' }, t('ul.sub')),
+    h('form.searchbar', { role: 'search', style: 'margin:0 0 10px', onsubmit: e => e.preventDefault() }, icon('search', 'i'), q), chips, list);
+  q.addEventListener('input', debounce(() => { term = cleanSearch(q.value).toLowerCase(); render(); }, 200));
+  list.append(...skeletons(3));
+  const r = await S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false });
+  if (!ctx.alive()) return;
+  if (r.error) { clear(list); list.append(errorBox(() => S.go('/ulama'))); return; }
+  all = r.data || [];
+  const extra = all.some(has018);
+  const langs = [...new Set(all.flatMap(s => s.languages || []))].sort((a, b) => a.localeCompare(b));
+
+  function paint() {
+    clear(chips);
+    if (!extra) return;
+    const chip = (label, on, fn, cls = '') => h('button.chip' + cls, { type: 'button', 'aria-pressed': String(on), onclick: () => { fn(); paint(); render(); } }, label);
+    chips.append(chip([h('i.dot-live', { 'aria-hidden': 'true' }), t('ul.avail')], avail, () => { avail = !avail; }, '.avail'),
+      chip(t('ul.all'), !lang, () => { lang = ''; }), ...langs.map(l => chip(l, lang === l, () => { lang = lang === l ? '' : l; })),
+      h('select.chip-sel', { 'aria-label': t('ul.sort'), onchange: e => { sort = e.target.value; render(); } },
+        h('option', { value: 'rating', selected: sort === 'rating' }, t('ul.sort.rating')), h('option', { value: 'answers', selected: sort === 'answers' }, t('ul.sort.answers'))));
+  }
+  function card(s) {
+    return h('a.card.ul-card', { href: `/scholar/${s.id}` },
+      h('div.ul-av', avatarEl(s), s.available_now ? h('i.ul-dot', { 'aria-hidden': 'true' }) : null),
+      h('div.grow',
+        h('div.ul-name', s.display_name, ' ', verifiedBadge()),
+        s.available_now ? h('span.ul-live', t('ul.avail')) : null,
+        has018(s) ? stars(s.rating_avg, s.reviews_count) : null,
+        h('div.small.muted', s.specialties?.length ? s.specialties.join(' · ') : s.qualifications),
+        h('div.small.ul-facts', [s.languages?.length ? [icon('globe', 'i'), s.languages.join(', ')] : null,
+          s.experience_years != null ? [icon('star', 'i'), t('ul.exp', { n: s.experience_years })] : null].filter(Boolean).map(x => h('span', x))),
+        h('span.btn.sm.ul-go', icon('video'), t('ul.book'))));
+  }
+  function render() {
+    clear(list);
+    if (!all.length) { list.append(empty('scholars', t('ul.empty'))); return; }
+    let items = all.filter(s => (!avail || s.available_now) && (!lang || (s.languages || []).includes(lang)) &&
+      (!term || `${s.display_name} ${s.qualifications} ${(s.specialties || []).join(' ')} ${(s.languages || []).join(' ')} ${s.education || ''}`.toLowerCase().includes(term)));
+    items = items.sort((a, b) => (b.available_now ? 1 : 0) - (a.available_now ? 1 : 0)
+      || (sort === 'rating' ? (b.rating_avg || 0) - (a.rating_avg || 0) || (b.reviews_count || 0) - (a.reviews_count || 0) : 0)
+      || b.answers_count - a.answers_count);
+    if (!items.length) { list.append(empty('search', t('ul.none'))); return; }
+    items.forEach(s => list.append(card(s)));
+  }
+  paint(); render();
+}
