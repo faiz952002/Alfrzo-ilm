@@ -87,12 +87,17 @@ test('home opens in Hindi for a new visitor: brand, category tiles, voice search
   await go(page, '/'); await page.waitForSelector('.h4-cats .h6-cat');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
   assert.match(await page.locator('.h4-hero h1').innerText(), /Alfrzo Ilm/);
-  assert.equal(await page.locator('.h4-cats .h6-cat').count(), 10, '9 categories + all categories');
-  assert.match(await page.locator('.h4-cats').innerText(), /परिवार/);
-  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=family"]').count(), 1, 'Family tile -> family');
-  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=nikah"]').count(), 1, 'Marriage tile -> nikah');
-  assert.equal(await page.locator('.h4-cats a.more[href="/categories"]').count(), 1, 'all categories tile');
-  assert.ok(await page.locator('.h4-cats .h6-cat img').evaluateAll(a => a.length === 9 && a.every(i => i.complete && i.naturalWidth > 0)), 'category pictures load');
+  assert.equal(await page.locator('.h4-cats .h6-cat').count(), 10, '10 popular categories');
+  assert.match(await page.locator('.h4-cats').innerText(), /क़ुरआन[\s\S]*हदीस[\s\S]*फ़िक़्ह[\s\S]*परिवार[\s\S]*वीडियो कॉल/);
+  const hrefs = await page.locator('.h4-cats .h6-cat').evaluateAll(a => a.map(x => [x.dataset.k, x.getAttribute('href')]));
+  assert.deepEqual(hrefs, [['quran', '/c/islamic-spirituality/quran'], ['hadith', '/c/islamic-spirituality/hadith'], ['fiqh', '/c/islamic-spirituality/fiqh'],
+    ['health', '/c/health-wellness'], ['career', '/c/career-education/career-guidance'], ['finance', '/c/wealth-finance/personal-finance'],
+    ['education', '/c/career-education/higher-education'], ['family', '/c/family-life/family'], ['ask', '/ask'], ['call', '/scholars']], 'every tile opens its dashboard');
+  assert.ok(await page.locator('.h4-cats .h6-cat img').evaluateAll(a => a.length === 8 && a.every(i => i.complete && i.naturalWidth > 0)), 'category pictures load');
+  assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="ask"] .fig svg').count(), 1, 'Ask Scholar drawing');
+  assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="call"] i svg').count(), 1, 'Video Call icon');
+  await page.click('.h4-cats a[data-k="quran"]'); await page.waitForURL('**/c/islamic-spirituality/quran'); await page.waitForSelector('.cat-head h1');
+  await page.goBack(); await page.waitForSelector('.h4-cats .h6-cat');
   assert.equal(await page.locator('form.h4-search input').count(), 1);
   assert.equal(await page.locator('a.h4-explore[href="/explore"]').count(), 1);
   assert.equal(await page.locator('form.h4-search button.mic').count(), 1, 'voice search button');

@@ -1,4 +1,4 @@
-import { S } from '../store.js';
+import { S, catHref } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.ui3.js';
 import '../i18n.home5.js';
@@ -12,13 +12,22 @@ import { reelSrc } from './reels.js';
 // "Our Scholars" and "Reels" show the verified scholars and the published reels from the database - never the
 // people or videos pictured in the mockup.
 const IMG = name => `/img/home3/${name}.jpg`;
-// Popular categories (pictures from mockup v4, tools/extract_home_v4_cats.py) as small coloured tiles in the
-// style of mockup v3. tile -> colour, where it leads (a category of the database, or a search where there is none)
+// Popular categories (pictures from the category screenshot / mockup v4) as small coloured tiles in the style of
+// mockup v3. tile -> colour, picture, category slug (opens its dashboard when the category exists), fallback link.
+// "Ask Scholar" and "Video Call with Ulama" lead to the ask page and the scholar directory (calls are booked there).
 export const HOME_TILES = [
-  ['family', 'blue', '/qa?cat=family'], ['health', 'red', '/search?q=health'], ['finance', 'orange', '/search?q=money'],
-  ['career', 'purple', '/search?q=career'], ['goals', 'green', '/search?q=goals'], ['addiction', 'teal', '/search?q=addiction'],
-  ['marriage', 'red', '/qa?cat=nikah'], ['dua', 'green', '/search?q=dua'], ['education', 'blue', '/search?q=education'],
+  ['quran', 'green', '/img/cats/quran.png', 'quran', '/qa?cat=quran-hadith'],
+  ['hadith', 'teal', '/img/cats/hadith.png', 'hadith', '/qa?cat=quran-hadith'],
+  ['fiqh', 'purple', '/img/cats/fiqh.png', 'fiqh', '/qa?cat=halal-haram'],
+  ['health', 'red', '/img/home4/cat-health.png', 'health-wellness', '/search?q=health'],
+  ['career', 'orange', '/img/home4/cat-career.png', 'career-guidance', '/search?q=career'],
+  ['finance', 'green', '/img/home4/cat-finance.png', 'personal-finance', '/search?q=money'],
+  ['education', 'blue', '/img/home4/cat-education.png', 'higher-education', '/search?q=education'],
+  ['family', 'blue', '/img/home4/cat-family.png', 'family', '/qa?cat=family'],
+  ['ask', 'purple', null, null, '/ask'],
+  ['call', 'red', null, null, '/scholars'],
 ];
+export const tileHref = (slug, fallback) => { const c = slug && S.cats.find(x => x.slug === slug); return c ? catHref(c) : fallback; };
 
 // voice search (Chrome / Edge / Safari: SpeechRecognition); without it the button explains that it is not available.
 // One listening session at a time: tapping the mic again stops it. While listening the button pulses and the
@@ -73,11 +82,10 @@ export default async function home(view, ctx) {
   const head = (title, href) => h('div.h4-head', h('h2', title), h('a', { href }, t('home3.viewall'), ' ', icon('arrowRs')));
 
   // ---- popular categories
-  const tiles = HOME_TILES.map(([k, col, href]) => h(`a.h6-cat.${col}`, { href },
-    h('img', { src: `/img/home4/cat-${k}.png`, alt: '', decoding: 'async', loading: 'lazy' }),
-    h('span', h('b', t('c6.' + k)), h('small', t('c6.' + k + '.s')))));
-  tiles.push(h('a.h6-cat.teal.more', { href: '/categories' }, h('i', { 'aria-hidden': 'true' }, icon('grid')),
-    h('span', h('b', t('c6.more')), h('small', t('c6.more.s')))));
+  const tiles = HOME_TILES.map(([k, col, img, slug, fb]) => h(`a.h6-cat.${col}${img ? '' : '.sp'}`, { href: tileHref(slug, fb), 'data-k': k },
+    img ? h('img', { src: img, alt: '', decoding: 'async', loading: 'lazy' })
+      : h('i', { 'aria-hidden': 'true' }, k === 'ask' ? h('span.fig', scholarFigure()) : icon('video')),
+    h('span', h('b', t('c7.' + k)), h('small', t('c7.' + k + '.s')))));
   const cats = h('section.h4-sec', head(t('home4.cats'), '/categories'), h('nav.h4-cats.h6-cats', { 'aria-label': t('home4.cats') }, tiles));
 
   // ---- our scholars (verified scholars from the database)
