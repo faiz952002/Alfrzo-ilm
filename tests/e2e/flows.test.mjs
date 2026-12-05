@@ -148,6 +148,37 @@ test('All Categories: 8 coloured panels like the mockup; every group and every t
   assert.match(await page.locator('.empty').innerText(), /not found/);
 });
 
+test('category save + recently viewed: kept on this phone only, shown on All Categories, clear works', async () => {
+  const { ctx, page } = await mk('en', 'catprefs');
+  await go(page, '/categories'); await page.waitForSelector('.cat-panels .cat-panel');
+  assert.equal(await page.locator('.cat-mine').count(), 0, 'nothing saved or viewed yet: no extra rows');
+  await go(page, '/c/islamic-spirituality/quran'); await page.waitForSelector('.cat-head h1');
+  const save = page.locator('.cat-head button.save');
+  assert.equal(await save.getAttribute('aria-pressed'), 'false');
+  await save.click(); assert.equal(await save.getAttribute('aria-pressed'), 'true', 'saved');
+  await go(page, '/c/health-wellness'); await page.waitForSelector('.cat-head h1');
+  await go(page, '/c/health-wellness/sleep'); await page.waitForSelector('.cat-head h1');
+  await go(page, '/categories'); await page.waitForSelector('.cat-mine.saved');
+  assert.deepEqual(await page.locator('.cat-mine.saved a.cat-tile').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/c/islamic-spirituality/quran']);
+  assert.deepEqual(await page.locator('.cat-mine.recent a.cat-tile').evaluateAll(a => a.map(x => x.getAttribute('href'))),
+    ['/c/health-wellness/sleep', '/c/health-wellness', '/c/islamic-spirituality/quran'], 'newest first');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'no sideways scroll');
+  await shot(page, '15b-categories-saved-recent');
+  await page.click('.cat-mine.recent button.linkbtn'); assert.equal(await page.locator('.cat-mine.recent').count(), 0, 'recent cleared');
+  await page.reload(); await page.waitForSelector('.cat-mine.saved');
+  assert.equal(await page.locator('.cat-mine.recent').count(), 0, 'stays cleared');
+  // unsave from the topic page
+  await go(page, '/c/islamic-spirituality/quran'); await page.waitForSelector('.cat-head button.save[aria-pressed="true"]');
+  await page.click('.cat-head button.save'); assert.equal(await page.locator('.cat-head button.save').getAttribute('aria-pressed'), 'false');
+  await go(page, '/categories'); await page.waitForSelector('.cat-panels .cat-panel');
+  assert.equal(await page.locator('.cat-mine.saved').count(), 0, 'unsaved');
+  // a broken or blocked storage value never breaks the page
+  await page.evaluate(() => { localStorage.setItem('alfrzo.cats.saved', '{bad'); localStorage.setItem('alfrzo.cats.recent', '["no-such-slug",5]'); });
+  await page.reload(); await page.waitForSelector('.cat-panels .cat-panel');
+  assert.equal(await page.locator('.cat-mine').count(), 0);
+  await ctx.close();
+});
+
 test('a group dashboard lists the questions of all its topics; search inside it; a topic page filters and pre-selects Ask', async () => {
   const { page } = visitor;
   const U = sql(`insert into auth.users(id,email,raw_user_meta_data) values (gen_random_uuid(),'asker@example.com','{"display_name":"Asker"}') returning id`).split('\n')[0];
