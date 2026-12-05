@@ -14,6 +14,10 @@ addStrings({
   'c6.family': 'परिवार', 'c6.family.s': 'रहनुमाई', 'c6.health': 'सेहत', 'c6.health.s': 'रहनुमाई', 'c6.finance': 'माली', 'c6.finance.s': 'मसलों का हल',
   'c6.career': 'करियर', 'c6.career.s': 'रहनुमाई', 'c6.goals': 'ज़िंदगी के', 'c6.goals.s': 'मक़सद', 'c6.addiction': 'नशा', 'c6.addiction.s': 'छोड़ने में मदद',
   'c6.marriage': 'शादी', 'c6.marriage.s': 'रहनुमाई', 'c6.dua': 'दुआ और', 'c6.dua.s': 'वज़ीफ़ा', 'c6.education': 'तालीम', 'c6.education.s': 'रहनुमाई',
+  'c7.quran': 'क़ुरआन', 'c7.quran.s': 'पढ़ें, समझें', 'c7.hadith': 'हदीस', 'c7.hadith.s': 'नबी की बातें', 'c7.fiqh': 'फ़िक़्ह', 'c7.fiqh.s': 'इस्लामी क़ानून',
+  'c7.health': 'सेहत', 'c7.health.s': 'जिस्म और ज़ेहन', 'c7.career': 'करियर', 'c7.career.s': 'रहनुमाई', 'c7.finance': 'निजी', 'c7.finance.s': 'फ़ाइनेंस',
+  'c7.education': 'तालीम', 'c7.education.s': 'आगे की पढ़ाई', 'c7.family': 'परिवार', 'c7.family.s': 'रहनुमाई', 'c7.ask': 'आलिम से', 'c7.ask.s': 'सवाल पूछें',
+  'c7.call': 'उलमा से', 'c7.call.s': 'वीडियो कॉल',
   'c6.more': 'सभी', 'c6.more.s': 'श्रेणियाँ',
 }, {
   'home5.premium': 'Premium', 'home5.mic': 'Search by voice', 'home5.mic.na': 'Voice search is not available in this browser', 'home5.mic.listen': 'Listening… speak now',
@@ -28,5 +32,9 @@ addStrings({
   'c6.family': 'Family', 'c6.family.s': 'Guidance', 'c6.health': 'Health', 'c6.health.s': 'Guidance', 'c6.finance': 'Financial', 'c6.finance.s': 'Solutions',
   'c6.career': 'Career', 'c6.career.s': 'Guidance', 'c6.goals': 'Life Goals', 'c6.goals.s': 'Planning', 'c6.addiction': 'Addiction', 'c6.addiction.s': 'Help',
   'c6.marriage': 'Marriage', 'c6.marriage.s': 'Guidance', 'c6.dua': 'Dua &', 'c6.dua.s': 'Wazifa', 'c6.education': 'Education', 'c6.education.s': 'Guidance',
+  'c7.quran': 'Quran', 'c7.quran.s': 'Read & Learn', 'c7.hadith': 'Hadith', 'c7.hadith.s': 'Sunnah', 'c7.fiqh': 'Fiqh', 'c7.fiqh.s': 'Islamic Law',
+  'c7.health': 'Health', 'c7.health.s': 'Body & Mind', 'c7.career': 'Career', 'c7.career.s': 'Guidance', 'c7.finance': 'Personal', 'c7.finance.s': 'Finance',
+  'c7.education': 'Education', 'c7.education.s': 'Higher Studies', 'c7.family': 'Family', 'c7.family.s': 'Guidance', 'c7.ask': 'Ask', 'c7.ask.s': 'a Scholar',
+  'c7.call': 'Video Call', 'c7.call.s': 'with Ulama',
   'c6.more': 'All', 'c6.more.s': 'Categories',
 });

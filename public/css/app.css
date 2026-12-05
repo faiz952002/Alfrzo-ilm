@@ -667,3 +667,8 @@ main.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;ba
 .cat-head .crumb{font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;opacity:.85}.cat-head .crumb svg{width:12px;height:12px;vertical-align:-2px}
 .cat-head .iconbtn{flex:none;background:rgba(255,255,255,.8)}
 @media (prefers-reduced-motion:reduce){.cat-tile{transition:none}}
+/* ===== v9: Popular categories - "Ask Scholar" (scholar drawing) and "Video Call with Ulama" (camera icon) tiles ===== */
+.h6-cat.sp i{position:relative;z-index:2;height:58%;margin-top:5%;display:flex;align-items:center;justify-content:center;color:#fff}
+.h6-cat.sp i>svg{width:40%;height:auto;max-height:78%;stroke-width:2.2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+.h6-cat.sp i .fig{display:block;flex:none;height:100%;width:auto;aspect-ratio:1/1;border-radius:50%;background:rgba(255,255,255,.28);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.h6-cat.sp i .fig svg{display:block;width:100%;height:100%;filter:none}
