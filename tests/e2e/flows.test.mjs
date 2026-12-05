@@ -84,13 +84,15 @@ test('voice search: one listening session at a time (no stacked messages), a sec
 
 test('home opens in Hindi for a new visitor: brand, category tiles, voice search, scholars, reels, six-item bottom bar with Reels', async () => {
   const { ctx, page } = await mk(null, 'hindi');
-  await go(page, '/'); await page.waitForSelector('.h4-cats .h4-cat');
+  await go(page, '/'); await page.waitForSelector('.h4-cats .h6-cat');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
   assert.match(await page.locator('.h4-hero h1').innerText(), /Alfrzo Ilm/);
-  assert.equal(await page.locator('.h4-cats .h4-cat').count(), 10);
-  assert.match(await page.locator('.h4-cats').innerText(), /नमाज़/);
-  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=halal-haram"]').count(), 1, 'Fiqh tile -> halal-haram');
-  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=quran-hadith"]').count(), 1, 'Quran tile');
+  assert.equal(await page.locator('.h4-cats .h6-cat').count(), 10, '9 categories + all categories');
+  assert.match(await page.locator('.h4-cats').innerText(), /परिवार/);
+  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=family"]').count(), 1, 'Family tile -> family');
+  assert.equal(await page.locator('.h4-cats a[href="/qa?cat=nikah"]').count(), 1, 'Marriage tile -> nikah');
+  assert.equal(await page.locator('.h4-cats a.more[href="/categories"]').count(), 1, 'all categories tile');
+  assert.ok(await page.locator('.h4-cats .h6-cat img').evaluateAll(a => a.length === 9 && a.every(i => i.complete && i.naturalWidth > 0)), 'category pictures load');
   assert.equal(await page.locator('form.h4-search input').count(), 1);
   assert.equal(await page.locator('a.h4-explore[href="/explore"]').count(), 1);
   assert.equal(await page.locator('form.h4-search button.mic').count(), 1, 'voice search button');
@@ -103,16 +105,73 @@ test('home opens in Hindi for a new visitor: brand, category tiles, voice search
   await shot(page, '01-home-empty-hi'); await ctx.close();
 });
 
-test('explore shows every category as an illustrated tile; the side menu opens and closes', async () => {
+test('explore shows the category groups as tiles; the side menu opens and closes', async () => {
   const { page } = visitor;
-  await go(page, '/explore'); await page.waitForSelector('.tiles .h4-cat');
-  assert.equal(await page.locator('.tiles .h4-cat').count(), Number(sql('select count(*) from categories where active')));
+  await go(page, '/explore'); await page.waitForSelector('nav.cat-grid.groups .cat-tile');
+  assert.equal(await page.locator('nav.cat-grid.groups a.cat-tile').count(), Number(sql('select count(*) from categories where active and is_group')));
+  assert.equal(await page.locator('nav.cat-grid.groups a[href="/c/health-wellness"]').count(), 1);
   await shot(page, '14-explore');
   await page.click('header.topbar button[aria-label="Menu"]'); await page.waitForSelector('nav.drawer');
   const menu = await page.locator('nav.drawer').innerText();
   for (const label of ['Home', 'Browse answers', 'Reels', 'Book consultation', 'Membership plans', 'Log in']) assert.ok(menu.includes(label), 'menu item: ' + label);
   await shot(page, '12-menu');
   await page.keyboard.press('Escape'); await page.waitForSelector('nav.drawer', { state: 'detached' });
+});
+
+test('All Categories: 8 coloured panels like the mockup; every group and every topic opens its own page', async () => {
+  const { page } = visitor;
+  await go(page, '/categories'); await page.waitForSelector('.cat-panels .cat-panel');
+  assert.equal(await page.locator('.cat-panels section.cat-panel').count(), 8, 'one panel per group, no "other" panel');
+  assert.equal(await page.locator('.cat-panels .cat-panel .cat-grid a.cat-tile').count(), 80, '10 topics per panel');
+  // pictures load lazily (only when scrolled to): check each file is really there
+  const srcs = await page.locator('.cat-panel .cat-tile img').evaluateAll(a => a.map(i => i.src));
+  assert.equal(srcs.length, 80);
+  for (const s of srcs) assert.equal((await fetch(s)).status, 200, s);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'no sideways scroll');
+  await shot(page, '15-categories');
+  // every group dashboard and every topic page (all 85 topics, also the 5 not shown on the panels) opens with its own name
+  const rows = sql(`select c.slug||'|'||coalesce(g.slug,'')||'|'||c.name_en from categories c left join categories g on g.id = c.parent_id where c.active order by c.sort_order`).split('\n');
+  assert.equal(rows.length, 93, '8 groups + 85 topics');
+  for (const r of rows) {
+    const [slug, gslug, name] = r.split('|');
+    await go(page, gslug ? `/c/${gslug}/${slug}` : `/c/${slug}`);
+    await page.waitForSelector('.cat-head h1');
+    assert.equal(await page.locator('.cat-head h1').innerText(), name, `page of ${slug}`);
+  }
+  // a topic under the wrong group, or an unknown one: "not found" (no blank page)
+  await go(page, '/c/health-wellness/quran'); await page.waitForSelector('.empty');
+  assert.match(await page.locator('.empty').innerText(), /not found/);
+});
+
+test('a group dashboard lists the questions of all its topics; search inside it; a topic page filters and pre-selects Ask', async () => {
+  const { page } = visitor;
+  const U = sql(`insert into auth.users(id,email,raw_user_meta_data) values (gen_random_uuid(),'asker@example.com','{"display_name":"Asker"}') returning id`).split('\n')[0];
+  sql(`insert into questions(user_id,category_id,title,body) values ('${U}',${catId('mental-health')},'How can I deal with exam stress and anxiety?','x'),
+       ('${U}',${catId('fitness')},'Which exercise is good for back pain at home?','x'),('${U}',${catId('quran')},'How to memorise Surah Yaseen quickly?','x');
+       update questions set status='open' where title in ('How can I deal with exam stress and anxiety?','Which exercise is good for back pain at home?','How to memorise Surah Yaseen quickly?')`);
+  await go(page, '/c/health-wellness'); await page.waitForSelector('.cat-head h1');
+  assert.equal(await page.locator('nav.cat-grid a.cat-tile').count(), 10, 'its 10 topics');
+  await page.waitForSelector('.qrows a.qrow');
+  const latest = await page.locator('.qrows').last().innerText();
+  assert.match(latest, /exam stress/); assert.match(latest, /back pain/); assert.doesNotMatch(latest, /Yaseen/, 'only this group');
+  // search inside the group: the lists are replaced by the results (only the matching question)
+  await page.fill('form.searchbar input', 'back pain');
+  await page.waitForFunction(() => { const v = [...document.querySelectorAll('.qrows')].filter(e => e.offsetParent);
+    return v.length === 1 && v[0].innerText.includes('back pain') && !v[0].innerText.includes('exam stress'); });
+  await go(page, '/c/health-wellness/mental-health'); await page.waitForSelector('.qrows a.qrow');
+  assert.match(await page.locator('.qrows').innerText(), /exam stress/); assert.doesNotMatch(await page.locator('.qrows').innerText(), /back pain/);
+  assert.equal(await page.locator('nav.cat-grid.small a.cat-tile').count(), 9, 'related: the 9 other topics of the group');
+  assert.equal(await page.locator('a.btn[href="/ask?cat=mental-health"]').count(), 1, 'Ask with this topic');
+  await shot(page, '16-topic');
+  // Ask with ?cat= picks that topic in the grouped list
+  const nu = await mk('en', 'cats'); const u = nu.page; await signup(u, 'Cat Tester', 'cats@example.com');
+  await go(u, '/ask?cat=mental-health'); await u.waitForSelector('#qc optgroup', { state: 'attached' });
+  assert.equal(await u.locator('#qc').inputValue(), catId('mental-health'));
+  assert.equal(await u.locator('#qc optgroup').count(), 8, 'grouped by the 8 groups');
+  assert.equal(await u.locator('#qc option[value="' + catId('health-wellness') + '"]').count(), 0, 'a group itself cannot be chosen');
+  await nu.ctx.close();
+  // leave nothing behind for the later tests (they count questions and accounts)
+  sql(`delete from questions where user_id = '${U}'; delete from auth.users where email in ('asker@example.com','cats@example.com')`);
 });
 
 // ============================== accounts ==============================

@@ -16,7 +16,8 @@ export async function fetchFeed({ tab = 'latest', cat = null, q = '', status = '
   }
   let qb = S.sb.from('question_feed').select('*', { count: 'exact' });
   if (ids) qb = qb.in('id', ids);
-  if (cat) qb = qb.eq('category_id', cat);
+  if (Array.isArray(cat)) qb = cat.length ? qb.in('category_id', cat) : qb.eq('category_id', -1);
+  else if (cat) qb = qb.eq('category_id', cat);
   if (status) qb = qb.eq('status', status);
   const term = cleanSearch(q);
   if (term) qb = qb.or(`title.ilike.*${term}*,body.ilike.*${term}*`);

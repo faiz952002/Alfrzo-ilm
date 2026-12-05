@@ -11,6 +11,10 @@ addStrings({
   'c5.dua': 'दुआ', 'c5.dua.s': 'और अज़कार', 'c5.fiqh': 'फ़िक़्ह', 'c5.fiqh.s': 'इस्लामी क़ानून', 'c5.family': 'परिवार', 'c5.family.s': 'और ज़िंदगी',
   'c5.health': 'सेहत', 'c5.health.s': 'और तंदुरुस्ती', 'c5.hajj': 'हज', 'c5.hajj.s': 'हज और उमरा', 'c5.calendar': 'इस्लामी', 'c5.calendar.s': 'कैलेंडर',
   'c5.knowledge': 'इल्म', 'c5.knowledge.s': 'और तारीख़',
+  'c6.family': 'परिवार', 'c6.family.s': 'रहनुमाई', 'c6.health': 'सेहत', 'c6.health.s': 'रहनुमाई', 'c6.finance': 'माली', 'c6.finance.s': 'मसलों का हल',
+  'c6.career': 'करियर', 'c6.career.s': 'रहनुमाई', 'c6.goals': 'ज़िंदगी के', 'c6.goals.s': 'मक़सद', 'c6.addiction': 'नशा', 'c6.addiction.s': 'छोड़ने में मदद',
+  'c6.marriage': 'शादी', 'c6.marriage.s': 'रहनुमाई', 'c6.dua': 'दुआ और', 'c6.dua.s': 'वज़ीफ़ा', 'c6.education': 'तालीम', 'c6.education.s': 'रहनुमाई',
+  'c6.more': 'सभी', 'c6.more.s': 'श्रेणियाँ',
 }, {
   'home5.premium': 'Premium', 'home5.mic': 'Search by voice', 'home5.mic.na': 'Voice search is not available in this browser', 'home5.mic.listen': 'Listening… speak now',
   'home5.mic.denied': 'Microphone access is blocked. Tap the lock icon in the address bar and allow the microphone.', 'home5.mic.none': 'Nothing was heard. Tap the mic and speak again.',
@@ -21,4 +25,8 @@ addStrings({
   'c5.dua': 'Dua &', 'c5.dua.s': 'Supplications', 'c5.fiqh': 'Fiqh', 'c5.fiqh.s': 'Islamic Law', 'c5.family': 'Family', 'c5.family.s': '& Life',
   'c5.health': 'Health', 'c5.health.s': '& Wellness', 'c5.hajj': 'Hajj', 'c5.hajj.s': 'Pilgrimage', 'c5.calendar': 'Islamic', 'c5.calendar.s': 'Calendar',
   'c5.knowledge': 'Knowledge', 'c5.knowledge.s': '& History',
+  'c6.family': 'Family', 'c6.family.s': 'Guidance', 'c6.health': 'Health', 'c6.health.s': 'Guidance', 'c6.finance': 'Financial', 'c6.finance.s': 'Solutions',
+  'c6.career': 'Career', 'c6.career.s': 'Guidance', 'c6.goals': 'Life Goals', 'c6.goals.s': 'Planning', 'c6.addiction': 'Addiction', 'c6.addiction.s': 'Help',
+  'c6.marriage': 'Marriage', 'c6.marriage.s': 'Guidance', 'c6.dua': 'Dua &', 'c6.dua.s': 'Wazifa', 'c6.education': 'Education', 'c6.education.s': 'Guidance',
+  'c6.more': 'All', 'c6.more.s': 'Categories',
 });

@@ -1,4 +1,4 @@
-import { S, catById, catName, errMsg } from './store.js';
+import { S, catById, catName, errMsg, catGroups, subsOf, topics, catHref, catImg } from './store.js';
 import { t, getLang } from './i18n.js';
 import { h, icon, toast, modal, timeAgo, initial, dirOf, busy } from './ui.js';
 import { avatarEl } from './avatar.js';
@@ -20,7 +20,18 @@ export function statusTag(q) {
 }
 export function catTag(id) {
   const c = catById(id); if (!c) return null;
-  return h('a.tag', { href: `/qa?cat=${c.slug}`, onclick: e => e.stopPropagation() }, c.icon + ' ' + catName(c));
+  return h('a.tag', { href: catHref(c), onclick: e => e.stopPropagation() }, c.icon + ' ' + catName(c));
+}
+
+// A category's picture (016: /img/cats/<image>) or, without one, its emoji.
+export const catIcon = c => catImg(c) ? h('img', { src: catImg(c), alt: '', decoding: 'async', loading: 'lazy' }) : h('i', { 'aria-hidden': 'true' }, c.icon);
+
+// <select> of the categories a question / reel can be filed under: grouped (016) or a plain list (before 016).
+export function catSelect(attrs, selectedId) {
+  const opt = c => h('option', { value: c.id, selected: c.id === selectedId }, c.icon + ' ' + catName(c));
+  const groups = catGroups(), loose = topics().filter(c => !c.parent_id);
+  return h('select', attrs, h('option', { value: '' }, t('ask.pickcat')),
+    groups.length ? [...groups.map(g => h('optgroup', { label: catName(g) }, subsOf(g).map(opt))), ...loose.map(opt)] : topics().map(opt));
 }
 
 export async function shareQuestion(q) {

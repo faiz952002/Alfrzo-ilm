@@ -29,6 +29,14 @@ export async function loadCategories() {
 }
 export const catById = id => S.cats.find(c => c.id === id);
 export const catName = c => c ? (getLang() === 'en' ? c.name_en : c.name_hi) : '';
+// Category groups (migration 016). Before 016 there are no groups: every category is a plain topic.
+export const catGroups = () => S.cats.filter(c => c.is_group);
+export const subsOf = g => S.cats.filter(c => c.parent_id === g.id);
+export const topics = () => S.cats.filter(c => !c.is_group);   // the categories a question or reel can be filed under
+export const groupOf = c => (c && c.parent_id ? S.cats.find(g => g.id === c.parent_id) : null);
+export const catHref = c => c.is_group ? `/c/${c.slug}` : groupOf(c) ? `/c/${groupOf(c).slug}/${c.slug}` : `/qa?cat=${c.slug}`;
+export const catImg = c => (c?.image ? `/img/cats/${c.image}` : null);
+export const catDesc = c => c ? (getLang() === 'en' ? c.description_en : c.description_hi) || '' : '';
 
 // Turn database / network errors into friendly, translated messages.
 const ERR_CODES = [
