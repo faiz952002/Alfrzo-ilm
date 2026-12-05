@@ -7,6 +7,7 @@ import { pageTitle, skeletons, empty, errorBox, catTag, catSelect } from '../com
 import { specialtyPicker } from './becomescholar.js';
 import { consultCard, housekeeping } from './consultations.js';
 import { whenText } from './consult.js';
+import { has018 } from '../ulama.js';
 
 // Scholar dashboard: question queue, my answers, my public profile.
 // The queue is the `scholar_queue` view: it never contains who asked (only a Premium priority flag).
@@ -102,20 +103,38 @@ export default async function dashboard(view, ctx) {
     const quals = h('textarea', { maxlength: 500, style: 'min-height:84px', dir: 'auto' }); quals.value = sc.qualifications || '';
     const bio = h('textarea', { maxlength: 1500, style: 'min-height:120px', dir: 'auto' }); bio.value = sc.bio || '';
     const picker = specialtyPicker(sc.specialties || []);
+    // 018: languages, experience, education and the "available now" switch (hidden before 018)
+    const x18 = has018(sc);
+    const langs = h('input', { maxlength: 250, dir: 'auto', value: (sc.languages || []).join(', '), 'aria-label': t('ul.p.langs') });
+    const exp = h('input', { type: 'number', min: 0, max: 80, step: 1, value: sc.experience_years ?? '', 'aria-label': t('ul.p.exp') });
+    const edu = h('input', { maxlength: 300, dir: 'auto', value: sc.education || '', 'aria-label': t('ul.p.edu') });
+    const avail = h('input', { type: 'checkbox', id: 'avnow', checked: !!sc.available_now && !!sc.available_since && Date.now() - new Date(sc.available_since) < 12 * 3600e3 });
+    avail.onchange = async () => {
+      avail.disabled = true;
+      const r = await S.sb.from('scholars').update({ available_now: avail.checked }).eq('id', S.user.id);
+      avail.disabled = false;
+      if (r.error) { avail.checked = !avail.checked; toast(errMsg(r.error), true); return; }
+      await loadProfile(); toast(t(avail.checked ? 'ul.p.on' : 'ul.p.off'));
+    };
+    if (x18) body.append(h('label.switch.card.avail-switch', avail, h('span', h('b', t('ul.p.avail')), h('div.small.muted', t('ul.p.avail.d')))));
     const err = h('div.err', { role: 'alert' });
     const btn = h('button.btn.block', { type: 'submit' }, t('set.save'));
     body.append(h('form.card', { novalidate: true, onsubmit: async e => {
       e.preventDefault(); err.textContent = '';
       if (quals.value.trim().length < 5) { err.textContent = t('bs.err.quals'); return; }
-      if (CONTACT_RE.test(quals.value + ' ' + bio.value)) { err.textContent = t('err.contact'); return; }
+      if (CONTACT_RE.test(quals.value + ' ' + bio.value + (x18 ? ' ' + langs.value + ' ' + edu.value : ''))) { err.textContent = t('err.contact'); return; }
       busy(btn, true);
-      const r = await S.sb.from('scholars').update({ qualifications: quals.value.trim(), bio: bio.value.trim(), specialties: picker.value }).eq('id', S.user.id);
+      const data = { qualifications: quals.value.trim(), bio: bio.value.trim(), specialties: picker.value };
+      if (x18) Object.assign(data, { languages: langs.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 8).map(x => x.slice(0, 30)),
+        experience_years: exp.value === '' ? null : Math.max(0, Math.min(80, Math.round(Number(exp.value)))), education: edu.value.trim() });
+      const r = await S.sb.from('scholars').update(data).eq('id', S.user.id);
       busy(btn, false);
       if (r.error) { err.textContent = errMsg(r.error); return; }
       await loadProfile(); toast(t('set.saved'));
     } },
       h('div.notice', icon('info'), h('div', t('dash.profile.d'))),
-      h('label.f', { style: 'margin-top:0' }, t('bs.quals')), quals, h('label.f', t('bs.spec')), picker.el, h('label.f', t('bs.bio')), bio, err, h('div', { style: 'margin-top:14px' }, btn)),
+      h('label.f', { style: 'margin-top:0' }, t('bs.quals')), quals, h('label.f', t('bs.spec')), picker.el, h('label.f', t('bs.bio')), bio,
+      x18 ? [h('label.f', t('ul.p.langs')), langs, h('div.grid-2', h('div', h('label.f', t('ul.p.exp')), exp), h('div', h('label.f', t('ul.p.edu')), edu))] : null, err, h('div', { style: 'margin-top:14px' }, btn)),
       h('a.btn.ghost.block', { href: `/scholar/${S.user.id}`, style: 'margin-top:10px' }, t('dash.viewpublic')));
   }
 

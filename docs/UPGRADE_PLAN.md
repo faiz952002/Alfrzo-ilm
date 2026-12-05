@@ -1,6 +1,6 @@
 # Alfrzo Ilm — Upgrade Plan (categories + dashboards + Ulama calling)
 
-Status: **Phases 1–3 merged (016 applied on production by you). Phase 4 (articles, migration 017) built and tested on local test databases - 017 NOT applied on production, not deployed. Phases 5–8: plan only.**
+Status: **Phases 1–4 merged (016 applied on production by you; 017 not yet). Phase 5 (Ulama directory `/ulama`, scholar languages / experience / education, "available now", reviews - migration 018) built and tested on local test databases - 018 NOT applied on production, not deployed. Phases 6–8: plan only.**
 Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 groups × 10 subcategories).
 
 ---

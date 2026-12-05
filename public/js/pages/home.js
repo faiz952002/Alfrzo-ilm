@@ -14,7 +14,7 @@ import { reelSrc } from './reels.js';
 const IMG = name => `/img/home3/${name}.jpg`;
 // Popular categories (pictures from the category screenshot / mockup v4) as small coloured tiles in the style of
 // mockup v3. tile -> colour, picture, category slug (opens its dashboard when the category exists), fallback link.
-// "Ask Scholar" and "Video Call with Ulama" lead to the ask page and the scholar directory (calls are booked there).
+// "Ask Scholar" leads to the ask page, "Video Call with Ulama" to the Ulama directory /ulama (calls are booked there).
 export const HOME_TILES = [
   ['quran', 'green', '/img/cats/quran.png', 'quran', '/qa?cat=quran-hadith'],
   ['hadith', 'teal', '/img/cats/hadith.png', 'hadith', '/qa?cat=quran-hadith'],
@@ -25,7 +25,7 @@ export const HOME_TILES = [
   ['education', 'blue', '/img/home4/cat-education.png', 'higher-education', '/search?q=education'],
   ['family', 'blue', '/img/home4/cat-family.png', 'family', '/qa?cat=family'],
   ['ask', 'purple', null, null, '/ask'],
-  ['call', 'red', null, null, '/scholars'],
+  ['call', 'red', null, null, '/ulama'],
 ];
 export const tileHref = (slug, fallback) => { const c = slug && S.cats.find(x => x.slug === slug); return c ? catHref(c) : fallback; };
 

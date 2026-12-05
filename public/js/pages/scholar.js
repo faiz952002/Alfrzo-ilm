@@ -5,6 +5,7 @@ import { avatar, verifiedBadge, pageTitle, skeletons, empty, toggleFollow } from
 import { duskScene } from '../art.js';
 import { withReelSrc } from './reels.js';
 import { avatarEl } from '../avatar.js';
+import { has018, stars } from '../ulama.js';
 
 // Public profile of a verified scholar: cover, real counts, follow / book, then answers, reels and about.
 export default async function scholar(view, ctx) {
@@ -32,14 +33,19 @@ export default async function scholar(view, ctx) {
   };
   const cell = (n, label) => h('div', n, h('span', label));
   const tabs = h('div.utabs', { role: 'tablist' }), body = h('div');
-  const paintTabs = () => { clear(tabs); [['answers', 'sch.tab.answers'], ['reels', 'reel.title'], ['about', 'sch.tab.about']].forEach(([k, lk]) =>
+  const paintTabs = () => { clear(tabs); [['answers', 'sch.tab.answers'], ['reels', 'reel.title'], ...(has018(sc) ? [['reviews', 'ul.reviews']] : []), ['about', 'sch.tab.about']].forEach(([k, lk]) =>
     tabs.append(h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; paintTabs(); show(); } }, t(lk)))); };
 
   view.append(
     h('div.sp-cover', duskScene(), h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/scholars')) }, icon('arrowL'))),
     h('div.sp-head', avatarEl(sc), h('h1', sc.display_name, ' ', verifiedBadge()), sc.specialties?.length ? h('div.sub', sc.specialties.join(' · ')) : null),
     h('div.sp-stats', cell(cnt, t('followers')), cell(h('b', String(sc.answers_count)), t('answers')), cell(h('b', String(reels.length)), t('reel.title'))),
-    h('ul.sp-info', sc.qualifications ? h('li', icon('book'), h('span', { dir: 'auto' }, sc.qualifications)) : null, h('li', icon('badge'), h('span', t('sch.verifiednote')))),
+    has018(sc) ? h('div.sp-rating', stars(sc.rating_avg, sc.reviews_count), sc.available_now ? h('span.ul-live', t('ul.avail')) : null) : null,
+    h('ul.sp-info', sc.qualifications ? h('li', icon('book'), h('span', { dir: 'auto' }, sc.qualifications)) : null,
+      sc.education ? h('li', icon('scholar'), h('span', { dir: 'auto' }, sc.education)) : null,
+      sc.languages?.length ? h('li', icon('globe'), h('span', `${t('ul.langs')}: ${sc.languages.join(', ')}`)) : null,
+      sc.experience_years != null ? h('li', icon('star'), h('span', t('ul.exp', { n: sc.experience_years }))) : null,
+      h('li', icon('badge'), h('span', t('sch.verifiednote')))),
     h('div.sp-actions', btn, h('a.btn.ghost', { href: `/consult/${id}` }, icon('calendar'), t('consult.title'))),
     tabs, body);
 
@@ -48,6 +54,16 @@ export default async function scholar(view, ctx) {
     if (tab === 'about') {
       body.append(h('div.card', h('h3', { style: 'margin-bottom:6px' }, t('sch.bio')), h('p', { style: 'white-space:pre-wrap;margin:0', dir: 'auto' }, sc.bio || t('sch.nobio')),
         sc.specialties?.length ? h('div', { style: 'margin-top:10px;display:flex;gap:6px;flex-wrap:wrap' }, sc.specialties.map(x => h('span.tag', x))) : null));
+      return;
+    }
+    if (tab === 'reviews') {
+      body.append(...skeletons(1));
+      const rv = await S.sb.from('scholar_review_feed').select('rating,comment,created_at').eq('scholar_id', id).order('created_at', { ascending: false }).limit(50);
+      if (!ctx.alive() || tab !== 'reviews') return;
+      clear(body);
+      if (!rv.data?.length) return body.append(empty('star', t('ul.noreviews')));
+      rv.data.forEach(x => body.append(h('div.card.review', h('div.row', h('b.stars', { 'aria-label': `${x.rating} / 5` }, '★'.repeat(x.rating) + '☆'.repeat(5 - x.rating)), h('span.small.muted', timeAgo(x.created_at, getLang()))),
+        x.comment ? h('p', { dir: 'auto', style: 'margin:6px 0 0' }, x.comment) : null)));
       return;
     }
     if (tab === 'reels') {

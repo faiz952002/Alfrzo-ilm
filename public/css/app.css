@@ -700,3 +700,26 @@ main.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;ba
 .art-save[aria-pressed="true"]{background:#ffd45a;color:#5a3d00;border-color:#f0b400}
 .art-form textarea{width:100%}.art-form select,.art-form input{width:100%}
 .art-mine h3{margin:8px 0 6px;font-size:16px}.art-mine h3 a{color:inherit;text-decoration:none}
+/* ===== v12: Ulama directory, ratings, available now (018) ===== */
+.stars{color:#e0a100;font-size:13px;white-space:nowrap}.stars b{letter-spacing:1px}.stars.none{color:var(--muted);font-size:12.5px}
+.ul-list{display:grid;gap:10px}
+@media(min-width:900px){.ul-list{grid-template-columns:1fr 1fr}}
+.ul-card{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;margin:0}
+.ul-av{position:relative;flex:none}
+.ul-live{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#e3f8e6;color:#13692a;font-size:11.5px;font-weight:800;white-space:nowrap}
+.ul-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#1fb94a;box-shadow:0 0 0 3px rgba(31,185,74,.2)}
+.ul-dot{position:absolute;right:0;bottom:2px;width:14px;height:14px;border-radius:50%;background:#1fb94a;border:2.5px solid #fff}
+.ul-card .ul-live{margin:3px 0 1px}
+.ul-name{font-weight:800}
+.ul-facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px;color:var(--ink-2,#43506b)}.ul-facts span{display:inline-flex;align-items:center;gap:4px}.ul-facts svg{width:14px;height:14px}
+.ul-go{margin-top:8px;pointer-events:none}
+.chip.avail[aria-pressed="true"]{background:#1fb94a;border-color:#1fb94a;color:#fff}
+.dot-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1fb94a;margin-right:6px;vertical-align:1px}
+.chip.avail[aria-pressed="true"] .dot-live{background:#fff}
+.chip-sel{border-radius:999px;padding:7px 12px;border:1px solid var(--line,#d6e0f5);background:#fff;font:inherit;font-size:13px}
+.sp-rating{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.review .stars{font-size:15px}
+.rate-stars{display:flex;gap:6px;margin:8px 0 12px}
+.rate-stars button{font-size:32px;line-height:1;background:none;border:0;color:#c9d2e3;cursor:pointer;padding:4px;min-width:44px;min-height:44px}
+.rate-stars button.on{color:#e0a100}
+.avail-switch{padding:12px 14px}

@@ -4,6 +4,7 @@ import { h, icon, toast, clear, confirmBox, busy } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox } from '../components.js';
 import { priceText, whenText, payForConsultation } from './consult.js';
 import { callsOn, startCall } from '../call.js';
+import { reviewsReady, reviewModal } from '../ulama.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
 const ST_CLS = { pending_payment: '.warn', confirmed: '', completed: '.blue', cancelled: '.red' };
@@ -13,7 +14,7 @@ const ST_CLS = { pending_payment: '.warn', confirmed: '', completed: '.blue', ca
 export const housekeeping = () => S.sb.rpc('consultation_housekeeping').catch(() => null);
 
 // One booking, from the client's or the scholar's side. `reload` re-renders the list after an action.
-export function consultCard(k, reload) {
+export function consultCard(k, reload, reviews = null) {
   const mine = k.i_am_client;
   const who = mine ? k.scholar_name : (k.client_name || t('consult.anon'));
   const start = new Date(k.starts_at).getTime(), now = Date.now(), end = start + k.duration_min * 60000;
@@ -37,6 +38,12 @@ export function consultCard(k, reload) {
     } else if (k.kind !== 'chat' && k.meeting_room && now >= start - 10 * 60000 && now <= end + 30 * 60000)
       actions.append(h('a.btn.sm', { href: (S.cfg.MEETING_BASE || 'https://meet.jit.si/') + 'alfrzo-ilm-' + k.meeting_room, target: '_blank', rel: 'noopener noreferrer' }, icon(KIND_ICON[k.kind]), t('consult.join')));
     if (!mine && now >= start) actions.append(h('button.btn.ghost.sm', { type: 'button', onclick: e => call(e.target, 'complete_consultation', { p_id: k.id }, t('dash.completed')) }, t('dash.complete')));
+  }
+  // 018: the client rates a finished consultation (once; can change or delete it later)
+  if (reviews && mine && k.status === 'completed') {
+    const rv = reviews.get(k.id);
+    actions.append(h('button.btn.sm' + (rv ? '.ghost' : ''), { type: 'button', 'data-rate': k.id, onclick: () => reviewModal(k.id, rv, () => reload()) },
+      icon('star'), rv ? t('ul.yourrate', { n: rv.rating }) : t('ul.rate')));
   }
   // The database decides (consultation_list.can_cancel, patch_004); older databases without it keep the old rule.
   const canCancel = k.can_cancel ?? (k.status === 'pending_payment' || k.status === 'confirmed');
@@ -67,7 +74,10 @@ export default async function consultations(view, ctx) {
     if (!ctx.alive()) return; clear(list);
     if (r.error) return list.append(errorBox(load));
     if (!r.data.length) return list.append(empty('calendar', t('consult.empty'), h('a.btn.sm', { href: '/scholars' }, t('consult.find'))));
-    r.data.forEach(k => list.append(consultCard(k, load)));
+    let reviews = null;
+    if (await reviewsReady()) { const rv = await S.sb.from('scholar_reviews').select('*').eq('user_id', S.user.id); reviews = new Map((rv.data || []).map(x => [x.consultation_id, x])); }
+    if (!ctx.alive()) return;
+    r.data.forEach(k => list.append(consultCard(k, load, reviews)));
   }
   load();
 }

@@ -106,6 +106,8 @@ jobs:
         run: bash tests/run-db-tests.sh db15
       - name: Articles - drafts private, admin review, public feed, saves (migration 017)
         run: bash tests/run-db-tests.sh db17
+      - name: Ulama - scholar profile fields, available now, reviews after a finished consultation (migration 018)
+        run: bash tests/run-db-tests.sh db18
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
@@ -159,11 +161,11 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - name: Browser-CI safeguards (checksum, version, lock file, clean-up after a failing test)
         run: bash tests/run-db-tests.sh browserci
-      - name: Browser tests - must be 36 passed, 0 failed, 0 skipped
+      - name: Browser tests - must be 37 passed, 0 failed, 0 skipped
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2e 2>&1 | tee "$RUNNER_TEMP/e2e.txt"
-          grep -qx '# pass 36' "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# pass 37' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2e.txt" || { echo "a browser test was SKIPPED (e.g. ffmpeg missing) - not accepted in CI"; exit 1; }
       - name: Browser call tests (LiveKit faked) - must be 18 passed, 0 failed, 0 skipped
