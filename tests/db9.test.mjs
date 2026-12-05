@@ -79,10 +79,12 @@ test('N9 / N10: contains_contact_info keeps every property and its ACL; normaliz
   // the 10 functions that call contains_contact_info were not changed by 010 (same source as in the 009 database)
   const deps = "select string_agg(p.proname || ':' || md5(p.prosrc), ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and p.proname <> 'contains_contact_info' and p.prosrc like '%contains_contact_info%';";
   // 015 deliberately rewrote reels_before_insert (new reels start 'pending'); its contact check is still proven by N8 below
-  // 017 added a new caller (articles_before_write, not in the 009 database); its contact check is proven by db17
-  const skip015 = s => s.split(',').filter(x => !x.startsWith('reels_before_insert:') && !x.startsWith('articles_before_write:')).join(',');
+  // 017 / 018 added new callers (not in the 009 database); their contact checks are proven by db17 / db18
+  const newer = ['articles_before_write:', 'scholar_reviews_before_write:', 'scholars_profile_check:'];
+  const isNew = x => newer.some(n => x.startsWith(n));
+  const skip015 = s => s.split(',').filter(x => !x.startsWith('reels_before_insert:') && !isNew(x)).join(',');
   const d0 = q('m_b009', deps), d1 = q('main', deps);
-  assert.equal(skip015(d1), skip015(d0)); assert.equal(d1.split(',').filter(x => !x.startsWith('articles_before_write:')).length, 10);
+  assert.equal(skip015(d1), skip015(d0)); assert.equal(d1.split(',').filter(x => !isNew(x)).length, 10);
 });
 
 // ---------------------------------------------------------------- N8: the 10 real input paths

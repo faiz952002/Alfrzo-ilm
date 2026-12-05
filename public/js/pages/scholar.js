@@ -40,7 +40,7 @@ export default async function scholar(view, ctx) {
     h('div.sp-cover', duskScene(), h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/scholars')) }, icon('arrowL'))),
     h('div.sp-head', avatarEl(sc), h('h1', sc.display_name, ' ', verifiedBadge()), sc.specialties?.length ? h('div.sub', sc.specialties.join(' · ')) : null),
     h('div.sp-stats', cell(cnt, t('followers')), cell(h('b', String(sc.answers_count)), t('answers')), cell(h('b', String(reels.length)), t('reel.title'))),
-    has018(sc) ? h('div.sp-rating', stars(sc.rating_avg, sc.reviews_count), sc.available_now ? h('span.ul-live', t('ul.avail')) : null) : null,
+    ...(has018(sc) ? [h('div.sp-rating', stars(sc.rating_avg, sc.reviews_count), sc.available_now ? h('span.ul-live', t('ul.avail')) : null)] : []),
     h('ul.sp-info', sc.qualifications ? h('li', icon('book'), h('span', { dir: 'auto' }, sc.qualifications)) : null,
       sc.education ? h('li', icon('scholar'), h('span', { dir: 'auto' }, sc.education)) : null,
       sc.languages?.length ? h('li', icon('globe'), h('span', `${t('ul.langs')}: ${sc.languages.join(', ')}`)) : null,
