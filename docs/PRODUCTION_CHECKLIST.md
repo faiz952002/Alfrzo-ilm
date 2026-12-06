@@ -17,9 +17,9 @@ Owner = you. Claude = the coding assistant (repository, tests, read-only checks)
 | 3 | Reel warning from the first audit | - | resolved: not broken (see section 3) |
 | 4 | Separate production LiveKit project | owner | open (live uses a TEST project) |
 | 5 | Render settings + logs checked | owner | open |
-| 6 | Migrations 015 → 021 on production, health check 32/32 | owner | open (live site shows 014 present, 015 and 016 missing) |
-| 7 | Read-only smoke test after 6 | Claude, on your go-ahead | waiting for 6 |
-| 8 | Signed-in flows with test accounts | owner | waiting for 6 |
+| 6 | Migrations 015 → 021 on production, health check 32/32 | owner | done (2026-12-06: 015 → 021 applied, health check 32 of 32) |
+| 7 | Read-only smoke test after 6 | Claude, on your go-ahead | done (36 ok, 0 failed; only warning: LiveKit TEST project, item 4) |
+| 8 | Signed-in flows with test accounts | owner | open (ready to start) |
 | 9 | Payments (Razorpay live) | owner, separate approval | later |
 | 10 | Render plan: free sleeps after ~15 min; Starter (paid) before launch | owner | your decision |
 
@@ -59,8 +59,8 @@ Check in the Render dashboard (Claude has no Render access):
 
 ## 6. Supabase migrations 015 → 021 (owner, SQL Editor)
 
-A read-only check of the live site (2026-12-06) shows **014 present, 015 and 016 missing** (no category groups; reel
-videos still come from the public bucket address). The health check is the authority - start from what it says.
+**Done on 2026-12-06:** 015 → 021 applied one at a time in the SQL Editor; health check **32 of 32**. The steps below
+stay as the reference for another project or a restore.
 
 Files, in order: `supabase/migrations/015_trust_safety.sql`, `016_category_groups.sql`, `017_articles.sql`,
 `018_scholar_profile_reviews.sql`, `019_call_requests.sql`, `020_dashboards.sql`, `021_search.sql`.
