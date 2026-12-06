@@ -1,6 +1,6 @@
 # Alfrzo Ilm — Upgrade Plan (categories + dashboards + Ulama calling)
 
-Status: **Phases 1–5 merged (016 applied on production by you; 017 / 018 not yet). Phase 6 ("Call now" requests - migration 019, switch front/back camera, missed-call notifications) built and tested on local test databases - 019 NOT applied on production, not deployed. Phases 7–8: plan only.**
+Status: **Phases 1–6 merged (016 applied on production by you; 017 / 018 / 019 not yet). Phase 7 (dashboards - migration 020: member hub `/hub`, scholar Overview / Reviews / Earnings / Calls tabs, admin Overview figures + Analytics with CSV) built and tested on local test databases - 020 NOT applied on production, not deployed. Phase 8: plan only.**
 Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 groups × 10 subcategories).
 
 ---
@@ -49,6 +49,7 @@ Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 g
 | 017 | new `articles` (category, author, title, body, status draft/published), `article_saves` | Published: everyone; drafts: author + admin |
 | 018 | `scholars`: add `languages`, `experience_years`, `education`, `available_now`; new `scholar_reviews` (1 per finished consultation, 1–5 stars, text) + average in `scholar_directory` | Review only by the booking's user, after it finished |
 | 019 | `call_requests` (user → scholar, "call now", expires in 2 min) | Only the two people involved |
+| 020 | 3 read-only functions: `scholar_dashboard_stats`, `scholar_earnings`, `admin_analytics` (no table change) | Scholar: own figures only, no client identity; analytics: admins only |
 
 Every migration: rollback file, health check update, DB tests on PG16 + PG17. No existing data deleted, no old migration changed.
 

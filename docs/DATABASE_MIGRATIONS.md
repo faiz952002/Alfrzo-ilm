@@ -306,6 +306,27 @@ Rollback, never automatic: `supabase/rollback/019_revert_call_requests.sql`.
 * Tested: `tests/db19.test.mjs` (7 tests), `tests/migrations.sh` M19-1…5, R19-1…7 and the browser call tests
   (request -> scholar accepts -> the call rings -> switch camera -> caller hangs up -> missed-call notice; declined).
 
+## 020 – Dashboards  *(NOT applied on production)*
+
+File: `supabase/migrations/020_dashboards.sql` (requires **019**). Adds three **read-only** functions; no table, column,
+row, policy or permission on existing objects is changed. Rollback, never automatic: `supabase/rollback/020_revert_dashboards.sql`.
+
+* `scholar_dashboard_stats(days 7–365)`: the signed-in scholar's **own** figures - rating (public reviews), hidden
+  reviews counted apart, stars 1–5, followers, answers, consultations by status, upcoming, calls (answered / missed /
+  minutes), "call now" requests, and money members paid for their consultations (received, refunded, net).
+  `FORBIDDEN` for anyone without a scholars row; `BAD_RANGE` outside 7–365.
+* `scholar_earnings(limit 1–100, offset)`: the scholar's own paid consultations (date, kind, length, amount,
+  refunded, statuses). **No client identity** is returned. It is not a payout statement (no commission is invented).
+* `admin_analytics(days 7–365)`: admins only (`is_admin()`, so the 015 two-step rule applies; a suspended admin is
+  refused). Totals per day in **India time** (users, questions, answers, bookings, money received, refunds, calls,
+  call minutes), period totals, waiting work (questions, articles, applications, reports, refunds due), top 8
+  categories and top 8 verified scholars. No member is named.
+* All three: `STABLE`, `SECURITY DEFINER` with a fixed `search_path`; execute for `authenticated` only (anon refused).
+* The app works before and after 020: without it the scholar Overview / Earnings tabs are hidden and the admin
+  Analytics tab says the update is needed. The member hub (`/hub`), the scholar Reviews and Calls tabs need no 020.
+* Rollback: removes the three functions (only if still the read-only versions 020 made); audit row `migration_reverted`.
+* Tested: `tests/db20.test.mjs` (5 tests), `tests/migrations.sh` M20-1…5, R20-1…6 and `tests/e2e/dashboards.test.mjs` (8 tests).
+
 ## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
@@ -323,15 +344,16 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 30** | 25 … 30 – the 014 … 019 items |
-| 001–014 | **25 of 30** | 26 … 30 – the 015 … 019 items |
-| 001–015 | **26 of 30** | 27 … 30 – the 016 … 019 items |
-| 001–016 (production today) | **27 of 30** | 28, 29, 30 – the 017 / 018 / 019 items |
-| 001–017 | **28 of 30** | 29, 30 – the 018 / 019 items |
-| 001–018 | **29 of 30** | 30 – the 019 items |
-| 001–019 | **30 of 30** | none |
+| 001–013 | **24 of 31** | 25 … 31 – the 014 … 020 items |
+| 001–014 | **25 of 31** | 26 … 31 – the 015 … 020 items |
+| 001–015 | **26 of 31** | 27 … 31 – the 016 … 020 items |
+| 001–016 (production today) | **27 of 31** | 28 … 31 – the 017 … 020 items |
+| 001–017 | **28 of 31** | 29, 30, 31 – the 018 / 019 / 020 items |
+| 001–018 | **29 of 31** | 30, 31 – the 019 / 020 items |
+| 001–019 | **30 of 31** | 31 – the 020 items |
+| 001–020 | **31 of 31** | none |
 
-The counts for 001–013 … 001–019 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–020 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)

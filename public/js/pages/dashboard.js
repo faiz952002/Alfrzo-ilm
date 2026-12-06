@@ -7,7 +7,8 @@ import { pageTitle, skeletons, empty, errorBox, catTag, catSelect } from '../com
 import { specialtyPicker } from './becomescholar.js';
 import { consultCard, housekeeping } from './consultations.js';
 import { whenText } from './consult.js';
-import { has018 } from '../ulama.js';
+import { has018, reviewsReady } from '../ulama.js';
+import { has020, overviewTab, reviewsTab, earningsTab, callsTab } from './dash7.js';
 
 // Scholar dashboard: question queue, my answers, my public profile.
 // The queue is the `scholar_queue` view: it never contains who asked (only a Premium priority flag).
@@ -23,12 +24,27 @@ export default async function dashboard(view, ctx) {
   if (!isVerifiedScholar()) view.append(h('div.notice.warn', icon('clock'), h('div', t(S.profile.suspended ? 'err.suspended' : 'sa.notverified'))));
   view.append(stats, h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin:0 0 10px' }, h('a.btn.ghost.sm', { href: '/my-articles' }, icon('book'), t('art.mine')), h('a.btn.ghost.sm', { href: '/write' }, icon('edit'), t('art.write'))), tabs, body);
 
+  // Phase 7 tabs: Overview and Earnings need migration 020, Reviews needs 018; Calls is always there
+  const can = { overview: false, earnings: false, reviews: false };
+  const TABS = [['queue', 'dash.queue'], ['mine', 'dash.mine'], ['consults', 'dash.consults'], ['overview', 'dash.overview'], ['reviews', 'dash.reviews'],
+    ['earnings', 'dash.earnings'], ['calls', 'dash.calls'], ['reels', 'dash.reels'], ['profile', 'dash.profile']];
   const paintTabs = () => {
     clear(tabs);
-    [['queue', 'dash.queue'], ['mine', 'dash.mine'], ['consults', 'dash.consults'], ['reels', 'dash.reels'], ['profile', 'dash.profile']].forEach(([k, lk]) =>
-      tabs.append(h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; history.replaceState(null, '', '/dashboard?tab=' + k); paintTabs(); show(); } }, t(lk))));
+    TABS.filter(([k]) => can[k] !== false).forEach(([k, lk]) =>
+      tabs.append(h('button', { type: 'button', role: 'tab', 'data-tab': k, 'aria-selected': String(tab === k), onclick: () => { tab = k; history.replaceState(null, '', '/dashboard?tab=' + k); paintTabs(); show(); } }, t(lk))));
+
+    // keep the chosen tab in view on a narrow screen (the row scrolls sideways)
+    const sel = tabs.querySelector('[aria-selected="true"]');
+    if (sel) requestAnimationFrame(() => { const a = tabs.getBoundingClientRect(), b = sel.getBoundingClientRect(); if (b.left < a.left || b.right > a.right) tabs.scrollLeft += b.left - a.left - (a.width - b.width) / 2; });
   };
-  const show = () => { clear(body); (({ queue, mine, consults, reels: reelsTab, profile })[tab] || queue)(); };
+  const still = name => () => ctx.alive() && tab === name;
+  const show = () => {
+    clear(body);
+    if (can[tab] === false) tab = 'queue';
+    const p7 = { overview: () => overviewTab(body, still('overview')), reviews: () => reviewsTab(body, still('reviews')),
+      earnings: () => earningsTab(body, still('earnings')), calls: () => callsTab(body, still('calls')) };
+    (({ queue, mine, consults, reels: reelsTab, profile, ...p7 })[tab] || queue)();
+  };
 
   // ---- stats ---------------------------------------------------------------
   (async () => {
@@ -248,5 +264,10 @@ export default async function dashboard(view, ctx) {
     loadMine();
   }
 
+  // which Phase 7 tabs this database has (asked once; a tab named in the address waits for the answer)
+  const known = Promise.all([has020(), reviewsReady()]).then(([a, b]) => { can.overview = can.earnings = a; can.reviews = b; }, () => {});
+  if (['overview', 'earnings', 'reviews'].includes(tab)) await known;
+  if (!ctx.alive()) return;
   paintTabs(); show();
+  known.then(() => { if (ctx.alive()) paintTabs(); });
 }
