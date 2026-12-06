@@ -1,3 +1,4 @@
+import { attachSuggest, remember } from '../gsearch.js';
 import { S, catHref } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.ui3.js';
@@ -78,6 +79,7 @@ export default async function home(view, ctx) {
   const mic = h('button.mic', { type: 'button', 'aria-label': t('home5.mic'), 'aria-pressed': 'false' }, icon('mic'));
   mic.onclick = voiceSearch(input, search, mic);
   search.append(mic);
+  attachSuggest(input, { go: q => { remember(q); S.go('/search?q=' + encodeURIComponent(q)); } });
 
   const head = (title, href) => h('div.h4-head', h('h2', title), h('a', { href }, t('home3.viewall'), ' ', icon('arrowRs')));
 

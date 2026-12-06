@@ -166,7 +166,9 @@ opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.docum
     ('table','scholar_reviews','authenticated','DELETE'),
     ('table','scholar_review_feed','anon','SELECT'),
     ('table','scholar_review_feed','authenticated','SELECT'),
-    ('table','call_requests','authenticated','SELECT')),
+    ('table','call_requests','authenticated','SELECT'),
+    ('column','scholars.city','authenticated','UPDATE'),
+    ('column','scholars.state','authenticated','UPDATE')),
 extra_priv   as (select * from act_priv except select * from exp_priv except select * from opt_priv),
 can as (select f.proname, has_function_privilege('anon', f.oid, 'execute') as anon,
                has_function_privilege('authenticated', f.oid, 'execute') as authd,
@@ -189,10 +191,10 @@ miss(nr, area, item, list) as (values
  (11, 'security', 'visitors cannot read private tables', array(select t from unnest(array['profiles','questions','messages','conversations','consultations','payments','subscriptions','scholar_applications','notifications','audit_logs','reports','scholars','saved_answers','question_likes','answer_helpful','scholar_followers','reel_likes','reel_views','payment_refunds','calls','call_participants','group_sessions','group_session_members','app_settings']) t
         where to_regclass('public.' || t) is not null and has_table_privilege('anon', 'public.' || t, 'select'))),   -- a missing table is reported by check 1
  (12, 'functions', 'visitors may run exactly the 7 security-rule helpers (housekeeping and reel_viewed are logged-in only)', array(
-        (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible']))
+        (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','search_norm','search_terms','search_questions','search_refs','search_articles','search_scholars','search_categories','search_all','scholar_cities']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified']) except select proname::text from can where anon))),
  (13, 'functions', 'logged-in users may run exactly: helpers + reel_viewed + consultation_housekeeping + 36 app actions (20 + 16 calls/settings)', array(
-        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','admin_review_reel','my_admin_status','scholar_doc_upload_ok','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond','call_request_create','call_request_cancel','call_request_state','call_requests_incoming','call_request_respond','scholar_dashboard_stats','scholar_earnings','admin_analytics']))
+        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','admin_review_reel','my_admin_status','scholar_doc_upload_ok','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond','call_request_create','call_request_cancel','call_request_state','call_requests_incoming','call_request_respond','scholar_dashboard_stats','scholar_earnings','admin_analytics','search_norm','search_terms','search_questions','search_refs','search_articles','search_scholars','search_categories','search_all','scholar_cities']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']) except select proname::text from can where authd))),
  (14, 'functions', '7 payment functions: server (service_role) only', array(select proname::text from can
         where proname = any(array['activate_premium','apply_payment_refund','confirm_consultation_payment','fail_payment','mark_payment_refunded','record_consultation_order','record_payment_order']) and (anon or authd or not svc))),
@@ -366,9 +368,9 @@ miss(nr, area, item, list) as (values
         ('table scholar_reviews (RLS, 4 policies) and view scholar_review_feed', to_regclass('public.scholar_reviews') is not null and to_regclass('public.scholar_review_feed') is not null
              and coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.scholar_reviews')), false)
              and (select count(*) = 4 from pg_policies where schemaname = 'public' and tablename = 'scholar_reviews')),
-        ('scholar_directory: 9 old columns + languages, experience_years, education, available_now, rating_avg, reviews_count', (select count(*) = 15 from pg_attribute
-             where attrelid = to_regclass('public.scholar_directory') and attnum > 0 and not attisdropped)
-             and coalesce((select string_agg(attname, ',' order by attnum) from pg_attribute where attrelid = to_regclass('public.scholar_directory') and attnum > 9 and not attisdropped)
+        ('scholar_directory: 9 old columns + languages, experience_years, education, available_now, rating_avg, reviews_count (021 adds city, state after them)',
+             (select count(*) in (15, 17) from pg_attribute where attrelid = to_regclass('public.scholar_directory') and attnum > 0 and not attisdropped)
+             and coalesce((select string_agg(attname, ',' order by attnum) from pg_attribute where attrelid = to_regclass('public.scholar_directory') and attnum between 10 and 15 and not attisdropped)
                  = 'languages,experience_years,education,available_now,rating_avg,reviews_count', false)),
         ('triggers scholars_profile_check, scholar_reviews_rules, scholar_reviews_limit; functions not callable', (select count(*) = 3 from pg_trigger
              where not tgisinternal and tgname in ('scholars_profile_check','scholar_reviews_rules','scholar_reviews_limit'))
@@ -411,6 +413,21 @@ miss(nr, area, item, list) as (values
                           (to_regprocedure('public.admin_analytics(integer)'))) v(p) where p is not null), false)),
         ('read-only (STABLE), fixed search_path', coalesce((select count(*) = 3 and bool_and(provolatile = 's' and prosecdef and array_to_string(proconfig, ',') like 'search_path=%')
              from pg_proc where pronamespace = 'public'::regnamespace and proname in ('scholar_dashboard_stats', 'scholar_earnings', 'admin_analytics')), false))
+      ) v(x, good) where not good)),
+ (32, 'data', '021: global search (only public content; Hindi / Urdu / Arabic spellings; scholar city)', array(select x from (values
+        ('pg_trgm installed', exists (select 1 from pg_extension where extname = 'pg_trgm')),
+        ('search_norm / search_terms: IMMUTABLE (used by the indexes)', coalesce((select count(*) = 2 and bool_and(provolatile = 'i') from pg_proc
+             where oid in (to_regprocedure('public.search_norm(text)'), to_regprocedure('public.search_terms(text)'))), false)),
+        ('7 search functions: read-only, caller''s rights, anyone may run', coalesce((select count(*) = 7 and bool_and(p.provolatile = 's' and not p.prosecdef
+                  and has_function_privilege('anon', p.oid, 'execute') and has_function_privilege('authenticated', p.oid, 'execute'))
+             from pg_proc p where p.pronamespace = 'public'::regnamespace
+              and p.proname in ('search_questions','search_refs','search_articles','search_scholars','search_categories','search_all','scholar_cities')), false)),
+        ('5 search indexes', (select count(*) = 5 from pg_indexes where schemaname = 'public'
+             and indexname in ('questions_search_idx','questions_title_search_idx','answers_search_idx','answers_refs_search_idx','articles_search_idx'))),
+        ('scholars.city / state: the scholar edits them; shown in scholar_directory', coalesce((select count(*) = 2 from pg_attribute
+             where attrelid = to_regclass('public.scholar_directory') and attname in ('city','state') and not attisdropped), false)
+             and coalesce((select bool_and(has_column_privilege('authenticated', 'public.scholars', a.attname, 'update')) and count(*) = 2
+                  from pg_attribute a where a.attrelid = 'public.scholars'::regclass and a.attname in ('city','state') and not a.attisdropped), false))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

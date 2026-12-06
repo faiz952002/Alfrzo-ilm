@@ -327,6 +327,31 @@ row, policy or permission on existing objects is changed. Rollback, never automa
 * Rollback: removes the three functions (only if still the read-only versions 020 made); audit row `migration_reverted`.
 * Tested: `tests/db20.test.mjs` (5 tests), `tests/migrations.sh` M20-1…5, R20-1…6 and `tests/e2e/dashboards.test.mjs` (8 tests).
 
+## 021 – Global search  *(NOT applied on production)*
+
+File: `supabase/migrations/021_search.sql` (requires **020**). Rollback, never automatic: `supabase/rollback/021_revert_search.sql`.
+
+* Installs `pg_trgm` in schema `extensions` only if it is not there yet (on Supabase it normally is), plus
+  `search_norm(text)` (one spelling for Arabic / Urdu letters, no harakat / tatweel, Hindi nukta unified, every digit
+  system as 0-9) and `search_terms(text)`. Trigram indexes on questions, answers (text and Quran / Hadith references)
+  and articles; a btree index on the scholar's city.
+* Search functions, all `STABLE` and **SECURITY INVOKER** (they read the same public views and policies as the pages,
+  so private / pending / rejected / hidden / draft content is never found - not even for its owner or an admin):
+  `search_questions`, `search_refs` (Quran / Hadith references given in published answers - Option A, no new religious
+  text), `search_articles`, `search_scholars` (verified scholars; empty words allowed for city discovery),
+  `search_categories`, `search_all` (a few of each + counts) and `scholar_cities()`. Words 2–100 characters
+  (`BAD_QUERY`), at most 50 rows per page, offset at most 1000 (`BAD_RANGE`). Nothing is written: no search history
+  or tracking on the server (recent searches stay in the browser only).
+* `scholars.city` and `scholars.state` (optional, 2–60 letters, no digits / links / e-mail; city level only - no
+  address, no GPS). A scholar may update only their own row (`grant update (city, state)`); `scholar_directory`
+  gains `city, state` as its last two columns, owner and permissions unchanged.
+* The app works before and after 021: without it `/search` keeps the old question search and the city fields are hidden.
+* Rollback: removes the functions, indexes and city / state (the number of filled profiles is kept in the audit row),
+  puts `scholar_directory` back as 018 made it, and removes `pg_trgm` / `extensions` only if 021 installed them and
+  nothing else uses them.
+* Tested: `tests/db21.test.mjs` (7 tests, incl. 50,000 questions: rare word ≈7 ms, common word ≈250 ms),
+  `tests/migrations.sh` M21-1…5, R21-1…6 and `tests/e2e/search.test.mjs` (9 tests).
+
 ## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
@@ -344,16 +369,17 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 31** | 25 … 31 – the 014 … 020 items |
-| 001–014 | **25 of 31** | 26 … 31 – the 015 … 020 items |
-| 001–015 | **26 of 31** | 27 … 31 – the 016 … 020 items |
-| 001–016 (production today) | **27 of 31** | 28 … 31 – the 017 … 020 items |
-| 001–017 | **28 of 31** | 29, 30, 31 – the 018 / 019 / 020 items |
-| 001–018 | **29 of 31** | 30, 31 – the 019 / 020 items |
-| 001–019 | **30 of 31** | 31 – the 020 items |
-| 001–020 | **31 of 31** | none |
+| 001–013 | **24 of 32** | 25 … 32 – the 014 … 021 items |
+| 001–014 | **25 of 32** | 26 … 32 – the 015 … 021 items |
+| 001–015 | **26 of 32** | 27 … 32 – the 016 … 021 items |
+| 001–016 (production today) | **27 of 32** | 28 … 32 – the 017 … 021 items |
+| 001–017 | **28 of 32** | 29 … 32 – the 018 … 021 items |
+| 001–018 | **29 of 32** | 30, 31, 32 – the 019 / 020 / 021 items |
+| 001–019 | **30 of 32** | 31, 32 – the 020 / 021 items |
+| 001–020 | **31 of 32** | 32 – the 021 items |
+| 001–021 | **32 of 32** | none |
 
-The counts for 001–013 … 001–020 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–021 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)

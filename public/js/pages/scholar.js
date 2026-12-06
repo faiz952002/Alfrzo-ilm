@@ -47,6 +47,7 @@ export default async function scholar(view, ctx) {
       sc.education ? h('li', icon('scholar'), h('span', { dir: 'auto' }, sc.education)) : null,
       sc.languages?.length ? h('li', icon('globe'), h('span', `${t('ul.langs')}: ${sc.languages.join(', ')}`)) : null,
       sc.experience_years != null ? h('li', icon('star'), h('span', t('ul.exp', { n: sc.experience_years }))) : null,
+      sc.city || sc.state ? h('li.sp-city', icon('pin'), h('span', { dir: 'auto' }, [sc.city, sc.state].filter(Boolean).join(', '))) : null,
       h('li', icon('badge'), h('span', t('sch.verifiednote')))),
     h('div.sp-actions', btn, h('a.btn.ghost', { href: `/consult/${id}` }, icon('calendar'), t('consult.title')),
       ...(cn && sc.available_now && id !== S.user?.id ? [callNowButton(sc, '.sp-callnow')] : [])),
