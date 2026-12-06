@@ -236,7 +236,7 @@ export ALFRZO_TEST_DB=1 PGHOST=/tmp/pgsock PGPORT=54329 PGUSER=postgres
 ## C3. Dry run without credentials (proves the toolchain, must be skipped – not passed)
 ```bash
 npm run test:livekit        # expected: tests 15, pass 0, fail 0, skipped 15
-npm run test:e2e            # optional sanity check: 40 passed (29 + 11)
+npm run test:e2e            # optional sanity check: e2e 37, e2ecalls 20, e2edash 8, e2esearch 9
 ```
 
 ## C4. The TEST credentials – one shell session only, never printed, never stored
