@@ -23,7 +23,8 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 016 | `016_category_groups.sql` | Category groups: 8 groups + 80 subcategories (existing categories reused, names kept); a question or reel is never filed under a group | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 015; `SLUG_TAKEN` if a group slug is in use |
 | 017 | `017_articles.sql` | Articles per subcategory (scholars write, admins review and publish) + saved articles; public read only through `article_feed` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 016 |
 | 018 | `018_scholar_profile_reviews.sql` | Scholar languages / experience / education, "available now" switch, reviews after a finished consultation; rating in `scholar_directory` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 017 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 29 checks for a project with **001–018**; every row must be `true` | always safe |
+| 019 | `019_call_requests.sql` | "Call now": a member asks an available scholar for a call; accepting makes a normal consultation for now; missed-call notice when a caller cancels | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 018 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 30 checks for a project with **001–019**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -277,6 +278,34 @@ Rollback, never automatic: `supabase/rollback/018_revert_scholar_profile_reviews
   (scholar fills the profile and goes available → visitor filters on `/ulama` → client rates a finished
   consultation → rating on the profile → admin hides it).
 
+## 019 – Call now  *(NOT applied on production)*
+
+File: `supabase/migrations/019_call_requests.sql` (requires **018**). No data is added.
+Rollback, never automatic: `supabase/rollback/019_revert_call_requests.sql`.
+
+* `call_requests` (member, scholar, voice / video, optional topic, status pending / accepted / declined / cancelled /
+  expired, the consultation made). A request waits **2 minutes**, then expires. RLS: each side reads only their own
+  requests; nobody writes the table directly - only the functions below (caller always from `auth.uid()`).
+* `call_request_create`: only to a verified, not suspended scholar who is "available now" (018), not yourself, not
+  while suspended, only for a voice / video service the scholar offers (`SERVICE_UNAVAILABLE`), one waiting request
+  per person (`ALREADY_WAITING`), at most 6 an hour (`RATE_LIMIT`), not while the scholar has another consultation
+  (`BUSY`), topic up to 300 characters without contact info (`CONTACT_INFO`).
+* `call_request_respond` (the scholar): decline, or accept -> a normal consultation for **now** with the price and
+  length of the scholar's own service. Free: confirmed at once (same internal step as a free slot). Paid: waits for
+  the **existing, unchanged** payment flow; the call opens only after payment (the 009 call rules are unchanged).
+  `BUSY` is checked again under the same per-scholar lock as bookings. Audit row `call_request_accepted`.
+* `call_request_state` (the asker, polled while waiting), `call_request_cancel` (the asker),
+  `call_requests_incoming` (the scholar; the asker shown by the chat name rule).
+* Notifications (type `call`, already allowed): the scholar about a request that expired unanswered; the asker about
+  accepted / declined / expired. **Missed call:** when a caller cancels a one-to-one call while it still rings, the
+  person called now gets a "missed call" notice (a timed-out ring was already notified by 009; never twice).
+* Payments, payment functions, slot bookings, calls and existing rows are not changed.
+* Rollback: refuses (`HAS_OPEN_REQUESTS`) while a request is still waiting; otherwise removes the table, the functions
+  and the trigger; consultations made from requests stay; audit row `migration_reverted` counts the requests removed.
+* The app works before and after 019: without it the "Call now" buttons are not shown.
+* Tested: `tests/db19.test.mjs` (7 tests), `tests/migrations.sh` M19-1…5, R19-1…7 and the browser call tests
+  (request -> scholar accepts -> the call rings -> switch camera -> caller hangs up -> missed-call notice; declined).
+
 ## Health check before 006 / 007 / 008 / 009 / 010 / 011 / 012 / 013
 
 The health-check file always describes the newest migration. On a project that has not run the newest file yet, the
@@ -294,14 +323,15 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 29** | 25, 26, 27, 28, 29 – the 014 … 018 items |
-| 001–014 | **25 of 29** | 26, 27, 28, 29 – the 015 … 018 items |
-| 001–015 | **26 of 29** | 27, 28, 29 – the 016 / 017 / 018 items |
-| 001–016 (production today) | **27 of 29** | 28, 29 – the 017 / 018 items |
-| 001–017 | **28 of 29** | 29 – the 018 items |
-| 001–018 | **29 of 29** | none |
+| 001–013 | **24 of 30** | 25 … 30 – the 014 … 019 items |
+| 001–014 | **25 of 30** | 26 … 30 – the 015 … 019 items |
+| 001–015 | **26 of 30** | 27 … 30 – the 016 … 019 items |
+| 001–016 (production today) | **27 of 30** | 28, 29, 30 – the 017 / 018 / 019 items |
+| 001–017 | **28 of 30** | 29, 30 – the 018 / 019 items |
+| 001–018 | **29 of 30** | 30 – the 019 items |
+| 001–019 | **30 of 30** | none |
 
-The counts for 001–013 … 001–018 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–019 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
 
 ## Tested (008)

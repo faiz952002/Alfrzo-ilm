@@ -46,7 +46,7 @@ export async function openCallNow(s) {
       paidNote.textContent = services.find(x => x.kind === kind)?.price_paise > 0 ? t('cn.paidnote') : '';
     };
     paint();
-    const topic = h('textarea', { maxlength: 300, rows: 2, dir: 'auto', placeholder: t('cn.topic'), 'aria-label': t('cn.topic') });
+    const topic = h('textarea.cn-topic', { maxlength: 300, rows: 2, dir: 'auto', placeholder: t('cn.topic'), 'aria-label': t('cn.topic') });
     const err = h('div.err', { role: 'alert' });
     const send = h('button.btn.sm', { type: 'button', 'data-cn-send': '' }, icon('phone'), t('cn.send'));
     send.onclick = async () => {
@@ -70,6 +70,7 @@ function waitFor(id, s) {
     let timer = null, done = false;
     const stop = () => { done = true; clearInterval(timer); };
     const shut = () => { stop(); close(); };
+    const ring = h('div.cn-ring', { 'aria-hidden': 'true' }, icon('phone'));
     const msg = h('p', { role: 'status', 'aria-live': 'polite', 'data-cn-state': 'waiting' }, t('cn.waiting', { name }));
     const left = h('p.small.muted');
     const acts = h('div.row', { style: 'justify-content:flex-end;gap:8px;margin-top:12px' });
@@ -78,7 +79,7 @@ function waitFor(id, s) {
     } }, t('cn.cancel'));
     acts.append(cancel);
     const finish = (state, text, ...buttons) => {
-      stop(); msg.dataset.cnState = state; msg.textContent = text; left.textContent = '';
+      stop(); msg.dataset.cnState = state; msg.textContent = text; left.textContent = ''; ring.remove();
       acts.replaceChildren(...buttons, h('button.btn.ghost.sm', { type: 'button', onclick: shut }, t('cn.close')));
     };
     const tick = async () => {
@@ -108,7 +109,7 @@ function waitFor(id, s) {
       if (st.status === 'expired') return finish('expired', t('cn.expired', { name }), book);
       finish('gone', t('cn.in.gone'));
     };
-    sheet.append(h('h2', t('cn.title', { name })), h('div.cn-ring', { 'aria-hidden': 'true' }, icon('phone')), msg, left, acts);
+    sheet.append(h('h2', t('cn.title', { name })), ring, msg, left, acts);
     timer = setInterval(tick, 3000); tick();
     // closing the sheet any other way (Esc, tap outside) also withdraws a request still waiting
     const obs = new MutationObserver(() => { if (!sheet.isConnected) { obs.disconnect(); if (!done) { stop(); S.sb.rpc('call_request_cancel', { p_request: id }).catch(() => null); } } });
