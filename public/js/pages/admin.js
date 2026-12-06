@@ -3,11 +3,12 @@ import { h, icon, toast, clear, timeAgo, confirmBox, modal, busy, fmtMoney, debo
 import { pageTitle, skeletons, empty, errorBox, catTag } from '../components.js';
 import { withReelSrc } from './reels.js';
 import { codeForm } from '../mfa.js';
+import { tiles, rangeChips, barChart, hbars, downloadCsv, missingFn } from '../charts.js';
 
 // Admin panel. The UI check below is only for convenience: every action is an RPC / table write that the
 // database authorises with is_admin() (see supabase/schema.sql), so a non-admin gets "FORBIDDEN" from the server.
 // Admin tooling is English-only on purpose (operator-facing).
-const TABS = [['overview', 'Overview'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['articles', 'Articles'], ['reviews', 'Reviews'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
+const TABS = [['overview', 'Overview'], ['analytics', 'Analytics'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['articles', 'Articles'], ['reviews', 'Reviews'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
 const ago = d => timeAgo(d, 'en');
 
 export default async function admin(view, ctx) {
@@ -29,7 +30,7 @@ export default async function admin(view, ctx) {
   const paintTabs = () => { clear(chips); TABS.forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(tab === k), onclick: () => { tab = k; history.replaceState(null, '', '/admin?tab=' + k); paintTabs(); show(); } }, l))); };
   const live = () => ctx.alive();
   const loading = () => { clear(body); body.append(...skeletons(2)); };
-  const show = () => { loading(); const fn = { overview, moderation, reports, reels, articles, reviews, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
+  const show = () => { loading(); const fn = { overview, analytics, moderation, reports, reels, articles, reviews, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
   // run an RPC, toast the result, then refresh the current tab
   const act = async (btn, fn, args, ok) => {
     busy(btn, true); const r = await S.sb.rpc(fn, args); busy(btn, false);
@@ -40,14 +41,87 @@ export default async function admin(view, ctx) {
 
   // ---------------------------------------------------------------------------
   async function overview() {
-    const r = await S.sb.rpc('admin_stats'); if (!live()) return; clear(body);
+    // admin_stats (always) + the 30-day totals of admin_analytics (020, when present) - each figure opens its tab
+    const [r, a] = await Promise.all([S.sb.rpc('admin_stats'), S.sb.rpc('admin_analytics', { p_days: 30 })]); if (!live()) return; clear(body);
     if (r.error) return body.append(errorBox(show));
-    const s = r.data;
-    const K = [['Users', s.users], ['Verified scholars', s.scholars], ['Questions', s.questions], ['Waiting for review', s.pending], ['Answered', s.answered], ['Answers', s.answers],
-      ['Open reports', s.open_reports], ['Active Premium', s.active_subscriptions], ['Questions (7 days)', s.questions_7d], ['Answers (7 days)', s.answers_7d], ['Revenue (paid)', fmtMoney(s.revenue_paise || 0)]];
-    body.append(h('div.kpis', K.map(([l, v]) => h('div.kpi', h('b', String(v ?? 0)), h('span.small.muted', l)))));
+    const s = r.data, x = a.error ? null : a.data.totals;
+    const tab = k => '/admin?tab=' + k;
+    body.append(tiles([
+      { key: 'users', n: s.users, label: 'Users', href: tab('users') },
+      { key: 'scholars', n: s.scholars, label: 'Verified scholars', href: tab('scholars') },
+      { key: 'questions', n: s.questions, label: 'Questions', href: tab('moderation') },
+      { key: 'pending', n: s.pending, label: 'Waiting for review', href: tab('moderation'), tone: s.pending ? 'warn' : '' },
+      { key: 'answered', n: s.answered, label: 'Answered', href: tab('moderation') },
+      { key: 'answers', n: s.answers, label: 'Answers' },
+      { key: 'reports', n: s.open_reports, label: 'Open reports', href: tab('reports'), tone: s.open_reports ? 'warn' : '' },
+      { key: 'premium', n: s.active_subscriptions, label: 'Active Premium', href: tab('payments') },
+      { key: 'q7', n: s.questions_7d, label: 'Questions (7 days)', href: tab('analytics') },
+      { key: 'a7', n: s.answers_7d, label: 'Answers (7 days)', href: tab('analytics') },
+      { key: 'revenue', n: fmtMoney(s.revenue_paise || 0), label: 'Revenue (paid)', href: tab('payments'), tone: 'gold' },
+      ...(x ? [
+        { key: 'refunds_due', n: x.refunds_due, label: 'Refunds due', href: tab('consults'), tone: x.refunds_due ? 'warn' : '' },
+        { key: 'applications', n: x.pending_applications, label: 'Scholar applications', href: tab('scholars'), tone: x.pending_applications ? 'warn' : '' },
+        { key: 'articles', n: x.pending_articles, label: 'Articles to review', href: tab('articles'), tone: x.pending_articles ? 'warn' : '' },
+        { key: 'received30', n: fmtMoney(x.received_premium + x.received_consultations), label: 'Received (30 days)', href: tab('analytics') },
+        { key: 'refunded30', n: fmtMoney(x.refunded), label: 'Refunded (30 days)', href: tab('analytics') },
+        { key: 'requests30', n: x.call_requests.accepted, label: 'Call-now accepted (30 days)', sub: `${x.call_requests.declined} declined · ${x.call_requests.expired} unanswered`, href: tab('analytics') },
+      ] : []),
+    ], '.kpis', '.kpi'));
     if (s.pending > 0) body.append(h('div.notice.warn', { style: 'margin-top:12px' }, icon('clock'), h('div', `${s.pending} question(s) waiting for review. `, h('a', { href: '/admin?tab=moderation' }, 'Review now'))));
     if (s.open_reports > 0) body.append(h('div.notice.bad', icon('flag'), h('div', `${s.open_reports} open report(s). `, h('a', { href: '/admin?tab=reports' }, 'Open reports'))));
+    if (x?.refunds_due > 0) body.append(h('div.notice.warn', icon('alert'), h('div', `${x.refunds_due} refund(s) due. `, h('a', { href: '/admin?tab=consults' }, 'Open consultations'))));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Analytics (020): totals per day in India time; no member is named. CSV holds the same totals only.
+  async function analytics() {
+    let days = 30;
+    const box = h('div');
+    clear(body);
+    body.append(rangeChips(days, [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '1 year']], 'Period', d => { days = d; load(); }), box);
+    async function load() {
+      clear(box); box.append(...skeletons(2));
+      const r = await S.sb.rpc('admin_analytics', { p_days: days });
+      if (!live() || tab !== 'analytics') return; clear(box);
+      if (r.error) return box.append(missingFn(r.error) ? h('div.notice', icon('info'), h('div', 'Analytics needs database update 020 (supabase/migrations/020_dashboards.sql).')) : errorBox(load));
+      const a = r.data, x = a.totals, sum = k => a.series.reduce((n, d) => n + Number(d[k]), 0);
+      const money = n => fmtMoney(n || 0);
+      const csv = h('button.btn.ghost.sm', { type: 'button', 'data-csv': '' }, icon('upload'), 'Download CSV');
+      csv.onclick = () => downloadCsv(`alfrzo-analytics-${a.since}-${days}d.csv`,
+        ['day', 'new_users', 'questions', 'answers', 'consultations', 'received_inr', 'refunded_inr', 'calls', 'call_minutes'],
+        a.series.map(d => [d.day, d.users, d.questions, d.answers, d.consultations, (d.received / 100).toFixed(2), (d.refunded / 100).toFixed(2), d.calls, d.call_minutes]));
+      box.append(
+        h('div.row', { style: 'justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 10px' }, h('span.small.muted', `From ${a.since} (India time) · totals only, no member names`), csv),
+        tiles([
+          { key: 'users', n: sum('users'), label: 'New users', sub: `${x.users} in all` },
+          { key: 'questions', n: x.questions_asked, label: 'Questions asked', sub: `${x.questions_answered} answered` },
+          { key: 'answers', n: sum('answers'), label: 'Answers' },
+          { key: 'consultations', n: sum('consultations'), label: 'Bookings made' },
+          { key: 'received', n: money(x.received_premium + x.received_consultations), label: 'Received', sub: `Premium ${money(x.received_premium)} · Bookings ${money(x.received_consultations)}`, tone: 'gold' },
+          { key: 'refunded', n: money(x.refunded), label: 'Refunded', tone: x.refunded ? 'warn' : '' },
+          { key: 'calls', n: sum('calls'), label: 'Calls', sub: `${sum('call_minutes')} minutes` },
+          { key: 'requests', n: x.call_requests.accepted, label: 'Call-now accepted', sub: `${x.call_requests.declined} declined · ${x.call_requests.expired} unanswered · ${x.call_requests.cancelled} withdrawn` },
+        ], '.kpis', '.kpi'),
+        h('div.dash-charts',
+          barChart(a.series, 'users', { title: 'New users' }),
+          barChart(a.series, 'questions', { title: 'Questions' }),
+          barChart(a.series, 'answers', { title: 'Answers' }),
+          barChart(a.series, 'consultations', { title: 'Bookings' }),
+          barChart(a.series, 'received', { title: 'Money received', fmt: money }),
+          barChart(a.series, 'refunded', { title: 'Refunds', fmt: money }),
+          barChart(a.series, 'calls', { title: 'Calls' }),
+          barChart(a.series, 'call_minutes', { title: 'Call minutes' })),
+        h('div.dash-two',
+          h('div.card', h('b', 'Top categories (questions)'),
+            a.top_categories.length ? hbars(a.top_categories.map(c => ({ label: c.name_en, n: c.questions }))) : h('p.small.muted', 'No questions in this period.')),
+          h('div.card', { 'data-top': 'scholars' }, h('b', 'Top scholars'),
+            a.top_scholars.length ? h('div.table-wrap', h('table.dash-table',
+              h('thead', h('tr', h('th', 'Scholar'), h('th', 'Bookings'), h('th', 'Answers'), h('th', 'Rating'))),
+              h('tbody', a.top_scholars.map(s => h('tr', h('td', h('a', { href: `/scholar/${s.id}`, dir: 'auto' }, s.name || '—')), h('td', String(s.consultations)), h('td', String(s.answers)),
+                h('td', s.reviews ? `★ ${Number(s.rating_avg).toFixed(1)} (${s.reviews})` : '—'))))))
+              : h('p.small.muted', 'No verified scholars yet.'))));
+    }
+    load();
   }
 
   // ---------------------------------------------------------------------------

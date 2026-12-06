@@ -1,6 +1,7 @@
 import { S, isAdmin, isScholarRole } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
+import '../i18n.dash7.js';
 import { h, icon, toast, timeAgo } from '../ui.js';
 import { errorBox } from '../components.js';
 import { avatarEl, photosSupported } from '../avatar.js';
@@ -72,6 +73,7 @@ export default async function profile(view, ctx) {
   extra.append(...[
     (isScholarRole() || isAdmin()) ? h('div.card.list', isScholarRole() ? row('/dashboard', 'dash', 'dash.title') : null, isAdmin() ? row('/admin', 'shield', 'admin.title') : null) : null,
     h('div.card.list',
+      row('/hub', 'grid', 'hub.title'),
       row('/premium', 'crown', 'prof.membership', h('span.tag.gold', S.premium ? 'Premium' : t('prem.upgrade'))),
       row('/messages', 'chat', 'nav.messages', S.unreadMsgs ? h('span.tag.red', String(S.unreadMsgs)) : null),
       row('/notifications', 'bell', 'nav.notifications', S.unread ? h('span.tag.red', String(S.unread)) : null)),

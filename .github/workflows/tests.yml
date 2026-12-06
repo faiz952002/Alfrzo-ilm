@@ -179,6 +179,13 @@ jobs:
           grep -qx '# pass 20' "$RUNNER_TEMP/e2ecalls.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2ecalls.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2ecalls.txt"
+      - name: Browser dashboard tests (hub, scholar tabs, admin analytics) - must be 8 passed, 0 failed, 0 skipped
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2edash 2>&1 | tee "$RUNNER_TEMP/e2edash.txt"
+          grep -qx '# pass 8' "$RUNNER_TEMP/e2edash.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2edash.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2edash.txt"
       - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
         if: always()
         run: bash tests/lib/cleanup-audit.sh

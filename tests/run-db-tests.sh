@@ -21,6 +21,7 @@ for t in "${SEL[@]}"; do
     migrations) bash tests/migrations.sh ;;
     e2e) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/flows.test.mjs ;;
     e2ecalls) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls.test.mjs ;;
+    e2edash) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/dashboards.test.mjs ;;
     calls-audio) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls-audio.test.mjs ;;   # real app screens + real LiveKit TEST server: two-way audio (needs LIVEKIT_TEST_*)
     livekit) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/livekit-real.test.mjs ;;   # real LiveKit TEST project (needs LIVEKIT_TEST_*)
     livekit-r0) bash tests/reset-db.sh main >/dev/null; node --test --test-name-pattern="^R0:" tests/e2e/livekit-real.test.mjs ;;   # connectivity only
