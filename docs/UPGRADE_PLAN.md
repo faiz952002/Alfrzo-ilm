@@ -1,6 +1,6 @@
 # Alfrzo Ilm — Upgrade Plan (categories + dashboards + Ulama calling)
 
-Status: **Phases 1–6 merged. Production database: a read-only check of the live site (2026-12-06) shows 014 present and 015 / 016 missing - so 015 … 021 are still to be applied (confirm with the health check). Phase 7 (dashboards - migration 020: member hub `/hub`, scholar Overview / Reviews / Earnings / Calls tabs, admin Overview figures + Analytics with CSV) built and tested on local test databases - 020 NOT applied on production, not deployed (PR #16 merged). Phase 8 (global search - migration 021: scholars, Q&A, Quran / Hadith references from published answers, articles, topics, scholars by city, suggestions, recent searches in the browser only, filters and sorting) built and tested on local test databases - 021 NOT applied on production, not deployed.**
+Status: **Phases 1–8 merged and deployed. Production database: migrations 015 … 021 applied by the owner on 2026-12-06 (health check 32 of 32); read-only live smoke test 36 ok, 0 failed. Open: production LiveKit project (the live site still uses the TEST project), signed-in flows with test accounts, payments later - see docs/PRODUCTION_CHECKLIST.md.**
 Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 groups × 10 subcategories).
 
 ---

@@ -13,7 +13,7 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 006 | `006_phase1_fixes.sql` | Phase 1 fixes (the SQL of `patch_004.sql`, unchanged) + exact permissions for what it adds | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 005 is missing |
 | 007 | `007_premium_refund_correction.sql` | Premium refunds remove only the days the refunded payment bought; each refund applied once | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 006 is missing |
 | 008 | `008_profile_settings.sql` | Profile photo (private `avatars` bucket), consultation-notification preference, display-name check on change. Additive only | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 007 is missing |
-| 009 | `009_calls.sql` | **DRAFT – not approved for production.** In-app calls (booking-restricted), group sessions (voice only), app settings with fixed bounds, Jitsi fallback rule | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 008 is missing |
+| 009 | `009_calls.sql` | In-app calls (booking-restricted), group sessions (voice only), app settings with fixed bounds, Jitsi fallback rule | refuses: `ALREADY_APPLIED`; refuses `MISSING_PREVIOUS` if 008 is missing |
 | 010 | `010_contact_info_digits.sql` | Contact info written with other digits (see below) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 009 |
 | 011 | `011_call_member_suspension.sql` | Suspended group members blocked; shared call predicate | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 009 |
 | 012 | `012_call_room_status.sql` | Read-only room status for the server's LiveKit reconciler | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 011 |
@@ -24,7 +24,9 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 017 | `017_articles.sql` | Articles per subcategory (scholars write, admins review and publish) + saved articles; public read only through `article_feed` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 016 |
 | 018 | `018_scholar_profile_reviews.sql` | Scholar languages / experience / education, "available now" switch, reviews after a finished consultation; rating in `scholar_directory` | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 017 |
 | 019 | `019_call_requests.sql` | "Call now": a member asks an available scholar for a call; accepting makes a normal consultation for now; missed-call notice when a caller cancels | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 018 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 30 checks for a project with **001–019**; every row must be `true` | always safe |
+| 020 | `020_dashboards.sql` | Read-only dashboard figures: member hub, a scholar's own figures and earnings, admin analytics | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 019 |
+| 021 | `021_search.sql` | Global search over public content (Hindi / Urdu / Arabic spellings), scholar city / state | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 020 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 32 checks for a project with **001–021**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -104,7 +106,7 @@ The server (`server/payments.js`) passes Razorpay's refund id and amount from th
 * Nothing is removed; payments, refunds and the RLS rules of existing tables are not touched.
 * The app works on a database **without** 008: the photo option and the consultation switch are simply not shown.
 
-## 010 – Contact info written with other digits  *(draft for review – NOT applied on production)*
+## 010 – Contact info written with other digits  *(applied on production)*
 
 File: `supabase/migrations/010_contact_info_digits.sql` (run **after 009**). Rollback, never automatic:
 `supabase/rollback/010_revert_contact_info_digits.sql`.
@@ -137,7 +139,7 @@ File: `supabase/migrations/010_contact_info_digits.sql` (run **after 009**). Rol
 5. Run the health check again: it must show **21 of 23** (only rows 22 and 23 – 011 and 012 – fail until those run).
 6. The rollback file is only for an emergency, only with the owner's explicit approval and after a backup.
 
-## 011 – Suspended group members  *(NOT applied on production)*
+## 011 – Suspended group members  *(applied on production)*
 
 File: `supabase/migrations/011_call_member_suspension.sql` (requires **009**; conventionally run after 010).
 Rollback, never automatic: `supabase/rollback/011_revert_call_member_suspension.sql`.
@@ -156,7 +158,7 @@ Rollback, never automatic: `supabase/rollback/011_revert_call_member_suspension.
 * Rollback: refuses with `DEPENDENT_PRESENT` while 012 exists (revert 012 first); restores the **exact** 009 bodies
   (md5-checked). **Warning:** the rollback brings the suspended-member gap back.
 
-## 012 – Room status for the server  *(NOT applied on production)*
+## 012 – Room status for the server  *(applied on production)*
 
 File: `supabase/migrations/012_call_room_status.sql` (requires **011**). Rollback, never automatic:
 `supabase/rollback/012_revert_call_room_status.sql`.
@@ -169,7 +171,7 @@ File: `supabase/migrations/012_call_room_status.sql` (requires **011**). Rollbac
   (`SELF_CHECK_FAILED`). Guard: `MISSING_PREVIOUS` without 011, `ALREADY_APPLIED` a second time.
 * Rollback removes only this function (switch LiveKit calls off first).
 
-## 013 – Late acceptance of a group session  *(NOT applied on production)*
+## 013 – Late acceptance of a group session  *(applied on production)*
 
 File: `supabase/migrations/013_group_live_call.sql` (requires **011**, not 012). Rollback, never automatic:
 `supabase/rollback/013_revert_group_live_call.sql`.
@@ -187,7 +189,7 @@ File: `supabase/migrations/013_group_live_call.sql` (requires **011**, not 012).
   exactly as 009 defined it and restores and checks owner and permissions. **Warning:** brings the gap back (the app
   then falls back to `call_history`).
 
-## 015 – Trust and safety  *(NOT applied on production)*
+## 015 – Trust and safety  *(applied on production)*
 
 File: `supabase/migrations/015_trust_safety.sql` (requires **014** and `auth.jwt()`, which every Supabase project has).
 Rollback, never automatic: `supabase/rollback/015_revert_trust_safety.sql`.
@@ -211,7 +213,7 @@ Rollback, never automatic: `supabase/rollback/015_revert_trust_safety.sql`.
 * Tested: `tests/db15.test.mjs` (12 tests) and `tests/migrations.sh` M15-1…5, R15-1…7 (upgrade with data, second run,
   wrong order, failure inside, rollback, schema fingerprint equal to 014, re-apply).
 
-## 016 – Category groups  *(NOT applied on production - a read-only check of the live site on 2026-12-06 found no category groups)*
+## 016 – Category groups  *(applied on production)*
 
 File: `supabase/migrations/016_category_groups.sql` (requires **015**). Pictures: `public/img/cats/` (made by
 `tools/extract_categories.py` from `design/categories-mockup.png`).
@@ -232,7 +234,7 @@ Rollback, never automatic: `supabase/rollback/016_revert_category_groups.sql`.
   wrong order, failure inside, rollback with a question in a new category, schema fingerprint equal to 015, re-apply)
   and the browser tests (every group and every one of the 85 topics opens its own page).
 
-## 017 – Articles  *(NOT applied on production)*
+## 017 – Articles  *(applied on production)*
 
 File: `supabase/migrations/017_articles.sql` (requires **016**). No data is added (no made-up articles).
 Rollback, never automatic: `supabase/rollback/017_revert_articles.sql`.
@@ -253,7 +255,7 @@ Rollback, never automatic: `supabase/rollback/017_revert_articles.sql`.
 * Tested: `tests/db17.test.mjs` (8 tests), `tests/migrations.sh` M17-1…5, R17-1…7 and the browser test
   (scholar writes → admin publishes → visitor reads in the topic → user saves → edit goes back to review → delete).
 
-## 018 – Scholar profile and reviews  *(NOT applied on production)*
+## 018 – Scholar profile and reviews  *(applied on production)*
 
 File: `supabase/migrations/018_scholar_profile_reviews.sql` (requires **017**). No data is added (no made-up reviews).
 Rollback, never automatic: `supabase/rollback/018_revert_scholar_profile_reviews.sql`.
@@ -278,7 +280,7 @@ Rollback, never automatic: `supabase/rollback/018_revert_scholar_profile_reviews
   (scholar fills the profile and goes available → visitor filters on `/ulama` → client rates a finished
   consultation → rating on the profile → admin hides it).
 
-## 019 – Call now  *(NOT applied on production)*
+## 019 – Call now  *(applied on production)*
 
 File: `supabase/migrations/019_call_requests.sql` (requires **018**). No data is added.
 Rollback, never automatic: `supabase/rollback/019_revert_call_requests.sql`.
@@ -306,7 +308,7 @@ Rollback, never automatic: `supabase/rollback/019_revert_call_requests.sql`.
 * Tested: `tests/db19.test.mjs` (7 tests), `tests/migrations.sh` M19-1…5, R19-1…7 and the browser call tests
   (request -> scholar accepts -> the call rings -> switch camera -> caller hangs up -> missed-call notice; declined).
 
-## 020 – Dashboards  *(NOT applied on production)*
+## 020 – Dashboards  *(applied on production)*
 
 File: `supabase/migrations/020_dashboards.sql` (requires **019**). Adds three **read-only** functions; no table, column,
 row, policy or permission on existing objects is changed. Rollback, never automatic: `supabase/rollback/020_revert_dashboards.sql`.
@@ -327,7 +329,7 @@ row, policy or permission on existing objects is changed. Rollback, never automa
 * Rollback: removes the three functions (only if still the read-only versions 020 made); audit row `migration_reverted`.
 * Tested: `tests/db20.test.mjs` (5 tests), `tests/migrations.sh` M20-1…5, R20-1…6 and `tests/e2e/dashboards.test.mjs` (8 tests).
 
-## 021 – Global search  *(NOT applied on production)*
+## 021 – Global search  *(applied on production)*
 
 File: `supabase/migrations/021_search.sql` (requires **020**). Rollback, never automatic: `supabase/rollback/021_revert_search.sql`.
 
@@ -361,26 +363,27 @@ new forward migration, never by changing or deleting the old one.
 
 | Database state | Health check | Failing rows |
 |---|---|---|
-| 001–005 (production before this release) | **11 of 20** | 1, 2, 3, 4, 5, 9, 12, 13, 16 |
+| 001–005 | **11 of 20** | 1, 2, 3, 4, 5, 9, 12, 13, 16 |
 | 001–006 | **16 of 20** | 1, 3, 5, 16 (the 007 items) |
-| 001–007 (production after 007) | **16 of 21** | 4, 8, 9, 16, 21 (the 008 items) |
-| 001–008 (production today) | **13 of 24** with the current health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items (rows 3 and 16 also contain the 010 items); 22, 23, 24 – the 011 / 012 / 013 items |
+| 001–007 | **16 of 21** | 4, 8, 9, 16, 21 (the 008 items) |
+| 001–008 | **13 of 24** with the current health check (21 of 21 with the 008 version) | 1, 2, 3, 4, 5, 9, 13, 16 – the 009 items (rows 3 and 16 also contain the 010 items); 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–009 | **19 of 24** | 3, 16 – the 010 items; 22, 23, 24 |
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
 | 001–013 | **24 of 32** | 25 … 32 – the 014 … 021 items |
-| 001–014 (production, as seen on the live site 2026-12-06 - confirm with the health check) | **25 of 32** | 26 … 32 – the 015 … 021 items |
+| 001–014 | **25 of 32** | 26 … 32 – the 015 … 021 items |
 | 001–015 | **26 of 32** | 27 … 32 – the 016 … 021 items |
 | 001–016 | **27 of 32** | 28 … 32 – the 017 … 021 items |
 | 001–017 | **28 of 32** | 29 … 32 – the 018 … 021 items |
 | 001–018 | **29 of 32** | 30, 31, 32 – the 019 / 020 / 021 items |
 | 001–019 | **30 of 32** | 31, 32 – the 020 / 021 items |
 | 001–020 | **31 of 32** | 32 – the 021 items |
-| 001–021 | **32 of 32** | none |
+| 001–021 (production since 2026-12-06, measured on the live Supabase project) | **32 of 32** | none |
 
 The counts for 001–013 … 001–021 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
-disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17 – not on a real Supabase project.
+disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17. 001–021 = 32 of 32 was also measured on the
+production Supabase project on 2026-12-06.
 
 ## Tested (008)
 
