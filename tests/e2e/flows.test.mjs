@@ -106,7 +106,7 @@ test('home opens in Hindi for a new visitor: brand, category tiles, voice search
   assert.equal(await page.locator('header.topbar a.premium-btn[href="/premium"]').count(), 1, 'Premium button in the header');
   await page.waitForSelector('.h4-sch-row .h4-scholar:not(.skel)');
   assert.equal(await page.locator('nav.bottomnav a').count(), 6);
-  assert.equal(await page.locator('nav.bottomnav a[href="/reels"] i.new').count(), 1, 'Reels with the New label');
+  assert.equal(await page.locator('nav.bottomnav a[href="/reels"] i.new').count(), 0, 'no "New" label in the navy bottom bar');
   assert.match(await page.locator('nav.bottomnav').innerText(), /होम/);
   await shot(page, '01-home-empty-hi'); await ctx.close();
 });

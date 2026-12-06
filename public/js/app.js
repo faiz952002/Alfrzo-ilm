@@ -176,7 +176,7 @@ function buildShell(root) {
   navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, ic, key]) =>
     href === '/ask'
       ? h('a.ask', { href }, h('span.fab', icon(ic)), h('em', t(key)))
-      : h('a', { href, style: 'position:relative' }, icon(ic), h('span', t(key)), href === '/reels' ? h('i.new', t('home5.new')) : null)));
+      : h('a', { href, style: 'position:relative' }, icon(ic), h('span', t(key)))));
   msgEl = navEl.querySelector('a[href="/messages"]');
   view = h('main#view', { tabindex: '-1' });
   root.append(h('a.skip', { href: '#view' }, t('skip')), h('div.app', topbarEl, view, h('div.footwrap')), navEl, h('div#toasts.toasts', { 'aria-live': 'polite' }));
