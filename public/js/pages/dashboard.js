@@ -8,6 +8,8 @@ import { specialtyPicker } from './becomescholar.js';
 import { consultCard, housekeeping } from './consultations.js';
 import { whenText } from './consult.js';
 import { has018, reviewsReady } from '../ulama.js';
+import { cities } from '../gsearch.js';
+import { INDIA_STATES } from '../i18n.search.js';
 import { has020, overviewTab, reviewsTab, earningsTab, callsTab } from './dash7.js';
 
 // Scholar dashboard: question queue, my answers, my public profile.
@@ -124,6 +126,13 @@ export default async function dashboard(view, ctx) {
     const langs = h('input', { maxlength: 250, dir: 'auto', value: (sc.languages || []).join(', '), 'aria-label': t('ul.p.langs') });
     const exp = h('input', { type: 'number', min: 0, max: 80, step: 1, value: sc.experience_years ?? '', 'aria-label': t('ul.p.exp') });
     const edu = h('input', { maxlength: 300, dir: 'auto', value: sc.education || '', 'aria-label': t('ul.p.edu') });
+    // 021: city and state only (optional; no address, no location tracking)
+    const x21 = 'city' in sc;
+    const city = h('input', { maxlength: 60, dir: 'auto', value: sc.city || '', list: 'dash-city-list', autocomplete: 'off', 'aria-label': t('city.city') });
+    const state = h('input', { maxlength: 60, dir: 'auto', value: sc.state || '', list: 'dash-state-list', autocomplete: 'off', 'aria-label': t('city.state') });
+    const cityList = h('datalist', { id: 'dash-city-list' }), stateList = h('datalist', { id: 'dash-state-list' }, INDIA_STATES.map(s => h('option', { value: s })));
+    if (x21) cities().then(cs => cityList.append(...cs.map(c => h('option', { value: c.city }))));
+    const placeBad = v => v && (v.length < 2 || v.length > 60 || /[0-9@:/\\<>]/.test(v));
     const avail = h('input', { type: 'checkbox', id: 'avnow', checked: !!sc.available_now && !!sc.available_since && Date.now() - new Date(sc.available_since) < 12 * 3600e3 });
     avail.onchange = async () => {
       avail.disabled = true;
@@ -139,10 +148,12 @@ export default async function dashboard(view, ctx) {
       e.preventDefault(); err.textContent = '';
       if (quals.value.trim().length < 5) { err.textContent = t('bs.err.quals'); return; }
       if (CONTACT_RE.test(quals.value + ' ' + bio.value + (x18 ? ' ' + langs.value + ' ' + edu.value : ''))) { err.textContent = t('err.contact'); return; }
+      if (x21 && (placeBad(city.value.trim()) || placeBad(state.value.trim()))) { err.textContent = t('city.err'); return; }
       busy(btn, true);
       const data = { qualifications: quals.value.trim(), bio: bio.value.trim(), specialties: picker.value };
       if (x18) Object.assign(data, { languages: langs.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 8).map(x => x.slice(0, 30)),
         experience_years: exp.value === '' ? null : Math.max(0, Math.min(80, Math.round(Number(exp.value)))), education: edu.value.trim() });
+      if (x21) Object.assign(data, { city: city.value.trim() || null, state: state.value.trim() || null });
       const r = await S.sb.from('scholars').update(data).eq('id', S.user.id);
       busy(btn, false);
       if (r.error) { err.textContent = errMsg(r.error); return; }
@@ -150,7 +161,9 @@ export default async function dashboard(view, ctx) {
     } },
       h('div.notice', icon('info'), h('div', t('dash.profile.d'))),
       h('label.f', { style: 'margin-top:0' }, t('bs.quals')), quals, h('label.f', t('bs.spec')), picker.el, h('label.f', t('bs.bio')), bio,
-      x18 ? [h('label.f', t('ul.p.langs')), langs, h('div.grid-2', h('div', h('label.f', t('ul.p.exp')), exp), h('div', h('label.f', t('ul.p.edu')), edu))] : null, err, h('div', { style: 'margin-top:14px' }, btn)),
+      x18 ? [h('label.f', t('ul.p.langs')), langs, h('div.grid-2', h('div', h('label.f', t('ul.p.exp')), exp), h('div', h('label.f', t('ul.p.edu')), edu))] : null,
+      x21 ? [h('div.grid-2.dash-place', h('div', h('label.f', t('city.city')), city, cityList), h('div', h('label.f', t('city.state')), state, stateList)),
+        h('div.small.muted.dash-place-note', icon('pin', 'i'), h('span', t('city.note')))] : null, err, h('div', { style: 'margin-top:14px' }, btn)),
       h('a.btn.ghost.block', { href: `/scholar/${S.user.id}`, style: 'margin-top:10px' }, t('dash.viewpublic')));
   }
 

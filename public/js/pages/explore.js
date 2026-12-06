@@ -1,3 +1,4 @@
+import { attachSuggest, remember } from '../gsearch.js';
 import { S, catGroups, catName, catHref } from '../store.js';
 import { t } from '../i18n.js';
 import { h, icon, clear } from '../ui.js';
@@ -8,6 +9,7 @@ export default async function explore(view, ctx) {
   const input = h('input', { type: 'search', id: 'exq', placeholder: t('home.search'), 'aria-label': t('home.search'), enterkeyhint: 'search', maxlength: 100 });
   const form = h('form.searchbar', { role: 'search', style: 'margin:0 0 16px', onsubmit: e => { e.preventDefault(); const q = input.value.trim(); S.go(q ? `/search?q=${encodeURIComponent(q)}` : '/qa'); } },
     icon('search', 'i'), input, h('button.go', { type: 'submit', 'aria-label': t('search') }, icon('arrowR')));
+  attachSuggest(input, { go: q => { remember(q); S.go(`/search?q=${encodeURIComponent(q)}`); } });
   const popular = h('div.chips', { style: 'flex-wrap:wrap' }), scholars = h('div', skeletons(1));
   view.append(h('div.page-title', h('h1', t('nav.explore'))), form,
     h('div.section-h', h('h2', t('ex.popular')), h('a', { href: '/qa?tab=popular' }, t('viewall'))), popular,

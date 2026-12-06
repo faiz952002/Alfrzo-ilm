@@ -4,6 +4,7 @@ import { h, icon, clear, debounce, cleanSearch } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox, verifiedBadge } from '../components.js';
 import { avatarEl } from '../avatar.js';
 import { has018, stars } from '../ulama.js';
+import '../i18n.search.js';
 import { callNowReady, callNowButton } from '../callnow.js';
 
 // /ulama - "Video Call with Ulama": the verified scholars (scholar_directory) with what helps to choose one:
@@ -14,7 +15,7 @@ export default async function ulama(view, ctx) {
   ctx.setTitle(t('ul.title'), t('ul.sub'));
   const q = h('input', { type: 'search', placeholder: t('ul.search'), 'aria-label': t('ul.search'), maxlength: 60 });
   const chips = h('div.chips'), list = h('div.ul-list');
-  let avail = false, lang = '', sort = 'rating', term = '', all = [];
+  let avail = false, lang = '', sort = 'rating', term = '', city = ctx.query.get('city') || '', all = [];
   view.append(pageTitle(t('ul.title')), h('p.muted', { style: 'margin:-4px 0 10px' }, t('ul.sub')),
     h('form.searchbar', { role: 'search', style: 'margin:0 0 10px', onsubmit: e => e.preventDefault() }, icon('search', 'i'), q), chips, list);
   q.addEventListener('input', debounce(() => { term = cleanSearch(q.value).toLowerCase(); render(); }, 200));
@@ -25,6 +26,9 @@ export default async function ulama(view, ctx) {
   all = r.data || [];
   const extra = all.some(has018);
   const langs = [...new Set(all.flatMap(s => s.languages || []))].sort((a, b) => a.localeCompare(b));
+  // 021: scholars may give their city (city level only); a city filter appears once any scholar has one
+  const placeOf = s => [s.city, s.state].filter(Boolean).join(', ');
+  const cityList = [...new Set(all.map(s => s.city).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
   function paint() {
     clear(chips);
@@ -33,7 +37,9 @@ export default async function ulama(view, ctx) {
     chips.append(chip([h('i.dot-live', { 'aria-hidden': 'true' }), t('ul.avail')], avail, () => { avail = !avail; }, '.avail'),
       chip(t('ul.all'), !lang, () => { lang = ''; }), ...langs.map(l => chip(l, lang === l, () => { lang = lang === l ? '' : l; })),
       h('select.chip-sel', { 'aria-label': t('ul.sort'), onchange: e => { sort = e.target.value; render(); } },
-        h('option', { value: 'rating', selected: sort === 'rating' }, t('ul.sort.rating')), h('option', { value: 'answers', selected: sort === 'answers' }, t('ul.sort.answers'))));
+        h('option', { value: 'rating', selected: sort === 'rating' }, t('ul.sort.rating')), h('option', { value: 'answers', selected: sort === 'answers' }, t('ul.sort.answers'))),
+      cityList.length ? h('select.chip-sel.ul-city', { 'aria-label': t('city.city'), onchange: e => { city = e.target.value; render(); } },
+        h('option', { value: '' }, t('city.all')), cityList.map(c => h('option', { value: c, selected: city === c }, c))) : null);
   }
   function card(s) {
     // the whole card opens the profile (stretched name link); "Call now" is a separate button on top of it
@@ -45,15 +51,16 @@ export default async function ulama(view, ctx) {
         has018(s) ? stars(s.rating_avg, s.reviews_count) : null,
         h('div.small.muted', s.specialties?.length ? s.specialties.join(' · ') : s.qualifications),
         h('div.small.ul-facts', [s.languages?.length ? [icon('globe', 'i'), s.languages.join(', ')] : null,
-          s.experience_years != null ? [icon('star', 'i'), t('ul.exp', { n: s.experience_years })] : null].filter(Boolean).map(x => h('span', x))),
+          s.experience_years != null ? [icon('star', 'i'), t('ul.exp', { n: s.experience_years })] : null,
+          placeOf(s) ? [icon('pin', 'i'), placeOf(s)] : null].filter(Boolean).map(x => h('span', x))),
         h('div.ul-acts', cn && s.available_now && s.id !== S.user?.id ? callNowButton(s) : null,
           h('span.btn.sm.ghost.ul-go', icon('video'), t('ul.book')))));
   }
   function render() {
     clear(list);
     if (!all.length) { list.append(empty('scholars', t('ul.empty'))); return; }
-    let items = all.filter(s => (!avail || s.available_now) && (!lang || (s.languages || []).includes(lang)) &&
-      (!term || `${s.display_name} ${s.qualifications} ${(s.specialties || []).join(' ')} ${(s.languages || []).join(' ')} ${s.education || ''}`.toLowerCase().includes(term)));
+    let items = all.filter(s => (!avail || s.available_now) && (!city || s.city === city) && (!lang || (s.languages || []).includes(lang)) &&
+      (!term || `${s.display_name} ${s.qualifications} ${(s.specialties || []).join(' ')} ${(s.languages || []).join(' ')} ${s.education || ''} ${placeOf(s)}`.toLowerCase().includes(term)));
     items = items.sort((a, b) => (b.available_now ? 1 : 0) - (a.available_now ? 1 : 0)
       || (sort === 'rating' ? (b.rating_avg || 0) - (a.rating_avg || 0) || (b.reviews_count || 0) - (a.reviews_count || 0) : 0)
       || b.answers_count - a.answers_count);

@@ -112,6 +112,8 @@ jobs:
         run: bash tests/run-db-tests.sh db19
       - name: Dashboards - a scholar's own figures and earnings, admin analytics, admins only (migration 020)
         run: bash tests/run-db-tests.sh db20
+      - name: Global search - public content only, all scripts, city discovery, speed (migration 021)
+        run: bash tests/run-db-tests.sh db21
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
@@ -186,6 +188,13 @@ jobs:
           grep -qx '# pass 8' "$RUNNER_TEMP/e2edash.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2edash.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2edash.txt"
+      - name: Browser - global search (suggestions, tabs, filters, city, recent searches, Hindi / Urdu / Arabic)
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2esearch 2>&1 | tee "$RUNNER_TEMP/e2esearch.txt"
+          grep -qx '# pass 9' "$RUNNER_TEMP/e2esearch.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2esearch.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2esearch.txt"
       - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
         if: always()
         run: bash tests/lib/cleanup-audit.sh
