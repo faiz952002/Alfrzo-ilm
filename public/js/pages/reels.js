@@ -13,8 +13,18 @@ export async function reelSrc(path) {
   // before migration 015 the bucket is public and has no read policy to sign with: the public address still works there
   return `${S.cfg.SUPABASE_URL}/storage/v1/object/public/reels/${path}`;
 }
+// A reel whose video file is missing (or cannot be played) gets a short notice instead of an empty black box.
+// Nothing is deleted or changed: an admin can hide such a reel in Admin -> Reels.
+export function watchMissing(v, onMissing) {
+  v.addEventListener('error', () => {
+    const box = v.parentElement; if (!box || box.classList.contains('reel-gone')) return;
+    box.classList.add('reel-gone'); box.dataset.gone = t('reel.gone'); v.removeAttribute('src'); v.load?.();
+    onMissing?.();
+  });
+  return v;
+}
 // sets the src once the link is known (the element is already on the page)
-export const withReelSrc = (v, path) => { reelSrc(path).then(u => { if (!u) return; v.src = u; if (v.dataset.want === '1') v.play().catch(() => {}); }); return v; };
+export const withReelSrc = (v, path, onMissing) => { watchMissing(v, onMissing); reelSrc(path).then(u => { if (!u) return; v.src = u; if (v.dataset.want === '1') v.play().catch(() => {}); }); return v; };
 
 export default async function reels(view, ctx) {
   ctx.setTitle(t('reel.title'));
