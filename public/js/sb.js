@@ -178,11 +178,17 @@ export function createClient(baseUrl, anonKey) {
     async run() {
       const qs = new URLSearchParams(); this.params.forEach(([k, v]) => qs.append(k, v));
       const headers = { ...this.hdr };
-      const prefer = [...this.prefer]; if (this.mode !== 'many') headers.Accept = 'application/vnd.pgrst.object+json';
+      // single(): exactly one row (406 otherwise). maybeSingle(): asks for a normal list so "no row" is not a failed
+      // request (a 406 shows up as a red error in the browser console on every page), then takes the one row or null.
+      const prefer = [...this.prefer]; if (this.mode === 'single') headers.Accept = 'application/vnd.pgrst.object+json';
       if (prefer.length) headers.Prefer = prefer.join(',');
       const { res, data } = await http(`/rest/v1/${this.table}${qs.toString() ? '?' + qs : ''}`, { method: this.method, headers, body: this.body });
       if (!res.ok) { if (this.mode === 'maybe' && res.status === 406) return { data: null, error: null }; return { data: null, error: fail(res, data) }; }
       const cr = res.headers.get('content-range'); const count = cr && cr.includes('/') && cr.split('/')[1] !== '*' ? Number(cr.split('/')[1]) : null;
+      if (this.mode === 'maybe' && Array.isArray(data)) {
+        if (data.length > 1) return { data: null, error: { message: 'MULTIPLE_ROWS', code: 'PGRST116' } };
+        return { data: data[0] ?? null, error: null, count };
+      }
       return { data, error: null, count };
     }
     then(a, b) { return this.run().then(a, b); }
