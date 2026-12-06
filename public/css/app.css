@@ -830,3 +830,15 @@ mark.gs-hit{background:var(--gold-100);color:inherit;border-radius:3px;padding:0
 .reel-gone::after{content:attr(data-gone);position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);background:var(--bg-2);border-radius:inherit;pointer-events:none}
 .adm-reel.is-missing{border-color:var(--danger)}
 .reel.reel-gone>*:not(video){z-index:1}
+
+/* ---- bottom navigation: navy bar, outline icons, gold active item with a gold underline (owner's design) ---- */
+.bottomnav{background:linear-gradient(180deg,#14275a,#0b1a40);border-top:1px solid rgba(255,255,255,.08);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(8,20,60,.35)}
+.bottomnav a{color:#c3cde4;font-weight:600}
+.bottomnav a svg{fill:none;stroke:currentColor;stroke-width:1.9;filter:none;transform:none}
+.bottomnav a[aria-current=page]{color:#f2c25b;font-weight:800}
+.bottomnav a[aria-current=page] svg{fill:#f2c25b;fill-opacity:.22;stroke:#f2c25b;stroke-width:1.9;transform:none;filter:drop-shadow(0 2px 4px rgba(242,194,91,.35))}
+.bottomnav a[aria-current=page]::after{background:#f2c25b;height:3px;bottom:6px;left:22%;right:22%;box-shadow:0 0 8px rgba(242,194,91,.5)}
+.bottomnav a[href="/"][aria-current=page] svg{fill-opacity:1}
+.bottomnav a:focus-visible{outline:2px solid #f2c25b;outline-offset:-4px;border-radius:12px}
+.bottomnav .badge-dot{box-shadow:0 0 0 2px #0f1f4b}
+@media(min-width:900px){.bottomnav{border-radius:0;border-right:1px solid rgba(255,255,255,.08);border-top:0;background:linear-gradient(180deg,#14275a,#0b1a40)}}
