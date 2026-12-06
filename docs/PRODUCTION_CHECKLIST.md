@@ -14,24 +14,24 @@ Owner = you. Claude = the coding assistant (repository, tests, read-only checks)
 |---|---|---|---|
 | 1 | Code for Phases 1–8 on `main`, CI green (PostgreSQL 16/17, server, browser) | Claude | done |
 | 2 | Live site serves the `main` code; `/api/health` ok | owner deployed | done |
-| 3 | Broken reel (database row, video file missing) hidden | owner (Admin → Reels → Hide) | open |
+| 3 | Reel warning from the first audit | - | resolved: not broken (see section 3) |
 | 4 | Separate production LiveKit project | owner | open (live uses a TEST project) |
 | 5 | Render settings + logs checked | owner | open |
-| 6 | Migrations 017 → 021 on production, health check 32/32 | owner | open (production has 001–016) |
+| 6 | Migrations 015 → 021 on production, health check 32/32 | owner | open (live site shows 014 present, 015 and 016 missing) |
 | 7 | Read-only smoke test after 6 | Claude, on your go-ahead | waiting for 6 |
 | 8 | Signed-in flows with test accounts | owner | waiting for 6 |
 | 9 | Payments (Razorpay live) | owner, separate approval | later |
 | 10 | Render plan: free sleeps after ~15 min; Starter (paid) before launch | owner | your decision |
 
-## 3. Broken reel
+## 3. Reels: the first audit's "broken reel" was a false alarm
 
-Seen on production: a published reel whose video file is not in storage (every visitor got a 400 for it).
+The first audit saw a 400 when the app asked storage to sign a reel's video link and concluded the file was missing.
+A later check showed the video plays: before migration **015** the reels bucket is public and has no rule to sign
+with, so signing is refused and the app uses the public address (as designed). After 015 the bucket is private and
+signing works for published reels of verified scholars. Nothing needs to be hidden.
 
-* After this release the app shows "This video is not available right now" on that reel instead of an empty box.
-* Admin → **Reels** now also lists the newest 50 **published** reels; a reel without a playable file is marked
-  **File missing**. **Hide** takes it out of the public feed. Nothing is deleted; the scholar still sees it and can
-  delete or re-upload it. (There is no "unhide" button; ask before hiding if unsure.)
-* No SQL, no migration.
+Kept from that work (useful later): a reel whose file really is missing shows "This video is not available right
+now", and Admin → Reels lists published reels with a **File missing** marker and **Hide** (nothing deleted).
 
 ## 4. Production LiveKit
 
@@ -57,15 +57,20 @@ Check in the Render dashboard (Claude has no Render access):
   be none (also look for `error`).
 * Plan: free sleeps after ~15 minutes without visitors (first visit ~1 minute). Starter is paid - your decision.
 
-## 6. Supabase migrations 017 → 021 (owner, SQL Editor)
+## 6. Supabase migrations 015 → 021 (owner, SQL Editor)
 
-Files: `supabase/migrations/017_articles.sql`, `018_scholar_profile_reviews.sql`, `019_call_requests.sql`,
-`020_dashboards.sql`, `021_search.sql`. Details per file: `docs/DATABASE_MIGRATIONS.md`.
+A read-only check of the live site (2026-12-06) shows **014 present, 015 and 016 missing** (no category groups; reel
+videos still come from the public bucket address). The health check is the authority - start from what it says.
+
+Files, in order: `supabase/migrations/015_trust_safety.sql`, `016_category_groups.sql`, `017_articles.sql`,
+`018_scholar_profile_reviews.sql`, `019_call_requests.sql`, `020_dashboards.sql`, `021_search.sql`.
+Details per file: `docs/DATABASE_MIGRATIONS.md` (015: admin two-step verification stays **off** by default, so no
+admin is locked out; the reels bucket becomes private and published reels keep playing through signed links).
 
 1. Backup: Dashboard → Database → Backups (a recent one exists), or a manual backup.
-2. Run `supabase/DATABASE_HEALTH_CHECK.sql` → expect **27 of 32** (rows 28–32 fail). Anything else: stop and send the
-   failing row numbers.
-3. Run the five files **one at a time, in order**, the whole file each time. Each is one transaction; if one stops
+2. Run `supabase/DATABASE_HEALTH_CHECK.sql`. Expected with 001–014: **25 of 32** (rows 26–32 fail).
+   With 001–016 it would be 27 of 32 (start at 017). Any other result: stop and send the failing row numbers.
+3. Run the missing files **one at a time, in order**, the whole file each time. Each is one transaction; if one stops
    with an error nothing of that file is applied - stop and send the error text (never a key).
    A file refuses with `MISSING_PREVIOUS` if the one before it is missing, `ALREADY_APPLIED` if it already ran.
 4. Health check again → **32 of 32**.
@@ -80,7 +85,7 @@ node tools/live-smoke.mjs https://alfrzo-ilm.onrender.com            # add --sho
 Signed out, phone size; never signs in or changes anything. Checks health, security headers, that the browser key is
 public, no secret in the public config, which LiveKit host is used, every public page (English) and search in
 Hindi / Urdu / Arabic, sideways scrolling, reels without a video file, and which migrations the pages see
-(017 / 018 / 019 / 021). Exit code 1 if a check fails. It is tested against the local test site in CI (`e2esmoke`).
+(014 / 015 / 016 / 017 / 018 / 019 / 021). Exit code 1 if a check fails. It is tested against the local test site in CI (`e2esmoke`).
 
 ## 8. Signed-in flows (owner, with test accounts - not real members)
 

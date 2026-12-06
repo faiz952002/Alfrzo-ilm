@@ -55,6 +55,8 @@ ok('payments in browser config', pub.PAYMENTS?.enabled ? 'enabled' : 'disabled')
 // ---- pages, as a signed-out visitor on a phone ------------------------------------------------------------
 const PAGES = ['/', '/explore', '/qa', '/scholars', '/ulama', '/categories', '/search', '/search?q=zakat', '/reels', '/premium', '/privacy', '/login', '/signup', '/call-test', '/hub', '/admin'];
 const seen = new Map();          // "GET /rest/v1/x" -> last status
+const cols = {};                 // view -> column names (from the pages' own responses)
+let publicReel = false;          // a reel video was served from the PUBLIC bucket address (only possible before 015)
 const browser = await chromium.launch();
 const pageReport = [];
 async function visit(lang, p) {
@@ -62,10 +64,14 @@ async function visit(lang, p) {
   await ctx.addInitScript(l => { try { localStorage.setItem('askdeen.lang', l); } catch {} }, lang);
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message.slice(0, 140)));
-  page.on('response', r => {
+  page.on('response', async r => {
     const u = new URL(r.url());
+    if (r.ok() && /\/rest\/v1\/(categories|scholar_directory)$/.test(u.pathname) && !cols[u.pathname.split('/').pop()]) {
+      try { const j = await r.json(); if (j?.[0]) cols[u.pathname.split('/').pop()] = Object.keys(j[0]); } catch {}
+    }
+    if (/\/storage\/v1\/object\/public\//.test(u.pathname) && r.status() < 400) publicReel = true;
     if (/\/(rest|storage)\/v1\//.test(u.pathname)) seen.set(`${r.request().method()} ${u.pathname.replace(/\/sign\/.*/, '/sign/…')}`, r.status());
-    if (r.status() >= 400 && !/\/rest\/v1\//.test(u.pathname)) errs.push(`${r.status()} ${u.host === u0.host ? '' : u.host}${u.pathname.replace(/\/sign\/.*/, '/sign/…')}`);
+    if (r.status() >= 400 && !/\/rest\/v1\//.test(u.pathname) && !/\/storage\/v1\/object\/sign\//.test(u.pathname)) errs.push(`${r.status()} ${u.host === u0.host ? '' : u.host}${u.pathname.replace(/\/sign\/.*/, '/sign/…')}`);
   });
   await page.goto(base + p, { waitUntil: 'load', timeout: 90000 }).catch(e => errs.push('navigation: ' + e.message.slice(0, 100)));
   // pages keep a realtime connection open, so "network idle" may never come: wait a little for the page's own requests
@@ -86,7 +92,7 @@ for (const p of PAGES) await visit('en', p);
   await pg.goto(base + '/categories', { waitUntil: 'load', timeout: 90000 }).catch(() => {});
   const g = await pg.waitForSelector('main a[href^="/c/"]', { timeout: 15000 }).then(a => a.getAttribute('href')).catch(() => null);
   await b2.close();
-  if (g) await visit('en', g); else warn('category group page', 'no group link on /categories');
+  if (g) await visit('en', g); else warn('category group page', 'no group link on /categories (category groups come with 016)');
 }
 for (const q of ['ज़कात', 'زکوٰۃ', 'زكاة', 'namaz']) await visit('hi', '/search?q=' + encodeURIComponent(q));
 await browser.close();
@@ -103,6 +109,10 @@ if (reelGone) warn('reels', `${reelGone} published reel(s) without a playable vi
 
 // ---- which migrations the site sees (from the pages' own requests) -------------------------------------------
 const st = k => seen.get(k);
+const has = (view, col) => cols[view] ? cols[view].includes(col) : null;
+for (const [m, v] of [['014 scholar photo', has('scholar_directory', 'avatar_path')], ['016 category groups', has('categories', 'parent_id')]])
+  v == null ? warn('migration ' + m, 'not seen by the visited pages') : v ? ok('migration ' + m, 'present') : warn('migration ' + m, 'NOT present on the database');
+if (publicReel) warn('migration 015 trust & safety', 'NOT present: reel videos are still served from the public bucket address');
 const mig = {
   '017 articles': st('GET /rest/v1/article_feed'),
   '019 call now': st('GET /rest/v1/call_requests'),
