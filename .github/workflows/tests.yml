@@ -110,6 +110,8 @@ jobs:
         run: bash tests/run-db-tests.sh db18
       - name: Call now - requests to an available scholar, booking on accept, expiry, missed-call notice (migration 019)
         run: bash tests/run-db-tests.sh db19
+      - name: Dashboards - a scholar's own figures and earnings, admin analytics, admins only (migration 020)
+        run: bash tests/run-db-tests.sh db20
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
