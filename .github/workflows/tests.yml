@@ -108,6 +108,8 @@ jobs:
         run: bash tests/run-db-tests.sh db17
       - name: Ulama - scholar profile fields, available now, reviews after a finished consultation (migration 018)
         run: bash tests/run-db-tests.sh db18
+      - name: Call now - requests to an available scholar, booking on accept, expiry, missed-call notice (migration 019)
+        run: bash tests/run-db-tests.sh db19
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser

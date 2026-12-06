@@ -8,6 +8,7 @@ import { S, errMsg } from './store.js';
 import { captureOptions, prefs, routeToSpeaker } from './audioprefs.js';
 import { t, addStrings } from './i18n.js';
 import { h, icon, toast } from './ui.js';
+import './i18n.callnow.js';
 
 addStrings({
   'call.voice': 'वॉइस कॉल', 'call.video': 'वीडियो कॉल', 'call.calling': 'कॉल की जा रही है…', 'call.incoming': 'आने वाली कॉल',
@@ -136,9 +137,27 @@ async function toggleCam(c) {
   if (c.camBusy) return;
   c.camBusy = true; unlockAudio(c);
   const want = !(c.ready ? camIsOn(c) : c.cam);
-  try { if (c.room?.localParticipant) await c.room.localParticipant.setCameraEnabled(want); else c.cam = want; c.wantCam = want; }
+  try { if (c.room?.localParticipant) await c.room.localParticipant.setCameraEnabled(want, want && c.facing ? { facingMode: c.facing } : undefined); else c.cam = want; c.wantCam = want; if (want) countCams(c); }
   catch { toast(t('call.err.cam'), true); }   // only the camera failed: the microphone stays exactly as it was
   c.camBusy = false;
+  if (cur === c) syncMedia();
+}
+// phones: switch between the front and back camera while our camera is on (one-to-one video only). Shown when the
+// device reports 2+ cameras. Only the camera track is restarted: the microphone is never touched.
+function countCams(c) {
+  navigator.mediaDevices?.enumerateDevices?.().then(d => { c.multiCam = d.filter(x => x.kind === 'videoinput').length > 1; if (cur === c) renderControls(); }).catch(() => {});
+}
+async function flipCam(c) {
+  if (c.flipBusy) return;
+  c.flipBusy = true; unlockAudio(c);
+  const next = c.facing === 'environment' ? 'user' : 'environment';
+  try {
+    const tr = c.room?.localParticipant?.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Camera)?.videoTrack;
+    if (!tr?.restartTrack) throw new Error('no camera track');
+    await tr.restartTrack({ facingMode: next });
+    c.facing = next;
+  } catch { toast(t('call.err.flip'), true); }
+  c.flipBusy = false;
   if (cur === c) syncMedia();
 }
 function renderControls() {
@@ -151,6 +170,7 @@ function renderControls() {
       { 'aria-pressed': String(!c.mic), 'data-mic': c.mic ? 'on' : 'off' }),
     // camera control ONLY for an allowed one-to-one video call; never in a group
     c.cameraAllowed && !c.group ? btn(c.cam ? t('call.cam.off') : t('call.cam.on'), c.cam ? 'video' : 'videooff', () => toggleCam(c), '.ghost', { 'data-cam': c.cam ? 'on' : 'off' }) : null,
+    c.cameraAllowed && !c.group && c.cam && c.multiCam ? btn(t('call.flip'), 'flip', () => flipCam(c), '.ghost', { 'data-flip': c.facing || 'user', 'aria-label': t('call.flip') }) : null,
     c.group ? h('span.small.muted', t('call.voiceonly')) : null,
     c.group && c.host ? btn(t('call.endall'), 'x', async () => { try { await api('end', { call_id: c.id }); } catch (e) { toast(errText(e), true); } cleanup(t('call.ended')); }, '.danger') : null,
     btn(t('call.leave'), 'phone', async () => { try { await S.sb.rpc('call_hangup', { p_call: c.id }); } catch { /* ignore */ } cleanup(t('call.ended')); }),
@@ -228,7 +248,7 @@ async function openRoom(c, LK, tok) {
   if (c.wantMic) await room.localParticipant.setMicrophoneEnabled(true, captureOptions());
   // the camera only for an allowed 1:1 video call, and never at the cost of the voice: if it fails the call goes on
   if (c.cam) {
-    try { await room.localParticipant.setCameraEnabled(true); } catch { c.cam = c.wantCam = false; toast(t('call.err.cam'), true); }
+    try { await room.localParticipant.setCameraEnabled(true, c.facing ? { facingMode: c.facing } : undefined); countCams(c); } catch { c.cam = c.wantCam = false; toast(t('call.err.cam'), true); }
   }
   c.ready = true;
   unlockAudio(c);   // still close to the tap that started or accepted the call

@@ -603,15 +603,15 @@ test('ulama: a scholar fills languages and goes "available now"; visitors filter
   assert.equal(sql(`select available_now from scholar_directory where id='${SCH}'`), 't');
   // the home tile opens /ulama; the visitor sees the badge, the facts and can filter
   await go(vp, '/'); await vp.waitForSelector('.h4-cats a[data-k="call"]'); await vp.click('.h4-cats a[data-k="call"]');
-  await vp.waitForURL('**/ulama'); await vp.waitForSelector('a.ul-card');
-  const card = vp.locator(`a.ul-card[href="/scholar/${SCH}"]`);
+  await vp.waitForURL('**/ulama'); await vp.waitForSelector('.ul-card');
+  const card = vp.locator(`.ul-card[data-id="${SCH}"]`);
   assert.match(await card.innerText(), /Available now[\s\S]*No reviews yet[\s\S]*Urdu, Hindi, English[\s\S]*12 years of experience/);
-  await vp.click('button.chip.avail'); assert.equal(await vp.locator('a.ul-card').count(), 1, 'available now: only this scholar');
-  await vp.click('button.chip:has-text("Urdu")'); assert.equal(await vp.locator('a.ul-card').count(), 1);
+  await vp.click('button.chip.avail'); assert.equal(await vp.locator('.ul-card').count(), 1, 'available now: only this scholar');
+  await vp.click('button.chip:has-text("Urdu")'); assert.equal(await vp.locator('.ul-card').count(), 1);
   assert.equal(await vp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'no sideways scroll');
   await shot(vp, '19-ulama');
   sql(`update scholars set available_now=false where id='${SCH}'`);
-  await vp.reload(); await vp.waitForSelector('a.ul-card'); await vp.click('button.chip.avail'); await vp.waitForSelector('.empty');
+  await vp.reload(); await vp.waitForSelector('.ul-card'); await vp.click('button.chip.avail'); await vp.waitForSelector('.empty');
   // a finished consultation of the user with this scholar: the user rates it
   const zaid = uid('zaid@example.com');
   const k = sql(`insert into consultations(user_id,scholar_id,kind,price_paise,duration_min,starts_at,status) values ('${zaid}','${SCH}','video',0,30,now()-interval '3 hours','completed') returning id`).split('\n')[0];

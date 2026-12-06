@@ -2,8 +2,18 @@ import { S, requireAuth } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo, toast } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox } from '../components.js';
+import '../i18n.callnow.js';
 
-const ICON = { answer: 'check', followed: 'scholars', status: 'info', system: 'bell', message: 'chat', consult: 'calendar' };
+const ICON = { answer: 'check', followed: 'scholars', status: 'info', system: 'bell', message: 'chat', consult: 'calendar', call: 'phone' };
+// calls (009) and "call now" requests (019): missed calls, requests missed / accepted / declined / expired
+function callText(d) {
+  const kind = t(d.video ? 'n.kind.video' : 'n.kind.voice');
+  if (d.msg === 'missed') return d.group ? t('n.call.missed.group') : d.name ? t('n.call.missed', { kind, name: d.name }) : t('n.call.missed.anon', { kind });
+  const name = d.name || t('n.call.someone');
+  if (d.msg === 'request_accepted' && d.paid) return t('n.call.request_accepted.paid', { name });
+  if (['request_missed', 'request_accepted', 'request_declined', 'request_expired'].includes(d.msg)) return t('n.call.' + d.msg, { name });
+  return t('n.call.missed.anon', { kind });
+}
 function text(n) {
   const d = n.data || {};
   if (n.type === 'answer') return t('n.answer', { scholar: d.scholar || '' });
@@ -11,6 +21,7 @@ function text(n) {
   if (n.type === 'message') return t('n.message');
   if (n.type === 'consult') return t('n.consult.' + (['confirmed', 'booked', 'cancelled'].includes(d.msg) ? d.msg : 'confirmed'));
   if (n.type === 'status') return t('n.status.' + (d.status || 'open'));
+  if (n.type === 'call') return callText(d);
   if (d.msg === 'premium_granted') return t('n.premium');
   if (d.msg === 'premium_activated') return t('n.premium.on');
   if (d.msg === 'scholar_approved') return t('n.scholar.ok');

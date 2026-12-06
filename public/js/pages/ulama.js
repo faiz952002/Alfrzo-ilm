@@ -4,11 +4,12 @@ import { h, icon, clear, debounce, cleanSearch } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox, verifiedBadge } from '../components.js';
 import { avatarEl } from '../avatar.js';
 import { has018, stars } from '../ulama.js';
+import { callNowReady, callNowButton } from '../callnow.js';
 
 // /ulama - "Video Call with Ulama": the verified scholars (scholar_directory) with what helps to choose one:
-// available now, languages, experience, rating. Booking and calls happen on the scholar's page (/scholar/:id ->
-// /consult/:id) exactly as before; nothing here starts a call by itself. Before migration 018 the extra filters
-// are simply not shown.
+// available now, languages, experience, rating. Booking happens on the scholar's page (/scholar/:id -> /consult/:id)
+// exactly as before. A scholar who is available now also gets "Call now" (migration 019): a request the scholar
+// accepts or declines. Before migration 018 / 019 the extra filters / the button are simply not shown.
 export default async function ulama(view, ctx) {
   ctx.setTitle(t('ul.title'), t('ul.sub'));
   const q = h('input', { type: 'search', placeholder: t('ul.search'), 'aria-label': t('ul.search'), maxlength: 60 });
@@ -18,7 +19,7 @@ export default async function ulama(view, ctx) {
     h('form.searchbar', { role: 'search', style: 'margin:0 0 10px', onsubmit: e => e.preventDefault() }, icon('search', 'i'), q), chips, list);
   q.addEventListener('input', debounce(() => { term = cleanSearch(q.value).toLowerCase(); render(); }, 200));
   list.append(...skeletons(3));
-  const r = await S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false });
+  const [r, cn] = await Promise.all([S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false }), callNowReady()]);
   if (!ctx.alive()) return;
   if (r.error) { clear(list); list.append(errorBox(() => S.go('/ulama'))); return; }
   all = r.data || [];
@@ -35,16 +36,18 @@ export default async function ulama(view, ctx) {
         h('option', { value: 'rating', selected: sort === 'rating' }, t('ul.sort.rating')), h('option', { value: 'answers', selected: sort === 'answers' }, t('ul.sort.answers'))));
   }
   function card(s) {
-    return h('a.card.ul-card', { href: `/scholar/${s.id}` },
+    // the whole card opens the profile (stretched name link); "Call now" is a separate button on top of it
+    return h('div.card.ul-card', { 'data-id': s.id },
       h('div.ul-av', avatarEl(s), s.available_now ? h('i.ul-dot', { 'aria-hidden': 'true' }) : null),
       h('div.grow',
-        h('div.ul-name', s.display_name, ' ', verifiedBadge()),
+        h('a.ul-name.ul-link', { href: `/scholar/${s.id}` }, s.display_name, ' ', verifiedBadge()),
         s.available_now ? h('span.ul-live', t('ul.avail')) : null,
         has018(s) ? stars(s.rating_avg, s.reviews_count) : null,
         h('div.small.muted', s.specialties?.length ? s.specialties.join(' · ') : s.qualifications),
         h('div.small.ul-facts', [s.languages?.length ? [icon('globe', 'i'), s.languages.join(', ')] : null,
           s.experience_years != null ? [icon('star', 'i'), t('ul.exp', { n: s.experience_years })] : null].filter(Boolean).map(x => h('span', x))),
-        h('span.btn.sm.ul-go', icon('video'), t('ul.book'))));
+        h('div.ul-acts', cn && s.available_now && s.id !== S.user?.id ? callNowButton(s) : null,
+          h('span.btn.sm.ghost.ul-go', icon('video'), t('ul.book')))));
   }
   function render() {
     clear(list);
