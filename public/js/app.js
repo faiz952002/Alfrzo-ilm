@@ -1,0 +1,269 @@
+import { S, isConfigured, initClient, loadProfile, loadCategories, isAdmin, isScholarRole } from './store.js';
+import { t, getLang, setLang, initLang } from './i18n.js';
+import './i18n.v2.js';
+import './i18n.ui3.js';
+import './i18n.home5.js';
+import { h, icon, logo, clear, toast } from './ui.js';
+import { callsOn, initCalls } from './call.js';
+
+const routes = [
+  ['/', 'home'], ['/explore', 'explore'], ['/qa', 'feed'], ['/ask', 'ask'], ['/q/:id', 'detail'], ['/scholars', 'scholars'], ['/scholar/:id', 'scholar'],
+  ['/categories', 'categories'], ['/c/:group', 'category'], ['/c/:group/:sub', 'category'], ['/search', 'search'], ['/profile', 'profile'], ['/my-questions', 'myquestions'], ['/saved', 'saved'],
+  ['/following', 'following'], ['/settings', 'settings'], ['/notifications', 'notifications'], ['/login', 'auth'], ['/signup', 'auth'],
+  ['/forgot', 'auth'], ['/reset', 'auth'], ['/dashboard', 'dashboard'], ['/become-scholar', 'becomescholar'], ['/admin', 'admin'],
+  ['/premium', 'premium'], ['/privacy', 'privacy'],
+  ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'], ['/call-test', 'calltest'],
+  ['/articles/:id', 'article'], ['/write', 'write'], ['/write/:id', 'write'], ['/my-articles', 'myarticles'], ['/ulama', 'ulama'], ['/hub', 'hub'],
+].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
+
+let token = 0, cleanups = [], view, topbarEl, navEl, bellEl, msgEl;
+
+function setMeta(title, desc, canonical) {
+  const full = title ? `${title} · Alfrzo Ilm` : 'Alfrzo Ilm – ' + t('tagline');
+  document.title = full;
+  const set = (sel, attr, val) => { const el = document.querySelector(sel); if (el && val) el.setAttribute(attr, val); };
+  if (desc) { set('meta[name=description]', 'content', desc); set('meta[property="og:description"]', 'content', desc); }
+  set('meta[property="og:title"]', 'content', full);
+  set('link[rel=canonical]', 'href', canonical || location.origin + location.pathname);
+}
+
+export function navigate(path, replace = false) {
+  if (path === location.pathname + location.search && !replace) { render(); return; }
+  history[replace ? 'replaceState' : 'pushState'](null, '', path); render();
+}
+S.go = navigate;
+
+// ---------------- instant revisits ----------------
+// The database is far away (Australia), so every page waits for it. When a page that was already seen in this
+// tab is opened again, a picture of it (a copy of what was on screen, not clickable) is shown at once while the
+// real page loads fresh data behind it; the real page replaces it as soon as its loading placeholders are gone.
+// Copies live in memory only, belong to one signed-in person and language, and are dropped when anyone signs
+// in or out. Pages with forms, chat, video or admin tools are never copied.
+const SNAP_SKIP = /^\/(login|signup|forgot|reset|ask|settings|messages|reels|admin|dashboard|consult\/|become-scholar)/;
+const SNAP_MAX = 12, SNAP_AGE = 10 * 60 * 1000;
+const snaps = new Map();
+let shown = null, snapEl = null, snapObs = null, snapTimer = null;
+const snapKey = path => `${S.user?.id || '-'}|${getLang()}|${path}`;
+const loading = () => !!view.querySelector('.skeleton, .skel');
+function keepSnap() {
+  if (!shown || view.classList.contains('pending') || !view.firstChild || loading() || SNAP_SKIP.test(shown.path)) return;
+  const c = view.cloneNode(true);
+  c.removeAttribute('id'); c.removeAttribute('tabindex'); c.className = 'snap';
+  c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  c.querySelectorAll('video,audio,iframe,input[type=file]').forEach(e => e.remove());
+  snaps.delete(shown.key); snaps.set(shown.key, { el: c, at: Date.now() });
+  while (snaps.size > SNAP_MAX) snaps.delete(snaps.keys().next().value);
+}
+function dropSnap() {
+  snapObs?.disconnect(); snapObs = null; clearTimeout(snapTimer);
+  snapEl?.remove(); snapEl = null; view.classList.remove('pending'); view.removeAttribute('aria-hidden');
+}
+export function forgetSnaps() { snaps.clear(); }
+S.forgetSnaps = forgetSnaps;
+// the real page is ready when it has finished rendering and shows no loading placeholders
+function revealWhenReady(my) {
+  if (!snapEl) return;
+  const done = () => { if (my === token) dropSnap(); };
+  if (!loading()) return done();
+  snapObs = new MutationObserver(() => { if (!loading()) done(); });
+  snapObs.observe(view, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+}
+
+async function render() {
+  const my = ++token;
+  keepSnap();
+  cleanups.forEach(f => { try { f(); } catch {} }); cleanups = [];
+  closeDrawer(); dropSnap();
+  const url = new URL(location.href);
+  const route = routes.find(r => r.re.test(url.pathname));
+  const params = route ? url.pathname.match(route.re).groups || {} : {};
+  clear(view); view.className = 'fade-in'; window.scrollTo(0, 0);
+  document.body.classList.toggle('is-home', url.pathname === '/');
+  paintNav(url.pathname);
+  shown = null;
+  if (!isConfigured()) return renderSetup();
+  if (offline) return renderOffline();
+  const key = snapKey(url.pathname + url.search), old = snaps.get(key);
+  if (old && Date.now() - old.at < SNAP_AGE && !SNAP_SKIP.test(url.pathname)) {
+    snapEl = old.el.cloneNode(true); snapEl.inert = true; snapEl.setAttribute('aria-hidden', 'true');
+    view.before(snapEl); view.classList.add('pending'); view.setAttribute('aria-hidden', 'true');
+    snapTimer = setTimeout(() => { if (my === token) dropSnap(); }, 8000);   // never hide the real page for long
+  }
+  const ctx = {
+    params, query: url.searchParams, path: url.pathname, alive: () => my === token,
+    cleanup: fn => cleanups.push(fn), setTitle: (a, b, c) => setMeta(a, b, c),
+  };
+  setMeta(null);
+  try {
+    const mod = await import(`./pages/${route ? route.mod : 'notfound'}.js`);
+    if (my !== token) return;
+    await mod.default(view, ctx);
+    if (my === token) { shown = { key, path: url.pathname }; revealWhenReady(my); }
+  } catch (e) {
+    console.error(e);
+    if (my === token) { dropSnap(); clear(view).append(h('div.empty', icon('alert'), h('p', t('err.generic')), h('button.btn.ghost.sm', { onclick: () => render() }, t('retry')))); }
+  }
+}
+
+// The database could not be reached while starting (no internet, wrong SUPABASE_URL, paused Supabase project).
+// Show a clear message with a retry button instead of an empty page.
+function renderOffline() {
+  setMeta(null);
+  const btn = h('button.btn.ghost.sm', { type: 'button', onclick: async () => {
+    btn.disabled = true;
+    if (await connect()) { pollUnread(); }
+    btn.disabled = false; render();
+  } }, t('retry'));
+  view.append(h('div.empty', { role: 'alert' }, icon('alert'), h('p', t('err.network')), btn));
+}
+
+function renderSetup() {
+  setMeta('Setup');
+  view.append(h('div.cfgwarn', h('div.logo-lg', logo(70)), h('h1', 'Alfrzo Ilm setup needed'),
+    h('p', 'Supabase is not configured yet, so there is no data to show (the app never fakes data).'),
+    h('p', 'Set ', h('code', 'SUPABASE_URL'), ' and ', h('code', 'SUPABASE_ANON_KEY'), ' as environment variables (server) or edit ', h('code', 'public/js/config.js'), '. See README.md.')));
+}
+
+// ---------------- bottom navigation ----------------
+const NAV = [['/', 'home', 'nav.home'], ['/search', 'search', 'nav.search'], ['/saved', 'bookmark', 'nav.saved'], ['/reels', 'video', 'menu.reels'], ['/consultations', 'calendar', 'nav.bookings'], ['/profile', 'user', 'nav.profile']];
+function activeFor(p) {
+  if (p === '/') return '/';
+  if (p === '/saved') return '/saved';
+  if (/^\/(consultations|consult\/)/.test(p)) return '/consultations';
+  if (p === '/reels') return '/reels';
+  if (/^\/(explore|search|categories|c\/|qa|q\/|scholars|scholar\/)/.test(p)) return '/search';
+  if (/^\/(profile|settings|my-questions|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
+  return null;
+}
+function paintNav(path) {
+  const a = activeFor(path);
+  navEl.querySelectorAll('a').forEach(el => el.getAttribute('href') === a ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'));
+}
+
+// ---------------- side drawer ----------------
+let drawerEl = null, drawerPrev = null;
+function closeDrawer() { if (!drawerEl) return; drawerEl.remove(); drawerEl = null; document.removeEventListener('keydown', drawerKey); drawerPrev?.focus?.(); }
+const drawerKey = e => { if (e.key === 'Escape') closeDrawer(); };
+function openDrawer() {
+  if (drawerEl) return;
+  drawerPrev = document.activeElement;
+  const link = (href, ic, label) => h('a', { href }, icon(ic), label);
+  const panel = h('nav.drawer', { 'aria-label': t('menu.open') },
+    h('div.dhead', logo(40), h('b', 'Alfrzo Ilm'), h('div.spacer', { style: 'flex:1' }), h('button.iconbtn', { type: 'button', 'aria-label': t('cancel'), onclick: closeDrawer }, icon('x'))),
+    link('/', 'home', t('nav.home')), link('/ask', 'plus', t('home.ask')), link('/qa', 'qa', t('menu.browse')),
+    S.user ? h('a', { href: '/messages' }, icon('chat'), t('menu.messages'), S.unreadMsgs > 0 ? h('span.tag.red', { style: 'margin-left:auto' }, String(S.unreadMsgs)) : null) : null,
+    link('/reels', 'video', t('menu.reels')),
+    link('/scholars', 'scholars', t('menu.book')), S.user ? link('/consultations', 'calendar', t('menu.consults')) : null,
+    S.user && callsOn() ? link('/calls', 'phone', t('calls.title')) : null,
+    isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,
+    h('hr'), link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
+    h('button.dl', { type: 'button', onclick: () => switchLang() }, icon('globe'), t('lang.title'), h('span.muted.small', { style: 'margin-left:auto' }, t('lang.cur'))),
+    S.user ? link('/settings', 'settings', t('set.title')) : null,
+    h('hr'),
+    S.user ? h('button.dl.danger', { type: 'button', onclick: async () => { closeDrawer(); await S.sb.auth.signOut(); toast(t('logout.done')); navigate('/', true); } }, icon('logout'), t('logout'))
+      : link('/login', 'user', t('login')));
+  drawerEl = h('div.drawer-ov', { onclick: e => { if (e.target === drawerEl) closeDrawer(); } }, panel);
+  document.body.append(drawerEl); document.addEventListener('keydown', drawerKey);
+  panel.querySelector('button')?.focus();
+}
+
+function buildShell(root) {
+  clear(root);
+  bellEl = h('a.iconbtn', { href: '/notifications', 'aria-label': t('nav.notifications') }, icon('bell'));
+  topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
+    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/home3/logo.png', alt: '', width: 50, height: 41 }), h('span', 'Alfrzo ', h('em', 'Ilm'), h('small', t('home3.tagline')))),
+    h('div.top-r', bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/home3/premium.png', alt: '', width: 52, height: 42 }))));
+  navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, ic, key]) =>
+    href === '/ask'
+      ? h('a.ask', { href }, h('span.fab', icon(ic)), h('em', t(key)))
+      : h('a', { href, style: 'position:relative' }, icon(ic), h('span', t(key)), href === '/reels' ? h('i.new', t('home5.new')) : null)));
+  msgEl = navEl.querySelector('a[href="/messages"]');
+  view = h('main#view', { tabindex: '-1' });
+  root.append(h('a.skip', { href: '#view' }, t('skip')), h('div.app', topbarEl, view, h('div.footwrap')), navEl, h('div#toasts.toasts', { 'aria-live': 'polite' }));
+  addEventListener('scroll', () => topbarEl.classList.toggle('scrolled', scrollY > 6), { passive: true });
+}
+S.refreshShell = () => {
+  if (!bellEl) return;
+  bellEl.querySelector('.badge-dot')?.remove();
+  if (S.unread > 0) bellEl.append(h('span.badge-dot', S.unread > 9 ? '9+' : String(S.unread)));
+  msgEl?.querySelector('.badge-dot')?.remove();
+  if (S.unreadMsgs > 0) msgEl?.append(h('span.badge-dot', { style: 'top:4px;right:22%' }, S.unreadMsgs > 9 ? '9+' : String(S.unreadMsgs)));
+};
+async function pollUnread() {
+  if (!S.user) { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); return; }
+  let r, m;
+  try {
+    [r, m] = await Promise.all([
+      S.sb.from('notifications').select('id', { count: 'exact' }).eq('read', false).limit(1),
+      S.sb.from('conversation_list').select('unread').gt('unread', 0),
+    ]);
+  } catch { return; }   // offline: keep the last badge counts, try again on the next poll
+  if (!r.error) S.unread = r.count || 0;
+  if (!m.error) S.unreadMsgs = (m.data || []).reduce((n, x) => n + x.unread, 0);
+  S.refreshShell();
+}
+S.pollUnread = pollUnread;
+// "call now" requests (migration 019) reach scholars only: loaded for them alone
+function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m => m.initCallRequests()).catch(() => {}); }
+
+async function switchLang() {
+  setLang(getLang() === 'hi' ? 'en' : 'hi');
+  if (S.user && S.profile) S.sb.from('profiles').update({ language: getLang() }).eq('id', S.user.id).then(() => {});
+  closeDrawer(); buildShell(document.getElementById('root')); S.refreshShell(); render();
+}
+S.switchLang = switchLang;
+
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.hasAttribute('download')) return;
+  const href = a.getAttribute('href');
+  if (href.startsWith('/') && !href.startsWith('//')) { e.preventDefault(); navigate(href); }
+});
+addEventListener('popstate', render);
+
+// Load the signed-in profile and the categories. Returns false (and remembers it) when the database is unreachable.
+let offline = false;
+async function connect() {
+  try { await Promise.all([loadProfile(), loadCategories()]); offline = false; }
+  catch (e) { console.error('Could not reach the database:', e?.message || e); offline = true; }
+  return !offline;
+}
+
+// Start downloading the page's code while the session and profile load (the page only runs after that).
+function prefetchPage() {
+  const route = routes.find(r => r.re.test(location.pathname));
+  import(`./pages/${route ? route.mod : 'notfound'}.js`).catch(() => {});
+}
+
+async function boot() {
+  initLang();
+  prefetchPage();
+  const root = document.getElementById('root');
+  buildShell(root);
+  if (isConfigured()) {
+    initClient();
+    const r = await S.sb.auth.consumeUrlSession().catch(() => null);
+    if (r?.error) toast(r.error.message, true);
+    await S.sb.auth.restore().catch(() => {});
+    await connect();
+    let savedLang = null; try { savedLang = localStorage.getItem('askdeen.lang'); } catch { /* storage blocked */ }
+    if (S.profile?.language && !savedLang) { setLang(S.profile.language); buildShell(root); }
+    S.sb.auth.onChange(async ev => {
+      if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
+      try { await loadProfile(); } catch { /* offline: keep the current state */ }
+      pollUnread();
+      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); }
+      if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult|calls)/.test(location.pathname)) navigate('/login', true); }
+    });
+    if (r?.type === 'recovery') history.replaceState(null, '', '/reset');
+    setInterval(pollUnread, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); });
+    pollUnread();
+    if (S.user) { initCalls(); scholarRequests(); }   // in-app calls: only when the server reports LiveKit on (call.js)
+  }
+  // legacy "#/q/<id>" links created by database notifications
+  if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  render();
+}
+boot();

@@ -1,0 +1,53 @@
+{
+ "about": "The 12 digit scripts that migration 010 (database) and public/js/rules.js (browser) turn into ASCII 0-9 before the contact-info check. Each script has ten consecutive code points starting at 'zero'. Tests check that the database translate() string and the browser DIGIT_MAP are built from exactly this list.",
+ "scripts": [
+  {
+   "name": "devanagari",
+   "zero": "U+0966"
+  },
+  {
+   "name": "arabic_indic",
+   "zero": "U+0660"
+  },
+  {
+   "name": "extended_arabic_indic",
+   "zero": "U+06F0"
+  },
+  {
+   "name": "fullwidth",
+   "zero": "U+FF10"
+  },
+  {
+   "name": "bengali",
+   "zero": "U+09E6"
+  },
+  {
+   "name": "gurmukhi",
+   "zero": "U+0A66"
+  },
+  {
+   "name": "gujarati",
+   "zero": "U+0AE6"
+  },
+  {
+   "name": "oriya",
+   "zero": "U+0B66"
+  },
+  {
+   "name": "tamil",
+   "zero": "U+0BE6"
+  },
+  {
+   "name": "telugu",
+   "zero": "U+0C66"
+  },
+  {
+   "name": "kannada",
+   "zero": "U+0CE6"
+  },
+  {
+   "name": "malayalam",
+   "zero": "U+0D66"
+  }
+ ]
+}

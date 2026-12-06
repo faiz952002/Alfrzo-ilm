@@ -9,11 +9,14 @@ Islamic sawal-jawab platform: log sawal puchte hain, **verified aalim/mufti** ja
 ## Setup (ek baar)
 
 1. **Supabase project banao** — https://supabase.com (free plan se shuru ho sakta hai).
-2. **SQL Editor** me ye 4 files **isi order me** poori paste karke Run karo:
-   `supabase/schema.sql` → `patch_001.sql` → `patch_002.sql` → `patch_003.sql`
+2. **SQL Editor** me `supabase/migrations/` ki files **isi order me** ek-ek karke Run karo: `000` (sirf check) → `001` … `008`,
+   phir `supabase/DATABASE_HEALTH_CHECK.sql` (21/21 aana chahiye). Poori guide: `docs/SUPABASE_SETUP_GUIDE.md`.
+   (Pehle se 001–005 wala project? Sirf `006_phase1_fixes.sql`, phir `007_premium_refund_correction.sql` chalao. 001–007 wala project? Sirf `008_profile_settings.sql` chalao. `patch_004.sql` seedha mat chalao.)
+   Purani files `schema.sql` + `patch_001…004.sql` sirf history ke liye hain (`LEGACY=1 bash tests/reset-db.sh`).
 3. **Authentication > URL Configuration:** Site URL = aapki site; Redirect URLs me `https://your-domain.com/reset` jodo.
 4. **Deploy** (Render example): repo GitHub par daalo → Render > New > Blueprint (`render.yaml`) → env vars bharo (`.env.example` dekho).
    Local chalane ke liye: `SUPABASE_URL=... SUPABASE_ANON_KEY=... npm start` → http://localhost:3000
+   **GitHub Pages par nahi chalega:** app ko `server/server.js` (Node) chahiye — config, payments aur SEO wahi se aate hain.
 5. **Pehla admin:** app me normal signup karo, phir Supabase SQL Editor me:
    ```sql
    update public.profiles set role = 'admin'
@@ -30,7 +33,8 @@ Islamic sawal-jawab platform: log sawal puchte hain, **verified aalim/mufti** ja
 | Admin | Sawal approve/reject, aalim verify, reports (sawal, jawab, reel, chat), users, categories, consultations aur refunds, payments, audit log | `/admin` |
 
 - Har naya sawal pehle **"In review"** me jaata hai; admin approve kare tabhi aage badhta hai.
-- **Private sawal** kabhi public nahi hota: sirf puchne wala, jawab dene wale aalim aur admin dekh sakte hain.
+- **Private sawal** kabhi public nahi hota: sirf puchne wala, verified aalim (taaki koi jawab de sake) aur admin dekh sakte hain. Aalim ko puchne wale ka naam/email kabhi nahi dikhta.
+- **Chat** ki shikayat (report) ki jaanch ke liye admin baatcheet padh sakta hai (privacy page par likha hai).
 - **Chat** sirf confirmed consultation ke andar khulti hai. Phone number, email aur link database khud rokta hai.
 
 ## Consultation

@@ -1,0 +1,155 @@
+import { S, errMsg, isVerifiedScholar } from './store.js';
+import { t } from './i18n.js';
+import './i18n.callnow.js';
+import { h, icon, toast, modal, busy, fmtMoney } from './ui.js';
+import { containsContactInfo } from './rules.js';
+import { callsOn, startCall } from './call.js';
+import { payForConsultation } from './pages/consult.js';
+
+// "Call now" (migration 019): a member asks an available scholar for a call; the scholar accepts within 2 minutes;
+// a normal consultation for now is made (free: confirmed at once; paid: paid through the existing payment flow),
+// then the call starts exactly like a booked one. Before 019 none of this is shown.
+let ready = null;
+export function callNowReady() {
+  ready ??= S.sb.from('call_requests').select('id').limit(1).then(r => !r.error || !/does not exist|schema cache|404|PGRST20/.test(`${r.error.message} ${r.error.code}`), () => false);
+  return ready;
+}
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+const reqErr = e => {
+  const m = `${e?.message || ''}`;
+  if (/SCHOLAR_UNAVAILABLE/.test(m)) return t('cn.err.unavailable');
+  if (/SERVICE_UNAVAILABLE/.test(m)) return t('cn.err.service');
+  if (/ALREADY_WAITING/.test(m)) return t('cn.err.waiting');
+  if (/BUSY/.test(m)) return t('cn.err.busy');
+  if (/CANNOT_BOOK_SELF/.test(m)) return t('cn.err.self');
+  return errMsg(e);
+};
+
+// the button on the directory card and on the profile; s = a scholar_directory row (018 columns)
+export function callNowButton(s, cls = '') {
+  return h('button.btn.sm.callnow' + cls, { type: 'button', 'data-callnow': s.id, onclick: e => { e.preventDefault(); e.stopPropagation(); openCallNow(s); } }, icon('phone'), t('cn.btn'));
+}
+
+export async function openCallNow(s) {
+  if (!S.user) { toast(t('cn.login')); return S.go(`/login?next=${encodeURIComponent(location.pathname)}`); }
+  const sv = await S.sb.from('scholar_services').select('kind,price_paise,duration_min').eq('scholar_id', s.id).eq('active', true).in('kind', ['audio', 'video']);
+  const services = (sv.data || []).sort((a, b) => (a.kind === 'video') - (b.kind === 'video'));
+  if (!services.length) return toast(t('cn.err.service'), true);
+  modal((sheet, close) => {
+    let kind = services.find(x => x.kind === 'video')?.kind || services[0].kind;
+    const kinds = h('div.cn-kinds', { role: 'radiogroup', 'aria-label': t('cn.kind') });
+    const paidNote = h('p.small.muted');
+    const paint = () => {
+      kinds.replaceChildren(...services.map(x => h('button.chip', { type: 'button', role: 'radio', 'aria-checked': String(x.kind === kind), 'data-kind': x.kind,
+        onclick: () => { kind = x.kind; paint(); } }, icon(x.kind === 'video' ? 'video' : 'phone'), t(x.kind === 'video' ? 'cn.video' : 'cn.voice'),
+        h('span.small', ` · ${x.price_paise > 0 ? fmtMoney(x.price_paise) : t('consult.free')} · ${t('cn.mins', { n: x.duration_min })}`))));
+      paidNote.textContent = services.find(x => x.kind === kind)?.price_paise > 0 ? t('cn.paidnote') : '';
+    };
+    paint();
+    const topic = h('textarea.cn-topic', { maxlength: 300, rows: 2, dir: 'auto', placeholder: t('cn.topic'), 'aria-label': t('cn.topic') });
+    const err = h('div.err', { role: 'alert' });
+    const send = h('button.btn.sm', { type: 'button', 'data-cn-send': '' }, icon('phone'), t('cn.send'));
+    send.onclick = async () => {
+      err.textContent = '';
+      if (containsContactInfo(topic.value)) { err.textContent = t('err.contact'); return; }
+      busy(send, true);
+      const r = await S.sb.rpc('call_request_create', { p_scholar: s.id, p_kind: kind, p_topic: topic.value.trim() });
+      busy(send, false);
+      if (r.error) { err.textContent = reqErr(r.error); return; }
+      close(); waitFor(r.data, s);
+    };
+    sheet.append(h('h2', t('cn.title', { name: s.display_name })), kinds, paidNote, topic, h('p.small.muted', t('cn.note')), err,
+      h('div.row', { style: 'justify-content:flex-end;gap:8px;margin-top:12px' }, h('button.btn.ghost.sm', { type: 'button', onclick: close }, t('cn.cancel')), send));
+  });
+}
+
+// the asker waits (up to 2 minutes): the state is read every 3 seconds
+function waitFor(id, s) {
+  const name = s.display_name;
+  modal((sheet, close) => {
+    let timer = null, done = false;
+    const stop = () => { done = true; clearInterval(timer); };
+    const shut = () => { stop(); close(); };
+    const ring = h('div.cn-ring', { 'aria-hidden': 'true' }, icon('phone'));
+    const msg = h('p', { role: 'status', 'aria-live': 'polite', 'data-cn-state': 'waiting' }, t('cn.waiting', { name }));
+    const left = h('p.small.muted');
+    const acts = h('div.row', { style: 'justify-content:flex-end;gap:8px;margin-top:12px' });
+    const cancel = h('button.btn.ghost.sm', { type: 'button', onclick: async () => {
+      busy(cancel, true); await S.sb.rpc('call_request_cancel', { p_request: id }).catch(() => null); shut(); toast(t('cn.cancelled'));
+    } }, t('cn.cancel'));
+    acts.append(cancel);
+    const finish = (state, text, ...buttons) => {
+      stop(); msg.dataset.cnState = state; msg.textContent = text; left.textContent = ''; ring.remove();
+      acts.replaceChildren(...buttons, h('button.btn.ghost.sm', { type: 'button', onclick: shut }, t('cn.close')));
+    };
+    const tick = async () => {
+      if (done) return;
+      const r = await S.sb.rpc('call_request_state', { p_request: id }).catch(() => null);
+      if (done || !r || r.error || !r.data) return;
+      const st = r.data;
+      left.textContent = t('cn.left', { t: mmss(Math.round((new Date(st.expires_at) - Date.now()) / 1000)) });
+      if (st.status === 'pending') return;
+      if (st.status === 'accepted' && st.consultation_status === 'confirmed') {
+        if (!callsOn()) return finish('accepted', t('cn.accepted.off', { name }), h('a.btn.sm', { href: '/consultations', onclick: shut }, t('menu.consults')));
+        finish('accepted', t('cn.accepted', { name }));
+        setTimeout(() => { shut(); startCall(st.consultation_id, st.kind === 'video', name); }, 600);
+        return;
+      }
+      if (st.status === 'accepted' && st.consultation_status === 'pending_payment') {
+        const pay = h('button.btn.sm', { type: 'button', onclick: async () => {
+          busy(pay, true);
+          try { await payForConsultation(st.consultation_id); shut(); toast(t('consult.booked'));
+            if (callsOn()) startCall(st.consultation_id, st.kind === 'video', name); else S.go('/consultations'); }
+          catch (x) { busy(pay, false); if (!x?.cancelled) toast(x?.failed ? t('prem.pay.fail') : t('prem.pay.pending'), true); }
+        } }, t('cn.pay'));
+        return finish('pay', t('cn.accepted.pay', { name }), pay);
+      }
+      const book = h('a.btn.sm', { href: `/consult/${s.id}`, onclick: shut }, t('cn.book'));
+      if (st.status === 'declined') return finish('declined', t('cn.declined', { name }), book);
+      if (st.status === 'expired') return finish('expired', t('cn.expired', { name }), book);
+      finish('gone', t('cn.in.gone'));
+    };
+    sheet.append(h('h2', t('cn.title', { name })), ring, msg, left, acts);
+    timer = setInterval(tick, 3000); tick();
+    // closing the sheet any other way (Esc, tap outside) also withdraws a request still waiting
+    const obs = new MutationObserver(() => { if (!sheet.isConnected) { obs.disconnect(); if (!done) { stop(); S.sb.rpc('call_request_cancel', { p_request: id }).catch(() => null); } } });
+    obs.observe(document.body, { childList: true });
+  });
+}
+
+// ---------------------------------------------------------------- the scholar ---------------------------------
+let pollId = null; const shown = new Set();
+function requestBox(rq) {
+  const kind = rq.kind === 'video' ? t('n.kind.video') : t('n.kind.voice');
+  const box = h('div.card.cn-in', { role: 'alertdialog', 'aria-label': t('cn.in.title'), 'data-request': rq.id },
+    h('strong', t('cn.in.title')),
+    h('div', t('cn.in.from', { name: rq.caller_name || t('cn.in.anon'), kind })),
+    h('div.small.muted', `${rq.price_paise > 0 ? fmtMoney(rq.price_paise) : t('consult.free')} · ${t('cn.mins', { n: rq.duration_min })}`),
+    rq.topic ? h('p.small', { dir: 'auto', style: 'margin:6px 0 0' }, rq.topic) : null);
+  const answer = async yes => {
+    box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    const r = await S.sb.rpc('call_request_respond', { p_request: rq.id, p_accept: yes });
+    box.remove();
+    if (r.error) return toast(/BUSY/.test(r.error.message || '') ? t('cn.in.busy') : errMsg(r.error), true);
+    if (r.data?.status === 'gone') return toast(t('cn.in.gone'), true);
+    if (r.data?.status === 'accepted') toast(r.data.price_paise > 0 ? t('cn.in.accepted.pay') : t('cn.in.accepted'));
+  };
+  box.append(h('div.row', { style: 'gap:8px;margin-top:8px' },
+    h('button.btn.sm', { type: 'button', 'data-answer': 'accept', onclick: () => answer(true) }, icon('phone'), t('cn.in.accept')),
+    h('button.btn.ghost.sm', { type: 'button', 'data-answer': 'decline', onclick: () => answer(false) }, t('cn.in.decline'))));
+  document.body.append(box);
+  setTimeout(() => box.remove(), Math.max(1000, new Date(rq.expires_at) - Date.now()));
+}
+async function pollRequests() {
+  // requests reach only a scholar who switched "available now" on (018); nothing to ask for otherwise
+  if (!S.user || document.hidden || !isVerifiedScholar() || S.scholar?.available_now === false) return;
+  const r = await S.sb.rpc('call_requests_incoming');
+  if (r.error) { if (/does not exist|schema cache|PGRST202|404/.test(`${r.error.message} ${r.error.code}`)) { clearInterval(pollId); pollId = null; } return; }
+  for (const rq of r.data || []) if (!shown.has(rq.id)) { shown.add(rq.id); requestBox(rq); }
+}
+// started after login (app.js); only verified scholars are asked
+export function initCallRequests() {
+  if (pollId) return;
+  pollId = setInterval(() => { pollRequests().catch(() => {}); }, 5000);
+  pollRequests().catch(() => {});
+}
