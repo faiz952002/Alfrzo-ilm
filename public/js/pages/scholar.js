@@ -6,17 +6,19 @@ import { duskScene } from '../art.js';
 import { withReelSrc } from './reels.js';
 import { avatarEl } from '../avatar.js';
 import { has018, stars } from '../ulama.js';
+import { callNowReady, callNowButton } from '../callnow.js';
 
 // Public profile of a verified scholar: cover, real counts, follow / book, then answers, reels and about.
 export default async function scholar(view, ctx) {
   const id = ctx.params.id;
   view.append(pageTitle(t('sch.profile')), ...skeletons(2));
   if (!/^[0-9a-f-]{36}$/i.test(id)) return S.go('/scholars', true);
-  const [s, ans, f, rl] = await Promise.all([
+  const [s, ans, f, rl, cn] = await Promise.all([
     S.sb.from('scholar_directory').select('*').eq('id', id).maybeSingle(),
     S.sb.from('answers').select('id,question_id,body,created_at').eq('scholar_id', id).eq('status', 'published').order('created_at', { ascending: false }).limit(30),
     S.user ? S.sb.from('scholar_followers').select('scholar_id').eq('scholar_id', id) : { data: [] },
     S.sb.from('reel_feed').select('id,video_path,caption,created_at').eq('scholar_id', id).order('created_at', { ascending: false }).limit(12),
+    callNowReady(),
   ]);
   if (!ctx.alive()) return;
   clear(view);
@@ -46,7 +48,8 @@ export default async function scholar(view, ctx) {
       sc.languages?.length ? h('li', icon('globe'), h('span', `${t('ul.langs')}: ${sc.languages.join(', ')}`)) : null,
       sc.experience_years != null ? h('li', icon('star'), h('span', t('ul.exp', { n: sc.experience_years }))) : null,
       h('li', icon('badge'), h('span', t('sch.verifiednote')))),
-    h('div.sp-actions', btn, h('a.btn.ghost', { href: `/consult/${id}` }, icon('calendar'), t('consult.title'))),
+    h('div.sp-actions', btn, h('a.btn.ghost', { href: `/consult/${id}` }, icon('calendar'), t('consult.title')),
+      ...(cn && sc.available_now && id !== S.user?.id ? [callNowButton(sc, '.sp-callnow')] : [])),
     tabs, body);
 
   async function show() {

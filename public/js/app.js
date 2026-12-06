@@ -203,6 +203,8 @@ async function pollUnread() {
   S.refreshShell();
 }
 S.pollUnread = pollUnread;
+// "call now" requests (migration 019) reach scholars only: loaded for them alone
+function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m => m.initCallRequests()).catch(() => {}); }
 
 async function switchLang() {
   setLang(getLang() === 'hi' ? 'en' : 'hi');
@@ -250,14 +252,14 @@ async function boot() {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }
       pollUnread();
-      if (ev === 'SIGNED_IN') initCalls();
+      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); }
       if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult|calls)/.test(location.pathname)) navigate('/login', true); }
     });
     if (r?.type === 'recovery') history.replaceState(null, '', '/reset');
     setInterval(pollUnread, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); });
     pollUnread();
-    if (S.user) initCalls();   // in-app calls: only when the server reports LiveKit on (call.js)
+    if (S.user) { initCalls(); scholarRequests(); }   // in-app calls: only when the server reports LiveKit on (call.js)
   }
   // legacy "#/q/<id>" links created by database notifications
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));

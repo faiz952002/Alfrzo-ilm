@@ -16,7 +16,7 @@ let browser, stack, lkServer, lkPort; const lkCalls = []; const errors = [];
 
 // stand-in for livekit-client: records what the app asks for; never touches a camera or microphone
 const FAKE_LIB = `(() => {
-  const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], disconnects: 0, rooms: [], stopped: 0, detached: 0, startAudio: 0 };
+  const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], flips: [], disconnects: 0, rooms: [], stopped: 0, detached: 0, startAudio: 0 };
   const Source = { Microphone: 'microphone', Camera: 'camera' };
   const RoomEvent = { TrackSubscribed: 'ts', TrackUnsubscribed: 'tu', Reconnecting: 'rc', Reconnected: 'rd', Disconnected: 'dc',
     TrackMuted: 'tm', TrackUnmuted: 'tum', LocalTrackPublished: 'ltp', LocalTrackUnpublished: 'ltu', AudioPlaybackStatusChanged: 'aps' };
@@ -49,6 +49,9 @@ const FAKE_LIB = `(() => {
         get trackPublications() { return pubs; },
         get isMicrophoneEnabled() { return state.micPub && !state.micMuted; },
         get isCameraEnabled() { return state.camPub && !state.camMuted; },
+        // the camera track can be restarted with another camera (front / back switch)
+        getTrackPublication: src => src === Source.Camera && state.camPub
+          ? { videoTrack: { restartTrack: async o => { if (window.__lkFlipError) throw new Error('flip failed'); rec.flips.push(o?.facingMode); } } } : undefined,
         setMicrophoneEnabled: async (v, o) => {
           rec.mic.push(v); rec.micOpts.push(o === undefined ? null : o);
           if (window.__lkMicError) { const e = new Error('mic failed'); e.name = window.__lkMicError; throw e; }
@@ -453,6 +456,81 @@ test('call test screen: the microphone level moves, a recording plays back, choi
   // the link is on the calls page (signed in) and in the settings
   await go(client.page, '/calls'); await client.page.waitForSelector('a.ct-link[href="/call-test"]');
   await go(client.page, '/settings'); await client.page.waitForSelector('a.ct-link[href="/call-test"]');
+});
+
+// ---- Phase 6: "call now" (migration 019), the camera switch and the missed-call notification ----
+test('call now: a member asks an available scholar; the scholar accepts; the call rings; switch camera; caller hangs up -> missed-call notice', async () => {
+  const C = uid('callclient@example.org'), H = uid('callscholar@example.org');
+  // the earlier booking is over; the scholar offers a free 15-minute video call and switches "available now" on
+  sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active');
+       update consultations set status = 'completed' where id = '${K}';
+       insert into scholar_services (scholar_id, kind, price_paise, duration_min, active) values ('${H}', 'video', 0, 15, true)
+         on conflict (scholar_id, kind) do update set price_paise = 0, duration_min = 15, active = true;
+       update scholars set available_now = true where id = '${H}'`);
+  const sp = scholar.page, cp = client.page;
+  const missed = () => sql(`select count(*) from notifications where user_id='${H}' and type='call' and data->>'msg'='missed'`);
+  const missed0 = Number(missed());
+  await go(sp, '/dashboard');   // a fresh load: the scholar's "available now" is read again
+  await go(cp, '/ulama'); await cp.waitForSelector(`button[data-callnow="${H}"]`);
+  // this phone has a front and a back camera
+  await cp.evaluate(() => { navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'videoinput' }, { kind: 'videoinput' }, { kind: 'audioinput' }]; });
+  await cp.click(`button[data-callnow="${H}"]`);
+  await cp.waitForSelector('.sheet [data-kind="video"][aria-checked="true"]');
+  await cp.fill('.sheet textarea', 'A question about prayer times');
+  await cp.click('.sheet [data-cn-send]');
+  await cp.waitForSelector('.sheet [data-cn-state="waiting"]');
+  assert.equal(sql(`select status||'|'||kind||'|'||topic from call_requests where user_id='${C}'`), 'pending|video|A question about prayer times');
+  // the scholar sees the request (polled every 5 s) and accepts
+  await sp.waitForSelector('.cn-in[role=alertdialog]', { timeout: 15000 });
+  assert.match(await sp.locator('.cn-in').innerText(), /would like a video call now[\s\S]*Free[\s\S]*15 min[\s\S]*prayer times/);
+  const before = (await rec(cp))?.connects.length || 0;
+  await sp.click('.cn-in [data-answer="accept"]');
+  // the member's app starts the call by itself; the scholar's phone rings
+  await cp.waitForFunction(n => (window.__lk?.connects?.length || 0) > n, before, { timeout: 15000 });
+  assert.equal(sql(`select r.status||'|'||k.status||'|'||k.kind||'|'||k.price_paise from call_requests r join consultations k on k.id = r.consultation_id where r.user_id='${C}'`), 'accepted|confirmed|video|0');
+  await sp.waitForSelector('[role=alertdialog]:has-text("Incoming call")', { timeout: 15000 });
+  // switch camera: only the camera track is restarted, the microphone is not touched
+  await cp.waitForSelector('[role=dialog] button[data-flip="user"]');
+  const micBefore = (await rec(cp)).mic.length;
+  await cp.click('[role=dialog] button[data-flip]');
+  await cp.waitForSelector('[role=dialog] button[data-flip="environment"]');
+  assert.deepEqual((await rec(cp)).flips, ['environment']);
+  await cp.click('[role=dialog] button[data-flip]'); await cp.waitForSelector('[role=dialog] button[data-flip="user"]');
+  assert.deepEqual((await rec(cp)).flips, ['environment', 'user']);
+  assert.equal((await rec(cp)).mic.length, micBefore, 'the microphone was not touched');
+  await cp.evaluate(() => { window.__lkFlipError = true; });
+  await cp.click('[role=dialog] button[data-flip]');
+  await cp.waitForFunction(() => /Could not switch the camera/.test(document.getElementById('toasts').textContent));
+  assert.equal(await cp.locator('[role=dialog] button[data-flip="user"]').count(), 1, 'a failed switch keeps the camera it had');
+  await cp.evaluate(() => { window.__lkFlipError = false; });
+  // the member hangs up before the scholar answered: the scholar is told about the missed call
+  await cp.click('[role=dialog] button:has-text("Leave")');
+  await cp.waitForFunction(() => !document.querySelector('[role=dialog] [data-mic]'));
+  assert.equal(Number(missed()), missed0 + 1, 'exactly one new missed-call notice');
+  await go(sp, '/notifications'); await sp.waitForSelector('a.notif');
+  assert.match(await sp.locator('a.notif').first().innerText(), /Missed video call/);
+});
+
+test('call now: a declined request tells the member and offers a booked time instead', async () => {
+  const C = uid('callclient@example.org'), H = uid('callscholar@example.org');
+  sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active');
+       update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'`);
+  const sp = scholar.page, cp = client.page;
+  await go(sp, '/dashboard');
+  await go(cp, `/scholar/${H}`); await cp.waitForSelector('button.sp-callnow');
+  await cp.click('button.sp-callnow'); await cp.click('.sheet [data-cn-send]');
+  await cp.waitForSelector('.sheet [data-cn-state="waiting"]');
+  await sp.waitForSelector('.cn-in[role=alertdialog]', { timeout: 15000 });
+  await sp.click('.cn-in [data-answer="decline"]');
+  await cp.waitForSelector('.sheet [data-cn-state="declined"]', { timeout: 10000 });
+  assert.match(await cp.locator('.sheet').innerText(), /cannot take a call right now/);
+  assert.equal(await cp.locator(`.sheet a[href="/consult/${H}"]`).count(), 1, 'book a time instead');
+  assert.equal(sql(`select status from call_requests where user_id='${C}' order by created_at desc limit 1`), 'declined');
+  await go(cp, '/notifications'); await cp.waitForSelector('a.notif');
+  assert.match(await cp.locator('a.notif').first().innerText(), /could not take your call now/);
+  // the next test uses the earlier booking again
+  sql(`update consultations set status = 'completed' where scholar_id = '${H}' and id <> '${K}' and status = 'confirmed';
+       update consultations set status = 'confirmed' where id = '${K}'`);
 });
 
 test('calls off (default config): the same booking shows the unchanged Jitsi link, /calls says off, no library loaded', async () => {

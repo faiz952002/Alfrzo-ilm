@@ -129,6 +129,7 @@ missing_priv as (select * from exp_priv except select * from act_priv),
 -- 015 adds one column grant (documents of a scholar application); allowed here, required by check 26
 -- 017 adds the grants of articles / article_saves / article_feed; allowed here, checked by check 28
 -- 018 adds the grants of the scholar profile fields and of scholar_reviews / scholar_review_feed; checked by check 29
+-- 019 adds one grant (users read their own call requests); checked by check 30
 opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.documents','authenticated','INSERT'),
     ('column','articles.category_id','authenticated','INSERT'),
     ('column','articles.title','authenticated','INSERT'),
@@ -164,7 +165,8 @@ opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.docum
     ('table','scholar_reviews','authenticated','SELECT'),
     ('table','scholar_reviews','authenticated','DELETE'),
     ('table','scholar_review_feed','anon','SELECT'),
-    ('table','scholar_review_feed','authenticated','SELECT')),
+    ('table','scholar_review_feed','authenticated','SELECT'),
+    ('table','call_requests','authenticated','SELECT')),
 extra_priv   as (select * from act_priv except select * from exp_priv except select * from opt_priv),
 can as (select f.proname, has_function_privilege('anon', f.oid, 'execute') as anon,
                has_function_privilege('authenticated', f.oid, 'execute') as authd,
@@ -190,7 +192,7 @@ miss(nr, area, item, list) as (values
         (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified']) except select proname::text from can where anon))),
  (13, 'functions', 'logged-in users may run exactly: helpers + reel_viewed + consultation_housekeeping + 36 app actions (20 + 16 calls/settings)', array(
-        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','admin_review_reel','my_admin_status','scholar_doc_upload_ok','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']))
+        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','admin_review_reel','my_admin_status','scholar_doc_upload_ok','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond','call_request_create','call_request_cancel','call_request_state','call_requests_incoming','call_request_respond']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']) except select proname::text from can where authd))),
  (14, 'functions', '7 payment functions: server (service_role) only', array(select proname::text from can
         where proname = any(array['activate_premium','apply_payment_refund','confirm_consultation_payment','fail_payment','mark_payment_refunded','record_consultation_order','record_payment_order']) and (anon or authd or not svc))),
@@ -381,6 +383,27 @@ miss(nr, area, item, list) as (values
              where obj in ('scholar_reviews','scholar_review_feed') or obj like 'scholar\_reviews.%'
                 or obj in ('scholars.languages','scholars.experience_years','scholars.education','scholars.available_now'))),
         ('available_now counts 12 hours and never while suspended', coalesce((select pg_get_viewdef(to_regclass('public.scholar_directory')) like '%12:00:00%'), false))
+      ) v(x, good) where not good)),
+ (30, 'data', '019: "call now" requests (2 minutes, booking on accept) and the missed-call notice when a caller cancels', array(select x from (values
+        ('table call_requests (RLS, 1 read policy, read-only for users)', to_regclass('public.call_requests') is not null
+             and coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.call_requests')), false)
+             and (select count(*) = 1 from pg_policies where schemaname = 'public' and tablename = 'call_requests')
+             and coalesce((select not has_table_privilege('anon', to_regclass('public.call_requests'), 'select')
+                              and not has_table_privilege('authenticated', to_regclass('public.call_requests'), 'insert')
+                              and not has_table_privilege('authenticated', to_regclass('public.call_requests'), 'update')
+                              and not has_table_privilege('authenticated', to_regclass('public.call_requests'), 'delete')
+                              and has_table_privilege('authenticated', to_regclass('public.call_requests'), 'select')), false)),
+        ('5 app actions: signed-in users only', coalesce((select count(*) = 5 and bool_and(has_function_privilege('authenticated', p, 'execute') and not has_function_privilege('anon', p, 'execute'))
+             from (values (to_regprocedure('public.call_request_create(uuid,text,text)')), (to_regprocedure('public.call_request_cancel(uuid)')),
+                          (to_regprocedure('public.call_request_state(uuid)')), (to_regprocedure('public.call_requests_incoming()')),
+                          (to_regprocedure('public.call_request_respond(uuid,boolean)'))) v(p) where p is not null), false)),
+        ('3 helpers not callable by visitors or users', coalesce((select count(*) = 3 and bool_and(not has_function_privilege('authenticated', p, 'execute') and not has_function_privilege('anon', p, 'execute'))
+             from (values (to_regprocedure('public.call_request_housekeeping()')), (to_regprocedure('public.call_request_busy(uuid,integer)')),
+                          (to_regprocedure('public.call_participant_missed_notify()'))) v(p) where p is not null), false)),
+        ('trigger call_participant_missed_notify on call_participants', exists (select 1 from pg_trigger
+             where not tgisinternal and tgname = 'call_participant_missed_notify' and tgrelid = to_regclass('public.call_participants'))),
+        ('a request waits 2 minutes', coalesce((select pg_get_expr(d.adbin, d.adrelid) like '%00:02:00%' from pg_attrdef d join pg_attribute a on a.attrelid = d.adrelid and a.attnum = d.adnum
+             where d.adrelid = to_regclass('public.call_requests') and a.attname = 'expires_at'), false))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,
