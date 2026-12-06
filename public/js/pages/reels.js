@@ -21,6 +21,8 @@ export function watchMissing(v, onMissing) {
     box.classList.add('reel-gone'); box.dataset.gone = t('reel.gone'); v.removeAttribute('src'); v.load?.();
     onMissing?.();
   });
+  // a landscape or square video is shown whole (bars above and below) instead of having its sides cut off
+  v.addEventListener('loadedmetadata', () => { v.classList.toggle('wide', v.videoWidth / (v.videoHeight || 1) > 0.75); });
   return v;
 }
 // sets the src once the link is known (the element is already on the page)

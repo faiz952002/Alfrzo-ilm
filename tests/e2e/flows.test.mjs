@@ -711,7 +711,9 @@ test('settings: privacy and notification switches persist; consultation notifica
   const { page } = user, me = uid('zaid@example.com'), col = c => sql(`select ${c} from profiles where id='${me}'`);
   await go(page, '/settings'); await page.waitForSelector('#notifications label.switch');
   await page.uncheck('label.switch:has-text("anonymous") input'); await page.waitForSelector('.toast');
-  await page.uncheck('label.switch:has-text("Consultation updates") input'); await page.waitForFunction(() => document.querySelectorAll('.toast').length >= 2);
+  // the same "saved" message is not stacked any more, so wait for the second change to reach the database
+  await page.uncheck('label.switch:has-text("Consultation updates") input');
+  for (let i = 0; i < 50 && col('notify_consult') !== 'f'; i++) await page.waitForTimeout(100);
   assert.equal(col('default_anonymous'), 'f'); assert.equal(col('notify_consult'), 'f');
   assert.ok(await page.locator('label.switch.locked input').isDisabled(), 'important account notifications cannot be switched off');
   await page.reload(); await page.waitForSelector('#notifications label.switch');

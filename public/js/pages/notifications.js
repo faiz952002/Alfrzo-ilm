@@ -1,6 +1,6 @@
 import { S, requireAuth } from '../store.js';
 import { t, getLang } from '../i18n.js';
-import { h, icon, clear, timeAgo, toast } from '../ui.js';
+import { h, icon, clear, timeAgo, toast, busy } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox } from '../components.js';
 import '../i18n.callnow.js';
 
@@ -39,9 +39,22 @@ export default async function notifications(view, ctx) {
   if (!r.data.length) { list.append(empty('bell', t('n.empty'))); mark.remove(); return; }
   r.data.forEach(n => {
     const link = (n.link || '').replace(/^#/, '') || '/notifications';
-    const el = h('a.card.notif' + (n.read ? '' : '.unread'), { href: link.startsWith('/') ? link : '/notifications', onclick: () => { if (!n.read) S.sb.from('notifications').update({ read: true }).eq('id', n.id).then(() => S.pollUnread()); } },
-      h('span.ic', icon(ICON[n.type] || 'bell')), h('div.grow', h('div', { style: n.read ? '' : 'font-weight:700' }, text(n)), h('div.small.muted', timeAgo(n.created_at, getLang()))));
+    const el = h('a.card.notif' + (n.read ? '' : '.unread'), { href: link.startsWith('/') ? link : '/notifications', onclick: () => { if (!n.read) { n.read = true; S.sb.from('notifications').update({ read: true }).eq('id', n.id).then(() => S.pollUnread()); } } },
+      h('span.ic', icon(ICON[n.type] || 'bell')), h('div.grow', h('div.notif-text', text(n)), h('div.small.muted', timeAgo(n.created_at, getLang()))));
     list.append(el);
   });
-  mark.onclick = async () => { const x = await S.sb.from('notifications').update({ read: true }).eq('read', false); if (x.error) return toast(t('err.generic'), true); list.querySelectorAll('.unread').forEach(e => { e.classList.remove('unread'); }); S.unread = 0; S.refreshShell(); toast(t('n.allread')); };
+  // one request per tap: the button is disabled while it runs and disappears once nothing is unread
+  const showMark = () => { mark.hidden = !list.querySelector('.unread'); };
+  showMark();
+  mark.onclick = async () => {
+    if (mark.disabled) return;
+    busy(mark, true);
+    const x = await S.sb.from('notifications').update({ read: true }).eq('read', false);
+    busy(mark, false);
+    if (!ctx.alive()) return;
+    if (x.error) return toast(t('err.generic'), true);
+    r.data.forEach(n => { n.read = true; });
+    list.querySelectorAll('.unread').forEach(e => e.classList.remove('unread'));
+    showMark(); S.unread = 0; S.refreshShell(); toast(t('n.allread'));
+  };
 }
