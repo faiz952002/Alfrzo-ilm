@@ -613,7 +613,7 @@ main.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;ba
 .h6-cat::before{content:"";position:absolute;inset:0 0 auto;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none;z-index:1}
 .h6-cat.green{--c1:#4cc94f;--c2:#1d8a2a}.h6-cat.red{--c1:#ff6a4d;--c2:#c92a1e}.h6-cat.orange{--c1:#ffbb33;--c2:#e07b00}
 .h6-cat.purple{--c1:#a865f0;--c2:#6a2fc0}.h6-cat.teal{--c1:#2fc7c0;--c2:#0b8790}
-.h6-cat img{display:block;width:100%;height:58%;margin-top:5%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28));position:relative;z-index:2}
+.h6-cat img{display:block;width:100%;height:52%;margin-top:7%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28));position:relative;z-index:2}
 .h6-cat span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;line-height:1.08;padding:0 3px;
   text-shadow:0 2px 2px rgba(0,0,0,.35),0 0 1px rgba(0,0,0,.4);position:relative;z-index:2}
 .h6-cat span b{font-size:13px;font-weight:800}.h6-cat span small{font-size:10px;font-weight:600;margin-top:1px}
