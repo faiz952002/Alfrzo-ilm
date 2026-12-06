@@ -180,13 +180,34 @@ export default async function admin(view, ctx) {
   // ---------------------------------------------------------------------------
   // 015: the first reels of every scholar wait here ('pending') until an admin approves or rejects them
   async function reels() {
-    const r = await S.sb.from('reels').select('id,scholar_id,video_path,caption,created_at').eq('status', 'pending').order('created_at').limit(50);
+    const [r, pub] = await Promise.all([
+      S.sb.from('reels').select('id,scholar_id,video_path,caption,created_at').eq('status', 'pending').order('created_at').limit(50),
+      S.sb.from('reels').select('id,scholar_id,video_path,caption,created_at').eq('status', 'published').order('created_at', { ascending: false }).limit(50)]);
     if (!live()) return; clear(body);
-    if (r.error) return body.append(errorBox(show));
-    if (!r.data.length) return body.append(empty('check', 'No reels are waiting for review.'));
-    const ids = [...new Set(r.data.map(x => x.scholar_id))];
-    const names = await S.sb.from('profiles').select('id,display_name').in('id', ids); if (!live()) return;
+    if (r.error || pub.error) return body.append(errorBox(show));
+    const ids = [...new Set([...r.data, ...pub.data].map(x => x.scholar_id))];
+    const names = ids.length ? await S.sb.from('profiles').select('id,display_name').in('id', ids) : { data: [] }; if (!live()) return;
     const nm = new Map((names.data || []).map(p => [p.id, p.display_name]));
+    const published = () => {
+      if (!pub.data.length) return;
+      const missing = h('span.tag.red', { hidden: true }), list = h('div.adm-reels');
+      let nMissing = 0;
+      body.append(h('div.section-h', h('h2', 'Published reels'), missing),
+        h('p.small.muted', 'Newest 50. Hide takes a reel out of the public feed (nothing is deleted; it stays visible to its scholar). A reel whose video file is missing is marked "File missing".'), list);
+      pub.data.forEach(x => {
+        const tag = h('span.tag.red', { hidden: true }, 'File missing');
+        const card = h('div.card.reel-review.adm-reel', { 'data-id': x.id }, h('div.row', { style: 'flex-wrap:wrap' }, h('b', nm.get(x.scholar_id) || 'Scholar'), h('span.tag', 'published'), tag, h('span.small.muted', ago(x.created_at))),
+          h('div.adm-reel-v', withReelSrc(h('video', { controls: true, playsinline: true, preload: 'metadata', 'aria-label': x.caption, style: 'width:100%;max-height:240px;border-radius:12px;margin:8px 0;background:#000' }), x.video_path,
+            () => { tag.hidden = false; card.classList.add('is-missing'); missing.hidden = false; missing.textContent = `${++nMissing} file(s) missing`; })),
+          h('p', { dir: 'auto', style: 'margin:4px 0 8px' }, x.caption),
+          h('div.row', btn('Hide', 'danger', async e => {
+            if (!(await confirmBox('Hide reel', 'Hide this reel from the public feed? Nothing is deleted. There is no "unhide" button in the admin panel yet.', 'Hide', 'Cancel', true))) return;
+            if (await act(e.target, 'admin_hide_content', { p_type: 'reel', p_id: x.id }, 'Reel hidden')) card.remove();
+          })));
+        list.append(card);
+      });
+    };
+    if (!r.data.length) { body.append(empty('check', 'No reels are waiting for review.')); return published(); }
     body.append(h('p.small.muted', `${r.data.length} reel(s) waiting. Approved reels appear in the public feed; rejected ones stay visible only to the scholar, with your note.`));
     r.data.forEach(x => {
       const note = h('input', { maxlength: 300, placeholder: 'Note to the scholar (optional, shown if rejected)', 'aria-label': 'Note to the scholar' });
@@ -198,6 +219,7 @@ export default async function admin(view, ctx) {
           btn('Reject', 'danger', async e => { if (await act(e.target, 'admin_review_reel', { p_reel: x.id, p_approve: false, p_note: note.value.trim() || null }, 'Reel rejected')) card.remove(); })));
       body.append(card);
     });
+    published();
   }
 
   // ---------------------------------------------------------------------------

@@ -820,3 +820,9 @@ mark.gs-hit{background:var(--gold-100);color:inherit;border-radius:3px;padding:0
 .gs-wrap{display:flex;flex-wrap:wrap;gap:8px}
 .dash-place-note{display:flex;align-items:flex-start;gap:6px;margin-top:6px}
 .dash-place-note svg.i{width:14px;height:14px;flex:none;margin-top:3px}
+/* a reel whose video file is missing: a calm notice instead of an empty black box */
+.reel-gone{position:relative}
+.reel-gone>video{visibility:hidden}
+.reel-gone::after{content:attr(data-gone);position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);background:var(--bg-2);border-radius:inherit;pointer-events:none}
+.adm-reel.is-missing{border-color:var(--danger)}
+.reel.reel-gone>*:not(video){z-index:1}

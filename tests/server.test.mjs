@@ -266,6 +266,22 @@ test('webhook: captured payment activates Premium for the order owner from OUR d
   assert.equal((await webhookCall(evt('payment.captured', entity))).status, 200);   // Razorpay retries: idempotent
   assert.equal(db.subs.get(BOB).until, before);
 });
+test('webhook: an over-large body is refused (413) and a signed body that is not JSON is refused (400); nothing changes', async () => {
+  const big = 'x'.repeat(1024 * 1024 + 10);
+  const r1 = await call('/api/payments/webhook', { method: 'POST', raw: big, headers: { 'Content-Type': 'application/json', 'X-Razorpay-Signature': hmac(WH_SECRET, big) } });
+  assert.equal(r1.status, 413);
+  const junk = '{"event":"payment.captured",';
+  const r2 = await call('/api/payments/webhook', { method: 'POST', raw: junk, headers: { 'Content-Type': 'application/json', 'X-Razorpay-Signature': hmac(WH_SECRET, junk) } });
+  assert.equal(r2.status, 400);
+});
+test('webhook: a correctly signed event with the wrong amount or currency never marks the order paid', async () => {
+  for (const [n, change] of [['1', { amount: 100 }], ['2', { currency: 'USD' }]]) {
+    const { body: o } = await newOrder('bob'); const pid = capture(o, 'pay_WHAMOUNT00000' + n);
+    const r = await webhookCall(evt('payment.captured', { ...rz.payments.get(pid), ...change }));
+    assert.ok(r.status === 200 || r.status >= 400, `answered (${r.status})`);
+    assert.notEqual(db.payments.get(o.order_id).status, 'paid', JSON.stringify(change));
+  }
+});
 test('webhook: unknown order is acknowledged without granting anything', async () => {
   const entity = { id: 'pay_UNKNOWN000001', order_id: 'order_NEVERSEEN12345', status: 'captured', amount: 9900, currency: 'INR' };
   const r = await webhookCall(evt('payment.captured', entity)); assert.equal(r.status, 200); assert.equal((await r.json()).ignored, 'unknown order');

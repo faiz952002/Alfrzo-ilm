@@ -6,7 +6,7 @@ import '../i18n.home5.js';
 import { h, icon, toast } from '../ui.js';
 import { scholarFigure } from '../home-art.js';
 import { avatarUrl } from '../avatar.js';
-import { reelSrc } from './reels.js';
+import { reelSrc, watchMissing } from './reels.js';
 
 // Home (mockup v3, light blue: design/home-mockup-v3.png): banner, search (+ voice), popular categories, our scholars,
 // reels. Pictures come from tools/extract_home_v3_images.py. Every tile links to an existing page.
@@ -129,7 +129,7 @@ export default async function home(view, ctx) {
   rl.row.replaceChildren();
   const rlist = rr.error ? [] : rr.data || [];
   rlist.forEach(x => {
-    const v = h('video', { muted: true, playsInline: true, preload: 'metadata', 'aria-hidden': 'true', tabindex: '-1' });
+    const v = watchMissing(h('video', { muted: true, playsInline: true, preload: 'metadata', 'aria-hidden': 'true', tabindex: '-1' }));
     const dur = h('em.dur');
     v.addEventListener('loadedmetadata', () => { dur.textContent = fmt(v.duration); });
     reelSrc(x.video_path).then(u => { if (u && ctx.alive()) v.src = u + '#t=0.5'; });

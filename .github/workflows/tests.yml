@@ -195,6 +195,20 @@ jobs:
           grep -qx '# pass 9' "$RUNNER_TEMP/e2esearch.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2esearch.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2esearch.txt"
+      - name: Browser - a reel whose video file is missing (visitor notice, admin "File missing" + Hide)
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2ereels 2>&1 | tee "$RUNNER_TEMP/e2ereels.txt"
+          grep -qx '# pass 3' "$RUNNER_TEMP/e2ereels.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2ereels.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2ereels.txt"
+      - name: Read-only production smoke tool (tools/live-smoke.mjs) against the local test site
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2esmoke 2>&1 | tee "$RUNNER_TEMP/e2esmoke.txt"
+          grep -qx '# pass 2' "$RUNNER_TEMP/e2esmoke.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2esmoke.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2esmoke.txt"
       - name: Clean-up audit - no PostgREST, Chromium, guard process or guard temp folder left
         if: always()
         run: bash tests/lib/cleanup-audit.sh

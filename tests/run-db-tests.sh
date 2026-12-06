@@ -23,6 +23,8 @@ for t in "${SEL[@]}"; do
     e2ecalls) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls.test.mjs ;;
     e2edash) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/dashboards.test.mjs ;;
     e2esearch) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/search.test.mjs ;;
+    e2ereels) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/reels-missing.test.mjs ;;
+    e2esmoke) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/live-smoke.test.mjs ;;   # tools/live-smoke.mjs against the local test site
     calls-audio) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls-audio.test.mjs ;;   # real app screens + real LiveKit TEST server: two-way audio (needs LIVEKIT_TEST_*)
     livekit) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/livekit-real.test.mjs ;;   # real LiveKit TEST project (needs LIVEKIT_TEST_*)
     livekit-r0) bash tests/reset-db.sh main >/dev/null; node --test --test-name-pattern="^R0:" tests/e2e/livekit-real.test.mjs ;;   # connectivity only
