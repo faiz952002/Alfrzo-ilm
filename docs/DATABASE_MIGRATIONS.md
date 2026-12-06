@@ -211,7 +211,7 @@ Rollback, never automatic: `supabase/rollback/015_revert_trust_safety.sql`.
 * Tested: `tests/db15.test.mjs` (12 tests) and `tests/migrations.sh` M15-1…5, R15-1…7 (upgrade with data, second run,
   wrong order, failure inside, rollback, schema fingerprint equal to 014, re-apply).
 
-## 016 – Category groups  *(applied on production by the owner)*
+## 016 – Category groups  *(NOT applied on production - a read-only check of the live site on 2026-12-06 found no category groups)*
 
 File: `supabase/migrations/016_category_groups.sql` (requires **015**). Pictures: `public/img/cats/` (made by
 `tools/extract_categories.py` from `design/categories-mockup.png`).
@@ -370,9 +370,9 @@ new forward migration, never by changing or deleting the old one.
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
 | 001–013 | **24 of 32** | 25 … 32 – the 014 … 021 items |
-| 001–014 | **25 of 32** | 26 … 32 – the 015 … 021 items |
+| 001–014 (production, as seen on the live site 2026-12-06 - confirm with the health check) | **25 of 32** | 26 … 32 – the 015 … 021 items |
 | 001–015 | **26 of 32** | 27 … 32 – the 016 … 021 items |
-| 001–016 (production today) | **27 of 32** | 28 … 32 – the 017 … 021 items |
+| 001–016 | **27 of 32** | 28 … 32 – the 017 … 021 items |
 | 001–017 | **28 of 32** | 29 … 32 – the 018 … 021 items |
 | 001–018 | **29 of 32** | 30, 31, 32 – the 019 / 020 / 021 items |
 | 001–019 | **30 of 32** | 31, 32 – the 020 / 021 items |

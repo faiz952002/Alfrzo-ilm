@@ -30,7 +30,8 @@ test('LS1: passes on the healthy test site, sees 017/018/019/021 and the reel wi
   });
   assert.equal(code, 0, out);
   for (const re of [/ok\s+health/, /ok\s+browser key is public/, /ok\s+no secret in public config/, /ok\s+migration 017 articles\s+-\s+present/,
-    /ok\s+migration 019 call now\s+-\s+present/, /ok\s+migration 018 profile\/reviews\s+-\s+present/, /ok\s+migration 021 search\s+-\s+present/, /WARN\s+reels\s+-\s+1 published reel/, /0 failed/]) assert.match(out, re);
+    /ok\s+migration 019 call now\s+-\s+present/, /ok\s+migration 018 profile\/reviews\s+-\s+present/, /ok\s+migration 021 search\s+-\s+present/, /ok\s+migration 014 scholar photo\s+-\s+present/, /ok\s+migration 016 category groups\s+-\s+present/, /WARN\s+reels\s+-\s+1 published reel/, /0 failed/]) assert.match(out, re);
+  assert.doesNotMatch(out, /migration 015 trust & safety/, 'reels are signed after 015');
   assert.equal(fingerprint(), before, 'read-only: no row added or changed');
 });
 
