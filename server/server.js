@@ -15,6 +15,7 @@ import { seo } from './seo.js';
 import { callsApi } from './calls/api.js';
 import { livekitClient } from './calls/livekit.js';
 import { reconciler } from './calls/reconciler.js';
+import { pushWorker } from './push/worker.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -127,7 +128,9 @@ export function createServer(cfg = loadConfig(), log = console) {
     if (!r.ok || !Array.isArray(r.data)) throw new Error('call_room_status ' + r.status);
     return r.data;
   } }) : null;
-  server.on('close', () => { server.callsReconciler?.stop(); callApi?.stop(); });
+  // phone / desktop alerts: started by the caller (see below), stopped on close
+  server.pushWorker = cfg.push?.ready && sb ? pushWorker(cfg, { sb, vapid: cfg.push.vapid, log }) : null;
+  server.on('close', () => { server.callsReconciler?.stop(); callApi?.stop(); server.pushWorker?.stop(); });
   server.headersTimeout = 15_000; server.requestTimeout = 30_000; server.keepAliveTimeout = 5_000;
   return server;
 }
@@ -136,11 +139,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const cfg = loadConfig();
   const srv = createServer(cfg);
   srv.callsReconciler?.start();
+  srv.pushWorker?.start();
   srv.listen(cfg.port, () => {
     const on = b => (b ? 'on' : 'OFF');
     console.log(`Alfrzo Ilm listening on :${cfg.port}`);
     console.log(`  Supabase configured : ${on(cfg.supabaseReady)}${cfg.supabaseReady ? '' : '  (set SUPABASE_URL and SUPABASE_ANON_KEY, the app shows a setup screen until then)'}`);
     console.log(`  Payments (Razorpay) : ${on(cfg.paymentsReady)}   webhook: ${on(cfg.webhookReady)}`);
+    console.log(`  Phone alerts (push) : ${on(cfg.push.ready)}`);
     console.log(`  Calls               : ${cfg.calls.livekitReady ? 'LiveKit' : 'Jitsi (default)'}   fallback: ${on(cfg.calls.fallbackReady)}`);
     for (const p of cfg.problems) console.warn('  WARNING: ' + p);
   });

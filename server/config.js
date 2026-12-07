@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCallsConfig, publicCalls } from './calls/config.js';
+import { vapidKeys } from './push/webpush.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const str = v => (v == null ? '' : String(v).trim());
@@ -61,6 +62,19 @@ export function loadConfig(env = process.env) {
   const calls = loadCallsConfig(env, { supabaseReady, serviceKeyOk: !!(serviceKey && keyRole(serviceKey) === 'service_role') });
   problems.push(...calls.problems);
 
+  // phone / desktop alerts (Web Push, migration 022): on when the server can reach the database as service role.
+  // VAPID_PRIVATE_KEY is optional (otherwise derived from the service role key); PUSH_ENABLED=off switches alerts off.
+  const serviceOk = !!(serviceKey && keyRole(serviceKey) === 'service_role');
+  let vapid = null;
+  if (supabaseReady && serviceOk && !/^(0|false|no|off)$/i.test(str(env.PUSH_ENABLED))) {
+    vapid = vapidKeys({ privateKey: str(env.VAPID_PRIVATE_KEY), serviceKey });
+    if (!vapid) problems.push('VAPID_PRIVATE_KEY is not a valid P-256 private key (base64url, 32 bytes); phone alerts are OFF');
+  }
+  const subj = str(env.VAPID_SUBJECT);
+  const subject = /^(mailto:[^\s@<>"]+@[^\s@<>"]+|https:\/\/[^\s<>"]+)$/.test(subj) ? subj
+    : siteUrl.startsWith('https://') ? siteUrl : contactEmail ? 'mailto:' + contactEmail : 'https://alfrzo-ilm.onrender.com';
+  const push = { ready: !!vapid, vapid, subject };
+
   return {
     port: int(env.PORT, 3000, 1, 65535),
     publicDir: path.resolve(here, '..', 'public'),
@@ -73,6 +87,7 @@ export function loadConfig(env = process.env) {
     currency: 'INR',
     days: int(env.PREMIUM_DAYS, 30, 1, 366),
     calls,
+    push,
     problems,
   };
 }
@@ -85,6 +100,7 @@ export function publicConfig(cfg) {
     PAYMENTS: { enabled: cfg.paymentsReady, amountPaise: cfg.amountPaise, days: cfg.days, currency: cfg.currency },
     MEETING_BASE: cfg.meetingBase,
     CONTACT_EMAIL: cfg.contactEmail,
+    PUSH: { enabled: !!cfg.push?.ready, key: cfg.push?.ready ? cfg.push.vapid.publicKey : '' },   // the PUBLIC VAPID key only
     ...(cfg.calls ? publicCalls(cfg.calls) : {}),   // FEATURES + LIVEKIT_URL only - never the LiveKit key or secret
   };
 }

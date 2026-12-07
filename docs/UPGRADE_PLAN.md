@@ -1,6 +1,7 @@
 # Alfrzo Ilm — Upgrade Plan (categories + dashboards + Ulama calling)
 
-Status: **Phases 1–8 merged and deployed. Production database: migrations 015 … 021 applied by the owner on 2026-12-06 (health check 32 of 32); read-only live smoke test 36 ok, 0 failed. Open: production LiveKit project (the live site still uses the TEST project), signed-in flows with test accounts, payments later - see docs/PRODUCTION_CHECKLIST.md.**
+Status: **Phase 9 (installable app + phone alerts, migration 022) in review: the owner applies 022 in the SQL Editor (health check 33 of 33), then deploys. Next: Phase 10 scholar onboarding + admin, Phase 11 speed + SEO, Phase 12 payments (separate approval).**
+Earlier: **Phases 1–8 merged and deployed. Production database: migrations 015 … 021 applied by the owner on 2026-12-06 (health check 32 of 32); read-only live smoke test 36 ok, 0 failed. Open: production LiveKit project (the live site still uses the TEST project), signed-in flows with test accounts, payments later - see docs/PRODUCTION_CHECKLIST.md.**
 Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 groups × 10 subcategories).
 
 ---

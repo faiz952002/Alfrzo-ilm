@@ -1,0 +1,195 @@
+// Browser tests for Phase 9: installable app + phone / desktop alerts (Web Push, migration 022).
+// Real Chromium -> our server -> real PostgREST -> real PostgreSQL with RLS (disposable test database only; see harness.mjs).
+// Headless Chromium has no connection to a real push service, so ONLY the browser's PushManager is replaced by a
+// stand-in that returns a subscription with real P-256 keys made by this test; everything else is real: the Settings
+// switch, push_subscribe under RLS, the queue trigger, the server worker reading the queue through PostgREST with the
+// service role, RFC 8291 encryption (decrypted here with the device's private key), the service worker showing the
+// alert (delivered through the DevTools protocol) and opening the right page, sign-out removing the device,
+// the offline page, the manifest and icons, and the Install button.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { startStack, sql, SERVICE } from './harness.mjs';
+import { supabaseClient } from '../../server/upstream.js';
+import { pushWorker } from '../../server/push/worker.js';
+import { encrypt } from '../../server/push/webpush.js';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const SHOTS = process.env.SHOTS || '';
+let stack, browser, ctx, page; const errors = [];
+const PW = 'Passw0rd!x';
+const shot = async name => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(300); await page.screenshot({ path: `${SHOTS}/${name}.png` }); } };
+const go = p => page.goto(stack.url + p);
+const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); const AUTH = crypto.randomBytes(16);
+const EP = 'https://fcm.googleapis.com/fcm/send/e2e-device:APA91b_test';
+let UID;
+const poll = async fn => { for (let i = 0; i < 40; i++) { const v = await page.evaluate(fn); if (v) return v; await page.waitForTimeout(200); } return null; };
+
+function decrypt(body) {
+  const salt = body.subarray(0, 16), idlen = body[20], asPublic = body.subarray(21, 21 + idlen), ct = body.subarray(21 + idlen);
+  const ikm = Buffer.from(crypto.hkdfSync('sha256', ua.computeSecret(asPublic), AUTH, Buffer.concat([Buffer.from('WebPush: info\0'), ua.getPublicKey(), asPublic]), 32));
+  const key = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16));
+  const nonce = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
+  const d = crypto.createDecipheriv('aes-128-gcm', key, nonce); d.setAuthTag(ct.subarray(ct.length - 16));
+  const out = Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]);
+  return JSON.parse(out.subarray(0, out.length - 1).toString());
+}
+
+before(async () => {
+  stack = await startStack({ appCfg: { SUPABASE_SERVICE_ROLE_KEY: SERVICE } });
+  // the full Chromium in headless mode: the old headless shell always reports notifications as 'denied'
+  browser = await chromium.launch({ channel: 'chromium' });
+  ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: Number(process.env.DSF || 1) });
+  await ctx.grantPermissions(['notifications'], { origin: stack.url });
+  await ctx.addInitScript(({ ep, p256dh, auth }) => {
+    try { localStorage.setItem('askdeen.lang', 'en'); } catch {}
+    // stand-in for the browser's push service connection (see the file header)
+    const state = window.__push = { sub: null, unsubscribed: 0, subscribeCalls: 0, key: null };
+    const make = key => ({ endpoint: ep, options: { applicationServerKey: key },
+      toJSON: () => ({ endpoint: ep, expirationTime: null, keys: { p256dh, auth } }),
+      unsubscribe: async () => { state.unsubscribed++; state.sub = null; try { localStorage.removeItem('__pushsub'); } catch {} return true; } });
+    try { if (localStorage.getItem('__pushsub')) state.sub = make(null); } catch {}
+    PushManager.prototype.getSubscription = async () => state.sub;
+    PushManager.prototype.subscribe = async opts => { state.subscribeCalls++; state.key = btoa(String.fromCharCode(...new Uint8Array(opts.applicationServerKey))); state.sub = make(opts.applicationServerKey.buffer || opts.applicationServerKey); try { localStorage.setItem('__pushsub', '1'); } catch {} return state.sub; };
+  }, { ep: EP, p256dh: ua.getPublicKey().toString('base64url'), auth: AUTH.toString('base64url') });
+  page = await ctx.newPage();
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  await go('/signup');
+  await page.fill('#nm', 'Push Member'); await page.fill('#em', 'push@example.com'); await page.fill('#pw', PW); await page.check('#ag');
+  await page.click('form button[type=submit]'); await page.waitForFunction(() => location.pathname === '/', null, { timeout: 8000 });
+  UID = sql(`select id from auth.users where email='push@example.com'`);
+  sql(`update profiles set language='en' where id='${UID}'`);
+});
+after(async () => { await browser?.close(); await stack?.stop(); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
+
+test('A1: manifest, PNG icons and the offline page are served; the page links them', async () => {
+  const m = await fetch(stack.url + '/manifest.webmanifest');
+  assert.equal(m.headers.get('content-type'), 'application/manifest+json');
+  const man = await m.json();
+  assert.equal(man.display, 'standalone'); assert.equal(man.id, '/'); assert.equal(man.start_url, '/');
+  const sizes = man.icons.filter(i => i.type === 'image/png').map(i => `${i.sizes}:${i.purpose}`).sort();
+  assert.deepEqual(sizes, ['192x192:any', '192x192:maskable', '512x512:any', '512x512:maskable']);
+  for (const ic of [...man.icons, { src: '/icons/apple-touch-icon.png' }, { src: '/icons/badge-96.png' }]) {
+    const r = await fetch(stack.url + ic.src); assert.equal(r.status, 200, ic.src);
+    if (ic.src.endsWith('.png')) {
+      const b = Buffer.from(await r.arrayBuffer()); assert.equal(b.subarray(1, 4).toString(), 'PNG');
+      if (ic.sizes) assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, ic.sizes, ic.src);
+    }
+  }
+  assert.equal((await fetch(stack.url + '/offline.html')).status, 200);
+  assert.equal(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'), '/icons/apple-touch-icon.png');
+  assert.ok(man.shortcuts.some(s => s.url === '/ask'));
+});
+
+test('A2: the server gives browsers the PUBLIC alert key only', async () => {
+  const cfg = await page.evaluate(() => window.ASKDEEN.PUSH);
+  assert.equal(cfg.enabled, true); assert.equal(cfg.key, stack.cfg.push.vapid.publicKey);
+  const js = await (await fetch(stack.url + '/js/config.js')).text();
+  assert.ok(!js.includes(SERVICE)); assert.ok(!js.includes(stack.cfg.push.vapid.key.export({ format: 'jwk' }).d));
+});
+
+test('A3: Settings - switching phone alerts on saves this device for this member only (with the server key)', async () => {
+  await go('/settings'); await page.waitForSelector('#push-sw');
+  await page.waitForFunction(() => !document.querySelector('#push-sw').disabled);
+  assert.equal(await page.isChecked('#push-sw'), false);
+  await shot('a3-settings-off');
+  await page.click('label.switch:has(#push-sw)');
+  await page.waitForSelector('#toasts .toast:has-text("Alerts are on")');
+  assert.equal(await page.isChecked('#push-sw'), true);
+  assert.equal(await page.evaluate(() => window.__push.key.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')), stack.cfg.push.vapid.publicKey);
+  assert.equal(sql(`select user_id||'|'||endpoint from push_subscriptions`), `${UID}|${EP}`);
+  await go('/settings'); await page.waitForFunction(() => document.querySelector('#push-sw')?.checked === true, null, { timeout: 8000 });
+  await page.locator('#notifications').scrollIntoViewIfNeeded(); await shot('a3-settings-on');
+});
+
+test('A4: a new notification reaches the device: queued, sent by the server worker, readable only with the device key', async () => {
+  const q = sql(`insert into questions(user_id,category_id,title,body,status) values ('${UID}',(select id from categories where slug='zakat'),'Zakat on savings for one year?','Test body','open') returning id`).split('\n')[0];
+  sql(`insert into notifications(user_id,type,data,link) values ('${UID}','answer','{"scholar":"Mufti Push"}','/q/${q}')`);
+  assert.equal(sql(`select count(*) from push_outbox`), '1');
+  const sent = [];
+  const sb = supabaseClient({ ...stack.cfg, serviceKey: SERVICE });
+  const w = pushWorker(stack.cfg, { sb, vapid: stack.cfg.push.vapid, log: { warn: m => errors.push(m) },
+    send: async (dev, payload) => { sent.push({ dev, body: encrypt(JSON.stringify(payload), dev) }); return { status: 201 }; } });
+  const st = await w.round();
+  assert.equal(st.sent, 1); assert.equal(sent[0].dev.endpoint, EP);
+  assert.deepEqual(decrypt(sent[0].body), { title: 'Alfrzo Ilm', body: 'Mufti Push answered your question.', url: `/q/${q}`, tag: sent[0].dev && decrypt(sent[0].body).tag });
+  assert.match(decrypt(sent[0].body).tag, /^n-[0-9a-f-]{36}$/);
+  assert.equal(sql(`select count(*) from push_outbox`), '0');
+  assert.equal((await w.round()).sent, 1, 'nothing new: nothing sent again');
+  // a device the push service reports as gone is removed
+  sql(`insert into notifications(user_id,type,data) values ('${UID}','system','{}')`);
+  const w2 = pushWorker(stack.cfg, { sb, vapid: stack.cfg.push.vapid, log: {}, send: async () => ({ status: 410 }) });
+  assert.equal((await w2.round()).dropped, 1);
+  assert.equal(sql(`select count(*) from push_subscriptions`), '0');
+  await page.evaluate(() => { window.__push.sub = null; try { localStorage.removeItem('__pushsub'); } catch {} });
+});
+
+test('A5: the service worker shows the alert with links to this site only (a link to another site is replaced)', async () => {
+  await go('/settings'); await page.waitForSelector('#push-sw');
+  await page.waitForFunction(() => !document.querySelector('#push-sw').disabled);
+  assert.equal(await page.isChecked('#push-sw'), false, 'the removed device shows as off');
+  await page.click('label.switch:has(#push-sw)'); await page.waitForSelector('#toasts .toast:has-text("Alerts are on")');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('ServiceWorker.enable');
+  const regs = []; cdp.on('ServiceWorker.workerRegistrationUpdated', e => regs.push(...e.registrations));
+  await page.waitForTimeout(500);
+  const reg = regs.find(r => r.scopeURL.startsWith(stack.url)); assert.ok(reg, 'service worker registered on this site');
+  await cdp.send('ServiceWorker.deliverPushMessage', { origin: stack.url, registrationId: reg.registrationId, data: JSON.stringify({ title: 'Alfrzo Ilm', body: 'You have a new message.', url: '/notifications', tag: 'n-x' }) });
+  const shown = await poll(async () => {
+    const n = await (await navigator.serviceWorker.ready).getNotifications(); return n.length ? { title: n[0].title, body: n[0].body, tag: n[0].tag, url: n[0].data?.url, icon: n[0].icon } : null;
+  });
+  assert.deepEqual({ ...shown, icon: new URL(shown.icon).pathname }, { title: 'Alfrzo Ilm', body: 'You have a new message.', tag: 'n-x', url: '/notifications', icon: '/icons/icon-192.png' });
+  // a link to another site in an alert is never followed
+  await cdp.send('ServiceWorker.deliverPushMessage', { origin: stack.url, registrationId: reg.registrationId, data: JSON.stringify({ body: 'x', url: 'https://evil.example/', tag: 'n-y' }) });
+  const url2 = await poll(async () => {
+    const n = (await (await navigator.serviceWorker.ready).getNotifications()).find(x => x.tag === 'n-y'); return n ? n.data.url : null;
+  });
+  assert.equal(url2, '/notifications');
+});
+
+test('A6: switching alerts off removes the device; signing out also removes it (shared phone)', async () => {
+  await go('/settings'); await page.waitForFunction(() => document.querySelector('#push-sw')?.checked === true, null, { timeout: 8000 });
+  await page.click('label.switch:has(#push-sw)'); await page.waitForSelector('#toasts .toast:has-text("Alerts are off")');
+  assert.equal(sql(`select count(*) from push_subscriptions`), '0');
+  assert.ok(await page.evaluate(() => window.__push.unsubscribed) >= 1);
+  await page.click('label.switch:has(#push-sw)'); await page.waitForSelector('#toasts .toast:has-text("Alerts are on")');
+  assert.equal(sql(`select count(*) from push_subscriptions where user_id='${UID}'`), '1');
+  await go('/profile'); await page.click('button.btn:has-text("Log out")');
+  await page.waitForFunction(() => location.pathname === '/', null, { timeout: 8000 });
+  for (let i = 0; i < 20 && sql(`select count(*) from push_subscriptions`) !== '0'; i++) await page.waitForTimeout(150);
+  assert.equal(sql(`select count(*) from push_subscriptions`), '0', 'the next person on this phone gets none of this member\'s alerts');
+});
+
+test('A7: Install - button when the browser offers it; otherwise how-to text', async () => {
+  await go('/login'); await page.fill('#em', 'push@example.com'); await page.fill('#pw', PW);
+  await page.click('form button[type=submit]'); await page.waitForFunction(() => location.pathname !== '/login', null, { timeout: 8000 });
+  await go('/settings'); await page.waitForSelector('#app');
+  assert.match(await page.locator('#app').innerText(), /Install app|Add to Home screen/);
+  assert.equal(await page.locator('#install-app').count(), 0);
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    e.prompt = () => { window.__prompted = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    dispatchEvent(e);
+  });
+  await page.waitForSelector('#install-app');
+  await page.locator('#app').scrollIntoViewIfNeeded(); await shot('a7-install');
+  await page.click('#install-app');
+  assert.equal(await page.evaluate(() => window.__prompted), true);
+  await page.waitForFunction(() => !document.querySelector('#install-app'));
+});
+
+test('A8: without internet a page load shows the offline page (nothing else of the app is cached)', async () => {
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const cached = await page.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(k + ' ' + new URL(r.url).pathname); return out.sort(); });
+  assert.deepEqual(cached, ['alfrzo-offline-v1 /icons/icon-192.png', 'alfrzo-offline-v1 /offline.html']);
+  await ctx.setOffline(true);
+  await page.goto(stack.url + '/scholars').catch(() => {});
+  await page.waitForSelector('text=You are offline', { timeout: 8000 });
+  await shot('a8-offline');
+  await ctx.setOffline(false);
+  await page.goto(stack.url + '/scholars'); await page.waitForSelector('#root .topbar', { timeout: 8000 });
+  assert.deepEqual(errors, []);
+});

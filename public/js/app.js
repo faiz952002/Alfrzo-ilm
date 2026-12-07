@@ -5,6 +5,7 @@ import './i18n.ui3.js';
 import './i18n.home5.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
+import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
 
 const routes = [
   ['/', 'home'], ['/explore', 'explore'], ['/qa', 'feed'], ['/ask', 'ask'], ['/q/:id', 'detail'], ['/scholars', 'scholars'], ['/scholar/:id', 'scholar'],
@@ -238,6 +239,7 @@ function prefetchPage() {
 async function boot() {
   initLang();
   prefetchPage();
+  watchInstall();
   const root = document.getElementById('root');
   buildShell(root);
   if (isConfigured()) {
@@ -245,6 +247,7 @@ async function boot() {
     const r = await S.sb.auth.consumeUrlSession().catch(() => null);
     if (r?.error) toast(r.error.message, true);
     await S.sb.auth.restore().catch(() => {});
+    S.sb.auth.beforeSignOut(pushBeforeSignOut);   // this device stops this member's phone alerts first (js/push.js)
     await connect();
     let savedLang = null; try { savedLang = localStorage.getItem('askdeen.lang'); } catch { /* storage blocked */ }
     if (S.profile?.language && !savedLang) { setLang(S.profile.language); buildShell(root); }
@@ -252,18 +255,18 @@ async function boot() {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }
       pollUnread();
-      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); }
+      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); pushSignedIn(); }
       if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult|calls)/.test(location.pathname)) navigate('/login', true); }
     });
     if (r?.type === 'recovery') history.replaceState(null, '', '/reset');
     setInterval(pollUnread, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); });
     pollUnread();
-    if (S.user) { initCalls(); scholarRequests(); }   // in-app calls: only when the server reports LiveKit on (call.js)
+    if (S.user) { initCalls(); scholarRequests(); pushSync(); }   // in-app calls: only when the server reports LiveKit on (call.js)
   }
   // legacy "#/q/<id>" links created by database notifications
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
   render();
 }
 boot();

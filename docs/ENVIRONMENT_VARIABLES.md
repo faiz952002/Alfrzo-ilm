@@ -72,3 +72,17 @@ No secret is ever included (covered by an automated test).
 ## Supabase settings that are not environment variables
 * **Authentication → URL Configuration:** Site URL = your site; Redirect URLs: add `https://<your-site>/reset`.
 * **Authentication → Email:** keep "Confirm email" on. For launch, set up custom SMTP (the built-in sender is rate-limited).
+
+## Phone / desktop alerts (Web Push, migration 022) - optional
+
+Alerts switch on by themselves when `SUPABASE_SERVICE_ROLE_KEY` is set (as it already is on Render) and migration 022 is
+applied. Nothing else is required.
+
+| Variable | Needed? | Meaning |
+|---|---|---|
+| `VAPID_PRIVATE_KEY` | no | Secret. P-256 private key, base64url (32 bytes). If empty, the server derives one from the service role key (one-way). Set it only if you want alerts to survive a rotation of the service role key. Never in git or chat. |
+| `VAPID_SUBJECT` | no | `mailto:you@example.com` or an `https://` URL that push services can contact. Default: `SITE_URL`, else `mailto:` + `CONTACT_EMAIL`, else the site address. |
+| `PUSH_ENABLED` | no | `off` switches alerts off (the Settings switch disappears). |
+
+Only the **public** VAPID key is sent to browsers (`/js/config.js` → `PUSH.key`). On the free Render plan the server sleeps
+after ~15 minutes without visitors; alerts queued then are sent when it wakes (alerts older than 15 minutes are dropped).
