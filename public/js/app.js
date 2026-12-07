@@ -172,8 +172,8 @@ function buildShell(root) {
   clear(root);
   bellEl = h('a.iconbtn', { href: '/notifications', 'aria-label': t('nav.notifications') }, icon('bell'));
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
-    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/home3/logo.png', alt: '', width: 50, height: 41 }), h('span', 'Alfrzo ', h('em', 'Ilm'), h('small', t('home3.tagline')))),
-    h('div.top-r', bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/home3/premium.png', alt: '', width: 52, height: 42 }))));
+    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/home3/logo.webp', alt: '', width: 50, height: 41 }), h('span', 'Alfrzo ', h('em', 'Ilm'), h('small', t('home3.tagline')))),
+    h('div.top-r', bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/home3/premium.webp', alt: '', width: 52, height: 42 }))));
   navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, ic, key]) =>
     href === '/ask'
       ? h('a.ask', { href }, h('span.fab', icon(ic)), h('em', t(key)))

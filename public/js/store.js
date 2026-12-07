@@ -38,7 +38,8 @@ export const catHref = c => c.is_group ? `/c/${c.slug}` : groupOf(c) ? `/c/${gro
 // IMG_V changes whenever the picture files change under the same names, so phones do not keep yesterday's copies
 // (the server lets browsers keep images for a day).
 export const IMG_V = 'hd1';
-export const catImg = c => (c?.image ? `/img/cats/${c.image}?v=${IMG_V}` : null);
+// Phase 11: the same pictures as lossless WebP (about a quarter smaller); the database keeps the .png name
+export const catImg = c => (c?.image ? `/img/cats/${c.image.replace(/\.png$/, '.webp')}?v=${IMG_V}` : null);
 export const catDesc = c => c ? (getLang() === 'en' ? c.description_en : c.description_hi) || '' : '';
 
 // Turn database / network errors into friendly, translated messages.
