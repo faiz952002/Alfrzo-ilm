@@ -1,3 +1,4 @@
+import '../i18n.onboard.js';
 import { S, errMsg, requireAuth, isScholarRole, isVerifiedScholar, loadProfile, catById, catName, catGroups } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
@@ -24,7 +25,8 @@ export default async function dashboard(view, ctx) {
 
   view.append(pageTitle(t('dash.title')));
   if (!isVerifiedScholar()) view.append(h('div.notice.warn', icon('clock'), h('div', t(S.profile.suspended ? 'err.suspended' : 'sa.notverified'))));
-  view.append(stats, h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin:0 0 10px' }, h('a.btn.ghost.sm', { href: '/my-articles' }, icon('book'), t('art.mine')), h('a.btn.ghost.sm', { href: '/write' }, icon('edit'), t('art.write'))), tabs, body);
+  const checklist = h('div');   // Phase 10: "complete your profile" (hidden once everything is done)
+  view.append(stats, checklist, h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin:0 0 10px' }, h('a.btn.ghost.sm', { href: '/my-articles' }, icon('book'), t('art.mine')), h('a.btn.ghost.sm', { href: '/write' }, icon('edit'), t('art.write'))), tabs, body);
 
   // Phase 7 tabs: Overview and Earnings need migration 020, Reviews needs 018; Calls is always there
   const can = { overview: false, earnings: false, reviews: false };
@@ -47,6 +49,33 @@ export default async function dashboard(view, ctx) {
       earnings: () => earningsTab(body, still('earnings')), calls: () => callsTab(body, still('calls')) };
     (({ queue, mine, consults, reels: reelsTab, profile, ...p7 })[tab] || queue)();
   };
+
+  // ---- profile checklist (Phase 10) -------------------------------------------
+  (async () => {
+    if (!isVerifiedScholar()) return;
+    const [sv, sl] = await Promise.all([
+      S.sb.from('scholar_services').select('id', { count: 'exact' }).eq('scholar_id', S.user.id).eq('active', true).limit(1),
+      S.sb.from('scholar_slots').select('id', { count: 'exact' }).eq('scholar_id', S.user.id).gt('starts_at', new Date().toISOString()).limit(1),
+    ]);
+    if (!ctx.alive()) return;
+    const sc = S.scholar || {};
+    const items = [
+      ['ob.check.photo', !!S.profile?.avatar_path, '/settings'],
+      ['ob.check.bio', (sc.bio || '').trim().length >= 40, '/dashboard?tab=profile'],
+      'languages' in sc ? ['ob.check.langs', (sc.languages || []).length > 0, '/dashboard?tab=profile'] : null,
+      'city' in sc ? ['ob.check.city', !!sc.city, '/dashboard?tab=profile'] : null,
+      sv.error ? null : ['ob.check.services', (sv.count || 0) > 0, '/dashboard?tab=consults'],
+      sl.error ? null : ['ob.check.slots', (sl.count || 0) > 0, '/dashboard?tab=consults'],
+    ].filter(Boolean);
+    const done = items.filter(x => x[1]).length;
+    if (done === items.length) return;
+    checklist.append(h('section.card.ob-check', { 'aria-labelledby': 'obc-h' },
+      h('h3#obc-h', t('ob.check.title')), h('p.small.muted', { style: 'margin:2px 0 0' }, t('ob.check.d')),
+      h('div.ob-bar', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': items.length, 'aria-valuenow': done }, h('span', { style: `width:${Math.round(100 * done / items.length)}%` })),
+      h('div.small', t('ob.check.done', { n: done, m: items.length })),
+      h('ul', items.map(([k, ok, href]) => h('li' + (ok ? '.fin' : '.todo'), h('span' + (ok ? '.ok' : '.no'), ok ? '✓' : '○'), h('span.grow', t(k)),
+        ok ? null : h('a.btn.ghost.sm', { href }, t('ob.check.go')))))));
+  })();
 
   // ---- stats ---------------------------------------------------------------
   (async () => {

@@ -297,11 +297,11 @@ export default async function admin(view, ctx) {
 
   // ---------------------------------------------------------------------------
   async function scholars() {
-    const [apps, list, docRows] = await Promise.all([S.sb.rpc('admin_list_applications'), S.sb.rpc('admin_list_scholars'),
-      S.sb.from('scholar_applications').select('id,documents')]); if (!live()) return; clear(body);
+    const [apps, list, rows] = await Promise.all([S.sb.rpc('admin_list_applications'), S.sb.rpc('admin_list_scholars'),
+      S.sb.from('scholar_applications').select('*')]); if (!live()) return; clear(body);
     if (apps.error || list.error) return body.append(errorBox(show));
-    // 015: certificates in the private scholar-docs bucket; a short-lived link is made only when the admin opens one
-    const docsOf = new Map((docRows.data || []).map(d => [d.id, d.documents || []]));
+    // 015: certificates in the private scholar-docs bucket; 023: the profile fields the applicant filled in
+    const extra = new Map((rows.data || []).map(d => [d.id, d]));
     const openDoc = async path => {
       const u = await S.sb.storage.signedUrl('scholar-docs', path, 120);
       if (u.error || !u.url) return toast(errMsg(u.error || {}), true);
@@ -310,27 +310,81 @@ export default async function admin(view, ctx) {
         /\.pdf$/.test(path) ? h('p.small.muted', 'PDF file. The link works for 2 minutes.') : h('img', { src: u.url, alt: 'Certificate', style: 'max-width:100%;border-radius:12px' }),
         h('a.btn.block.doc-open', { href: u.url, target: '_blank', rel: 'noopener noreferrer', style: 'margin-top:10px' }, 'Open file')));
     };
-    body.append(h('div.section-h', h('h2', `Applications (${apps.data.filter(a => a.status === 'pending').length} pending)`)));
-    if (!apps.data.length) body.append(empty('inbox', 'No applications yet.'));
-    apps.data.forEach(a => {
-      const note = h('input', { maxlength: 500, placeholder: 'Note to applicant (optional)' });
-      const card = h('div.card', h('div.row', { style: 'flex-wrap:wrap' }, h('b', a.display_name), h('span.small.muted', a.email), h('span.tag' + (a.status === 'pending' ? '.warn' : a.status === 'approved' ? '' : '.red'), a.status), h('span.small.muted', ago(a.created_at))),
-        h('p', { style: 'margin:8px 0 2px' }, h('b', 'Qualifications: '), a.qualifications), a.specialties?.length ? h('div.small', h('b', 'Specialties: '), a.specialties.join(', ')) : null,
-        a.bio ? h('p.small', { style: 'margin:4px 0' }, h('b', 'Bio: '), a.bio) : null,
-        h('div.notice', { style: 'margin:8px 0' }, icon('lock'), h('div', h('b', 'Private credentials note: '), a.credentials_note)),
-        (docsOf.get(a.id) || []).length ? h('div.row.app-docs', { style: 'flex-wrap:wrap;gap:6px;margin:4px 0 8px' }, h('b.small', 'Certificates:'),
-          docsOf.get(a.id).map((d, i) => btn(`File ${i + 1} (${d.split('.').pop().toUpperCase()})`, 'ghost', () => openDoc(d)))) : null,
-        a.admin_note ? h('div.small.muted', 'Decision note: ' + a.admin_note) : null);
-      if (a.status === 'pending') card.append(note, h('div.row', { style: 'margin-top:8px' },
-        btn('Approve & verify', '', async e => { if (await act(e.target, 'admin_review_application', { p_id: a.id, p_approve: true, p_note: note.value }, 'Scholar verified')) show(); }),
-        btn('Reject', 'danger', async e => { if (await act(e.target, 'admin_review_application', { p_id: a.id, p_approve: false, p_note: note.value }, 'Rejected')) show(); })));
-      body.append(card);
-    });
-    body.append(h('div.section-h', h('h2', 'Scholars')));
-    if (!list.data.length) body.append(empty('scholars', 'No scholar accounts.'));
-    list.data.forEach(s => body.append(h('div.card.row', h('div.grow', h('b', s.display_name), ' ', h('span.small.muted', s.email), h('div.small.muted', `${s.qualifications || '—'} · ${s.answers_count} answers`),
-      h('div', { style: 'margin-top:4px' }, h('span.tag' + (s.verified ? '' : '.warn'), s.verified ? 'verified' : 'not verified'), s.suspended ? h('span.tag.red', 'suspended') : null)),
-      btn(s.verified ? 'Remove verification' : 'Verify', s.verified ? 'ghost' : '', async e => { if (await act(e.target, 'admin_set_verified', { p_id: s.id, p_verified: !s.verified }, s.verified ? 'Verification removed' : 'Verified')) show(); }))));
+    const REASONS = ['', 'Not enough proof of qualification - please add a certificate or a referee.', 'The certificate files could not be read - please upload clear photos or PDFs.',
+      'Please describe your institution and the year of your qualification.', 'Duplicate application.'];
+    const filterBar = (chipsDef, current, onPick, search) => h('div.adm-filter',
+      chipsDef.map(([k, l]) => h('button.chip', { type: 'button', 'aria-pressed': String(current() === k), 'data-filter': k, onclick: e => { onPick(k); e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.filter === k))); } }, l)),
+      h('form.searchbar', { onsubmit: e => e.preventDefault() }, icon('search', 'i'), search));
+    const has = (x, term) => !term || x.toLowerCase().includes(term);
+
+    // ---- applications ----
+    const count = st => apps.data.filter(a => st === 'all' || a.status === st).length;
+    let appSt = apps.data.some(a => a.status === 'pending') ? 'pending' : 'all';
+    const appQ = h('input', { type: 'search', placeholder: 'Search applicant…', maxlength: 80, 'aria-label': 'Search applications', oninput: debounce(() => paintApps(), 200) });
+    const appList = h('div');
+    body.append(h('div.section-h', h('h2', `Applications (${count('pending')} pending)`)),
+      filterBar([['pending', `Pending (${count('pending')})`], ['approved', `Approved (${count('approved')})`], ['rejected', `Rejected (${count('rejected')})`], ['all', `All (${count('all')})`]],
+        () => appSt, k => { appSt = k; paintApps(); }, appQ), appList);
+    function paintApps() {
+      clear(appList);
+      const term = appQ.value.trim().toLowerCase();
+      const shown = apps.data.filter(a => (appSt === 'all' || a.status === appSt) && has(`${a.display_name} ${a.email} ${a.qualifications}`, term));
+      if (!shown.length) appList.append(empty('inbox', apps.data.length ? 'No applications match.' : 'No applications yet.'));
+      shown.forEach(a => {
+        const x = extra.get(a.id) || {};
+        const docs = x.documents || [];
+        const facts = [x.languages?.length ? ['Languages', x.languages.join(', ')] : null, x.experience_years != null ? ['Experience', `${x.experience_years} years`] : null,
+          x.education ? ['Education', x.education] : null, x.city || x.state ? ['Place', [x.city, x.state].filter(Boolean).join(', ')] : null].filter(Boolean);
+        const card = h('div.card.adm-app', { 'data-id': a.id }, h('div.row', { style: 'flex-wrap:wrap' }, h('b', a.display_name), h('span.small.muted', a.email), h('span.tag' + (a.status === 'pending' ? '.warn' : a.status === 'approved' ? '' : '.red'), a.status), h('span.small.muted', ago(a.created_at))),
+          h('p', { style: 'margin:8px 0 2px' }, h('b', 'Qualifications: '), a.qualifications), a.specialties?.length ? h('div.small', h('b', 'Specialties: '), a.specialties.join(', ')) : null,
+          facts.map(([k, v]) => h('div.small', h('b', k + ': '), v)),
+          a.bio ? h('p.small', { style: 'margin:4px 0' }, h('b', 'Bio: '), a.bio) : null,
+          h('div.notice', { style: 'margin:8px 0' }, icon('lock'), h('div', h('b', 'Private credentials note: '), a.credentials_note)),
+          docs.length ? h('div.row.app-docs', { style: 'flex-wrap:wrap;gap:6px;margin:4px 0 8px' }, h('b.small', 'Certificates:'),
+            docs.map((d, i) => btn(`File ${i + 1} (${d.split('.').pop().toUpperCase()})`, 'ghost', () => openDoc(d)))) : h('div.small.muted', { style: 'margin:4px 0 8px' }, 'No certificate files attached.'),
+          a.admin_note ? h('div.small.muted', 'Decision note: ' + a.admin_note) : null);
+        if (a.status === 'pending') {
+          const note = h('input', { maxlength: 500, placeholder: 'Note to applicant (optional when approving, required when rejecting)', 'aria-label': 'Note to applicant' });
+          const reason = h('select', { 'aria-label': 'Reason', onchange: () => { if (reason.value) note.value = reason.value; } },
+            REASONS.map(r => h('option', { value: r }, r || 'Choose a reason…')));
+          card.append(h('div.grid-2', { style: 'gap:8px' }, reason, note), h('div.row', { style: 'margin-top:8px;gap:8px;flex-wrap:wrap' },
+            btn('Approve & verify', '', async e => { if (await act(e.target, 'admin_review_application', { p_id: a.id, p_approve: true, p_note: note.value }, 'Scholar verified')) show(); }),
+            btn('Reject', 'danger', async e => {
+              if (note.value.trim().length < 5) { toast('Write a short reason for the applicant (or choose one).', true); note.focus(); return; }
+              if (!(await confirmBox('Reject this application?', `${a.display_name} will be told: "${note.value.trim()}"`, 'Reject', 'Cancel', true))) return;
+              if (await act(e.target, 'admin_review_application', { p_id: a.id, p_approve: false, p_note: note.value.trim() }, 'Rejected')) show();
+            })));
+        }
+        appList.append(card);
+      });
+    }
+    paintApps();
+
+    // ---- scholars ----
+    let schSt = 'all';
+    const sCount = k => list.data.filter(x => k === 'all' || (k === 'verified' ? x.verified && !x.suspended : k === 'unverified' ? !x.verified : x.suspended)).length;
+    const schQ = h('input', { type: 'search', placeholder: 'Search scholar…', maxlength: 80, 'aria-label': 'Search scholars', oninput: debounce(() => paintSch(), 200) });
+    const schList = h('div');
+    body.append(h('div.section-h', h('h2', `Scholars (${list.data.length})`)),
+      filterBar([['all', `All (${sCount('all')})`], ['verified', `Verified (${sCount('verified')})`], ['unverified', `Not verified (${sCount('unverified')})`], ['suspended', `Suspended (${sCount('suspended')})`]],
+        () => schSt, k => { schSt = k; paintSch(); }, schQ), schList);
+    function paintSch() {
+      clear(schList);
+      const term = schQ.value.trim().toLowerCase();
+      const shown = list.data.filter(x => (schSt === 'all' || (schSt === 'verified' ? x.verified && !x.suspended : schSt === 'unverified' ? !x.verified : x.suspended))
+        && has(`${x.display_name} ${x.email} ${x.qualifications || ''} ${(x.specialties || []).join(' ')}`, term));
+      if (!shown.length) schList.append(empty('scholars', list.data.length ? 'No scholars match.' : 'No scholar accounts.'));
+      shown.forEach(x => schList.append(h('div.card.row.adm-sch', { 'data-id': x.id }, h('div.grow', h('b', x.display_name), ' ', h('span.small.muted', x.email), h('div.small.muted', `${x.qualifications || '—'} · ${x.answers_count} answers`),
+        h('div', { style: 'margin-top:4px' }, h('span.tag' + (x.verified ? '' : '.warn'), x.verified ? 'verified' : 'not verified'), x.suspended ? h('span.tag.red', 'suspended') : null)),
+        h('div.row', { style: 'gap:6px;flex-wrap:wrap;justify-content:flex-end' },
+          x.verified ? h('a.btn.sm.ghost', { href: `/scholar/${x.id}` }, 'Profile') : null,
+          btn(x.verified ? 'Remove verification' : 'Verify', x.verified ? 'ghost' : '', async e => { if (await act(e.target, 'admin_set_verified', { p_id: x.id, p_verified: !x.verified }, x.verified ? 'Verification removed' : 'Verified')) show(); }),
+          btn(x.suspended ? 'Unsuspend' : 'Suspend', x.suspended ? 'ghost' : 'danger', async e => {
+            if (!x.suspended && !(await confirmBox('Suspend this scholar?', `${x.display_name} can no longer answer, take calls or be booked until unsuspended.`, 'Suspend', 'Cancel', true))) return;
+            if (await act(e.target, 'admin_set_suspended', { p_id: x.id, p_suspended: !x.suspended }, x.suspended ? 'Unsuspended' : 'Suspended')) show();
+          })))));
+    }
+    paintSch();
   }
 
   // ---------------------------------------------------------------------------

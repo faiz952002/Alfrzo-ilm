@@ -3,6 +3,7 @@ import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo, toast, busy } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox } from '../components.js';
 import '../i18n.callnow.js';
+import '../i18n.onboard.js';
 
 const ICON = { answer: 'check', followed: 'scholars', status: 'info', system: 'bell', message: 'chat', consult: 'calendar', call: 'phone' };
 // calls (009) and "call now" requests (019): missed calls, requests missed / accepted / declined / expired
@@ -26,6 +27,7 @@ function text(n) {
   if (d.msg === 'premium_activated') return t('n.premium.on');
   if (d.msg === 'scholar_approved') return t('n.scholar.ok');
   if (d.msg === 'scholar_rejected') return t('n.scholar.no');
+  if (d.msg === 'scholar_application') return t('n.scholar.app');   // 023: to admins
   return t('n.system');
 }
 export default async function notifications(view, ctx) {
