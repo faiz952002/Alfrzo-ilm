@@ -35,7 +35,10 @@ export const subsOf = g => S.cats.filter(c => c.parent_id === g.id);
 export const topics = () => S.cats.filter(c => !c.is_group);   // the categories a question or reel can be filed under
 export const groupOf = c => (c && c.parent_id ? S.cats.find(g => g.id === c.parent_id) : null);
 export const catHref = c => c.is_group ? `/c/${c.slug}` : groupOf(c) ? `/c/${groupOf(c).slug}/${c.slug}` : `/qa?cat=${c.slug}`;
-export const catImg = c => (c?.image ? `/img/cats/${c.image}` : null);
+// IMG_V changes whenever the picture files change under the same names, so phones do not keep yesterday's copies
+// (the server lets browsers keep images for a day).
+export const IMG_V = 'hd1';
+export const catImg = c => (c?.image ? `/img/cats/${c.image}?v=${IMG_V}` : null);
 export const catDesc = c => c ? (getLang() === 'en' ? c.description_en : c.description_hi) || '' : '';
 
 // Turn database / network errors into friendly, translated messages.
