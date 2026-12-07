@@ -17,14 +17,14 @@ const IMG = name => `/img/home3/${name}.jpg`;
 // mockup v3. tile -> colour, picture, category slug (opens its dashboard when the category exists), fallback link.
 // "Ask Scholar" leads to the ask page, "Video Call with Ulama" to the Ulama directory /ulama (calls are booked there).
 export const HOME_TILES = [
-  ['quran', 'green', '/img/cats/quran.png', 'quran', '/qa?cat=quran-hadith'],
-  ['hadith', 'teal', '/img/cats/hadith.png', 'hadith', '/qa?cat=quran-hadith'],
-  ['fiqh', 'purple', '/img/cats/fiqh.png', 'fiqh', '/qa?cat=halal-haram'],
-  ['health', 'red', '/img/home4/cat-health.png', 'health-wellness', '/search?q=health'],
-  ['career', 'orange', '/img/home4/cat-career.png', 'career-guidance', '/search?q=career'],
-  ['finance', 'green', '/img/home4/cat-finance.png', 'personal-finance', '/search?q=money'],
-  ['education', 'blue', '/img/home4/cat-education.png', 'higher-education', '/search?q=education'],
-  ['family', 'blue', '/img/home4/cat-family.png', 'family', '/qa?cat=family'],
+  ['quran', 'green', '/img/cats/quran.png?v=hd1', 'quran', '/qa?cat=quran-hadith'],
+  ['hadith', 'teal', '/img/cats/hadith.png?v=hd1', 'hadith', '/qa?cat=quran-hadith'],
+  ['fiqh', 'purple', '/img/cats/fiqh.png?v=hd1', 'fiqh', '/qa?cat=halal-haram'],
+  ['health', 'red', '/img/home4/cat-health.png?v=hd1', 'health-wellness', '/search?q=health'],
+  ['career', 'orange', '/img/home4/cat-career.png?v=hd1', 'career-guidance', '/search?q=career'],
+  ['finance', 'green', '/img/home4/cat-finance.png?v=hd1', 'personal-finance', '/search?q=money'],
+  ['education', 'blue', '/img/home4/cat-education.png?v=hd1', 'higher-education', '/search?q=education'],
+  ['family', 'blue', '/img/home4/cat-family.png?v=hd1', 'family', '/qa?cat=family'],
   ['ask', 'purple', null, null, '/ask'],
   ['call', 'red', null, null, '/ulama'],
 ];
