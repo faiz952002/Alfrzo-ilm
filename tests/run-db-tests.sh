@@ -10,11 +10,11 @@ cd "$(dirname "$0")/.."
 export PATH="$PWD/tests/lib/shims:$PATH"
 bash tests/lib/db-guard.sh check
 
-ALL=(db db3 db4 db5 db6 db7 db8 db9 db11 db12 db13 db14 db15 db17 db18 db19 db20 db21 db22)
+ALL=(db db3 db4 db5 db6 db7 db8 db9 db11 db12 db13 db14 db15 db17 db18 db19 db20 db21 db22 db23)
 SEL=("$@"); [ ${#SEL[@]} -gt 0 ] || SEL=("${ALL[@]}")
 for t in "${SEL[@]}"; do
   case "$t" in
-    db|db3|db4|db5|db6|db7|db8|db9|db11|db12|db13|db14|db15|db17|db18|db19|db20|db21|db22) bash tests/reset-db.sh main >/dev/null; node --test "tests/$t.test.mjs" ;;
+    db|db3|db4|db5|db6|db7|db8|db9|db11|db12|db13|db14|db15|db17|db18|db19|db20|db21|db22|db23) bash tests/reset-db.sh main >/dev/null; node --test "tests/$t.test.mjs" ;;
     contact) bash tests/reset-db.sh main >/dev/null; node --test tests/contact.test.mjs ;;
     guard) node --test tests/guard.test.mjs ;;
     e1c) bash tests/reset-db.sh main >/dev/null; node --test tests/e1c.test.mjs ;;
@@ -27,6 +27,7 @@ for t in "${SEL[@]}"; do
     e2esmoke) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/live-smoke.test.mjs ;;   # tools/live-smoke.mjs against the local test site
     e2enotif) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/notifications.test.mjs ;;
     e2epush) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/push.test.mjs ;;
+    e2eonboard) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/onboarding.test.mjs ;;
     calls-audio) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls-audio.test.mjs ;;   # real app screens + real LiveKit TEST server: two-way audio (needs LIVEKIT_TEST_*)
     livekit) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/livekit-real.test.mjs ;;   # real LiveKit TEST project (needs LIVEKIT_TEST_*)
     livekit-r0) bash tests/reset-db.sh main >/dev/null; node --test --test-name-pattern="^R0:" tests/e2e/livekit-real.test.mjs ;;   # connectivity only

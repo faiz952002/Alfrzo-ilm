@@ -171,7 +171,13 @@ opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.docum
     ('column','scholars.state','authenticated','UPDATE'),
     -- 022: members read / remove their own alert devices; checked by check 33
     ('table','push_subscriptions','authenticated','SELECT'),
-    ('table','push_subscriptions','authenticated','DELETE')),
+    ('table','push_subscriptions','authenticated','DELETE'),
+    -- 023: the applicant fills the scholar profile fields in the application; checked by check 34
+    ('column','scholar_applications.languages','authenticated','INSERT'),
+    ('column','scholar_applications.experience_years','authenticated','INSERT'),
+    ('column','scholar_applications.education','authenticated','INSERT'),
+    ('column','scholar_applications.city','authenticated','INSERT'),
+    ('column','scholar_applications.state','authenticated','INSERT')),
 extra_priv   as (select * from act_priv except select * from exp_priv except select * from opt_priv),
 can as (select f.proname, has_function_privilege('anon', f.oid, 'execute') as anon,
                has_function_privilege('authenticated', f.oid, 'execute') as authd,
@@ -451,6 +457,19 @@ miss(nr, area, item, list) as (values
              from pg_proc p where p.oid = to_regprocedure('public.push_endpoint_ok(text)')), false)
              and exists (select 1 from pg_constraint where conrelid = to_regclass('public.push_subscriptions') and contype = 'c' and pg_get_constraintdef(oid) like '%push_endpoint_ok(endpoint)%')),
         ('trigger push_enqueue on notifications', exists (select 1 from pg_trigger where not tgisinternal and tgname = 'push_enqueue' and tgrelid = to_regclass('public.notifications')))
+      ) v(x, good) where not good)),
+ (34, 'data', '023: scholar onboarding (profile fields in the application, copied on approval; admins told of new applications)', array(select x from (values
+        ('5 application fields: languages, experience_years, education, city, state', (select count(*) = 5 from pg_attribute where attrelid = 'public.scholar_applications'::regclass
+             and not attisdropped and attname in ('languages', 'experience_years', 'education', 'city', 'state'))),
+        ('applicants may fill them (insert only)', (select count(*) = 5 from pg_attribute a where a.attrelid = 'public.scholar_applications'::regclass and not a.attisdropped
+             and a.attname in ('languages', 'experience_years', 'education', 'city', 'state') and has_column_privilege('authenticated', 'public.scholar_applications', a.attname, 'insert')
+             and not has_column_privilege('authenticated', 'public.scholar_applications', a.attname, 'update'))),
+        ('triggers: fields cleaned and checked for contact details; admins notified', (select count(*) = 2 from pg_trigger where not tgisinternal
+             and tgrelid = 'public.scholar_applications'::regclass and tgname in ('scholar_applications_profile', 'scholar_application_notify_admins'))),
+        ('approval copies the fields to the scholar profile', coalesce((select prosrc like '%app.languages, app.experience_years, app.education, app.city, app.state%'
+             from pg_proc where oid = to_regprocedure('public.admin_review_application(uuid,boolean,text)')), false)),
+        ('trigger functions not callable by visitors or users', coalesce((select count(*) = 2 and bool_and(not has_function_privilege('authenticated', p, 'execute') and not has_function_privilege('anon', p, 'execute'))
+             from (values (to_regprocedure('public.scholar_applications_profile_check()')), (to_regprocedure('public.scholar_application_notify_admins()'))) v(p) where p is not null), false))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

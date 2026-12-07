@@ -844,3 +844,21 @@ mark.gs-hit{background:var(--gold-100);color:inherit;border-radius:3px;padding:0
 @media(min-width:900px){.bottomnav{border-radius:0;border-right:1px solid rgba(255,255,255,.08);border-top:0;background:linear-gradient(180deg,#14275a,#0b1a40)}}
 /* Phase 9: phone alerts switch (Settings) */
 .push-box{border-bottom:1px solid var(--line);margin-bottom:2px}.push-box .switch{padding-top:4px}.push-box #push-note{margin:-4px 0 10px 62px}
+/* Phase 10: scholar onboarding - application steps, review progress, profile checklist */
+.ob-form .ob-step{display:flex;align-items:center;gap:10px;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line);font-size:16.5px}
+.ob-form .ob-step:first-of-type{border-top:0;padding-top:4px}
+.ob-num{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--em-700);color:#fff;font-weight:800;font-size:15px}
+.ob-step .small{font-weight:600;letter-spacing:.2px}
+.ob-track{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:12px 10px;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow)}
+.ob-track li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12.5px;color:var(--muted);position:relative}
+.ob-track li:not(:last-child)::after{content:"";position:absolute;top:14px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--line)}
+.ob-track li.done:not(:last-child)::after{background:var(--em-600)}
+.ob-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:13px}
+.ob-track li.done .ob-dot{background:var(--em-600);border-color:var(--em-600);color:#fff}
+.ob-track li.now{color:var(--ink);font-weight:700}.ob-track li.now .ob-dot{border-color:var(--gold);background:var(--gold-100);color:var(--ink)}
+.ob-check{margin-bottom:14px}.ob-check .ob-bar{height:8px;border-radius:4px;background:var(--bg-2);overflow:hidden;margin:8px 0 6px}
+.ob-check .ob-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--em-600),var(--gold))}
+.ob-check ul{list-style:none;margin:6px 0 0;padding:0}.ob-check li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.ob-check li .ok{color:var(--em-600);font-weight:800;width:20px;text-align:center}.ob-check li .no{color:var(--faint);width:20px;text-align:center}
+.ob-check li.todo span.grow{color:var(--ink)}.ob-check li.fin span.grow{color:var(--muted);text-decoration:line-through}
+.adm-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.adm-filter .searchbar{flex:1;min-width:180px;margin:0}
