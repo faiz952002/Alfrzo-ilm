@@ -3,6 +3,8 @@ import { callsOn } from '../call.js';
 import { S, errMsg, requireAuth, loadProfile } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
+import '../i18n.push.js';
+import { pushSupported, pushState, pushOn, pushOff, installed, isIos, canInstall, install, onInstallChange } from '../push.js';
 import { h, icon, toast, confirmBox, busy, modal } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { containsContactInfo } from '../rules.js';
@@ -104,9 +106,48 @@ export default async function settings(view, ctx) {
   const privacy = section('privacy', 'lock', t('set.privacy'),
     sw('default_anonymous', t('set.anon'), t('set.anon.d')),
     h('p.small.muted', { style: 'margin:6px 0 0' }, t('set.privacy.d'), ' ', h('a', { href: '/privacy' }, t('privacy.title'))));
+  // ---- phone / desktop alerts for THIS device (Web Push, migration 022; js/push.js) ----
+  const pushBox = h('div.push-box');
+  if (S.cfg.PUSH?.enabled) {
+    const input = h('input', { type: 'checkbox', id: 'push-sw', disabled: true });
+    const note = h('div.small.muted', { id: 'push-note', role: 'status' });
+    const paint = st => {
+      input.checked = st === 'on'; input.disabled = st === 'unsupported' || st === 'denied';
+      note.textContent = st === 'denied' ? t('push.denied') : st === 'unsupported' ? t(isIos() && !installed() ? 'push.ios' : 'push.unsupported') : '';
+      note.hidden = !note.textContent;
+    };
+    input.onchange = async () => {
+      const want = input.checked; input.disabled = true;
+      let st;
+      try { st = want ? await pushOn() : await pushOff(); } catch { st = want ? 'off' : 'on'; toast(t('push.fail'), true); }
+      if (!ctx.alive()) return;
+      paint(st);
+      if (st === 'on' && want) toast(t('push.on')); else if (st === 'off' && !want) toast(t('push.off'));
+    };
+    pushBox.append(h('label.switch', input, h('span', h('b', t('push.title')), h('div.small.muted', t('push.desc')))), note);
+    paint(pushSupported() ? 'off' : 'unsupported');
+    if (pushSupported()) pushState().then(st => { if (ctx.alive()) paint(st); });
+  }
   const notif = section('notifications', 'bell', t('set.notif'),
+    S.cfg.PUSH?.enabled ? pushBox : null,
     sw('notify_answers', t('set.n.answers')), sw('notify_followed', t('set.n.followed')), sw('notify_consult', t('set.n.consult')),
     locked(t('set.n.account'), t('set.n.always')));
+
+  // ---- install the app ----
+  const appBox = h('div');
+  const paintApp = () => {
+    appBox.replaceChildren();
+    if (installed()) { appBox.append(h('p.small', { style: 'margin:0' }, icon('check'), ' ', t('app.done'))); return; }
+    if (canInstall()) {
+      const b = h('button.btn.block', { type: 'button', id: 'install-app' }, icon('download'), t('app.btn'));
+      b.onclick = async () => { b.disabled = true; await install(); if (ctx.alive()) paintApp(); };
+      appBox.append(b); return;
+    }
+    appBox.append(h('p.small.muted', { style: 'margin:0' }, t(isIos() ? 'app.ios' : 'app.other')));
+  };
+  paintApp();
+  const stopWatch = onInstallChange(() => { if (ctx.alive()) paintApp(); else stopWatch(); });
+  const appSec = section('app', 'download', t('app.title'), h('p.small.muted', { style: 'margin:0 0 10px' }, t('app.desc')), appBox);
 
   // ---- account security --------------------------------------------------------
   const verified = emailConfirmed();
@@ -208,6 +249,6 @@ export default async function settings(view, ctx) {
   const nav = h('nav.set-nav', { 'aria-label': t('set.title') }, [['profile', 'set.profile'], ['privacy', 'set.privacy'], ['notifications', 'set.notif'], ['security', 'set.security']]
     .map(([id, key]) => h('button.chip', { type: 'button', onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t(key))));
   view.append(pageTitle(t('set.title')), nav, h('div.stack',
-    section('profile', 'user', t('set.profile'), photoBox, profileForm), privacy, notif, security, mfaSec,
+    section('profile', 'user', t('set.profile'), photoBox, profileForm), privacy, notif, appSec, security, mfaSec,
     callsOn() ? h('a.btn.ghost.block.ct-link', { href: '/call-test' }, icon('sound'), t('ct.link')) : null, danger));
 }

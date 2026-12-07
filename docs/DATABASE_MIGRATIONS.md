@@ -26,7 +26,8 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 019 | `019_call_requests.sql` | "Call now": a member asks an available scholar for a call; accepting makes a normal consultation for now; missed-call notice when a caller cancels | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 018 |
 | 020 | `020_dashboards.sql` | Read-only dashboard figures: member hub, a scholar's own figures and earnings, admin analytics | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 019 |
 | 021 | `021_search.sql` | Global search over public content (Hindi / Urdu / Arabic spellings), scholar city / state | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 020 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 32 checks for a project with **001–021**; every row must be `true` | always safe |
+| 022 | `022_push.sql` | Phone / desktop alerts (Web Push): a member's devices (own rows only, browser push services only), a queue that only the server reads, `push_claim` / `push_drop` for the server (service role) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 021 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 33 checks for a project with **001–022**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -371,15 +372,16 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 32** | 25 … 32 – the 014 … 021 items |
-| 001–014 | **25 of 32** | 26 … 32 – the 015 … 021 items |
-| 001–015 | **26 of 32** | 27 … 32 – the 016 … 021 items |
-| 001–016 | **27 of 32** | 28 … 32 – the 017 … 021 items |
-| 001–017 | **28 of 32** | 29 … 32 – the 018 … 021 items |
-| 001–018 | **29 of 32** | 30, 31, 32 – the 019 / 020 / 021 items |
-| 001–019 | **30 of 32** | 31, 32 – the 020 / 021 items |
-| 001–020 | **31 of 32** | 32 – the 021 items |
-| 001–021 (production since 2026-12-06, measured on the live Supabase project) | **32 of 32** | none |
+| 001–013 | **24 of 33** | 25 … 33 – the 014 … 022 items |
+| 001–014 | **25 of 33** | 26 … 32 – the 015 … 021 items |
+| 001–015 | **26 of 33** | 27 … 32 – the 016 … 021 items |
+| 001–016 | **27 of 33** | 28 … 32 – the 017 … 021 items |
+| 001–017 | **28 of 33** | 29 … 32 – the 018 … 021 items |
+| 001–018 | **29 of 33** | 30, 31, 32 – the 019 / 020 / 021 items |
+| 001–019 | **30 of 33** | 31, 32 – the 020 / 021 items |
+| 001–020 | **31 of 33** | 32, 33 – the 021 / 022 items |
+| 001–021 (production since 2026-12-06; 32 of 32 with the 32-check file) | **32 of 33** | 33 – the 022 items |
+| 001–022 | **33 of 33** | none |
 
 The counts for 001–013 … 001–021 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17. 001–021 = 32 of 32 was also measured on the

@@ -114,6 +114,8 @@ jobs:
         run: bash tests/run-db-tests.sh db20
       - name: Global search - public content only, all scripts, city discovery, speed (migration 021)
         run: bash tests/run-db-tests.sh db21
+      - name: Phone alerts - own devices only, push services only, queue and sender for the server only (migration 022)
+        run: bash tests/run-db-tests.sh db22
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
@@ -209,6 +211,13 @@ jobs:
           grep -qx '# pass 4' "$RUNNER_TEMP/e2enotif.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2enotif.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2enotif.txt"
+      - name: Browser - installable app and phone alerts (Settings switch, encrypted alert, service worker, offline page)
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2epush 2>&1 | tee "$RUNNER_TEMP/e2epush.txt"
+          grep -qx '# pass 8' "$RUNNER_TEMP/e2epush.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2epush.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2epush.txt"
       - name: Read-only production smoke tool (tools/live-smoke.mjs) against the local test site
         run: |
           set -o pipefail

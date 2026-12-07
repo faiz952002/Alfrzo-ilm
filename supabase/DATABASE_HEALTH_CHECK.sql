@@ -168,7 +168,10 @@ opt_priv(kind, obj, role, priv) as (values ('column','scholar_applications.docum
     ('table','scholar_review_feed','authenticated','SELECT'),
     ('table','call_requests','authenticated','SELECT'),
     ('column','scholars.city','authenticated','UPDATE'),
-    ('column','scholars.state','authenticated','UPDATE')),
+    ('column','scholars.state','authenticated','UPDATE'),
+    -- 022: members read / remove their own alert devices; checked by check 33
+    ('table','push_subscriptions','authenticated','SELECT'),
+    ('table','push_subscriptions','authenticated','DELETE')),
 extra_priv   as (select * from act_priv except select * from exp_priv except select * from opt_priv),
 can as (select f.proname, has_function_privilege('anon', f.oid, 'execute') as anon,
                has_function_privilege('authenticated', f.oid, 'execute') as authd,
@@ -194,7 +197,7 @@ miss(nr, area, item, list) as (values
         (select proname::text from can where anon) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','search_norm','search_terms','search_questions','search_refs','search_articles','search_scholars','search_categories','search_all','scholar_cities']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified']) except select proname::text from can where anon))),
  (13, 'functions', 'logged-in users may run exactly: helpers + reel_viewed + consultation_housekeeping + 36 app actions (20 + 16 calls/settings)', array(
-        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','admin_review_reel','my_admin_status','scholar_doc_upload_ok','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond','call_request_create','call_request_cancel','call_request_state','call_requests_incoming','call_request_respond','scholar_dashboard_stats','scholar_earnings','admin_analytics','search_norm','search_terms','search_questions','search_refs','search_articles','search_scholars','search_categories','search_all','scholar_cities']))
+        (select proname::text from can where authd) except (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','scholar_photo_visible','reel_file_visible','admin_review_reel','my_admin_status','scholar_doc_upload_ok','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond','call_request_create','call_request_cancel','call_request_state','call_requests_incoming','call_request_respond','scholar_dashboard_stats','scholar_earnings','admin_analytics','search_norm','search_terms','search_questions','search_refs','search_articles','search_scholars','search_categories','search_all','scholar_cities','push_subscribe']))
         union (select unnest(array['conversation_open','conversation_role','is_admin','is_scholar','question_is_public','question_owned_by_me','scholar_is_verified','reel_viewed','consultation_housekeeping','admin_hide_content','admin_list_applications','admin_list_scholars','admin_list_users','admin_make_scholar','admin_refund_done','admin_reports','admin_review_application','admin_set_premium','admin_set_role','admin_set_suspended','admin_set_verified','admin_stats','book_consultation','cancel_consultation','complete_consultation','delete_my_account','mark_conversation_read','moderate_question','resolve_report','admin_get_settings','admin_set_setting','call_answer','call_end_all','call_fallback_room','call_hangup','call_incoming','call_join','call_remove','call_start','call_state','group_call_start','group_session_create','group_session_invite','group_session_remove','group_session_respond']) except select proname::text from can where authd))),
  (14, 'functions', '7 payment functions: server (service_role) only', array(select proname::text from can
         where proname = any(array['activate_premium','apply_payment_refund','confirm_consultation_payment','fail_payment','mark_payment_refunded','record_consultation_order','record_payment_order']) and (anon or authd or not svc))),
@@ -428,6 +431,26 @@ miss(nr, area, item, list) as (values
              where attrelid = to_regclass('public.scholar_directory') and attname in ('city','state') and not attisdropped), false)
              and coalesce((select bool_and(has_column_privilege('authenticated', 'public.scholars', a.attname, 'update')) and count(*) = 2
                   from pg_attribute a where a.attrelid = 'public.scholars'::regclass and a.attname in ('city','state') and not a.attisdropped), false))
+      ) v(x, good) where not good)),
+ (33, 'data', '022: phone alerts (Web Push): own devices only; queue and sender for the server only', array(select x from (values
+        ('tables push_subscriptions, push_outbox with row-level security', coalesce((select count(*) = 2 and bool_and(relrowsecurity) from pg_class
+             where oid in (to_regclass('public.push_subscriptions'), to_regclass('public.push_outbox'))), false)),
+        ('members: read / remove only their own devices; never add or change a row directly; never see the queue', coalesce(
+             has_table_privilege('authenticated', to_regclass('public.push_subscriptions'), 'select') and has_table_privilege('authenticated', to_regclass('public.push_subscriptions'), 'delete')
+             and not has_table_privilege('authenticated', to_regclass('public.push_subscriptions'), 'insert') and not has_table_privilege('authenticated', to_regclass('public.push_subscriptions'), 'update')
+             and not has_table_privilege('anon', to_regclass('public.push_subscriptions'), 'select') and not has_table_privilege('authenticated', to_regclass('public.push_outbox'), 'select')
+             and not has_table_privilege('anon', to_regclass('public.push_outbox'), 'select')
+             and (select count(*) = 2 from pg_policies where schemaname = 'public' and tablename = 'push_subscriptions'), false)),
+        ('push_subscribe: signed-in members only', coalesce(has_function_privilege('authenticated', to_regprocedure('public.push_subscribe(text,text,text)'), 'execute')
+             and not has_function_privilege('anon', to_regprocedure('public.push_subscribe(text,text,text)'), 'execute'), false)),
+        ('push_claim / push_drop: server (service role) only', coalesce((select count(*) = 2 and bool_and(not has_function_privilege('authenticated', p, 'execute')
+                  and not has_function_privilege('anon', p, 'execute') and has_function_privilege('service_role', p, 'execute'))
+             from (values (to_regprocedure('public.push_claim(integer)')), (to_regprocedure('public.push_drop(uuid[])'))) v(p) where p is not null), false)),
+        ('only the browsers'' push services are accepted as addresses (rule on the device table; nobody else runs it)', coalesce((select p.prosrc like '%^https://(fcm\\.googleapis\\.com|%'
+                  and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')
+             from pg_proc p where p.oid = to_regprocedure('public.push_endpoint_ok(text)')), false)
+             and exists (select 1 from pg_constraint where conrelid = to_regclass('public.push_subscriptions') and contype = 'c' and pg_get_constraintdef(oid) like '%push_endpoint_ok(endpoint)%')),
+        ('trigger push_enqueue on notifications', exists (select 1 from pg_trigger where not tgisinternal and tgname = 'push_enqueue' and tgrelid = to_regclass('public.notifications')))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

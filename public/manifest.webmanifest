@@ -1,15 +1,27 @@
 {
+  "id": "/",
   "name": "Alfrzo Ilm – सवाल पूछो, इल्म पाओ",
   "short_name": "Alfrzo Ilm",
   "description": "अपने दीनी सवाल पूछिए और verified आलिम/मुफ़्ती से जवाब पाइए। Ask your Islamic questions and get answers from verified scholars.",
   "lang": "hi",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a1836",
   "theme_color": "#0a1836",
+  "categories": ["education", "lifestyle", "books"],
   "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "सवाल पूछें / Ask a question", "short_name": "Ask", "url": "/ask", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "सूचनाएँ / Notifications", "short_name": "Alerts", "url": "/notifications", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "आलिम / Scholars", "short_name": "Scholars", "url": "/scholars", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

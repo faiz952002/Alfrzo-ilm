@@ -842,3 +842,5 @@ mark.gs-hit{background:var(--gold-100);color:inherit;border-radius:3px;padding:0
 .bottomnav a:focus-visible{outline:2px solid #f2c25b;outline-offset:-4px;border-radius:12px}
 .bottomnav .badge-dot{box-shadow:0 0 0 2px #0f1f4b}
 @media(min-width:900px){.bottomnav{border-radius:0;border-right:1px solid rgba(255,255,255,.08);border-top:0;background:linear-gradient(180deg,#14275a,#0b1a40)}}
+/* Phase 9: phone alerts switch (Settings) */
+.push-box{border-bottom:1px solid var(--line);margin-bottom:2px}.push-box .switch{padding-top:4px}.push-box #push-note{margin:-4px 0 10px 62px}

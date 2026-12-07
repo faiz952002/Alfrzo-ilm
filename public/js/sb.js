@@ -6,6 +6,7 @@ const safe = fn => { try { return fn(); } catch { return null; } };
 export function createClient(baseUrl, anonKey) {
   const url = baseUrl.replace(/\/+$/, '');
   let session = safe(() => JSON.parse(localStorage.getItem(KEY) || 'null'));
+  const beforeOut = [];   // auth.beforeSignOut()
   const listeners = new Set();
   let timer = null;
 
@@ -70,7 +71,10 @@ export function createClient(baseUrl, anonKey) {
       save(toSession(data)); emit('SIGNED_IN'); return { session };
     },
     // scope 'global' ends the sessions on every device (Supabase "log out everywhere"); default: this device only
+    // fn() runs while still signed in, just before signing out (e.g. this device stops phone alerts: js/push.js)
+    beforeSignOut(fn) { beforeOut.push(fn); },
     async signOut(scope) {
+      if (session) for (const fn of beforeOut) { try { await Promise.race([fn(), new Promise(r => setTimeout(r, 2500))]); } catch { /* never blocks signing out */ } }
       if (session) await http('/auth/v1/logout' + (scope === 'global' ? '?scope=global' : ''), { method: 'POST' }).catch(() => {});
       save(null); emit('SIGNED_OUT');
     },

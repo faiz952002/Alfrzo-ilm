@@ -22,6 +22,7 @@ Owner = you. Claude = the coding assistant (repository, tests, read-only checks)
 | 8 | Signed-in flows with test accounts | owner | open (ready to start) |
 | 9 | Payments (Razorpay live) | owner, separate approval | later |
 | 10 | Render plan: free sleeps after ~15 min; Starter (paid) before launch | owner | your decision |
+| 11 | Phase 9: migration 022 (phone alerts) in the SQL Editor, then health check 33/33, then deploy | owner | open |
 
 ## 3. Reels: the first audit's "broken reel" was a false alarm
 
