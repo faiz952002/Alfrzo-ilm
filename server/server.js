@@ -2,8 +2,10 @@
 //   * serves the static app and injects PUBLIC config from environment variables
 //   * security headers + rate limiting
 //   * payment order creation / verification / webhook (the only place secrets are used)
-//   * per-question SEO tags and sitemap
+//   * per-page SEO tags (title, canonical, noindex, structured data) and sitemap
+//   * every JS file a page needs listed in its HTML (modulepreload); ETag / 304 for unchanged files
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,6 +14,7 @@ import { RateLimiter, securityHeaders, clientIp } from './security.js';
 import { supabaseClient, razorpayClient } from './upstream.js';
 import { paymentsApi } from './payments.js';
 import { seo } from './seo.js';
+import { modulePreloader } from './preload.js';
 import { callsApi } from './calls/api.js';
 import { livekitClient } from './calls/livekit.js';
 import { reconciler } from './calls/reconciler.js';
@@ -35,6 +38,7 @@ export function createServer(cfg = loadConfig(), log = console) {
   const sb = (cfg.supabaseReady || cfg.paymentsReady) ? supabaseClient(cfg) : null;
   const pay = cfg.paymentsReady ? paymentsApi(cfg, { sb, rzp: razorpayClient(cfg), limiter, log }) : null;
   const seoApi = seo(cfg, sb);
+  const preloads = modulePreloader(cfg.publicDir);
   // calling: endpoints exist only when LiveKit or the Jitsi fallback is fully configured; otherwise 'calls off'
   const lk = cfg.calls?.livekitReady ? livekitClient(cfg.calls) : null;
   const callApi = cfg.calls && (cfg.calls.livekitReady || cfg.calls.fallbackReady) ? callsApi(cfg, { lk, log }) : null;
@@ -49,6 +53,8 @@ export function createServer(cfg = loadConfig(), log = console) {
   const text = (res, status, body, type, extra = {}) => { res.writeHead(status, { 'Content-Type': type, ...extra }); res.end(body); };
   const json = (res, status, obj) => text(res, status, JSON.stringify(obj), 'application/json; charset=utf-8', { 'Cache-Control': 'no-store' });
 
+  // If-None-Match: the browser already has exactly this version
+  const fresh = (req, etag) => String(req.headers['if-none-match'] || '').split(',').some(x => x.trim() === etag || x.trim() === etag.slice(2));
   let indexHtml = null;
   const getIndex = async () => indexHtml ??= await fs.readFile(path.join(cfg.publicDir, 'index.html'), 'utf8');
 
@@ -65,9 +71,12 @@ export function createServer(cfg = loadConfig(), log = console) {
       try {
         const st = await fs.stat(file);
         if (st.isFile()) {
-          const body = req.method === 'HEAD' ? null : await fs.readFile(file);
           const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');
-          res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'Content-Length': st.size });
+          // an unchanged file is not sent again: the browser checks with its ETag and gets an empty 304
+          const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+          if (fresh(req, etag)) { res.writeHead(304, { 'Cache-Control': cache, ETag: etag }); return res.end(); }
+          const body = req.method === 'HEAD' ? null : await fs.readFile(file);
+          res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'Content-Length': st.size, ETag: etag });
           return res.end(body);
         }
       } catch { /* fall through to 404 */ }
@@ -75,12 +84,13 @@ export function createServer(cfg = loadConfig(), log = console) {
     }
     if (ext) return text(res, 404, 'Not found', 'text/plain; charset=utf-8');
 
-    // Single-page app route: send index.html (with per-question SEO tags for /q/:id)
-    let html = await getIndex();
-    const m = /^\/q\/([0-9a-f-]{36})\/?$/i.exec(pathname);
-    if (m) html = await seoApi.injectQuestion(html, m[1], origin(req));
+    // Single-page app route: index.html with this page's SEO tags and the list of JS files it needs
     const known = ROUTE_RES.some(re => re.test(pathname));
-    text(res, known ? 200 : 404, req.method === 'HEAD' ? '' : html, MIME['.html'], { 'Cache-Control': 'no-cache' });
+    let html = await seoApi.head(await getIndex(), pathname, origin(req), known);
+    html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${preloads(pathname)}<!--preload:end-->`);
+    const etag = `W/"${crypto.createHash('sha1').update(html).digest('base64url').slice(0, 20)}"`;
+    if (known && fresh(req, etag)) { res.writeHead(304, { 'Cache-Control': 'no-cache', ETag: etag }); return res.end(); }
+    text(res, known ? 200 : 404, req.method === 'HEAD' ? '' : html, MIME['.html'], { 'Cache-Control': 'no-cache', ...(known ? { ETag: etag } : {}) });
   }
 
   async function handler(req, res) {

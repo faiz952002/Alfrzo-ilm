@@ -12,19 +12,18 @@ import { reelSrc, watchMissing } from './reels.js';
 // reels. Pictures come from tools/extract_home_v3_images.py. Every tile links to an existing page.
 // "Our Scholars" and "Reels" show the verified scholars and the published reels from the database - never the
 // people or videos pictured in the mockup.
-const IMG = name => `/img/home3/${name}.jpg`;
 // Popular categories (pictures from the category screenshot / mockup v4) as small coloured tiles in the style of
 // mockup v3. tile -> colour, picture, category slug (opens its dashboard when the category exists), fallback link.
 // "Ask Scholar" leads to the ask page, "Video Call with Ulama" to the Ulama directory /ulama (calls are booked there).
 export const HOME_TILES = [
-  ['quran', 'green', '/img/cats/quran.png?v=hd1', 'quran', '/qa?cat=quran-hadith'],
-  ['hadith', 'teal', '/img/cats/hadith.png?v=hd1', 'hadith', '/qa?cat=quran-hadith'],
-  ['fiqh', 'purple', '/img/cats/fiqh.png?v=hd1', 'fiqh', '/qa?cat=halal-haram'],
-  ['health', 'red', '/img/home4/cat-health.png?v=hd1', 'health-wellness', '/search?q=health'],
-  ['career', 'orange', '/img/home4/cat-career.png?v=hd1', 'career-guidance', '/search?q=career'],
-  ['finance', 'green', '/img/home4/cat-finance.png?v=hd1', 'personal-finance', '/search?q=money'],
-  ['education', 'blue', '/img/home4/cat-education.png?v=hd1', 'higher-education', '/search?q=education'],
-  ['family', 'blue', '/img/home4/cat-family.png?v=hd1', 'family', '/qa?cat=family'],
+  ['quran', 'green', '/img/cats/quran.webp?v=hd1', 'quran', '/qa?cat=quran-hadith'],
+  ['hadith', 'teal', '/img/cats/hadith.webp?v=hd1', 'hadith', '/qa?cat=quran-hadith'],
+  ['fiqh', 'purple', '/img/cats/fiqh.webp?v=hd1', 'fiqh', '/qa?cat=halal-haram'],
+  ['health', 'red', '/img/home4/cat-health.webp?v=hd1', 'health-wellness', '/search?q=health'],
+  ['career', 'orange', '/img/home4/cat-career.webp?v=hd1', 'career-guidance', '/search?q=career'],
+  ['finance', 'green', '/img/home4/cat-finance.webp?v=hd1', 'personal-finance', '/search?q=money'],
+  ['education', 'blue', '/img/home4/cat-education.webp?v=hd1', 'higher-education', '/search?q=education'],
+  ['family', 'blue', '/img/home4/cat-family.webp?v=hd1', 'family', '/qa?cat=family'],
   ['ask', 'purple', null, null, '/ask'],
   ['call', 'red', null, null, '/ulama'],
 ];
@@ -67,7 +66,7 @@ export default async function home(view, ctx) {
   ctx.setTitle(null, t('meta.home'));
 
   // ---- banner: the picture already shows "Learn Islam / Live Better" and the Explore button
-  const hero = h('section.h4-hero', { style: `background-image:url("${IMG('hero')}")` },
+  const hero = h('section.h4-hero', { style: `background-image:url("/img/home3/hero.webp")` },
     h('div.sr-only', h('h1', 'Alfrzo Ilm'), h('p', t('home3.q1') + ' – ' + t('home3.q2')), h('p', t('home4.k'))),
     h('a.h4-explore', { href: '/explore' }, h('span.sr-only', t('home4.explore'))));
 

@@ -1,8 +1,38 @@
-// Server-side SEO for a single-page app: per-question <title>/description tags and a sitemap.
-// Only data from the public `question_feed` view is used (published questions, never who asked).
+// Server-side SEO for a single-page app. Every page gets its own head before any JavaScript runs:
+//   * title, description, canonical address, Open Graph / Twitter tags and a share picture
+//   * private pages (sign-in, settings, dashboards, messages, ...) and unknown addresses: noindex
+//   * published questions, articles, scholar profiles and category pages: their real title and text,
+//     plus schema.org structured data (QAPage, Article, ProfilePage; WebSite + Organization on the home page)
+//   * a sitemap of every public page
+// Only public data is read, with the anon key, from the same views the app uses (question_feed, published answers,
+// article_feed, scholar_directory, active categories). Never who asked a question.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SLUG = /^[a-z0-9-]{1,60}$/;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const oneLine = s => String(s || '').replace(/\s+/g, ' ').trim();
+const clip = (s, n) => { const v = oneLine(s); return v.length > n ? v.slice(0, n - 1).trimEnd() + '…' : v; };
+// JSON inside <script>: "<" can never close the tag
+const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>`;
+
+const SITE = 'Alfrzo Ilm';
+const DEFAULT_TITLE = 'Alfrzo Ilm – सवाल पूछो, इल्म पाओ';
+const DEFAULT_DESC = 'Alfrzo Ilm: अपने दीनी सवाल पूछिए और verified आलिम/मुफ़्ती से जवाब पाइए। Ask your Islamic questions and get answers from verified scholars. Private & anonymous.';
+
+// pages only a signed-in member uses, or that only repeat other pages: never in search results
+export const PRIVATE_RE = /^\/(login|signup|forgot|reset|ask|search|profile|my-questions|my-articles|saved|following|settings|notifications|dashboard|become-scholar|admin|consult|consultations|messages|calls|call-test|write|hub)(\/|$)/;
+
+// public pages without database content (Hindi first, like the app; English after)
+const STATIC = {
+  '/qa': ['दीनी सवाल और जवाब · Islamic Q&A', 'दीनी सवालों के जवाब: नमाज़, रोज़ा, ज़कात, निकाह, हलाल-हराम और बहुत कुछ। सत्यापित आलिमों द्वारा। Answers to Islamic questions by verified scholars.'],
+  '/explore': ['खोजें · Explore', 'नए सवाल, जवाब, लेख और आलिम एक जगह। New questions, answers, articles and scholars in one place.'],
+  '/scholars': ['सत्यापित आलिम · Verified scholars', 'Alfrzo Ilm के सत्यापित आलिम और मुफ़्ती, उनकी योग्यता और जवाब। Verified scholars and muftis with their qualifications and answers.'],
+  '/ulama': ['उलमा से बात करें · Talk to scholars', 'सत्यापित उलमा से मशविरा: कॉल, वीडियो और चैट। भाषा और शहर से खोजें। Consult verified scholars by call, video or chat.'],
+  '/categories': ['सभी विषय · All topics', 'नमाज़, रोज़ा, ज़कात, निकाह, परिवार, कारोबार और बहुत से विषयों पर दीनी सवाल-जवाब। Islamic Q&A on every topic.'],
+  '/reels': ['रील्स · Reels', 'आलिमों के छोटे दीनी वीडियो। Short Islamic videos from verified scholars.'],
+  '/premium': ['Premium', 'Alfrzo Ilm Premium: ज़्यादा सवाल, तेज़ जवाब और आलिमों से मशविरा। More questions, faster answers and consultations.'],
+  '/privacy': ['प्राइवेसी नीति · Privacy policy', 'Alfrzo Ilm आपकी जानकारी कैसे रखता और बचाता है। How Alfrzo Ilm keeps and protects your data.'],
+};
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy'];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }
@@ -11,49 +41,140 @@ class TtlCache {
 }
 
 export function seo(cfg, sb) {
-  const qCache = new TtlCache(500, 5 * 60_000), mapCache = new TtlCache(1, 10 * 60_000);
+  const cache = new TtlCache(1000, 5 * 60_000), mapCache = new TtlCache(1, 10 * 60_000);
+  const ready = () => cfg.supabaseReady && sb;
 
-  async function question(id) {
-    if (!cfg.supabaseReady || !UUID.test(id)) return null;
-    const hit = qCache.get(id); if (hit !== undefined) return hit;
-    let v = null;
-    try { const r = await sb.selectPublic(`question_feed?id=eq.${id}&select=title,body&limit=1`); v = r.ok ? r.data?.[0] || null : null; } catch { return null; }   // do not cache failures
-    qCache.set(id, v); return v;
+  // one public read; null when missing, undefined when the database could not be asked (not cached)
+  async function rows(q) {
+    try { const r = await sb.selectPublic(q); return r.ok && Array.isArray(r.data) ? r.data : undefined; } catch { return undefined; }
+  }
+  async function cached(key, load) {
+    const hit = cache.get(key); if (hit !== undefined) return hit;
+    const v = await load(); if (v !== undefined) cache.set(key, v);
+    return v;
   }
 
-  // Replaces the <!--seo:start-->…<!--seo:end--> block of index.html for /q/:id
-  async function injectQuestion(html, id, origin) {
-    const q = await question(id);
-    // not a published question (unknown, private, under review or deleted): the app still opens it for the person
-    // allowed to see it, but search engines must not index the page
-    if (!q) return cfg.supabaseReady && UUID.test(id) ? html.replace('<!--seo:end-->', '<meta name="robots" content="noindex">\n<!--seo:end-->') : html;
-    const title = oneLine(q.title).slice(0, 70) + ' · Alfrzo Ilm';
-    const desc = oneLine(q.body || q.title).slice(0, 155);
-    const url = `${origin}/q/${id}`;
-    const block = `<!--seo:start-->
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="Alfrzo Ilm">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(url)}">
-<!--seo:end-->`;
+  const question = id => cached('q:' + id, async () => {
+    const q = await rows(`question_feed?id=eq.${id}&select=title,body,created_at,answers_count,asker_name&limit=1`);
+    if (q === undefined) return undefined;
+    if (!q[0]) return null;
+    const ans = (await rows(`answers?question_id=eq.${id}&status=eq.published&select=id,body,scholar_id,helpful_count,created_at&order=created_at&limit=10`)) || [];
+    const ids = [...new Set(ans.map(a => a.scholar_id).filter(x => UUID.test(String(x))))];
+    const names = ids.length ? (await rows(`scholar_directory?id=in.(${ids.join(',')})&select=id,display_name`)) || [] : [];
+    return { ...q[0], answers: ans, names: new Map(names.map(n => [n.id, n.display_name])) };
+  });
+  const article = id => cached('a:' + id, async () => {
+    const r = await rows(`article_feed?id=eq.${id}&select=title,summary,body,author_name,lang,published_at,updated_at&limit=1`);
+    return r === undefined ? undefined : r[0] || null;
+  });
+  const scholar = id => cached('s:' + id, async () => {
+    const r = await rows(`scholar_directory?id=eq.${id}&select=display_name,qualifications,bio,specialties,answers_count&limit=1`);
+    return r === undefined ? undefined : r[0] || null;
+  });
+  const category = slug => cached('c:' + slug, async () => {
+    const r = await rows(`categories?slug=eq.${slug}&active=eq.true&select=id,slug,name_hi,name_en,description_hi,description_en,parent_id,is_group&limit=1`);
+    return r === undefined ? undefined : r[0] || null;
+  });
+
+  // what the page is: { title, desc, type, data: [json-ld], noindex }
+  async function describe(p, origin, known) {
+    if (!known || PRIVATE_RE.test(p)) return { noindex: true };
+    const url = origin + p;
+    const org = { '@type': 'Organization', name: SITE, url: origin + '/', logo: origin + '/icons/icon-512.png' };
+    if (p === '/') {
+      return { data: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, url: origin + '/', inLanguage: ['hi', 'en'],
+        potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: origin + '/search?q={search_term_string}' }, 'query-input': 'required name=search_term_string' } },
+      { '@context': 'https://schema.org', ...org }] };
+    }
+    if (STATIC[p]) return { title: STATIC[p][0], desc: STATIC[p][1] };
+
+    let m;
+    if ((m = /^\/q\/([^/]+)$/.exec(p))) {
+      if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };
+      const q = await question(m[1]);
+      // not a published question (unknown, private, under review or deleted): the app still opens it for the person
+      // allowed to see it, but search engines must not index the page
+      if (!q) return { noindex: q === null };
+      const author = n => n ? { '@type': 'Person', name: n } : undefined;
+      const answers = q.answers.map(a => ({ '@type': 'Answer', text: clip(a.body, 2000), dateCreated: a.created_at, upvoteCount: a.helpful_count || 0,
+        url: `${url}#a-${a.id}`, author: q.names.get(a.scholar_id) ? { '@type': 'Person', name: q.names.get(a.scholar_id), url: `${origin}/scholar/${a.scholar_id}` } : org }));
+      return { title: clip(q.title, 70), desc: clip(q.body || q.title, 155), type: 'article',
+        data: [{ '@context': 'https://schema.org', '@type': 'QAPage', mainEntity: { '@type': 'Question', name: clip(q.title, 200), text: clip(q.body || q.title, 2000),
+          dateCreated: q.created_at, answerCount: answers.length, author: author(q.asker_name), suggestedAnswer: answers.length ? answers : undefined } }] };
+    }
+    if ((m = /^\/articles\/([^/]+)$/.exec(p))) {
+      if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };
+      const a = await article(m[1]);
+      if (!a) return { noindex: a === null };
+      return { title: clip(a.title, 70), desc: clip(a.summary || a.body || a.title, 155), type: 'article',
+        data: [{ '@context': 'https://schema.org', '@type': 'Article', headline: clip(a.title, 110), description: clip(a.summary || a.body, 300),
+          inLanguage: a.lang || undefined, datePublished: a.published_at, dateModified: a.updated_at || a.published_at,
+          author: { '@type': 'Person', name: a.author_name || SITE }, publisher: org, mainEntityOfPage: url, image: origin + '/img/og.jpg' }] };
+    }
+    if ((m = /^\/scholar\/([^/]+)$/.exec(p))) {
+      if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };
+      const s = await scholar(m[1]);
+      if (!s) return { noindex: s === null };
+      return { title: clip(s.display_name, 60), desc: clip(`${s.qualifications || ''} ${s.bio || ''}`, 155) || STATIC['/scholars'][1], type: 'profile',
+        data: [{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: s.display_name, url,
+          description: clip(s.bio || s.qualifications, 300) || undefined, jobTitle: clip(s.qualifications, 120) || undefined,
+          knowsAbout: Array.isArray(s.specialties) && s.specialties.length ? s.specialties.slice(0, 10) : undefined } }] };
+    }
+    if ((m = /^\/c\/([^/]+)(?:\/([^/]+))?$/.exec(p))) {
+      const slug = m[2] || m[1];
+      if (!SLUG.test(m[1]) || (m[2] && !SLUG.test(m[2])) || !ready()) return {};
+      const c = await category(slug);
+      if (!c) return { noindex: c === null };
+      return { title: `${c.name_hi} · ${c.name_en}`, desc: clip(`${c.description_hi || ''} ${c.description_en || ''}`, 155) || STATIC['/categories'][1] };
+    }
+    return {};
+  }
+
+  // Replaces the <!--seo:start-->…<!--seo:end--> block of index.html
+  async function head(html, pathname, origin, known = true) {
+    const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+    const d = await describe(p, origin, known);
+    const title = d.title ? `${d.title} · ${SITE}` : DEFAULT_TITLE, desc = d.desc || DEFAULT_DESC;
+    const url = origin + p, image = origin + '/img/og.jpg';
+    const block = ['<!--seo:start-->', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(desc)}">`,
+      d.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">`,
+      `<meta property="og:type" content="${d.type || 'website'}">`, `<meta property="og:site_name" content="${SITE}">`,
+      `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(clip(desc, 200))}">`,
+      `<meta property="og:url" content="${esc(url)}">`, `<meta property="og:image" content="${esc(image)}">`,
+      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
+      `<meta property="og:image:alt" content="${SITE}">`, '<meta property="og:locale" content="hi_IN"><meta property="og:locale:alternate" content="en_IN">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      ...(d.noindex ? [] : (d.data || []).map(ld)), '<!--seo:end-->'].join('\n');
     return html.replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, () => block);
   }
 
   async function sitemap(origin) {
-    let ids = mapCache.get('ids');
-    if (!ids) {
-      ids = [];
-      if (cfg.supabaseReady) { try { const r = await sb.selectPublic('question_feed?select=id,created_at&order=created_at.desc&limit=2000'); if (r.ok && Array.isArray(r.data)) ids = r.data; } catch { /* serve static pages only */ } }
-      mapCache.set('ids', ids);
+    let dyn = mapCache.get('dyn');
+    if (!dyn) {
+      dyn = [];
+      if (ready()) {
+        const [qs, arts, schs, cats] = await Promise.all([
+          rows('question_feed?select=id,created_at&order=created_at.desc&limit=2000'),
+          rows('article_feed?select=id,updated_at,published_at&order=published_at.desc&limit=1000'),
+          rows('scholar_directory?select=id&limit=1000'),
+          rows('categories?select=id,slug,parent_id,is_group&active=eq.true&limit=500'),
+        ]);
+        for (const q of qs || []) if (UUID.test(String(q.id))) dyn.push(['/q/' + q.id, q.created_at]);
+        for (const a of arts || []) if (UUID.test(String(a.id))) dyn.push(['/articles/' + a.id, a.updated_at || a.published_at]);
+        for (const s of schs || []) if (UUID.test(String(s.id))) dyn.push(['/scholar/' + s.id]);
+        const byId = new Map((cats || []).map(c => [c.id, c]));
+        for (const c of cats || []) {
+          if (!SLUG.test(String(c.slug))) continue;
+          if (c.is_group) dyn.push(['/c/' + c.slug]);
+          else if (byId.get(c.parent_id)?.is_group && SLUG.test(String(byId.get(c.parent_id).slug))) dyn.push([`/c/${byId.get(c.parent_id).slug}/${c.slug}`]);
+        }
+        if (qs === undefined && arts === undefined && schs === undefined && cats === undefined) { /* database unreachable: static pages only, try again next time */ }
+        else mapCache.set('dyn', dyn);
+      }
     }
-    const stat = ['/', '/qa', '/scholars', '/categories', '/privacy', '/premium'];
     const u = (loc, last) => `<url><loc>${esc(origin + loc)}</loc>${last ? `<lastmod>${esc(String(last).slice(0, 10))}</lastmod>` : ''}</url>`;
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${stat.map(p => u(p)).join('\n')}\n${ids.map(q => u('/q/' + q.id, q.created_at)).join('\n')}\n</urlset>\n`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITEMAP_STATIC.map(p => u(p)).join('\n')}\n${dyn.map(([p, l]) => u(p, l)).join('\n')}\n</urlset>\n`;
   }
 
-  return { injectQuestion, sitemap };
+  return { head, sitemap };
 }

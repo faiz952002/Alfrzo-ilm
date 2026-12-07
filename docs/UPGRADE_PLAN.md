@@ -1,6 +1,6 @@
 # Alfrzo Ilm — Upgrade Plan (categories + dashboards + Ulama calling)
 
-Status: **Phase 9 (installable app + phone alerts, 022) live. Phase 10 (scholar onboarding + admin review, migration 023) in review: the owner applies 023 in the SQL Editor (health check 34 of 34), then deploys. Next: Phase 11 speed + SEO, Phase 12 payments (separate approval).**
+Status: **Phase 10 (scholar onboarding, 023) live since 2026-12-07. Phase 11 (speed + SEO, no database change) in review: deploy only. Next: Phase 12 payments (separate approval).**
 Earlier: **Phases 1–8 merged and deployed. Production database: migrations 015 … 021 applied by the owner on 2026-12-06 (health check 32 of 32); read-only live smoke test 36 ok, 0 failed. Open: production LiveKit project (the live site still uses the TEST project), signed-in flows with test accounts, payments later - see docs/PRODUCTION_CHECKLIST.md.**
 Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 groups × 10 subcategories).
 
@@ -25,7 +25,7 @@ Design reference: the "All Categories (100+)" screenshot sent on 5 Dec 2026 (8 g
 ## 2. Current architecture
 
 - **Browser:** `public/` — single-page app, router in `public/js/app.js`, data via Supabase JS (anon key + RLS).
-- **Server:** `server/server.js` (Node, on Render) — serves the app, security headers, SEO, payments (`payments.js`, *not touched*), calling API (`server/calls/`: LiveKit tokens, rate limits, room cleanup).
+- **Server:** `server/server.js` (Node, on Render) — serves the app, security headers, SEO (`seo.js`: per-page title / canonical / noindex / structured data, sitemap; `preload.js`: every JS file a page needs in its HTML; ETag / 304), payments (`payments.js`, *not touched*), calling API (`server/calls/`: LiveKit tokens, rate limits, room cleanup).
 - **Database:** Supabase Postgres, migrations `000`–`015` in `supabase/migrations`, rollback files, health check.
 - **Deploy:** Render from branch `integration-release-v1` (you deploy yourself).
 
