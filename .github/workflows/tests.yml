@@ -227,6 +227,13 @@ jobs:
           grep -qx '# pass 8' "$RUNNER_TEMP/e2eonboard.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2eonboard.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2eonboard.txt"
+      - name: Browser - payments with a FAKE Razorpay (Premium, closed / failed / pending checkout, webhook, paid booking, forged confirmation)
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2epay 2>&1 | tee "$RUNNER_TEMP/e2epay.txt"
+          grep -qx '# pass 7' "$RUNNER_TEMP/e2epay.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2epay.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2epay.txt"
       - name: Read-only production smoke tool (tools/live-smoke.mjs) against the local test site
         run: |
           set -o pipefail

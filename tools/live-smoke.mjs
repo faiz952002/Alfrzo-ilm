@@ -51,6 +51,15 @@ if (!lk) warn('LiveKit', 'LIVEKIT_URL not set (in-app calls off)');
 else if (/test/i.test(new URL(lk).hostname)) warn('LiveKit', `browser connects to ${new URL(lk).hostname} - looks like a TEST project`);
 else ok('LiveKit', new URL(lk).hostname);
 ok('payments in browser config', pub.PAYMENTS?.enabled ? 'enabled' : 'disabled');
+// Phase 12: once Razorpay keys are set, the server, the browser config and the page rules must all agree
+if (!!pub.PAYMENTS?.enabled !== !!hj.payments) fail('payments agree', `health payments=${hj.payments}, browser config enabled=${!!pub.PAYMENTS?.enabled}`);
+if (pub.PAYMENTS?.enabled) {
+  const p = pub.PAYMENTS;
+  if (Number.isInteger(p.amountPaise) && p.amountPaise > 0 && p.days > 0 && p.currency === 'INR') ok('premium price', `${p.amountPaise / 100} ${p.currency} for ${p.days} days`);
+  else fail('premium price', JSON.stringify(p));
+  const rzCsp = /script-src[^;]*https:\/\/checkout\.razorpay\.com/.test(csp) && /frame-src[^;]*https:\/\/api\.razorpay\.com/.test(csp) && /connect-src[^;]*https:\/\/api\.razorpay\.com/.test(csp);
+  (rzCsp ? ok : fail)('page rules allow Razorpay checkout');
+}
 
 // ---- pages, as a signed-out visitor on a phone ------------------------------------------------------------
 const PAGES = ['/', '/explore', '/qa', '/scholars', '/ulama', '/categories', '/search', '/search?q=zakat', '/reels', '/premium', '/privacy', '/login', '/signup', '/call-test', '/hub', '/admin'];
