@@ -28,6 +28,7 @@ for t in "${SEL[@]}"; do
     e2enotif) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/notifications.test.mjs ;;
     e2epush) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/push.test.mjs ;;
     e2eonboard) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/onboarding.test.mjs ;;
+    e2epay) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/payments.test.mjs ;;   # payment screens with a FAKE Razorpay (no real keys)
     calls-audio) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls-audio.test.mjs ;;   # real app screens + real LiveKit TEST server: two-way audio (needs LIVEKIT_TEST_*)
     livekit) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/livekit-real.test.mjs ;;   # real LiveKit TEST project (needs LIVEKIT_TEST_*)
     livekit-r0) bash tests/reset-db.sh main >/dev/null; node --test --test-name-pattern="^R0:" tests/e2e/livekit-real.test.mjs ;;   # connectivity only

@@ -113,6 +113,10 @@ compare; body limit 1 MB; the order's owner and purpose come from our database, 
 refunds are idempotent (a repeated webhook changes nothing); the browser can never mark anything as paid. Covered by
 `npm test` (incl. bad / missing signature, over-large body, signed non-JSON, wrong amount / currency, replays,
 refunds, outages).
+The payment screens are also tested in a real browser against a FAKE Razorpay (`tests/e2e/payments.test.mjs`, set `e2epay`,
+in CI): Premium purchase, closed / failed / not-yet-captured checkout, the signed webhook, a paid consultation booking and
+a forged confirmation. After the keys are set, `node tools/live-smoke.mjs <site>` also checks that the server, the browser
+config and the page rules (CSP) agree that payments are on.
 
 When you switch payments on:
 1. Render env: `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
