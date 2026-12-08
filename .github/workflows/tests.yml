@@ -234,6 +234,13 @@ jobs:
           grep -qx '# pass 7' "$RUNNER_TEMP/e2epay.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2epay.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2epay.txt"
+      - name: Policy pages (terms, refund, contact) in Hindi and English - must be 4 passed
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2elegal 2>&1 | tee "$RUNNER_TEMP/e2elegal.txt"
+          grep -qx '# pass 4' "$RUNNER_TEMP/e2elegal.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2elegal.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2elegal.txt"
       - name: One-file JavaScript bundle - same exports per module, two JS requests per page - must be 2 passed
         run: |
           set -o pipefail

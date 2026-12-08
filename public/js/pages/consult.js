@@ -3,6 +3,7 @@ import { t, getLang } from '../i18n.js';
 import { h, icon, toast, clear, busy, fmtMoney, CONTACT_RE } from '../ui.js';
 import { pageTitle, skeletons, empty, avatar, verifiedBadge } from '../components.js';
 import { api, payOrder } from '../pay.js';
+import { payAgreement } from './legal.js';
 import { callsOn } from '../call.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
@@ -84,7 +85,7 @@ export default async function consult(view, ctx) {
     h('div.section-h', h('h2', t('consult.date'))), dayBox,
     h('div.section-h', h('h2', t('consult.time'))), timeBox,
     h('label.f', { for: 'ct' }, t('consult.topic')), topic,
-    h('div.total', h('span', t('consult.total')), total), err, btn,
+    h('div.total', h('span', t('consult.total')), total), err, btn, payAgreement(),
     hint);
   paint();
 }
