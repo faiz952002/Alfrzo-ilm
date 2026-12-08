@@ -20,11 +20,12 @@ Owner = you. Claude = the coding assistant (repository, tests, read-only checks)
 | 6 | Migrations 015 → 021 on production, health check 32/32 | owner | done (2026-12-06: 015 → 021 applied, health check 32 of 32) |
 | 7 | Read-only smoke test after 6 | Claude, on your go-ahead | done (36 ok, 0 failed; only warning: LiveKit TEST project, item 4) |
 | 8 | Signed-in flows with test accounts | owner | open (ready to start) |
-| 9 | Payments (Razorpay live) | owner, separate approval | later |
+| 9 | Payments (Razorpay) | owner | on (2026-12-07): keys + webhook set in Render/Razorpay, `/api/health` payments=true, smoke 39 ok; first real Rs 99 Premium payment received. Razorpay KYC review and the Terms / Refund / Contact pages still open |
 | 10 | Render plan: free sleeps after ~15 min; Starter (paid) before launch | owner | your decision |
 | 11 | Phase 9: migration 022 (phone alerts) in the SQL Editor, then health check 33/33, then deploy | owner | done (2026-12-07) |
 | 12 | Phase 10: migration 023 (scholar onboarding) in the SQL Editor **before** the deploy, then the short check (columns, triggers, approval copies the fields), then deploy | owner | done (2026-12-07) |
-| 13 | Phase 11 (speed + SEO): deploy only, no SQL. Afterwards, optional: add the site in Google Search Console and submit `https://alfrzo-ilm.onrender.com/sitemap.xml` | owner | open |
+| 13 | Phase 11 (speed + SEO): deploy only, no SQL. Afterwards, optional: add the site in Google Search Console and submit `https://alfrzo-ilm.onrender.com/sitemap.xml` | owner | deployed (Search Console optional) |
+| 14 | Speed 2 (all JavaScript as one file, kept by browsers for a year): deploy only, no SQL, no new setting. If anything looks wrong after the deploy, set `JS_BUNDLE=0` in Render and deploy again (the separate files come back as before) | owner | open |
 
 ## 3. Reels: the first audit's "broken reel" was a false alarm
 

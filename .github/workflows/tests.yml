@@ -234,6 +234,13 @@ jobs:
           grep -qx '# pass 7' "$RUNNER_TEMP/e2epay.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2epay.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2epay.txt"
+      - name: One-file JavaScript bundle - same exports per module, two JS requests per page - must be 2 passed
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2ebundle 2>&1 | tee "$RUNNER_TEMP/e2ebundle.txt"
+          grep -qx '# pass 2' "$RUNNER_TEMP/e2ebundle.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2ebundle.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2ebundle.txt"
       - name: Read-only production smoke tool (tools/live-smoke.mjs) against the local test site
         run: |
           set -o pipefail
