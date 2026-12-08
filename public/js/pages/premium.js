@@ -36,7 +36,15 @@ export default async function premium(view, ctx) {
   async function refresh() {
     clear(status); clear(action);
     if (!S.user) { action.append(h('a.btn.gold.block', { href: '/login?next=/premium' }, t('login'))); return; }
+    // the button comes first (no waiting for the database); its label follows once the profile is fresh
+    let btn = null;
+    if (enabled) {
+      btn = h('button.btn.gold.block', { type: 'button' }, icon('crown'), S.premium ? t('prem.extend') : t('prem.buy'));
+      btn.onclick = () => pay(btn);
+      action.append(btn, payAgreement());
+    }
     await loadProfile();
+    if (btn) { clear(btn).append(icon('crown'), S.premium ? t('prem.extend') : t('prem.buy')); }
     if (S.premium) {
       const sub = await S.sb.from('subscriptions').select('current_period_end').eq('status', 'active').limit(1);
       const end = sub.data?.[0]?.current_period_end;
@@ -45,11 +53,7 @@ export default async function premium(view, ctx) {
     if (!enabled) {
       // Honest state: no gateway configured on the server, so there is nothing to pay with.
       action.append(h('div.notice.warn', { style: 'text-align:left' }, icon('clock'), h('div', t('prem.off'))));
-      return;
     }
-    const btn = h('button.btn.gold.block', { type: 'button' }, icon('crown'), S.premium ? t('prem.extend') : t('prem.buy'));
-    btn.onclick = () => pay(btn);
-    action.append(btn, payAgreement());
   }
 
   async function pay(btn) {

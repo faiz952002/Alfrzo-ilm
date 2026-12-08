@@ -186,6 +186,17 @@ test('Y6: the browser cannot confirm a payment by itself', async () => {
   }
 });
 
+test('Y8: the buy button appears at once, without waiting for the (far away) database', async () => {
+  // the profile and subscription reads are held back for 4 s; the button must not wait for them
+  const slow = r => new Promise(res => setTimeout(res, 4000)).then(() => r.continue()).catch(() => {});
+  await go(C, '/'); await C.waitForSelector('a[href="/premium"]');
+  await C.route(/\/rest\/v1\/(profiles|subscriptions)/, slow);
+  const t0 = Date.now();
+  await C.locator('a[href="/premium"]').first().click(); await C.waitForSelector('.premium button:has-text("Get Premium")', { timeout: 3000 });
+  assert.ok(Date.now() - t0 < 3500, 'button shown in ' + (Date.now() - t0) + ' ms');
+  await C.unroute(/\/rest\/v1\/(profiles|subscriptions)/, slow);
+});
+
 test('Y7: no page errors', () => {
   assert.deepEqual(errors, []);
 });
