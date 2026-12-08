@@ -7,9 +7,9 @@
   },
   "scripts": {
     "start": "node server/server.js",
-    "test": "node --test tests/server.test.mjs tests/calls.test.mjs tests/workflow.test.mjs tests/push.test.mjs tests/seo.test.mjs",
+    "test": "node --test tests/server.test.mjs tests/calls.test.mjs tests/workflow.test.mjs tests/push.test.mjs tests/seo.test.mjs tests/bundle.test.mjs",
     "test:db": "bash tests/run-db-tests.sh db db3 db4 db5 db6 db7 db8 db9 db11 db12 db13 db14 db15 db17 db18 db19 db20 db21 db22 db23 e1c contact guard browserci migrations",
-    "test:e2e": "bash tests/run-db-tests.sh e2e e2ecalls e2edash e2esearch e2ereels e2esmoke e2enotif e2epush e2eonboard e2epay",
+    "test:e2e": "bash tests/run-db-tests.sh e2e e2ecalls e2edash e2esearch e2ereels e2esmoke e2enotif e2epush e2eonboard e2epay e2ebundle",
     "test:livekit": "bash tests/run-db-tests.sh livekit"
   },
   "devDependencies": {

@@ -78,6 +78,8 @@ export function loadConfig(env = process.env) {
   return {
     port: int(env.PORT, 3000, 1, 65535),
     publicDir: path.resolve(here, '..', 'public'),
+    // all JavaScript as one file (server/bundle.js); JS_BUNDLE=0 turns it off and serves the separate files as before
+    jsBundle: !/^(0|false|off|no)$/i.test(str(env.JS_BUNDLE)),
     // number of reverse proxies in front of the server (TRUST_PROXY=1 on Render; "true" also means 1; empty/0 = none)
     trustProxy: bool(env.TRUST_PROXY) && !/^\d+$/.test(str(env.TRUST_PROXY)) ? 1 : int(env.TRUST_PROXY, 0, 0, 10),
     siteUrl, contactEmail, meetingBase,

@@ -35,6 +35,7 @@ Set automatically by Render – **do not add**: `PORT`.
 | `RAZORPAY_WEBHOOK_SECRET` | **YES** | webhook URL: `https://<your-site>/api/payments/webhook` |
 | `PREMIUM_PRICE_PAISE` | no | default `9900` (= ₹99) |
 | `PREMIUM_DAYS` | no | default `30` |
+| `JS_BUNDLE` | no | default on. `0` serves the separate JavaScript files instead of the one-file bundle (server/bundle.js); only for trouble-shooting |
 | `RAZORPAY_API_BASE` | no | tests only; default is Razorpay's real API |
 
 Payments switch on only when `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are all set.

@@ -4,9 +4,11 @@
 //   * payment order creation / verification / webhook (the only place secrets are used)
 //   * per-page SEO tags (title, canonical, noindex, structured data) and sitemap
 //   * every JS file a page needs listed in its HTML (modulepreload); ETag / 304 for unchanged files
+//   * all JavaScript as one versioned file kept by browsers for a year (server/bundle.js); files read once, kept in memory
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfig, publicConfig } from './config.js';
@@ -15,6 +17,7 @@ import { supabaseClient, razorpayClient } from './upstream.js';
 import { paymentsApi } from './payments.js';
 import { seo } from './seo.js';
 import { modulePreloader } from './preload.js';
+import { jsBundle } from './bundle.js';
 import { callsApi } from './calls/api.js';
 import { livekitClient } from './calls/livekit.js';
 import { reconciler } from './calls/reconciler.js';
@@ -39,6 +42,11 @@ export function createServer(cfg = loadConfig(), log = console) {
   const pay = cfg.paymentsReady ? paymentsApi(cfg, { sb, rzp: razorpayClient(cfg), limiter, log }) : null;
   const seoApi = seo(cfg, sb);
   const preloads = modulePreloader(cfg.publicDir);
+  const bundle = cfg.jsBundle === false ? null : jsBundle(cfg.publicDir, log);
+  // the stylesheet's URL carries a hash of its content too, so it can also be kept for a year
+  let cssV = ''; try { cssV = crypto.createHash('sha256').update(readFileSync(path.join(cfg.publicDir, 'css', 'app.css'))).digest('base64url').slice(0, 12); } catch { /* no stylesheet */ }
+  const YEAR = 'public, max-age=31536000, immutable';
+  const files = new Map();   // file -> { key, body }: each file is read from disk once (until it changes)
   // calling: endpoints exist only when LiveKit or the Jitsi fallback is fully configured; otherwise 'calls off'
   const lk = cfg.calls?.livekitReady ? livekitClient(cfg.calls) : null;
   const callApi = cfg.calls && (cfg.calls.livekitReady || cfg.calls.fallbackReady) ? callsApi(cfg, { lk, log }) : null;
@@ -58,7 +66,7 @@ export function createServer(cfg = loadConfig(), log = console) {
   let indexHtml = null;
   const getIndex = async () => indexHtml ??= await fs.readFile(path.join(cfg.publicDir, 'index.html'), 'utf8');
 
-  async function serveStatic(req, res, pathname) {
+  async function serveStatic(req, res, pathname, version = '') {
     let rel;
     try { rel = decodeURIComponent(pathname); } catch { return text(res, 400, 'Bad request', 'text/plain'); }
     if (rel.includes('\0')) return text(res, 400, 'Bad request', 'text/plain');
@@ -71,11 +79,19 @@ export function createServer(cfg = loadConfig(), log = console) {
       try {
         const st = await fs.stat(file);
         if (st.isFile()) {
-          const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');
+          const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache'
+            : pathname === '/css/app.css' && cssV && version === cssV ? YEAR
+              : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');
           // an unchanged file is not sent again: the browser checks with its ETag and gets an empty 304
           const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
           if (fresh(req, etag)) { res.writeHead(304, { 'Cache-Control': cache, ETag: etag }); return res.end(); }
-          const body = req.method === 'HEAD' ? null : await fs.readFile(file);
+          const key = st.size + ':' + st.mtimeMs;
+          let body = null;
+          if (req.method !== 'HEAD') {
+            const c = files.get(file);
+            if (c && c.key === key) body = c.body;
+            else { body = await fs.readFile(file); if (st.size <= 2_000_000) files.set(file, { key, body }); }
+          }
           res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'Content-Length': st.size, ETag: etag });
           return res.end(body);
         }
@@ -87,7 +103,9 @@ export function createServer(cfg = loadConfig(), log = console) {
     // Single-page app route: index.html with this page's SEO tags and the list of JS files it needs
     const known = ROUTE_RES.some(re => re.test(pathname));
     let html = await seoApi.head(await getIndex(), pathname, origin(req), known);
-    html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${preloads(pathname)}<!--preload:end-->`);
+    html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
+    if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);
+    if (cssV) html = html.replace('<link rel="stylesheet" href="/css/app.css">', () => `<link rel="stylesheet" href="/css/app.css?v=${cssV}">`);
     const etag = `W/"${crypto.createHash('sha1').update(html).digest('base64url').slice(0, 20)}"`;
     if (known && fresh(req, etag)) { res.writeHead(304, { 'Cache-Control': 'no-cache', ETag: etag }); return res.end(); }
     text(res, known ? 200 : 404, req.method === 'HEAD' ? '' : html, MIME['.html'], { 'Cache-Control': 'no-cache', ...(known ? { ETag: etag } : {}) });
@@ -120,13 +138,23 @@ export function createServer(cfg = loadConfig(), log = console) {
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return text(res, 405, 'Method not allowed', 'text/plain', { Allow: 'GET, HEAD' });
 
+    if (p === '/js/app.bundle.js') {
+      if (!bundle) return text(res, 404, 'Not found', 'text/plain; charset=utf-8');
+      const cache = url.searchParams.get('v') === bundle.hash ? YEAR : 'no-cache';
+      const head = { 'Content-Type': MIME['.js'], 'Cache-Control': cache, ETag: bundle.etag, Vary: 'Accept-Encoding' };
+      if (fresh(req, bundle.etag)) { res.writeHead(304, head); return res.end(); }
+      const ae = String(req.headers['accept-encoding'] || '');
+      const [enc, body] = /\bbr\b/.test(ae) ? ['br', bundle.br] : /\bgzip\b/.test(ae) ? ['gzip', bundle.gzip] : [null, bundle.raw];
+      res.writeHead(200, { ...head, ...(enc ? { 'Content-Encoding': enc } : {}), 'Content-Length': body.length });
+      return res.end(req.method === 'HEAD' ? null : body);
+    }
     if (p === '/js/config.js' || p === '/config.js') return text(res, 200, publicJs, MIME['.js'], { 'Cache-Control': 'no-store' });
     if (p === '/sitemap.xml') return text(res, 200, await seoApi.sitemap(origin(req)), MIME['.xml'], { 'Cache-Control': 'public, max-age=600' });
     if (p === '/robots.txt') {
       let t; try { t = await fs.readFile(path.join(cfg.publicDir, 'robots.txt'), 'utf8'); } catch { t = 'User-agent: *\nAllow: /\n'; }
       return text(res, 200, t.replace(/^Sitemap:.*$/m, '').trimEnd() + `\nSitemap: ${origin(req)}/sitemap.xml\n`, MIME['.txt'], { 'Cache-Control': 'public, max-age=3600' });
     }
-    return serveStatic(req, res, p);
+    return serveStatic(req, res, p, url.searchParams.get('v') || '');
   }
 
   const server = http.createServer((req, res) => {

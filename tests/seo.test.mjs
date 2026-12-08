@@ -163,7 +163,8 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
 // ---------------------------------------------------------------- through the real server
 let app, base;
 before(async () => {
-  app = createServer(loadConfig({ SITE_URL: ORIGIN }), { log() {}, warn() {}, error() {} });
+  // JS_BUNDLE=0: these tests cover the per-page module list (the single-bundle mode is tests/bundle.test.mjs)
+  app = createServer(loadConfig({ SITE_URL: ORIGIN, JS_BUNDLE: '0' }), { log() {}, warn() {}, error() {} });
   await new Promise(r => app.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${app.address().port}`;
 });
 after(() => app?.close());
