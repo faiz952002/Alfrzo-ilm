@@ -49,7 +49,7 @@ test('B2: anything the bundler does not understand turns the bundle off (warning
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-test('B3: imports, renamed imports, default exports and import() behave as before', () => {
+test('B3: imports, renamed imports, default exports and import() behave as before', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'azb-'));
   fs.mkdirSync(path.join(tmp, 'js', 'pages'), { recursive: true });
   const w = (f, s) => fs.writeFileSync(path.join(tmp, 'js', f), s);
@@ -63,11 +63,15 @@ test('B3: imports, renamed imports, default exports and import() behave as befor
   w('side.js', "import { one } from './lib.js';\nglobalThis.out.order.push('side' + one);\n");
   w('pages/home.js', "import { one } from '../lib.js';\nexport default async function home() { return 'home' + one; }\n");
   const b = buildBundle(tmp);
-  const out = { order: [] }; vm.runInNewContext(b.code, { out });
+  const out = { order: [] }; vm.runInNewContext(b.code, { out, setTimeout });
   assert.deepEqual(out.order, ['lib', 'side1'], 'a module runs once, its imports first');
   fs.rmSync(tmp, { recursive: true, force: true });
+  // like a real import(), the page arrives in a later task: a run of promise steps alone never delivers it
+  let got = false; const first = out.app('home').then(v => { got = true; return v; });
+  for (let i = 0; i < 50; i++) await Promise.resolve();
+  assert.equal(got, false, 'import() must not resolve within the current task');
   return Promise.all([
-    out.app('home').then(v => assert.equal(v, 'home112')),
+    first.then(v => assert.equal(v, 'home112')),
     out.app('nope').then(() => assert.fail('should reject'), e => assert.match(e.message, /Module not found: pages\/nope/)),
   ]);
 });

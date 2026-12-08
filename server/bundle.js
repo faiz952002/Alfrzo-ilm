@@ -69,11 +69,13 @@ const __azR = id => {
   const f = __azD.get(id); if (!f) throw new Error('Module not found: ' + id);
   const x = f(); __azM.set(id, x); return x;
 };
-const __azI = (dir, spec) => new Promise(ok => {
+// like a real import(), the module arrives in a LATER task, never straight away: code that waits for import() lets the
+// browser do other work first (network replies, events). The app relies on that, e.g. the page router.
+const __azI = (dir, spec) => new Promise((ok, no) => setTimeout(() => {
   const out = [];
   for (const p of (dir + '/' + String(spec).split('?')[0]).split('/')) { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); }
-  ok(__azR(out.join('/').replace(/\\.js$/, '')));
-});
+  try { ok(__azR(out.join('/').replace(/\\.js$/, ''))); } catch (e) { no(e); }
+}, 0));
 `;
 
 // all modules reachable from the entry (static imports, and every file an import() could name)
