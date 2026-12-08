@@ -162,7 +162,7 @@ export async function startStack({ appCfg = {} } = {}) {
   const shim = authShim(pgrstPort); const shimPort = await listen(shim);
   for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${pgrstPort}/categories?select=id&limit=1`, { headers: { Authorization: 'Bearer ' + ANON } })).ok) break; } catch {} await new Promise(r => setTimeout(r, 200)); }
   const { loadConfig } = await import('../../server/config.js'); const { createServer } = await import('../../server/server.js');
-  const cfg = loadConfig({ SUPABASE_URL: `http://127.0.0.1:${shimPort}`, SUPABASE_ANON_KEY: ANON, CONTACT_EMAIL: 'help@example.org', ...appCfg });
+  const cfg = loadConfig({ SUPABASE_URL: `http://127.0.0.1:${shimPort}`, SUPABASE_ANON_KEY: ANON, CONTACT_EMAIL: 'help@example.org', ...(process.env.JS_BUNDLE ? { JS_BUNDLE: process.env.JS_BUNDLE } : {}), ...appCfg });
   const app = createServer(cfg, { error() {}, warn() {}, log() {} }); const appPort = await listen(app);
   return { url: `http://127.0.0.1:${appPort}`, app, cfg, async stop() { app.close(); app.closeAllConnections?.(); shim.close(); try { process.kill(-pgrst.pid, 'SIGTERM'); } catch { /* already stopped */ } } };
 }
