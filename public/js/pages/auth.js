@@ -59,7 +59,7 @@ export default async function auth(view, ctx) {
       if (r.needsConfirmation) { clear(wrap); head(t('auth.check.t'), t('auth.check.d', { email: em[1].value.trim() })); wrap.append(h('a.btn.block', { href: '/login' }, t('login'))); return; }
       await loadProfile(); toast(t('auth.welcome')); S.go(next, true);
     });
-    f.append(...nm, ...em, ...pw, h('div.hint', t('auth.pw.hint')), h('label.switch', agree, h('span.small', t('auth.agree'), ' ', h('a', { href: '/privacy' }, t('privacy.title')))), err);
+    f.append(...nm, ...em, ...pw, h('div.hint', t('auth.pw.hint')), h('label.switch', agree, h('span.small', t('auth.agree'), ' ', h('a', { href: '/terms' }, t('lg.terms')), ' · ', h('a', { href: '/privacy' }, t('privacy.title')))), err);
     f.append(h('button.btn.block', { type: 'submit' }, t('signup')));
     wrap.append(f, h('p.center', t('auth.haveacct'), ' ', h('a.tap', { href: '/login' }, t('login'))));
   } else if (mode === 'forgot') {

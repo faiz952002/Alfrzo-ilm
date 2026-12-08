@@ -31,8 +31,11 @@ const STATIC = {
   '/reels': ['रील्स · Reels', 'आलिमों के छोटे दीनी वीडियो। Short Islamic videos from verified scholars.'],
   '/premium': ['Premium', 'Alfrzo Ilm Premium: ज़्यादा सवाल, तेज़ जवाब और आलिमों से मशविरा। More questions, faster answers and consultations.'],
   '/privacy': ['प्राइवेसी नीति · Privacy policy', 'Alfrzo Ilm आपकी जानकारी कैसे रखता और बचाता है। How Alfrzo Ilm keeps and protects your data.'],
+  '/terms': ['नियम और शर्तें · Terms & Conditions', 'Alfrzo Ilm इस्तेमाल करने के नियम। The rules for using Alfrzo Ilm: accounts, fair use, Premium and payments.'],
+  '/refund': ['रिफ़ंड नीति · Refund & Cancellation Policy', 'Premium और मशविरे का रिफ़ंड और रद्द करने के नियम। Refund and cancellation rules for Premium and consultations.'],
+  '/contact': ['संपर्क · Contact us', 'Alfrzo Ilm से संपर्क करें: धनबाद, झारखंड, भारत। Contact Alfrzo Ilm, Dhanbad, Jharkhand, India.'],
 };
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy'];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact'];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }

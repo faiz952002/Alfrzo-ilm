@@ -102,6 +102,9 @@ test('Y1: the server says payments are on; the Premium page shows the price and 
 
 test('Y2: buying Premium: order from the server, checkout with the right amount, confirmed, Premium active', async () => {
   mode = 'captured';
+  // the buyer sees the terms and the refund policy right under the button
+  assert.equal(await A.locator('.premium p:has-text("By paying you agree") a[href="/terms"]').count(), 1);
+  assert.equal(await A.locator('.premium p:has-text("By paying you agree") a[href="/refund"]').count(), 1);
   await A.click('.premium button:has-text("Get Premium")');
   await A.waitForSelector('.notice.good:has-text("Your Premium is active")', { timeout: 10000 });
   const opened = await A.evaluate(() => window.__rzpOpened);

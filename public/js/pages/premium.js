@@ -2,6 +2,7 @@ import { S, errMsg, loadProfile } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
 import { h, icon, toast, clear, busy, fmtMoney, timeAgo } from '../ui.js';
+import { payAgreement } from './legal.js';
 import { pageTitle } from '../components.js';
 
 const RZP = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -48,7 +49,7 @@ export default async function premium(view, ctx) {
     }
     const btn = h('button.btn.gold.block', { type: 'button' }, icon('crown'), S.premium ? t('prem.extend') : t('prem.buy'));
     btn.onclick = () => pay(btn);
-    action.append(btn);
+    action.append(btn, payAgreement());
   }
 
   async function pay(btn) {

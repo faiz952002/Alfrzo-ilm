@@ -3,6 +3,7 @@ import { t, getLang, setLang, initLang } from './i18n.js';
 import './i18n.v2.js';
 import './i18n.ui3.js';
 import './i18n.home5.js';
+import './i18n.legal.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
@@ -12,7 +13,7 @@ const routes = [
   ['/categories', 'categories'], ['/c/:group', 'category'], ['/c/:group/:sub', 'category'], ['/search', 'search'], ['/profile', 'profile'], ['/my-questions', 'myquestions'], ['/saved', 'saved'],
   ['/following', 'following'], ['/settings', 'settings'], ['/notifications', 'notifications'], ['/login', 'auth'], ['/signup', 'auth'],
   ['/forgot', 'auth'], ['/reset', 'auth'], ['/dashboard', 'dashboard'], ['/become-scholar', 'becomescholar'], ['/admin', 'admin'],
-  ['/premium', 'premium'], ['/privacy', 'privacy'],
+  ['/premium', 'premium'], ['/privacy', 'privacy'], ['/terms', 'legal'], ['/refund', 'legal'], ['/contact', 'legal'],
   ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'], ['/call-test', 'calltest'],
   ['/articles/:id', 'article'], ['/write', 'write'], ['/write/:id', 'write'], ['/my-articles', 'myarticles'], ['/ulama', 'ulama'], ['/hub', 'hub'],
 ].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
@@ -158,6 +159,7 @@ function openDrawer() {
     S.user && callsOn() ? link('/calls', 'phone', t('calls.title')) : null,
     isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,
     h('hr'), link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
+    link('/terms', 'book', t('lg.terms')), link('/refund', 'crown', t('lg.refund')), link('/contact', 'mail', t('lg.contact')),
     h('button.dl', { type: 'button', onclick: () => switchLang() }, icon('globe'), t('lang.title'), h('span.muted.small', { style: 'margin-left:auto' }, t('lang.cur'))),
     S.user ? link('/settings', 'settings', t('set.title')) : null,
     h('hr'),
