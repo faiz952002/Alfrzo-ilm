@@ -22,6 +22,8 @@ const open = async (lang, path, extra = {}) => {
   return { ctx, page };
 };
 const text = page => page.locator('#root').innerText();
+const SHOTS = process.env.SHOTS || '';
+const shot = async (page, name) => { if (SHOTS) { const fs = await import('node:fs'); fs.mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); } };
 
 test('T1: tasbeeh counts, keeps the count after a reload, phrases and target; the hub shows today\'s total', async () => {
   const { ctx, page } = await open('en', '/tasbeeh');
@@ -104,12 +106,12 @@ test('T4: reachable from the menu and Home; public pages that search engines may
   await page.click('.h7-daily a[href="/tasbeeh"]'); await page.waitForSelector('h1:has-text("तस्बीह")');
   await page.click('header.topbar button.menu');
   await page.click('.drawer a[href="/daily"]'); await page.waitForSelector('h1:has-text("रोज़ाना")');
-  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat']) {
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']) {
     const r = await fetch(stack.url + p); const html = await r.text();
     assert.equal(r.status, 200, p); assert.ok(!html.includes('noindex'), p);
   }
   const sm = await (await fetch(stack.url + '/sitemap.xml')).text();
-  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat']) assert.ok(sm.includes(`${p}</loc>`), p);
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']) assert.ok(sm.includes(`${p}</loc>`), p);
   await ctx.close();
   assert.deepEqual(errors, []);
 });
@@ -148,6 +150,35 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
   await page.goto(stack.url + '/daily');
   assert.equal(await page.locator('.dy-links a[href="/qibla"]').count(), 1);
   assert.equal(await page.locator('.dy-links a[href="/zakat"]').count(), 1);
+  await ctx.close();
+  assert.deepEqual(errors, []);
+});
+
+test('T6: wallpapers are drawn on the device; choices change the picture; the download is a real PNG of the chosen size', async () => {
+  const { ctx, page } = await open('en', '/wallpapers', { acceptDownloads: true });
+  await page.waitForSelector('canvas.wp-canvas[data-state]');
+  assert.equal(await page.locator('h1').innerText(), 'Islamic wallpapers');
+  const size = () => page.locator('canvas.wp-canvas').evaluate(c => `${c.width}x${c.height}`);
+  const pixels = () => page.locator('canvas.wp-canvas').evaluate(c => c.toDataURL().length + ':' + Array.from(c.getContext('2d').getImageData(5, 5, 1, 1).data).join(','));
+  assert.equal(await size(), '1080x2340');
+  const night = await pixels();
+  await shot(page, 'wallpapers-phone');
+  await page.click('.chip[data-k="palette"][data-v="sky"]');
+  assert.notEqual(await pixels(), night, 'another colour set gives another picture');
+  assert.equal(await page.locator('.chip[data-k="palette"][data-v="sky"]').getAttribute('aria-pressed'), 'true');
+  const sky = await pixels();
+  await page.click('.chip[data-k="design"][data-v="arch"]'); assert.notEqual(await pixels(), sky);
+  await page.click('.chip[data-k="text"][data-v="none"]');
+  await page.click('.chip[data-k="size"][data-v="desktop"]'); assert.equal(await size(), '1920x1080');
+  if (SHOTS) { await page.setViewportSize({ width: 1280, height: 800 }); await shot(page, 'wallpapers-desktop'); }
+
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Download")')]);
+  assert.equal(dl.suggestedFilename(), 'alfrzo-ilm-arch-sky-desktop.png');
+  const file = await dl.path(); const b = (await import('node:fs')).readFileSync(file);
+  assert.equal(b.subarray(1, 4).toString(), 'PNG');
+  assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, '1920x1080');
+  await page.goto(stack.url + '/daily');
+  assert.equal(await page.locator('.dy-links a[href="/wallpapers"]').count(), 1);
   await ctx.close();
   assert.deepEqual(errors, []);
 });

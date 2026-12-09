@@ -40,8 +40,9 @@ const STATIC = {
   '/tasbeeh': ['डिजिटल तस्बीह · Tasbeeh counter', 'सुब्हानअल्लाह, अल्हम्दुलिल्लाह, अल्लाहु अकबर गिनने के लिए डिजिटल तस्बीह। A digital tasbeeh counter for dhikr.'],
   '/qibla': ['क़िब्ला की दिशा · Qibla direction', 'अपनी जगह से काबा की दिशा, फ़ोन के कम्पास के साथ। The Qibla direction from your location, with your phone compass.'],
   '/zakat': ['ज़कात कैलकुलेटर · Zakat calculator', 'सोना, चाँदी, नक़द और कारोबार पर ज़कात और निसाब का हिसाब। Work out zakat and nisab on gold, silver, cash and business.'],
+  '/wallpapers': ['इस्लामी वॉलपेपर · Islamic wallpapers', 'इस्लामी डिज़ाइन, बिस्मिल्लाह और ज़िक्र वाले वॉलपेपर फ़ोन और कंप्यूटर के लिए। Islamic pattern wallpapers with Bismillah and dhikr for phone and computer.'],
 };
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat'];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers'];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }
