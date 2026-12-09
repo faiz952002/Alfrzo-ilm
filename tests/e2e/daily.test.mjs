@@ -217,5 +217,35 @@ test('T7: hadith - the day\'s hadith, the collections, a book, going to a number
   await page.goto(stack.url + '/daily');
   assert.equal(await page.locator('.dy-links a[href="/hadith"]').count(), 1);
   await ctx.close();
+});
+
+test('T8: duas - the dua of the day, the reading of the hour, a section with Arabic, transliteration, meaning and source', async () => {
+  const { ctx, page } = await open('hi', '/dua');   // 10:00 in India: the morning adhkar are suggested
+  assert.equal(await page.locator('h1').innerText(), 'दुआ और अज़कार');
+  await page.waitForSelector('.hd-day .du-card');
+  assert.equal(await page.locator('.du-now').getAttribute('href'), '/dua/morning-dhikr');
+  assert.equal(await page.locator('.du-cat').count(), 5);
+  assert.match(await page.locator('.hd-src').innerText(), /fitrahive\/dua-dhikr · MIT/);
+  await shot(page, 'dua-home');
+  await page.click('.du-cat[data-c="morning-dhikr"]'); await page.waitForSelector('.du-card');
+  assert.equal(await page.locator('h1').innerText(), 'सुबह के अज़कार');
+  assert.equal(await page.locator('.du-card').count(), 19);
+  const first = page.locator('#d-1');
+  assert.equal(await first.locator('.du-t').innerText(), 'Ayatul Kursi');
+  // exactly the published text (public/data/dua, checked against the pinned source by tests/dua.test.mjs)
+  const { gunzipSync } = await import('node:zlib'), { readFileSync } = await import('node:fs');
+  const data = JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/dua/dua.json.gz', import.meta.url))));
+  const ayat = data.categories[0].items[0];
+  assert.equal(await first.locator('.hd-ar').innerText(), ayat.arabic);
+  assert.equal(await first.locator('.du-lat').innerText(), ayat.latin);
+  assert.equal(await first.locator('.du-mean').innerText(), ayat.meaning);
+  assert.ok((await first.locator('.du-src').innerText()).trim().length > 2);
+  await shot(page, 'dua-morning');
+  await page.goto(stack.url + '/dua/daily-dua#d-5'); await page.waitForSelector('#d-5.hl');
+  await page.goto(stack.url + '/dua/nope'); await page.waitForSelector('text=यह हिस्सा नहीं मिला');
+  const lic = await fetch(stack.url + '/data/dua/LICENSE.txt'); assert.equal(lic.status, 200); assert.match(await lic.text(), /MIT License/);
+  await page.goto(stack.url + '/daily');
+  assert.equal(await page.locator('.dy-links a[href="/dua"]').count(), 1);
+  await ctx.close();
   assert.deepEqual(errors, []);
 });
