@@ -32,6 +32,7 @@ test('B2: anything the bundler does not understand turns the bundle off (warning
   fs.mkdirSync(path.join(tmp, 'js'));
   const cases = {
     'export { a as b };': /unsupported export/,
+    'export const A = 0.025, B = { x: 1 };': /one export const per line/,
     "import x from './b.js';": /unsupported import/,
     "import * as x from './b.js';": /unsupported import/,
     "import { a } from './missing.js';": /missing file/,

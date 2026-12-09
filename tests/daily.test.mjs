@@ -4,7 +4,8 @@
 // they never differed by more than 1 minute (rounding), so 1 minute is the allowed difference here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prayerTimes, nextPrayer, dayAt, METHODS, CITIES } from '../public/js/prayer.js';
+import { prayerTimes, nextPrayer, dayAt, METHODS, CITIES, qibla, kaabaKm } from '../public/js/prayer.js';
+import { zakat } from '../public/js/zakat.js';
 import { toHijri, upcoming, hijriMonth, hijriSupported } from '../public/js/hijri.js';
 
 const REF = [
@@ -67,4 +68,28 @@ test('D4: Hijri date, shift for moon sighting, month and coming special days', (
   assert.deepEqual(ev.map(e => e.key), ['israa', 'shaban', 'ramadan', 'qadr', 'fitr', 'arafah', 'adha', 'newyear', 'ashura']);
   assert.equal(ev.find(e => e.key === 'fitr').date.toISOString().slice(0, 10), '2027-03-09');
   assert.ok(ev.every((e, i) => i === 0 || e.days >= ev[i - 1].days));
+});
+
+test('D5: Qibla direction matches the adhan library (to 0.01°) and the distance to Makkah is right', () => {
+  // adhan 4.4.3 Qibla(): Dhanbad 276.42, Dubai 258.23, Karachi 267.74, London 118.99, Madinah 176.24
+  for (const [name, ref] of [['Dhanbad', 276.42], ['Dubai', 258.23], ['Karachi', 267.74], ['London', 118.99], ['Madinah', 176.24]]) {
+    const c = CITIES.find(x => x.name === name);
+    assert.ok(Math.abs(qibla(c.lat, c.lng) - ref) < 0.01, name);
+  }
+  const dh = CITIES.find(x => x.name === 'Dhanbad');
+  assert.equal(Math.round(kaabaKm(dh.lat, dh.lng)), 4770);
+  assert.ok(kaabaKm(21.4225, 39.8262) < 1);
+});
+
+test('D6: zakat: 2.5% of net wealth at or above the nisab; nothing below it; no answer without a price', () => {
+  assert.equal(zakat({ cash: 100000 }).nisab, null);
+  assert.equal(zakat({ cash: 100000 }).due, false);
+  let r = zakat({ cash: 50000, silverPrice: 100 });              // nisab 612.36 g x 100 = 61,236
+  assert.deepEqual([r.nisab, r.due, r.amount], [61236, false, 0]);
+  r = zakat({ cash: 80000, goldG: 10, goldPrice: 7000, silverPrice: 100, business: 20000, owed: 5000, debts: 15000 });
+  assert.deepEqual([r.assets, r.net, r.due, r.amount], [175000, 160000, true, 4000]);
+  r = zakat({ cash: 160000, goldPrice: 7000, basis: 'gold' });    // gold nisab 87.48 g x 7000 = 612,360
+  assert.deepEqual([r.nisab, r.due], [612360, false]);
+  r = zakat({ cash: '-500', debts: 'abc', silverPrice: 100 });    // nonsense input counts as 0
+  assert.deepEqual([r.assets, r.net, r.amount], [0, 0, 0]);
 });

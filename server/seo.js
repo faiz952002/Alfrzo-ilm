@@ -38,8 +38,10 @@ const STATIC = {
   '/prayer': ['नमाज़ के वक़्त · Prayer times', 'अपने शहर के नमाज़ के वक़्त: फ़ज्र, ज़ुहर, अस्र, मग़रिब, इशा। Prayer times for your city, Hanafi and standard Asr.'],
   '/calendar': ['हिजरी कैलेंडर · Hijri calendar', 'आज की हिजरी तारीख़, इस्लामी महीने और आने वाले ख़ास दिन। Today\'s Hijri date, Islamic months and coming special days.'],
   '/tasbeeh': ['डिजिटल तस्बीह · Tasbeeh counter', 'सुब्हानअल्लाह, अल्हम्दुलिल्लाह, अल्लाहु अकबर गिनने के लिए डिजिटल तस्बीह। A digital tasbeeh counter for dhikr.'],
+  '/qibla': ['क़िब्ला की दिशा · Qibla direction', 'अपनी जगह से काबा की दिशा, फ़ोन के कम्पास के साथ। The Qibla direction from your location, with your phone compass.'],
+  '/zakat': ['ज़कात कैलकुलेटर · Zakat calculator', 'सोना, चाँदी, नक़द और कारोबार पर ज़कात और निसाब का हिसाब। Work out zakat and nisab on gold, silver, cash and business.'],
 };
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh'];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat'];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }

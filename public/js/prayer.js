@@ -96,3 +96,15 @@ export const CITIES = [
   ['Makkah', 21.4225, 39.8262, 'Asia/Riyadh'], ['Madinah', 24.4672, 39.6111, 'Asia/Riyadh'], ['Dubai', 25.2048, 55.2708, 'Asia/Dubai'],
   ['Dhaka', 23.8103, 90.4125, 'Asia/Dhaka'], ['Karachi', 24.8607, 67.0011, 'Asia/Karachi'], ['London', 51.5074, -0.1278, 'Europe/London'],
 ].map(([name, lat, lng, tz]) => ({ name, lat, lng, tz }));
+
+// ---- Qibla: the direction of the Kaaba (great-circle bearing, degrees clockwise from true north) and the distance.
+export const KAABA = { lat: 21.422487, lng: 39.826206 };
+export function qibla(lat, lng) {
+  const p1 = rad(lat), p2 = rad(KAABA.lat), dl = rad(KAABA.lng - lng);
+  return fix(deg(Math.atan2(Math.sin(dl), Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl))), 360);
+}
+export function kaabaKm(lat, lng) {
+  const p1 = rad(lat), p2 = rad(KAABA.lat), dp = p2 - p1, dl = rad(KAABA.lng - lng);
+  const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  return 6371.0088 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
