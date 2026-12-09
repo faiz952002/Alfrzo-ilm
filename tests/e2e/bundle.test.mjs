@@ -47,7 +47,9 @@ test('X2: pages open from the bundle with two JavaScript requests and no errors'
     js.length = 0;
     await page.goto(base + p, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !document.querySelector('.boot-fallback'));
-    assert.deepEqual(js.sort(), ['/js/app.bundle.js', '/js/config.js'], p);
+    // two files. Once the service worker (offline reading) controls the page, Chromium may pass the preload and the
+    // script through it separately (the versioned bundle then comes from the browser's cache, not a second download).
+    assert.deepEqual([...new Set(js)].sort(), ['/js/app.bundle.js', '/js/config.js'], p);
   }
   assert.deepEqual(errors, []);
   await page.close();

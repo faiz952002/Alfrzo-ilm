@@ -181,15 +181,44 @@ test('A7: Install - button when the browser offers it; otherwise how-to text', a
   await page.waitForFunction(() => !document.querySelector('#install-app'));
 });
 
-test('A8: without internet a page load shows the offline page (nothing else of the app is cached)', async () => {
+test('A8: without internet a page load shows the offline page (only app code is kept besides it - no API answers, no personal data)', async () => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   const cached = await page.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(k + ' ' + new URL(r.url).pathname); return out.sort(); });
-  assert.deepEqual(cached, ['alfrzo-offline-v1 /icons/icon-192.png', 'alfrzo-offline-v1 /offline.html']);
+  assert.deepEqual(cached.filter(x => x.startsWith('alfrzo-offline-v1 ')), ['alfrzo-offline-v1 /icons/icon-192.png', 'alfrzo-offline-v1 /offline.html']);
+  // no reading page opened yet: the reading copy holds only the app code and styles
+  assert.deepEqual(cached.filter(x => !x.startsWith('alfrzo-offline-v1 ') && !/^alfrzo-read-v1 \/(js|css)\//.test(x)), []);
   await ctx.setOffline(true);
   await page.goto(stack.url + '/scholars').catch(() => {});
   await page.waitForSelector('text=You are offline', { timeout: 8000 });
   await shot('a8-offline');
   await ctx.setOffline(false);
   await page.goto(stack.url + '/scholars'); await page.waitForSelector('#root .topbar', { timeout: 8000 });
+  assert.deepEqual(errors, []);
+});
+
+test('A9: a surah or hadith book read once can be read again without internet; other pages still show the offline page', async () => {
+  const { readFileSync } = await import('node:fs'); const { gunzipSync } = await import('node:zlib');
+  const s112 = JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/quran/112.json.gz', import.meta.url))));
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await go('/quran'); await page.waitForSelector('.qr-row');
+  await go('/quran/112'); await page.waitForSelector('.qr-aya');
+  await go('/hadith/nawawi/1'); await page.waitForSelector('.hd-card');
+  const kept = await page.evaluate(async () => (await (await caches.open('alfrzo-read-v1')).keys()).map(r => new URL(r.url).pathname));
+  for (const f of ['/__read-shell', '/data/quran/index.json', '/data/quran/112.json.gz', '/data/hadith/nawawi/1.json.gz']) assert.ok(kept.includes(f), f);
+  assert.ok(kept.every(p => /^\/(__read-shell|js\/|css\/|data\/(quran|hadith|dua|names)\/)/.test(p)), 'nothing else is kept: ' + kept.join(' '));
+
+  await ctx.setOffline(true);
+  await page.goto(stack.url + '/quran/112'); await page.waitForSelector('.qr-aya', { timeout: 8000 });
+  assert.equal(await page.locator('.qr-aya').count(), s112.length);
+  assert.equal(await page.$eval('#v-1 .qr-ar', e => e.childNodes[0].nodeValue), s112[0]);
+  await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-row', { timeout: 8000 });
+  await page.goto(stack.url + '/hadith/nawawi/1'); await page.waitForSelector('.hd-card', { timeout: 8000 });
+  await shot('a9-offline-hadith');
+  // a surah not read yet: the page says it could not be loaded (and offers to try again)
+  await page.goto(stack.url + '/quran/113'); await page.waitForSelector('text=The Quran could not be loaded', { timeout: 8000 });
+  // any other page: the offline page, as before
+  await page.goto(stack.url + '/scholars').catch(() => {}); await page.waitForSelector('text=You are offline', { timeout: 8000 });
+  await ctx.setOffline(false);
+  await go('/quran/113'); await page.waitForSelector('.qr-aya');
   assert.deepEqual(errors, []);
 });

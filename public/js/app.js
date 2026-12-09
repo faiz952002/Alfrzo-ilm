@@ -87,7 +87,7 @@ async function render() {
   paintNav(url.pathname);
   shown = null;
   if (!isConfigured()) return renderSetup();
-  if (offline) return renderOffline();
+  if (offline && !NO_DB.test(url.pathname)) return renderOffline();
   const key = snapKey(url.pathname + url.search), old = snaps.get(key);
   if (old && Date.now() - old.at < SNAP_AGE && !SNAP_SKIP.test(url.pathname)) {
     snapEl = old.el.cloneNode(true); snapEl.inert = true; snapEl.setAttribute('aria-hidden', 'true');
@@ -229,6 +229,8 @@ addEventListener('popstate', render);
 
 // Load the signed-in profile and the categories. Returns false (and remembers it) when the database is unreachable.
 let offline = false;
+// pages that need no database (their texts are static files; the service worker keeps a copy for reading offline)
+const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna)(\/|$)/;
 async function connect() {
   try { await Promise.all([loadProfile(), loadCategories()]); offline = false; }
   catch (e) { console.error('Could not reach the database:', e?.message || e); offline = true; }

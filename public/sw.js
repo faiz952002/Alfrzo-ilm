@@ -1,24 +1,54 @@
 // Service worker for Alfrzo Ilm (registered by js/app.js).
-// Deliberately small, so nobody can ever be stuck on old app code or stale data:
-//   * pages, code and data always come from the network - nothing of the app is cached;
-//   * ONLY the small offline page (and its icon) is kept, shown when a page cannot be loaded without internet;
+// Kept small, so nobody can ever be stuck on old app code or stale data:
+//   * everything is fetched from the network first; a copy is used ONLY when there is no internet;
+//   * reading offline: the Quran, hadith, dua and 99 Names pages (and the app code they need) keep a copy of what was
+//     opened, so a surah or book read once can be read again without internet. Nothing else is kept: no API answers,
+//     no personal data, nothing from other sites;
+//   * other pages show the small offline page when there is no internet;
 //   * phone / desktop alerts (Web Push, migration 022): show the alert; a tap opens the right page.
 const OFFLINE = 'alfrzo-offline-v1';
 const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png'];
+const READ = 'alfrzo-read-v1';
+const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna)(\/|$)/;            // pages that work offline once opened
+const READ_FILES = /^\/(data\/(quran|hadith|dua|names)\/|js\/|css\/)/;      // what they need (code, styles, texts)
+const SHELL = '/__read-shell';                                              // the app page itself (the same for every route)
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(OFFLINE).then(c => c.addAll(OFFLINE_FILES)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== OFFLINE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== OFFLINE && k !== READ).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-// only page loads (navigation) are looked at; when the network fails, the offline page is shown instead of the
-// browser's error page. Everything else goes straight to the network as if there were no service worker.
+async function keep(key, res) {
+  try {
+    const c = await caches.open(READ);
+    // only one version of the JavaScript bundle is kept (its address carries the version)
+    if (new URL(key, self.location.origin).pathname === '/js/app.bundle.js') for (const r of await c.keys()) if (new URL(r.url).pathname === '/js/app.bundle.js') await c.delete(r);
+    await c.put(key, res);
+  } catch { /* storage full or not allowed: just not kept */ }
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.mode !== 'navigate' || req.method !== 'GET') return;
-  event.respondWith(fetch(req).catch(async () => (await caches.match('/offline.html', { cacheName: OFFLINE })) || Response.error()));
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (req.mode === 'navigate') {
+    const reading = READ_PAGES.test(url.pathname);
+    event.respondWith(fetch(req).then(res => {
+      if (reading && res.ok) event.waitUntil(keep(SHELL, res.clone()));
+      return res;
+    }).catch(async () => (reading && await caches.match(SHELL, { cacheName: READ })) || (await caches.match('/offline.html', { cacheName: OFFLINE })) || Response.error()));
+    return;
+  }
+  if (!READ_FILES.test(url.pathname)) return;           // everything else: straight to the network, as before
+  event.respondWith(fetch(req).then(res => {
+    if (res.ok && res.type === 'basic') event.waitUntil(keep(req.url, res.clone()));
+    return res;
+  }).catch(async () => (await caches.match(req.url, { cacheName: READ })) ||
+    // the bundle kept may be a newer version than the page kept asks for: the newest one is used
+    (url.pathname === '/js/app.bundle.js' && await caches.match(req.url, { cacheName: READ, ignoreSearch: true })) || Response.error()));
 });
 
 const safeUrl = u => (typeof u === 'string' && /^\/(?!\/)/.test(u) ? u : '/notifications');

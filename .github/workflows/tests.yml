@@ -221,7 +221,7 @@ jobs:
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2epush 2>&1 | tee "$RUNNER_TEMP/e2epush.txt"
-          grep -qx '# pass 8' "$RUNNER_TEMP/e2epush.txt"
+          grep -qx '# pass 9' "$RUNNER_TEMP/e2epush.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2epush.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2epush.txt"
       - name: Browser - scholar onboarding (three-step form, tracker, admin filters, reject reason, approval fills profile, checklist)
