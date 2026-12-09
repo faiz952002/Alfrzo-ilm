@@ -130,14 +130,14 @@ function renderSetup() {
 }
 
 // ---------------- bottom navigation ----------------
-const NAV = [['/', 'home', 'nav.home'], ['/search', 'search', 'nav.search'], ['/saved', 'bookmark', 'nav.saved'], ['/reels', 'video', 'menu.reels'], ['/consultations', 'calendar', 'nav.bookings'], ['/profile', 'user', 'nav.profile']];
+// Home, Quran, Reels, Learn, Profile. Search, Saved and Bookings are in the side menu (and Search on Home).
+const NAV = [['/', 'home', 'nav.home'], ['/quran', 'book', 'qr.menu'], ['/reels', 'video', 'menu.reels'], ['/learn', 'grid', 'ln.title'], ['/profile', 'user', 'nav.profile']];
 function activeFor(p) {
   if (p === '/') return '/';
-  if (p === '/saved') return '/saved';
-  if (/^\/(consultations|consult\/)/.test(p)) return '/consultations';
+  if (/^\/quran(\/|$)/.test(p)) return '/quran';
   if (p === '/reels') return '/reels';
-  if (/^\/(explore|search|categories|c\/|qa|q\/|scholars|scholar\/)/.test(p)) return '/search';
-  if (/^\/(profile|settings|my-questions|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
+  if (/^\/(learn|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat|wallpapers|articles|categories|c\/|qa|q\/)(\/|$)/.test(p)) return '/learn';
+  if (/^\/(profile|settings|my-questions|saved|consultations|consult\/|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
   return null;
 }
 function paintNav(path) {
@@ -155,10 +155,10 @@ function openDrawer() {
   const link = (href, ic, label) => h('a', { href }, icon(ic), label);
   const panel = h('nav.drawer', { 'aria-label': t('menu.open') },
     h('div.dhead', logo(40), h('b', 'Alfrzo Ilm'), h('div.spacer', { style: 'flex:1' }), h('button.iconbtn', { type: 'button', 'aria-label': t('cancel'), onclick: closeDrawer }, icon('x'))),
-    link('/', 'home', t('nav.home')), link('/ask', 'plus', t('home.ask')), link('/qa', 'qa', t('menu.browse')),
+    link('/', 'home', t('nav.home')), link('/search', 'search', t('nav.search')), link('/ask', 'plus', t('home.ask')), link('/qa', 'qa', t('menu.browse')),
     S.user ? h('a', { href: '/messages' }, icon('chat'), t('menu.messages'), S.unreadMsgs > 0 ? h('span.tag.red', { style: 'margin-left:auto' }, String(S.unreadMsgs)) : null) : null,
     link('/learn', 'grid', t('ln.title')), link('/reels', 'video', t('menu.reels')), link('/daily', 'clock', t('dy.menu')), link('/quran', 'book', t('qr.menu')), link('/hadith', 'book', t('hd.menu')), link('/dua', 'lotus', t('du.title')),
-    link('/scholars', 'scholars', t('menu.book')), S.user ? link('/consultations', 'calendar', t('menu.consults')) : null,
+    link('/scholars', 'scholars', t('menu.book')), S.user ? link('/consultations', 'calendar', t('menu.consults')) : null, link('/saved', 'bookmark', t('nav.saved')),
     S.user && callsOn() ? link('/calls', 'phone', t('calls.title')) : null,
     isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,
     h('hr'), link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
