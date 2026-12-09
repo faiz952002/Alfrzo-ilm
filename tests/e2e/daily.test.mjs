@@ -1,0 +1,115 @@
+// Daily features: /daily, /prayer, /calendar, /tasbeeh (pages/daily.js, pages/tasbeeh.js) and the Home strip.
+// Everything runs on the device; the browser clock is fixed so the expected times and dates are exact.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { startStack } from './harness.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+let stack, browser; const errors = [];
+before(async () => { stack = await startStack(); browser = await chromium.launch(); });
+after(async () => { await browser?.close(); await stack?.stop(); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
+
+// 2026-12-09 10:00 in India (Dhuhr 11:37 IST at Dhanbad, Karachi/Hanafi)
+const NOW = new Date('2026-12-09T04:30:00Z');
+const open = async (lang, path, extra = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata', ...extra });
+  await ctx.addInitScript(l => { try { localStorage.setItem('askdeen.lang', l); } catch {} }, lang);
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(NOW);
+  page.on('pageerror', e => errors.push(`${lang} ${path}: ${e.message}`));
+  await page.goto(stack.url + path); await page.waitForSelector('h1');
+  return { ctx, page };
+};
+const text = page => page.locator('#root').innerText();
+
+test('T1: tasbeeh counts, keeps the count after a reload, phrases and target; the hub shows today\'s total', async () => {
+  const { ctx, page } = await open('en', '/tasbeeh');
+  assert.equal(await page.locator('h1').innerText(), 'Tasbeeh');
+  assert.equal(await page.locator('.tb-ar').innerText(), 'سُبْحَانَ ٱللَّٰهِ');
+  for (let i = 0; i < 33; i++) await page.click('.tb-btn');
+  assert.equal(await page.locator('.tb-num').innerText(), '33');
+  await page.waitForSelector('text=MashaAllah! 33 completed');
+  await page.reload(); await page.waitForSelector('.tb-num');
+  assert.equal(await page.locator('.tb-num').innerText(), '33');
+  await page.click('.chip[data-k="hamd"]');
+  assert.equal(await page.locator('.tb-ar').innerText(), 'ٱلْحَمْدُ لِلَّٰهِ');
+  assert.equal(await page.locator('.tb-num').innerText(), '0');
+  await page.click('.chip[data-n="99"]'); assert.equal(await page.locator('.tb-of').innerText(), '/ 99');
+  for (let i = 0; i < 7; i++) await page.click('.tb-btn');
+  assert.match(await text(page), /Today in total: 40 \/ 100/);
+  page.once('dialog', d => d.accept()); await page.click('button:has-text("Reset")');
+  assert.equal(await page.locator('.tb-num').innerText(), '0');
+  assert.match(await text(page), /Today in total: 40 \/ 100/, 'reset clears the counter, not the day\'s total');
+
+  await page.goto(stack.url + '/daily'); await page.waitForSelector('h1:has-text("Daily")');
+  assert.match(await text(page), /40 \/ 100 · Today in total/);
+  await ctx.close();
+});
+
+test('T2: prayer times for a chosen city (Hindi and English), method and Asr change the times, next prayer marked', async () => {
+  const { ctx, page } = await open('en', '/prayer');
+  assert.match(await text(page), /Choose your city or share your location/);
+  await page.selectOption('.dy-place select', 'Dhanbad');
+  await page.waitForSelector('.dy-times');
+  const times = async () => Object.fromEntries(await page.locator('.dy-times li').evaluateAll(ls => ls.map(l => [l.dataset.p, l.querySelector('b').textContent])));
+  const hanafi = await times();
+  // the same as tests/daily.test.mjs D1 (UTC 23:25 00:45 06:07 09:52 11:28 12:48) in Indian time (+5:30)
+  assert.deepEqual(Object.values(hanafi).map(s => s.replace(/\s/g, ' ').toLowerCase()),
+    ['4:55 am', '6:15 am', '11:37 am', '3:22 pm', '4:58 pm', '6:18 pm']);
+  assert.equal(await page.locator('.dy-times li.next').getAttribute('data-p'), 'dhuhr');
+  assert.match(await page.locator('.dy-next').innerText(), /Dhuhr · 11:37\s?am/i);
+  assert.match(await page.locator('.dy-next').innerText(), /1h 37m left · Dhanbad/);
+  await page.selectOption('label:has-text("Asr time") select', 'shafi');
+  assert.notEqual((await times()).asr, hanafi.asr);
+  await page.click('button[aria-label="Next day"]');
+  assert.match(await text(page), /Thursday/);
+
+  await page.goto(stack.url + '/'); await page.waitForSelector('.h7-daily');
+  assert.match(await page.locator('.h7-daily a[href="/prayer"]').innerText(), /Next prayer\s+Dhuhr 11:37/i);
+  assert.match(await page.locator('.h7-daily a[href="/calendar"]').innerText(), /29 Jumada al-Akhirah/);
+  await ctx.close();
+
+  const hi = await open('hi', '/prayer');
+  await hi.page.selectOption('.dy-place select', 'Dhanbad');
+  assert.equal(await hi.page.locator('h1').innerText(), 'नमाज़ के वक़्त');
+  assert.match(await hi.page.locator('.dy-times').innerText(), /फ़ज्र[\s\S]*ज़ुहर[\s\S]*अस्र[\s\S]*मग़रिब[\s\S]*इशा/);
+  await hi.ctx.close();
+});
+
+test('T3: "use my location" works and stays on the device; the Hijri calendar shows the month, events and the shift', async () => {
+  const { ctx, page } = await open('en', '/prayer', { permissions: ['geolocation'], geolocation: { latitude: 23.79571, longitude: 86.43042 } });
+  await page.click('button:has-text("Use my location")');
+  await page.waitForSelector('.dy-times');
+  assert.match(await page.locator('.dy-next').innerText(), /My location/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('az.daily.v1')).place);
+  assert.deepEqual([saved.lat, saved.lng], [23.8, 86.43]); assert.match(saved.tz, /^Asia\/(Kolkata|Calcutta)$/);
+
+  await page.goto(stack.url + '/calendar'); await page.waitForSelector('.dy-cal');
+  assert.match(await page.locator('.dy-month').innerText(), /Jumada al-Akhirah 1448/);
+  assert.equal(await page.locator('.dy-cal .day.now b').innerText(), '29');
+  assert.match(await text(page), /Isra and Mi'raj/);
+  await page.click('button[aria-label="Next month"]');
+  assert.match(await page.locator('.dy-month').innerText(), /Rajab 1448/);
+  assert.equal(await page.locator('.dy-cal .day.ev').count(), 1, '27 Rajab is marked');
+  await page.click('button[aria-label="Previous month"]');
+  await page.selectOption('label:has-text("Adjust the date") select', '-1');
+  assert.equal(await page.locator('.dy-cal .day.now b').innerText(), '28');
+  await ctx.close();
+});
+
+test('T4: reachable from the menu and Home; public pages that search engines may index; no page errors', async () => {
+  const { ctx, page } = await open('hi', '/');
+  await page.waitForSelector('.h7-daily');
+  await page.click('.h7-daily a[href="/tasbeeh"]'); await page.waitForSelector('h1:has-text("तस्बीह")');
+  await page.click('header.topbar button.menu');
+  await page.click('.drawer a[href="/daily"]'); await page.waitForSelector('h1:has-text("रोज़ाना")');
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh']) {
+    const r = await fetch(stack.url + p); const html = await r.text();
+    assert.equal(r.status, 200, p); assert.ok(!html.includes('noindex'), p);
+  }
+  const sm = await (await fetch(stack.url + '/sitemap.xml')).text();
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh']) assert.ok(sm.includes(`${p}</loc>`), p);
+  await ctx.close();
+  assert.deepEqual(errors, []);
+});

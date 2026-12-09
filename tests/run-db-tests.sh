@@ -29,6 +29,7 @@ for t in "${SEL[@]}"; do
     e2epush) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/push.test.mjs ;;
     e2eonboard) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/onboarding.test.mjs ;;
     e2elegal) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/legal.test.mjs ;;   # /terms /refund /contact in both languages, links, public + sitemap
+    e2edaily) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/daily.test.mjs ;;   # /daily /prayer /calendar /tasbeeh + Home strip, fixed clock
     e2ebundle) node --test tests/e2e/bundle.test.mjs ;;   # all JavaScript as one file: same exports per module, two JS requests per page (no database)
     e2epay) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/payments.test.mjs ;;   # payment screens with a FAKE Razorpay (no real keys)
     calls-audio) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls-audio.test.mjs ;;   # real app screens + real LiveKit TEST server: two-way audio (needs LIVEKIT_TEST_*)

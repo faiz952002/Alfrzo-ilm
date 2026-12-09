@@ -47,7 +47,7 @@ export function securityHeaders(cfg, req) {
     'Content-Security-Policy': csp,
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': lk ? 'camera=(self), microphone=(self), geolocation=(), payment=(self)' : 'camera=(), microphone=(), geolocation=(), payment=(self)',
+    'Permissions-Policy': lk ? 'camera=(self), microphone=(self), geolocation=(self), payment=(self)' : 'camera=(), microphone=(), geolocation=(self), payment=(self)',
     'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
   };
   const proto = cfg.trustProxy ? String(req.headers['x-forwarded-proto'] || '').split(',')[0] : (req.socket.encrypted ? 'https' : 'http');

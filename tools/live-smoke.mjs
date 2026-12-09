@@ -38,7 +38,7 @@ const hd = n => home.headers.get(n) || '';
 const csp = hd('content-security-policy');
 for (const [name, good] of [['content-security-policy', !!csp], ['strict-transport-security', u0.protocol !== 'https:' || /max-age=\d{7,}/.test(hd('strict-transport-security'))],
   ['x-content-type-options', hd('x-content-type-options') === 'nosniff'], ['frame-ancestors none', /frame-ancestors 'none'/.test(csp)],
-  ['geolocation off', /geolocation=\(\)/.test(hd('permissions-policy'))]]) (good ? ok : fail)('header: ' + name);
+  ['geolocation own site only (prayer times)', /geolocation=\(self\)/.test(hd('permissions-policy'))]]) (good ? ok : fail)('header: ' + name);
 
 const cfgJs = await get('/js/config.js');
 let pub = {}; try { pub = JSON.parse(cfgJs.text.match(/window\.ASKDEEN\s*=\s*(\{[\s\S]*\});/)[1]); } catch { fail('public config', 'cannot read /js/config.js'); }
