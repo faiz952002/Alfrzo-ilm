@@ -28,7 +28,8 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 021 | `021_search.sql` | Global search over public content (Hindi / Urdu / Arabic spellings), scholar city / state | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 020 |
 | 022 | `022_push.sql` | Phone / desktop alerts (Web Push): a member's devices (own rows only, browser push services only), a queue that only the server reads, `push_claim` / `push_drop` for the server (service role) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 021 |
 | 023 | `023_scholar_onboarding.sql` | Scholar onboarding: an application can carry languages, experience, education, city and state (cleaned, limited, no contact details); every active admin is notified of a new application; approval copies these fields to the new scholar profile | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 022 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 34 checks for a project with **001–023**; every row must be `true` | always safe |
+| 024 | `024_prayer_reminders.sql` | Prayer reminders: a member's own reminder setting (place rounded to about 1 km, time zone, method, Asr rule, prayers, minutes before), written only through a checked function; the list for the server (service role) only, which sends the alerts through 022 | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 023 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 35 checks for a project with **001–024**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -373,19 +374,20 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 34** | 25 … 34 – the 014 … 023 items |
-| 001–014 | **25 of 34** | 26 … 34 – the 015 … 023 items |
-| 001–015 | **26 of 34** | 27 … 34 – the 016 … 023 items |
-| 001–016 | **27 of 34** | 28 … 34 – the 017 … 023 items |
-| 001–017 | **28 of 34** | 29 … 34 – the 018 … 023 items |
-| 001–018 | **29 of 34** | 30 … 34 – the 019 … 023 items |
-| 001–019 | **30 of 34** | 31 … 34 – the 020 … 023 items |
-| 001–020 | **31 of 34** | 32, 33, 34 – the 021 / 022 / 023 items |
-| 001–021 (32 of 32 with the 32-check file, production 2026-12-06) | **32 of 34** | 33, 34 – the 022 / 023 items |
-| 001–022 (production since 2026-12-07; 33 of 33 with the 33-check file) | **33 of 34** | 34 – the 023 items |
-| 001–023 | **34 of 34** | none |
+| 001–013 | **24 of 35** | 25 … 34, 35 – the 014 … 023 / 024 items |
+| 001–014 | **25 of 35** | 26 … 34, 35 – the 015 … 023 / 024 items |
+| 001–015 | **26 of 35** | 27 … 34, 35 – the 016 … 023 / 024 items |
+| 001–016 | **27 of 35** | 28 … 34, 35 – the 017 … 023 / 024 items |
+| 001–017 | **28 of 35** | 29 … 34, 35 – the 018 … 023 / 024 items |
+| 001–018 | **29 of 35** | 30 … 34, 35 – the 019 … 023 / 024 items |
+| 001–019 | **30 of 35** | 31 … 34, 35 – the 020 … 023 / 024 items |
+| 001–020 | **31 of 35** | 32, 33, 34, 35 – the 021 / 022 / 023 / 024 items |
+| 001–021 (32 of 32 with the 32-check file, production 2026-12-06) | **32 of 35** | 33, 34, 35 – the 022 / 023 / 024 items |
+| 001–022 (production since 2026-12-07; 33 of 33 with the 33-check file) | **33 of 35** | 34, 35 – the 023 / 024 items |
+| 001–023 (production since 2026-12-07) | **34 of 35** | 35 – the 024 items |
+| 001–024 | **35 of 35** | none |
 
-The counts for 001–013 … 001–023 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–024 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17. 001–021 = 32 of 32 was also measured on the
 production Supabase project on 2026-12-06.
 

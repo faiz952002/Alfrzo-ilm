@@ -922,3 +922,7 @@ mark.gs-hit{background:var(--gold-100);color:inherit;border-radius:3px;padding:0
 .zk-row{display:flex;justify-content:space-between;gap:10px;margin:0;padding:8px 0;border-top:1px solid var(--line)}.zk-row b{text-align:right}
 .zk-due{display:grid;gap:2px;margin-top:10px;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--em-50),var(--gold-100));border:1px solid var(--gold)}
 .zk-due small{color:var(--muted);font-weight:700}.zk-due b{font-size:28px;color:var(--em-800)}
+.pr-ps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.pr-p{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--bg-2);font-weight:600;font-size:14px;cursor:pointer}
+.pr-p input{width:auto;min-height:0;margin:0}
+.pr-state{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--em-700);margin:0 0 10px}.pr-state svg{width:18px;height:18px}
