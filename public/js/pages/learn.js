@@ -25,6 +25,7 @@ export default async function learnPage(view, ctx) {
     h('h2.ln-h', icon('star'), t('ln.today')), h('div.ln-two', hadithBox, duaBox, nameBox),
     h('h2.ln-h', icon('book'), t('ln.read')),
     h('div.ln-grid',
+      tile('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran'),
       tile('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith'),
       tile(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua'),
       tile('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names'),

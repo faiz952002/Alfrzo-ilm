@@ -1,0 +1,32 @@
+Qur'an text: Tanzil Quran Text (Simple), Tanzil Project - https://tanzil.net
+Licence: Creative Commons Attribution 3.0. Verbatim copies only - changing the text is not allowed; the source
+(Tanzil Project) must be shown, with a link to tanzil.net so readers can follow corrections.
+This app shows the text unchanged. The Bismillah in front of verse 1 is shown above each surah (not inside verse 1).
+
+Taken from https://github.com/fawazahmed0/quran-api (edition ara-quransimple, commit 93e6f64925ae76273520d636fcaaf061129f2316), with the surah names, juz and sajda
+data from the same repository (info.json). That repository is released under this licence:
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
