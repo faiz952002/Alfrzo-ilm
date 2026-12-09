@@ -51,7 +51,12 @@ const HADITH = { bukhari: ['सहीह बुख़ारी', 'Sahih al-Bukha
   tirmidhi: ['जामे तिर्मिज़ी', 'Jami at-Tirmidhi'], nasai: ['सुनन नसाई', 'Sunan an-Nasai'], ibnmajah: ['सुनन इब्न माजा', 'Sunan Ibn Majah'],
   nawawi: ['अरबईन नववी', 'Forty Hadith of an-Nawawi'], qudsi: ['हदीस क़ुदसी', 'Forty Hadith Qudsi'] };
 for (const [k, [hi, en]] of Object.entries(HADITH)) STATIC['/hadith/' + k] = [`${hi} · ${en}`, `${hi} (${en}) की सभी हदीसें अरबी में, अध्याय और नंबर के साथ। All hadith of ${en} in Arabic, by book and number.`];
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k)];
+// duas and adhkar (public/data/dua): one page per section
+const DUA = { 'morning-dhikr': ['सुबह के अज़कार', 'Morning adhkar'], 'evening-dhikr': ['शाम के अज़कार', 'Evening adhkar'],
+  'dhikr-after-salah': ['नमाज़ के बाद के अज़कार', 'Adhkar after salah'], 'daily-dua': ['रोज़ की दुआएँ', 'Everyday duas'], 'selected-dua': ['चुनी हुई दुआएँ', 'Selected duas'] };
+STATIC['/dua'] = ['दुआ और अज़कार · Duas and adhkar', 'सुबह-शाम के अज़कार, नमाज़ के बाद के ज़िक्र और रोज़ की दुआएँ - अरबी, उच्चारण, मतलब और हवाले के साथ। Morning and evening adhkar and everyday duas with Arabic, transliteration, meaning and reference.'];
+for (const [k, [hi, en]] of Object.entries(DUA)) STATIC['/dua/' + k] = [`${hi} · ${en}`, `${hi} (${en}) - अरबी, रोमन उच्चारण, अंग्रेज़ी मतलब और हवाले के साथ। ${en} in Arabic with transliteration, English meaning and reference.`];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }
@@ -118,6 +123,7 @@ export function seo(cfg, sb) {
     if (STATIC[p]) return { title: STATIC[p][0], desc: STATIC[p][1] };
 
     let m;
+    if (/^\/dua\/[^/]+\/?$/.test(p)) return { noindex: true };   // not one of the dua sections (those are in STATIC)
     // hadith: a known collection and a book number; anything else under /hadith is not indexed
     if ((m = /^\/hadith\/([^/]+)(?:\/([^/]+))?\/?$/.exec(p))) {
       const c = HADITH[m[1]];
