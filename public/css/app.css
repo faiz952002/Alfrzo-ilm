@@ -931,3 +931,21 @@ mark.gs-hit{background:var(--gold-100);color:inherit;border-radius:3px;padding:0
 .wp-canvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:14px;box-shadow:var(--shadow-lg)}
 .wp-g h2{margin:0 0 4px;color:var(--muted)}.wp-g .chips{flex-wrap:wrap;overflow:visible}
 .wp-act{flex-wrap:wrap;margin:6px 0}
+/* hadith (pages/hadith.js): Arabic text, collections, books */
+.hd-ar{font-family:Amiri,'Noto Naskh Arabic','Noto Nastaliq Urdu',serif;font-size:1.35rem;line-height:2.1;text-align:right;margin:6px 0 0;color:var(--ink,#0f2147);overflow-wrap:anywhere}
+.hd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:14px 0}
+.hd-coll{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;padding:14px}
+.hd-coll-ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.3rem;color:var(--gold);font-weight:400}
+p.hd-coll-ar{margin:0 0 6px}
+.hd-head{gap:8px;align-items:center}
+.hd-num{color:var(--gold);min-width:3ch}
+.hd-card{scroll-margin-top:80px}
+.hd-card.hl{outline:2px solid var(--gold);outline-offset:2px}
+.hd-books{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.hd-books a{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;padding:12px 14px;margin:0}
+.hd-bn{min-width:2.4ch;text-align:center;color:var(--gold)}
+.hd-go{gap:8px;margin:10px 0;max-width:420px}
+.hd-go input{flex:1;min-width:0}
+.hd-nav{justify-content:space-between;flex-wrap:wrap;gap:8px;margin:14px 0}
+.hd-list .hd-card{margin-bottom:10px}
+.hd-src{margin-top:18px}

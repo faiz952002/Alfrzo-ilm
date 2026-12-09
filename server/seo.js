@@ -6,6 +6,9 @@
 //   * a sitemap of every public page
 // Only public data is read, with the anon key, from the same views the app uses (question_feed, published answers,
 // article_feed, scholar_directory, active categories). Never who asked a question.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,60}$/;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -41,8 +44,14 @@ const STATIC = {
   '/qibla': ['क़िब्ला की दिशा · Qibla direction', 'अपनी जगह से काबा की दिशा, फ़ोन के कम्पास के साथ। The Qibla direction from your location, with your phone compass.'],
   '/zakat': ['ज़कात कैलकुलेटर · Zakat calculator', 'सोना, चाँदी, नक़द और कारोबार पर ज़कात और निसाब का हिसाब। Work out zakat and nisab on gold, silver, cash and business.'],
   '/wallpapers': ['इस्लामी वॉलपेपर · Islamic wallpapers', 'इस्लामी डिज़ाइन, बिस्मिल्लाह और ज़िक्र वाले वॉलपेपर फ़ोन और कंप्यूटर के लिए। Islamic pattern wallpapers with Bismillah and dhikr for phone and computer.'],
+  '/hadith': ['हदीस की किताबें · Hadith collections', 'सहीह बुख़ारी, सहीह मुस्लिम, सुनन अबू दाऊद, तिर्मिज़ी, नसाई, इब्न माजा, अरबईन नववी और हदीस क़ुदसी - अरबी में, नंबर के साथ। The six major hadith books, an-Nawawi\'s Forty and Hadith Qudsi in Arabic.'],
 };
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers'];
+// the hadith collections (public/data/hadith): one page each
+const HADITH = { bukhari: ['सहीह बुख़ारी', 'Sahih al-Bukhari'], muslim: ['सहीह मुस्लिम', 'Sahih Muslim'], abudawud: ['सुनन अबू दाऊद', 'Sunan Abu Dawud'],
+  tirmidhi: ['जामे तिर्मिज़ी', 'Jami at-Tirmidhi'], nasai: ['सुनन नसाई', 'Sunan an-Nasai'], ibnmajah: ['सुनन इब्न माजा', 'Sunan Ibn Majah'],
+  nawawi: ['अरबईन नववी', 'Forty Hadith of an-Nawawi'], qudsi: ['हदीस क़ुदसी', 'Forty Hadith Qudsi'] };
+for (const [k, [hi, en]] of Object.entries(HADITH)) STATIC['/hadith/' + k] = [`${hi} · ${en}`, `${hi} (${en}) की सभी हदीसें अरबी में, अध्याय और नंबर के साथ। All hadith of ${en} in Arabic, by book and number.`];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k)];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }
@@ -51,6 +60,16 @@ class TtlCache {
 }
 
 export function seo(cfg, sb) {
+  // the book numbers of each hadith collection, read once from public/data/hadith/<c>/index.json
+  const hadithBooks = new Map();
+  const bookTitle = (c, n) => {
+    if (!hadithBooks.has(c)) {
+      let books = new Map();
+      try { books = new Map(JSON.parse(readFileSync(path.join(cfg.publicDir || new URL('../public', import.meta.url).pathname, 'data', 'hadith', c, 'index.json'), 'utf8')).books.map(b => [b.n, b.title])); } catch { /* no data */ }
+      hadithBooks.set(c, books);
+    }
+    return hadithBooks.get(c).get(n);
+  };
   const cache = new TtlCache(1000, 5 * 60_000), mapCache = new TtlCache(1, 10 * 60_000);
   const ready = () => cfg.supabaseReady && sb;
 
@@ -99,6 +118,15 @@ export function seo(cfg, sb) {
     if (STATIC[p]) return { title: STATIC[p][0], desc: STATIC[p][1] };
 
     let m;
+    // hadith: a known collection and a book number; anything else under /hadith is not indexed
+    if ((m = /^\/hadith\/([^/]+)(?:\/([^/]+))?\/?$/.exec(p))) {
+      const c = HADITH[m[1]];
+      if (!c || (m[2] !== undefined && !/^(0|[1-9]\d{0,2})$/.test(m[2]))) return { noindex: true };
+      if (m[2] === undefined) return { title: STATIC['/hadith/' + m[1]][0], desc: STATIC['/hadith/' + m[1]][1] };
+      const bt = bookTitle(m[1], +m[2]);
+      if (bt === undefined) return { noindex: true };
+      return { title: `${bt ? bt + ' · ' : ''}${c[1]} ${m[2]}`, desc: `${c[0]} (${c[1]}), अध्याय ${m[2]}: सभी हदीसें अरबी में, नंबर के साथ। Book ${m[2]} of ${c[1]}: every hadith in Arabic with its number.` };
+    }
     if ((m = /^\/q\/([^/]+)$/.exec(p))) {
       if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };
       const q = await question(m[1]);
