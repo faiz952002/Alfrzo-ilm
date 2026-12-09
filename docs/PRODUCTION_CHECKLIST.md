@@ -27,6 +27,8 @@ Owner = you. Claude = the coding assistant (repository, tests, read-only checks)
 | 13 | Phase 11 (speed + SEO): deploy only, no SQL. Afterwards, optional: add the site in Google Search Console and submit `https://alfrzo-ilm.onrender.com/sitemap.xml` | owner | deployed (Search Console optional) |
 | 14 | Speed 2 (all JavaScript as one file, kept by browsers for a year): deploy only, no SQL, no new setting. If anything looks wrong after the deploy, set `JS_BUNDLE=0` in Render and deploy again (the separate files come back as before) | owner | open |
 | 15 | Policy pages `/terms`, `/refund`, `/contact` (Razorpay needs them): deploy only, no SQL. Business: Alfrzo Ilm, Dhanbad, Jharkhand; email = `CONTACT_EMAIL`. Refund rules: Premium full refund within 7 days; consultation full refund if cancelled 2+ hours before, or if the scholar cancels / does not attend | owner | open |
+| 16 | Daily features (`/daily`, `/prayer`, `/calendar`, `/tasbeeh`, `/qibla`, `/zakat`): deploy only, no SQL | owner | open |
+| 17 | Prayer reminders: migration **024** in the SQL Editor (before or after the deploy; without it the reminder card simply does not show and the server logs one warning), then the health check 35/35. Reminders need the server awake (UptimeRobot every 5 minutes, or the paid Render plan) | owner | open |
 
 ## 3. Reels: the first audit's "broken reel" was a false alarm
 

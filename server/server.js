@@ -22,6 +22,7 @@ import { callsApi } from './calls/api.js';
 import { livekitClient } from './calls/livekit.js';
 import { reconciler } from './calls/reconciler.js';
 import { pushWorker } from './push/worker.js';
+import { prayerWorker } from './push/prayer.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -169,7 +170,8 @@ export function createServer(cfg = loadConfig(), log = console) {
   } }) : null;
   // phone / desktop alerts: started by the caller (see below), stopped on close
   server.pushWorker = cfg.push?.ready && sb ? pushWorker(cfg, { sb, vapid: cfg.push.vapid, log }) : null;
-  server.on('close', () => { server.callsReconciler?.stop(); callApi?.stop(); server.pushWorker?.stop(); });
+  server.prayerWorker = cfg.push?.ready && sb ? prayerWorker(cfg, { sb, vapid: cfg.push.vapid, log }) : null;   // 024 prayer reminders
+  server.on('close', () => { server.callsReconciler?.stop(); callApi?.stop(); server.pushWorker?.stop(); server.prayerWorker?.stop(); });
   server.headersTimeout = 15_000; server.requestTimeout = 30_000; server.keepAliveTimeout = 5_000;
   return server;
 }
@@ -179,6 +181,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const srv = createServer(cfg);
   srv.callsReconciler?.start();
   srv.pushWorker?.start();
+  srv.prayerWorker?.start();
   srv.listen(cfg.port, () => {
     const on = b => (b ? 'on' : 'OFF');
     console.log(`Alfrzo Ilm listening on :${cfg.port}`);

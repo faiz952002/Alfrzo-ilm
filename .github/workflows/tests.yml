@@ -118,6 +118,8 @@ jobs:
         run: bash tests/run-db-tests.sh db22
       - name: Scholar onboarding - application fields cleaned and checked, admins told, approval fills the profile (migration 023)
         run: bash tests/run-db-tests.sh db23
+      - name: Prayer reminders - own setting only, checked values, the list for the server only (migration 024)
+        run: bash tests/run-db-tests.sh db24
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
@@ -248,6 +250,13 @@ jobs:
           grep -qx '# pass 5' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2edaily.txt"
+      - name: Prayer reminders (card, saved setting, server sends the alert) - must be 4 passed
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2eprayer 2>&1 | tee "$RUNNER_TEMP/e2eprayer.txt"
+          grep -qx '# pass 4' "$RUNNER_TEMP/e2eprayer.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2eprayer.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2eprayer.txt"
       - name: One-file JavaScript bundle - same exports per module, two JS requests per page - must be 2 passed
         run: |
           set -o pipefail

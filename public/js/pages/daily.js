@@ -4,6 +4,8 @@
 import { t } from '../i18n.js';
 import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
+import { S } from '../store.js';
+import { pushSupported, pushOn } from '../push.js';
 import { pageTitle } from '../components.js';
 import { METHODS, PRAYERS, CITIES, prayerTimes, nextPrayer } from '../prayer.js';
 import { toHijri, upcoming, hijriMonth, hijriSupported } from '../hijri.js';
@@ -107,11 +109,73 @@ function prayerPage(view, ctx) {
         hijriSupported() ? ' · ' + hijriText(toHijri(day.y, day.m, day.d, s.hijriAdj)) : '')),
       h('button.iconbtn.fwd', { type: 'button', 'aria-label': t('pt.nextDay'), onclick: () => { shift++; draw(); } }, icon('chev')));
     body.append(h('section.card', shift === 0 ? nextCard(pl) : null, nav, timesList(day, pl)), setup);
+    rem.sync();
   };
+  const rem = reminderCard(ctx);
   draw();
-  view.append(pageTitle(t('pt.title')), body, h('div.notice', icon('info'), h('div', t('pt.note'))));
+  view.append(pageTitle(t('pt.title')), body, rem.el, h('div.notice', icon('info'), h('div', t('pt.note'))));
   const tick = setInterval(draw, 60e3);
   ctx.cleanup(() => clearInterval(tick));
+}
+
+// Phone reminders before / at prayer time (migration 024; the server sends them through the alerts of 022).
+// Saving keeps the place (2 decimals, about 1 km), time zone, method and Asr rule on the account; turning off deletes it.
+const RP = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+function reminderCard(ctx) {
+  const el = h('section.card.pr-card', { hidden: true });
+  let row = null, ready = false, lastKey = '';
+  const placeKey = () => { const s = settings(), p = s.place; return p ? [p.lat.toFixed(2), p.lng.toFixed(2), p.tz, s.method, s.asr].join('|') : ''; };
+  const save = async (prayers, minutes) => {
+    const s = settings(), p = s.place;
+    const r = await S.sb.rpc('prayer_reminder_set', { p_lat: +p.lat.toFixed(2), p_lng: +p.lng.toFixed(2), p_tz: p.tz, p_method: s.method, p_asr: s.asr, p_prayers: prayers, p_minutes: minutes });
+    if (r.error) throw r.error;
+    row = { prayers, minutes_before: minutes }; lastKey = placeKey();
+  };
+  const render = () => {
+    const pl = settings().place;
+    el.hidden = !ready || !pl;
+    if (el.hidden) return;
+    const head = h('h2.dy-h', icon('bell'), t('pr.title'));
+    if (!S.user) { el.replaceChildren(head, h('p.muted', t('pr.login')), h('a.btn.sm', { href: '/login?next=/prayer' }, icon('user'), t('login'))); return; }
+    if (!pushSupported()) { el.replaceChildren(head, h('p.muted', t('pr.noPush'))); return; }
+    const chosen = new Set(row?.prayers || RP);
+    const boxes = RP.map(k => h('label.pr-p', h('input', { type: 'checkbox', value: k, checked: chosen.has(k) }), pName(k)));
+    const mins = h('select', { 'aria-label': t('pr.when') }, ...[0, 5, 10, 15, 30].map(n => h('option', { value: n, selected: (row?.minutes_before ?? 10) === n }, n ? t('pr.before', { n }) : t('pr.atTime'))));
+    const go = h('button.btn.sm', { type: 'button', onclick: async () => {
+      const prayers = boxes.map(b => b.firstChild).filter(i => i.checked).map(i => i.value);
+      if (!prayers.length) return toast(t('pr.pickOne'));
+      go.disabled = true;
+      try {
+        const st = await pushOn();
+        if (st !== 'on') { toast(t(st === 'denied' ? 'pr.blocked' : 'pr.noPush')); return; }
+        await save(prayers, +mins.value); toast(t('pr.saved')); render();
+      } catch { toast(t('pr.fail')); } finally { go.disabled = false; }
+    } }, icon('bell'), row ? t('pr.update') : t('pr.on'));
+    const off = row ? h('button.btn.ghost.sm', { type: 'button', onclick: async () => {
+      const r = await S.sb.from('prayer_reminders').delete().eq('user_id', S.user.id);
+      if (r.error) return toast(t('pr.fail'));
+      row = null; toast(t('pr.offDone')); render();
+    } }, t('pr.off')) : null;
+    el.replaceChildren(head, row ? h('p.pr-state', icon('check'), t('pr.isOn', { place: pl.name })) : h('p.muted', t('pr.intro')),
+      h('div.pr-ps', ...boxes), h('label.dy-lbl', t('pr.when'), mins), h('div.row', { style: 'flex-wrap:wrap' }, go, off), h('p.small.muted', t('pr.privacy')));
+  };
+  (async () => {
+    if (S.user) {
+      const r = await S.sb.from('prayer_reminders').select('prayers,minutes_before,lat,lng,tz,method,asr').maybeSingle();
+      if (!ctx.alive()) return;
+      if (r.error) return;            // 024 not applied yet: no reminder card at all
+      row = r.data || null;
+      if (row) lastKey = [Number(row.lat).toFixed(2), Number(row.lng).toFixed(2), row.tz, row.method, row.asr].join('|');
+    }
+    ready = true; render(); sync();
+  })();
+  // the place, method or Asr rule changed on this page: keep the saved reminder in step
+  function sync() {
+    if (!ready) return;
+    if (row && settings().place && placeKey() !== lastKey) save(row.prayers, row.minutes_before).then(() => toast(t('pr.saved'))).catch(() => toast(t('pr.fail')));
+    render();
+  }
+  return { el, sync };
 }
 
 function calendarPage(view, ctx) {

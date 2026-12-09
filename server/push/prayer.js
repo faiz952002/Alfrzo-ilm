@@ -1,0 +1,89 @@
+// Prayer reminders (migration 024): every 30 seconds the server works out, for each member who switched reminders on,
+// whether one of their chosen prayers (minus the minutes they asked for) fell due since the last round, and sends a
+// phone alert to their devices (022). Prayer times: the same code the browser uses (public/js/prayer.js).
+// The list of members (prayer_reminder_targets, service role only) is read again every 5 minutes. If 024 is not applied
+// yet, the worker notices it and backs off quietly (checks again every 10 minutes). Nothing is stored by the server;
+// a reminder already sent is remembered in memory for 3 hours so it is never sent twice.
+import { prayerTimes, dayAt } from '../../public/js/prayer.js';
+import { sendPush } from './webpush.js';
+
+const NAMES = {
+  hi: { fajr: 'फ़ज्र', dhuhr: 'ज़ुहर', asr: 'अस्र', maghrib: 'मग़रिब', isha: 'इशा' },
+  en: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+};
+export function reminderText(prayer, at, tz, minutes, language) {
+  const en = language === 'en', name = NAMES[en ? 'en' : 'hi'][prayer];
+  const time = new Intl.DateTimeFormat('en-IN', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(at);
+  if (!minutes) return en ? `It is time for ${name} (${time})` : `${name} का वक़्त हो गया (${time})`;
+  return en ? `${name} in ${minutes} minutes (${time})` : `${name} का वक़्त ${minutes} मिनट में (${time})`;
+}
+
+// The reminders of one member that fall in (from, to]: [{ prayer, at, due }]
+export function dueReminders(t, from, to) {
+  const out = [], seen = new Set(), lead = (Number(t.minutes_before) || 0) * 60e3;
+  const lat = Number(t.lat), lng = Number(t.lng);
+  for (const ms of [to, to + 3600e3]) {             // the next day too: a reminder before Fajr can fall the evening before
+    const { y, m, d } = dayAt(new Date(ms), t.tz);
+    const times = prayerTimes(y, m, d, lat, lng, { method: t.method, asr: t.asr });
+    for (const p of t.prayers || []) {
+      const at = times[p]; if (!at) continue;
+      const due = +at - lead, key = p + +at;
+      if (due > from && due <= to && !seen.has(key)) { seen.add(key); out.push({ prayer: p, at, due }); }
+    }
+  }
+  return out;
+}
+
+export function prayerWorker(cfg, { sb, vapid, log = console, send = sendPush, now = () => Date.now(), tickMs = 30_000, refreshMs = 300_000 }) {
+  let timer = null, running = false, missingUntil = 0, targets = [], loadedAt = 0, last = 0;
+  const sent = new Map();   // key -> time it was due (forgotten after 3 hours)
+  const stats = { rounds: 0, sent: 0, failed: 0, dropped: 0, dbFailures: 0, members: 0 };
+
+  async function load(t) {
+    const r = await sb.rpc('prayer_reminder_targets', { p_limit: 5000 });
+    if (!r.ok) {
+      if (r.status === 404 || r.data?.code === 'PGRST202') { missingUntil = t + 600_000; if (stats.dbFailures++ === 0) log.warn?.('prayer reminders: migration 024 is not applied; reminders are off'); }
+      else { stats.dbFailures++; log.warn?.('prayer reminders: list failed ' + r.status); }
+      return false;
+    }
+    targets = Array.isArray(r.data) ? r.data : []; loadedAt = t; stats.members = targets.length;
+    return true;
+  }
+
+  async function round() {
+    const t = now();
+    if (running || t < missingUntil) return stats;
+    running = true; stats.rounds++;
+    try {
+      if (t - loadedAt >= refreshMs && !(await load(t))) return stats;
+      const from = last || t - tickMs; last = t;
+      for (const [k, due] of sent) if (due < t - 3 * 3600e3) sent.delete(k);
+      const gone = [];
+      for (const m of targets) {
+        let list; try { list = dueReminders(m, from, t); } catch { continue; }
+        for (const r of list) {
+          const key = `${m.user_id}|${r.prayer}|${+r.at}`;
+          if (sent.has(key)) continue;
+          sent.set(key, r.due);
+          const payload = { title: 'Alfrzo Ilm', body: reminderText(r.prayer, r.at, m.tz, m.minutes_before, m.language), url: '/prayer', tag: 'prayer-' + r.prayer };
+          for (const dev of Array.isArray(m.devices) ? m.devices : []) {
+            try {
+              const { status } = await send(dev, payload, { vapid, subject: cfg.push.subject, urgency: 'high', ttl: 1800 });
+              if (status >= 200 && status < 300) stats.sent++;
+              else { stats.failed++; if (status === 404 || status === 410) gone.push(dev.id); }
+            } catch { stats.failed++; }
+          }
+        }
+      }
+      if (gone.length) { const d = await sb.rpc('push_drop', { p_ids: gone }); if (d.ok) stats.dropped += Number(d.data) || 0; loadedAt = 0; }
+    } catch (e) { stats.dbFailures++; log.warn?.('prayer reminders: round failed ' + (e?.message || e)); }
+    finally { running = false; }
+    return stats;
+  }
+
+  return {
+    round, stats,
+    start() { if (!timer) { timer = setInterval(round, tickMs); timer.unref?.(); } },
+    stop() { clearInterval(timer); timer = null; },
+  };
+}
