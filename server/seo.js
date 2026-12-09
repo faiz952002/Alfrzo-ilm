@@ -54,10 +54,11 @@ for (const [k, [hi, en]] of Object.entries(HADITH)) STATIC['/hadith/' + k] = [`$
 // duas and adhkar (public/data/dua): one page per section
 const DUA = { 'morning-dhikr': ['सुबह के अज़कार', 'Morning adhkar'], 'evening-dhikr': ['शाम के अज़कार', 'Evening adhkar'],
   'dhikr-after-salah': ['नमाज़ के बाद के अज़कार', 'Adhkar after salah'], 'daily-dua': ['रोज़ की दुआएँ', 'Everyday duas'], 'selected-dua': ['चुनी हुई दुआएँ', 'Selected duas'] };
+STATIC['/asma-ul-husna'] = ['अस्मा-उल-हुस्ना · 99 Names of Allah', 'अल्लाह के 99 नाम अरबी, उच्चारण, मतलब और हवालों के साथ। The 99 Names of Allah with Arabic, transliteration, meaning and references.'];
 STATIC['/learn'] = ['सीखें · Learn', 'हदीस, दुआएँ, लेख, सवाल-जवाब और रोज़ के काम एक जगह। Hadith, duas, articles, questions and answers and daily tools in one place.'];
 STATIC['/dua'] = ['दुआ और अज़कार · Duas and adhkar', 'सुबह-शाम के अज़कार, नमाज़ के बाद के ज़िक्र और रोज़ की दुआएँ - अरबी, उच्चारण, मतलब और हवाले के साथ। Morning and evening adhkar and everyday duas with Arabic, transliteration, meaning and reference.'];
 for (const [k, [hi, en]] of Object.entries(DUA)) STATIC['/dua/' + k] = [`${hi} · ${en}`, `${hi} (${en}) - अरबी, रोमन उच्चारण, अंग्रेज़ी मतलब और हवाले के साथ। ${en} in Arabic with transliteration, English meaning and reference.`];
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/asma-ul-husna', '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }

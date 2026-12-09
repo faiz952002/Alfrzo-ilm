@@ -269,5 +269,35 @@ test('T9: learn - today\'s hadith and dua (the same as on their pages), reading 
   await page.click('.ln-tile[data-k="hadith"]'); await page.waitForSelector('h1:has-text("Hadith")');
   const r = await fetch(stack.url + '/learn'); assert.equal(r.status, 200); assert.match(await r.text(), /<title>सीखें · Learn/);
   await ctx.close();
+});
+
+test('T10: the 99 Names - name of the day (also on Learn), all 99 in order, find by number, name or meaning, references', async () => {
+  const { readFileSync } = await import('node:fs');
+  const names = JSON.parse(readFileSync(new URL('../../public/data/names/names.json', import.meta.url)));
+  const day = names[Math.floor(Date.UTC(2026, 11, 9) / 864e5) % 99];
+  const { ctx, page } = await open('en', '/asma-ul-husna');
+  assert.equal(await page.locator('h1').innerText(), 'Asma-ul-Husna');
+  await page.waitForSelector('.an-grid .an-card');
+  assert.equal(await page.locator('.an-grid .an-card').count(), 99);
+  assert.equal(await page.locator('.an-day .an-card').getAttribute('data-n'), String(day.n));
+  assert.equal(await page.locator('.an-day .an-ar').innerText(), day.arabic);
+  const first = page.locator('.an-grid #n-1');
+  assert.equal(await first.locator('.an-ar').innerText(), names[0].arabic);
+  assert.equal(await first.locator('.an-lat').innerText(), names[0].latin);
+  assert.equal(await first.locator('.an-mean').innerText(), names[0].meaning);
+  await first.locator('summary').click();
+  assert.match(await first.locator('.an-refs').innerText(), new RegExp(names[0].refs[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  await shot(page, 'names');
+  const visible = () => page.locator('.an-grid .an-card:visible').count();
+  await page.fill('.an-find input', '99'); assert.equal(await visible(), 1);
+  await page.fill('.an-find input', 'merciful'); assert.ok(await visible() >= 1);
+  await page.fill('.an-find input', 'zzzz'); assert.equal(await visible(), 0); assert.ok(await page.locator('text=No name found').isVisible());
+  await page.fill('.an-find input', ''); assert.equal(await visible(), 99);
+  assert.match(await page.locator('.hd-src').innerText(), /wnr-code\/asmaul_husna · MIT/);
+  await page.goto(stack.url + '/asma-ul-husna#n-67'); await page.waitForSelector('#n-67.hl[open]');
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-name .an-ar');
+  assert.equal(await page.locator('.ln-name').getAttribute('href'), `/asma-ul-husna#n-${day.n}`);
+  assert.equal(await page.locator('.ln-tile[data-k="names"]').count(), 1);
+  await ctx.close();
   assert.deepEqual(errors, []);
 });

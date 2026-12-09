@@ -971,3 +971,18 @@ p.hd-coll-ar{margin:0 0 6px}
 .ln-small .ln-tile{flex-direction:row;align-items:center;gap:10px;padding:12px}
 .ln-small .ln-ic{margin:0;width:32px;height:32px;flex:none}
 .ln-grid+.art-sec{margin-top:16px}
+/* 99 names (pages/names.js) */
+.an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.an-card{margin:0;padding:0}
+.an-card summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"num ar" "num lat" "num mean";column-gap:12px;align-items:center;padding:12px 14px}
+.an-card summary::-webkit-details-marker{display:none}
+.an-num{grid-area:num;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold-100);color:var(--gold);font-weight:700;font-size:.85rem}
+.an-ar{grid-area:ar;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.6rem;font-weight:400;text-align:right;line-height:1.6}
+.an-lat{grid-area:lat;font-weight:600}
+.an-mean{grid-area:mean;color:var(--muted)}
+.an-refs{margin:0;padding:0 14px 12px 60px;color:var(--gold)}
+.an-card.hl{outline:2px solid var(--gold);outline-offset:2px}
+.an-day .an-card{box-shadow:none}
+.an-find{display:flex;gap:8px;align-items:center;margin:14px 0 4px}
+.an-find input{flex:1;min-width:0}
+.ln-name .an-ar{text-align:right}
