@@ -1,0 +1,56 @@
+// /learn - one place to read and learn: today's hadith and dua, the hadith books, duas and adhkar, the newest
+// articles, questions and answers, categories, and the daily tools. Everything shown comes from the existing pages'
+// data (public/data/hadith, public/data/dua, article_feed); nothing new is written here.
+import { t } from '../i18n.js';
+import '../i18n.daily.js';
+import '../i18n.articles.js';
+import { h, icon } from '../ui.js';
+import { pageTitle } from '../components.js';
+import { today } from '../dailydata.js';
+import { COLLECTIONS, loadIndex, loadBook, dailyIndex } from '../hadith.js';
+import { loadDuas } from './dua.js';
+import { articlesSection } from '../articles.js';
+
+const tile = (href, ic, title, sub, data) => h('a.card.ln-tile', { href, ...(data ? { 'data-k': data } : {}) }, h('span.ln-ic', icon(ic)), h('b', title), sub ? h('small.muted', sub) : null);
+
+export default async function learnPage(view, ctx) {
+  ctx.setTitle(t('ln.title'), t('ln.intro'));
+  const hadithBox = h('a.card.ln-today', { href: '/hadith' }, h('div.skeleton'));
+  const duaBox = h('a.card.ln-today', { href: '/dua' }, h('div.skeleton'));
+  const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
+
+  view.append(pageTitle(t('ln.title')), h('p.muted', t('ln.intro')),
+    h('h2.ln-h', icon('star'), t('ln.today')), h('div.ln-two', hadithBox, duaBox),
+    h('h2.ln-h', icon('book'), t('ln.read')),
+    h('div.ln-grid',
+      tile('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith'),
+      tile(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua'),
+      tile('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa'),
+      tile('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats'),
+      tile('/ulama', 'scholar', t('ln.ask'), t('ln.askSub'), 'ask')),
+    articlesSection(ctx, null, { limit: 5 }),
+    h('h2.ln-h', icon('clock'), t('ln.daily')),
+    h('div.ln-grid.ln-small',
+      tile('/prayer', 'clock', t('pt.title')), tile('/calendar', 'calendar', t('hc.title')), tile('/tasbeeh', 'lotus', t('tb.title')),
+      tile('/qibla', 'compass', t('qb.title')), tile('/zakat', 'scales', t('zk.title')), tile('/wallpapers', 'image', t('wp.title'))));
+
+  const { y, m, d } = today();
+  // today's hadith: the same one as on /hadith (an-Nawawi's Forty in turn); only its reference and the start of the text
+  (async () => {
+    try {
+      const idx = await loadIndex('nawawi'), rows = await loadBook('nawawi', idx.books[0].n);
+      if (!ctx.alive()) return;
+      const [n, text] = rows[dailyIndex(y, m, d, rows.length)];
+      hadithBox.href = `/hadith/nawawi/${idx.books[0].n}#h-${n}`;
+      hadithBox.replaceChildren(h('small.muted', t('hd.day')), h('p.hd-ar.ln-clip', { lang: 'ar', dir: 'rtl' }, text), h('small.ln-ref', `${t('hd.c.nawawi')} ${n}`));
+    } catch { if (ctx.alive()) hadithBox.replaceChildren(h('small.muted', t('hd.day')), h('b', t('hd.title'))); }
+  })();
+  (async () => {
+    try {
+      const data = await loadDuas(); if (!ctx.alive()) return;
+      const daily = data.categories.find(c => c.slug === 'daily-dua').items, i = Math.floor(Date.UTC(y, m - 1, d) / 864e5) % daily.length;
+      duaBox.href = `/dua/daily-dua#d-${i + 1}`;
+      duaBox.replaceChildren(h('small.muted', t('du.day')), h('b', daily[i].title), h('p.hd-ar.ln-clip', { lang: 'ar', dir: 'rtl' }, daily[i].arabic));
+    } catch { if (ctx.alive()) duaBox.replaceChildren(h('small.muted', t('du.day')), h('b', t('du.title'))); }
+  })();
+}

@@ -247,5 +247,27 @@ test('T8: duas - the dua of the day, the reading of the hour, a section with Ara
   await page.goto(stack.url + '/daily');
   assert.equal(await page.locator('.dy-links a[href="/dua"]').count(), 1);
   await ctx.close();
+});
+
+test('T9: learn - today\'s hadith and dua (the same as on their pages), reading tiles, daily tools; in the menu', async () => {
+  const { ctx, page } = await open('en', '/');
+  await page.click('header.topbar button.menu'); await page.click('.drawer a[href="/learn"]');
+  await page.waitForSelector('h1:has-text("Learn")');
+  await page.waitForSelector('.ln-today .ln-ref');
+  const days = Math.floor(Date.UTC(2026, 11, 9) / 864e5), n = (days % 42) + 1;
+  assert.equal(await page.locator('.ln-today').first().getAttribute('href'), `/hadith/nawawi/1#h-${n}`);
+  assert.match(await page.locator('.ln-ref').innerText(), new RegExp(`Forty Hadith of an-Nawawi ${n}$`));
+  await page.waitForSelector('.ln-today >> nth=1 >> b');
+  const { gunzipSync } = await import('node:zlib'), { readFileSync } = await import('node:fs');
+  const daily = JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/dua/dua.json.gz', import.meta.url)))).categories.find(c => c.slug === 'daily-dua').items;
+  const i = days % daily.length;
+  assert.equal(await page.locator('.ln-today').nth(1).locator('b').innerText(), daily[i].title);
+  assert.equal(await page.locator('.ln-today').nth(1).getAttribute('href'), `/dua/daily-dua#d-${i + 1}`);
+  assert.equal(await page.locator('.ln-tile[data-k="dua"]').getAttribute('href'), '/dua/morning-dhikr', '10:00: the morning adhkar');
+  assert.equal(await page.locator('.ln-small .ln-tile').count(), 6);
+  await shot(page, 'learn');
+  await page.click('.ln-tile[data-k="hadith"]'); await page.waitForSelector('h1:has-text("Hadith")');
+  const r = await fetch(stack.url + '/learn'); assert.equal(r.status, 200); assert.match(await r.text(), /<title>सीखें · Learn/);
+  await ctx.close();
   assert.deepEqual(errors, []);
 });

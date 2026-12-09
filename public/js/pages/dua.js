@@ -11,7 +11,7 @@ export const DUA_CATS = ['morning-dhikr', 'evening-dhikr', 'dhikr-after-salah', 
 const CAT_ICON = { 'morning-dhikr': 'star', 'evening-dhikr': 'clock', 'dhikr-after-salah': 'dome', 'daily-dua': 'lotus', 'selected-dua': 'heart' };
 const SOURCE = { name: 'fitrahive/dua-dhikr', url: 'https://github.com/fitrahive/dua-dhikr' };
 let data = null;
-const load = () => data ??= fetch('/data/dua/dua.json.gz').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { data = null; throw e; });
+export const loadDuas = () => data ??= fetch('/data/dua/dua.json.gz').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { data = null; throw e; });
 
 const credit = () => h('p.small.muted.center.hd-src', t('du.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name),
   ' · ', h('a', { href: '/data/dua/LICENSE.txt', target: '_blank' }, 'MIT'), ' · ', t('du.enOnly'));
@@ -47,7 +47,7 @@ export default async function duaPage(view, ctx) {
   }
   let d;
   const wait = h('div.skeleton'); view.append(wait);
-  try { d = await load(); } catch {
+  try { d = await loadDuas(); } catch {
     if (!ctx.alive()) return;
     wait.replaceWith(h('div.empty', icon('alert'), h('p', t('hd.error')), h('button.btn.ghost.sm', { type: 'button', onclick: () => location.reload() }, t('retry'))));
     return;
