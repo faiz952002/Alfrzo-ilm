@@ -904,3 +904,21 @@ mark.gs-hit{background:var(--gold-100);color:inherit;border-radius:3px;padding:0
 .h7-daily svg{width:22px;height:22px;flex:none;color:var(--gold)}.h7-daily span{display:grid;min-width:0}
 .h7-daily small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h7-daily b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:420px){.h7-daily a{flex-direction:column;align-items:flex-start;gap:4px;padding:9px}}
+.dy-links{display:flex;gap:8px;flex-wrap:wrap}
+.qb-card{display:grid;justify-items:stretch}
+.qb-deg{text-align:center;margin:0;font-size:17px;color:var(--muted)}.qb-deg b{font-size:40px;color:var(--em-800);margin-right:4px}
+.qb-wrap{display:grid;place-items:center;padding:14px 0}
+.qb-dial{position:relative;width:240px;height:240px;border-radius:50%;transition:transform .2s ease-out;
+  background:radial-gradient(circle,var(--card) 58%,var(--em-50) 59%,var(--em-100));border:2px solid var(--line);box-shadow:var(--shadow-lg)}
+.qb-dial.aligned{border-color:var(--gold);box-shadow:0 0 0 6px var(--gold-100),var(--shadow-lg)}
+.qb-c{position:absolute;font-size:15px;color:var(--muted)}.qb-c.c0{top:8px;left:50%;transform:translateX(-50%);color:var(--danger)}
+.qb-c.c1{right:12px;top:50%;transform:translateY(-50%)}.qb-c.c2{bottom:8px;left:50%;transform:translateX(-50%)}.qb-c.c3{left:12px;top:50%;transform:translateY(-50%)}
+.qb-needle{position:absolute;inset:0}
+.qb-needle::before{content:"";position:absolute;left:50%;top:34px;bottom:50%;width:6px;margin-left:-3px;border-radius:3px;background:linear-gradient(var(--gold),#b88a22)}
+.qb-needle::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--em-800)}
+.qb-kaaba{position:absolute;left:50%;top:14px;width:22px;height:22px;margin-left:-11px;border-radius:4px;background:#1b1b1b;box-shadow:inset 0 5px 0 -1px #c9a23a}
+@media (prefers-reduced-motion:reduce){.qb-dial{transition:none}}
+.zk-in{display:flex;align-items:center;gap:8px}.zk-in input{flex:1}.zk-in span{min-width:44px}
+.zk-row{display:flex;justify-content:space-between;gap:10px;margin:0;padding:8px 0;border-top:1px solid var(--line)}.zk-row b{text-align:right}
+.zk-due{display:grid;gap:2px;margin-top:10px;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--em-50),var(--gold-100));border:1px solid var(--gold)}
+.zk-due small{color:var(--muted);font-weight:700}.zk-due b{font-size:28px;color:var(--em-800)}

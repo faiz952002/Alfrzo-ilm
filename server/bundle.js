@@ -52,6 +52,8 @@ function transform(rel, src, exists) {
     if ((m = line.match(EXPORT_DECL))) {
       // (tests/bundle.test.mjs checks in a real browser that every module exports exactly the same names as its file)
       const name = m[2] || m[3];
+      // `export const A = 1, B = 2` would export only A here: refuse it (write one export per line)
+      if (m[3] && /^export\s+const\s+[\w$]+\s*=\s*[^,([{'"`]*,\s*[A-Za-z_$][\w$]*\s*=/.test(line)) fail(i, 'one export const per line');
       names.push(name); body.push(dyn(line.replace(/^export\s+/, ''))); return;
     }
     if (/^\s*export\b/.test(line)) fail(i, 'unsupported export');

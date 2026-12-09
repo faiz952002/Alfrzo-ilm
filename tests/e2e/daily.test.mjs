@@ -104,12 +104,50 @@ test('T4: reachable from the menu and Home; public pages that search engines may
   await page.click('.h7-daily a[href="/tasbeeh"]'); await page.waitForSelector('h1:has-text("तस्बीह")');
   await page.click('header.topbar button.menu');
   await page.click('.drawer a[href="/daily"]'); await page.waitForSelector('h1:has-text("रोज़ाना")');
-  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh']) {
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat']) {
     const r = await fetch(stack.url + p); const html = await r.text();
     assert.equal(r.status, 200, p); assert.ok(!html.includes('noindex'), p);
   }
   const sm = await (await fetch(stack.url + '/sitemap.xml')).text();
-  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh']) assert.ok(sm.includes(`${p}</loc>`), p);
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat']) assert.ok(sm.includes(`${p}</loc>`), p);
+  await ctx.close();
+  assert.deepEqual(errors, []);
+});
+
+test('T5: Qibla direction with a (simulated) compass, and the zakat calculator', async () => {
+  const { ctx, page } = await open('en', '/qibla', { permissions: ['accelerometer', 'gyroscope', 'magnetometer'] });
+  assert.match(await text(page), /Choose your city or share your location to see the Qibla/);
+  await page.selectOption('.dy-place select', 'Dhanbad');
+  await page.waitForSelector('.qb-dial');
+  assert.match(await page.locator('.qb-deg').innerText(), /276°\s+west/);
+  assert.match(await text(page), /From Dhanbad · Makkah 4,770 km/);
+  await page.click('button:has-text("Start compass")');
+  // the phone points north-west (heading 300°): the Qibla (276°) is 24° to the left; then it turns to face it
+  const turn = alpha => page.evaluate(a => {
+    const e = new Event('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation');
+    Object.assign(e, { alpha: a, absolute: true }); window.dispatchEvent(e);
+  }, alpha);
+  await page.waitForSelector('text=Hold the phone flat and turn slowly');   // the listener is on
+  await turn(60);
+  await page.waitForSelector('text=Turn 24° left');
+  await turn(360 - 276.4);
+  await page.waitForSelector('text=You are facing the Qibla ✓');
+  assert.equal(await page.locator('.qb-dial.aligned').count(), 1);
+
+  await page.goto(stack.url + '/zakat');
+  await page.waitForSelector('h1:has-text("Zakat calculator")');
+  assert.match(await page.locator('.zk-res').innerText(), /Enter the silver price/);
+  for (const [k, val] of [['cash', '80000'], ['goldG', '10'], ['goldPrice', '7000'], ['silverPrice', '100'], ['business', '20000'], ['owed', '5000'], ['debts', '15000']])
+    await page.fill(`input[name="${k}"]`, val);
+  const res = await page.locator('.zk-res').innerText();
+  assert.match(res, /Total assets\s+₹1,75,000/); assert.match(res, /Zakatable wealth\s+₹1,60,000/); assert.match(res, /Nisab \(612\.36 g silver\)\s+₹61,236/);
+  assert.match(await page.locator('.zk-due').innerText(), /Zakat due \(2\.5%\)\s+₹4,000/);
+  await page.selectOption('select[name="basis"]', 'gold');
+  assert.match(await page.locator('.zk-res').innerText(), /below the nisab/);
+  assert.equal(await page.locator('.notice a[href="/ask"]').count(), 1);
+  await page.goto(stack.url + '/daily');
+  assert.equal(await page.locator('.dy-links a[href="/qibla"]').count(), 1);
+  assert.equal(await page.locator('.dy-links a[href="/zakat"]').count(), 1);
   await ctx.close();
   assert.deepEqual(errors, []);
 });

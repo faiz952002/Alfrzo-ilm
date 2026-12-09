@@ -16,7 +16,7 @@ const opts = () => { const s = settings(); return { method: s.method, asr: s.asr
 const card = (ic, title, ...body) => h('section.card.dy-card', h('h2.dy-h', icon(ic), title), ...body);
 
 // The place chooser: a city list plus "use my location". Calls done() after a change.
-function placePicker(done) {
+export function placePicker(done) {
   const s = settings();
   const sel = h('select', { 'aria-label': t('pt.pick'), onchange: () => {
     const c = CITIES.find(x => x.name === sel.value); if (c) { saveSettings({ place: c }); done(); }
@@ -74,6 +74,8 @@ function hub(view, ctx) {
     streak() > 0 ? h('p.small.muted', t('tb.streak', { n: streak() })) : null,
     h('a.btn.sm.dy-more', { href: '/tasbeeh' }, t('dy.open'), ' ', icon('arrowRs'))));
 
+  parts.push(card('compass', t('dy.more'), h('nav.dy-links', h('a.btn.ghost.sm', { href: '/qibla' }, icon('compass'), t('qb.title')),
+    h('a.btn.ghost.sm', { href: '/zakat' }, icon('scales'), t('zk.title')))));
   view.append(pageTitle(t('dy.title')), h('p.muted', t('dy.intro')), h('div.dy-grid', ...parts), h('p.small.muted.center', t('dy.device')));
   const tick = setInterval(() => { if (settings().place) fillPrayer(); }, 60e3);
   ctx.cleanup(() => clearInterval(tick));
