@@ -11,18 +11,20 @@ import { COLLECTIONS, loadIndex, loadBook, dailyIndex } from '../hadith.js';
 import { loadDuas } from './dua.js';
 import { loadNames, nameOfDay } from './names.js';
 import { articlesSection } from '../articles.js';
+import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay } from './quran.js';
 
 const tile = (href, ic, title, sub, data) => h('a.card.ln-tile', { href, ...(data ? { 'data-k': data } : {}) }, h('span.ln-ic', icon(ic)), h('b', title), sub ? h('small.muted', sub) : null);
 
 export default async function learnPage(view, ctx) {
   ctx.setTitle(t('ln.title'), t('ln.intro'));
-  const hadithBox = h('a.card.ln-today', { href: '/hadith' }, h('div.skeleton'));
-  const duaBox = h('a.card.ln-today', { href: '/dua' }, h('div.skeleton'));
+  const hadithBox = h('a.card.ln-today.ln-hadith', { href: '/hadith' }, h('div.skeleton'));
+  const duaBox = h('a.card.ln-today.ln-dua', { href: '/dua' }, h('div.skeleton'));
   const nameBox = h('a.card.ln-today.ln-name', { href: '/asma-ul-husna' }, h('div.skeleton'));
+  const ayaBox = h('a.card.ln-today.ln-aya', { href: '/quran' }, h('div.skeleton'));
   const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
 
   view.append(pageTitle(t('ln.title')), h('p.muted', t('ln.intro')),
-    h('h2.ln-h', icon('star'), t('ln.today')), h('div.ln-two', hadithBox, duaBox, nameBox),
+    h('h2.ln-h', icon('star'), t('ln.today')), h('div.ln-two', ayaBox, hadithBox, duaBox, nameBox),
     h('h2.ln-h', icon('book'), t('ln.read')),
     h('div.ln-grid',
       tile('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran'),
@@ -56,6 +58,13 @@ export default async function learnPage(view, ctx) {
       duaBox.href = `/dua/daily-dua#d-${i + 1}`;
       duaBox.replaceChildren(h('small.muted', t('du.day')), h('b', daily[i].title), h('p.hd-ar.ln-clip', { lang: 'ar', dir: 'rtl' }, daily[i].arabic));
     } catch { if (ctx.alive()) duaBox.replaceChildren(h('small.muted', t('du.day')), h('b', t('du.title'))); }
+  })();
+  (async () => {
+    try {
+      const index = await loadQuranIndex(), r = ayahOfDay(index, { y, m, d }), a = await loadSurah(r.s); if (!ctx.alive()) return;
+      ayaBox.href = `/quran/${r.s}#v-${r.v}`;
+      ayaBox.replaceChildren(h('small.muted', t('qr.day')), h('p.hd-ar.ln-clip', { lang: 'ar', dir: 'rtl' }, a[r.v - 1]), h('small.ln-ref', `${index.surahs[r.s - 1].name} ${r.s}:${r.v}`));
+    } catch { if (ctx.alive()) ayaBox.replaceChildren(h('small.muted', t('qr.day')), h('b', t('qr.title'))); }
   })();
   (async () => {
     try {
