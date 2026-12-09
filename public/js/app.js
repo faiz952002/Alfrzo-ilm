@@ -4,6 +4,7 @@ import './i18n.v2.js';
 import './i18n.ui3.js';
 import './i18n.home5.js';
 import './i18n.legal.js';
+import './i18n.daily.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
@@ -16,6 +17,7 @@ const routes = [
   ['/premium', 'premium'], ['/privacy', 'privacy'], ['/terms', 'legal'], ['/refund', 'legal'], ['/contact', 'legal'],
   ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'], ['/call-test', 'calltest'],
   ['/articles/:id', 'article'], ['/write', 'write'], ['/write/:id', 'write'], ['/my-articles', 'myarticles'], ['/ulama', 'ulama'], ['/hub', 'hub'],
+  ['/daily', 'daily'], ['/prayer', 'daily'], ['/calendar', 'daily'], ['/tasbeeh', 'tasbeeh'],
 ].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
 
 let token = 0, cleanups = [], view, topbarEl, navEl, bellEl, msgEl;
@@ -154,7 +156,7 @@ function openDrawer() {
     h('div.dhead', logo(40), h('b', 'Alfrzo Ilm'), h('div.spacer', { style: 'flex:1' }), h('button.iconbtn', { type: 'button', 'aria-label': t('cancel'), onclick: closeDrawer }, icon('x'))),
     link('/', 'home', t('nav.home')), link('/ask', 'plus', t('home.ask')), link('/qa', 'qa', t('menu.browse')),
     S.user ? h('a', { href: '/messages' }, icon('chat'), t('menu.messages'), S.unreadMsgs > 0 ? h('span.tag.red', { style: 'margin-left:auto' }, String(S.unreadMsgs)) : null) : null,
-    link('/reels', 'video', t('menu.reels')),
+    link('/reels', 'video', t('menu.reels')), link('/daily', 'clock', t('dy.menu')),
     link('/scholars', 'scholars', t('menu.book')), S.user ? link('/consultations', 'calendar', t('menu.consults')) : null,
     S.user && callsOn() ? link('/calls', 'phone', t('calls.title')) : null,
     isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,

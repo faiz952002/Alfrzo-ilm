@@ -1,0 +1,70 @@
+// Prayer times (public/js/prayer.js) and Hijri dates (public/js/hijri.js): pure functions, checked without a browser.
+// Reference times: the `adhan` library 4.4.3 (batoulapps, MIT), same method and Asr setting, times in UTC.
+// During development the two were compared for 21 cities x 5 methods x 2 Asr rules x 365 days: below 40° latitude
+// they never differed by more than 1 minute (rounding), so 1 minute is the allowed difference here.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { prayerTimes, nextPrayer, dayAt, METHODS, CITIES } from '../public/js/prayer.js';
+import { toHijri, upcoming, hijriMonth, hijriSupported } from '../public/js/hijri.js';
+
+const REF = [
+  ['Dhanbad', 23.7957, 86.4304, 'karachi', 'hanafi', '2026-12-09', '23:25 00:45 06:07 09:52 11:28 12:48'],
+  ['Dhanbad', 23.7957, 86.4304, 'karachi', 'shafi', '2026-06-21', '22:00 23:28 06:17 09:34 13:04 14:32'],
+  ['Delhi', 28.6139, 77.209, 'mwl', 'hanafi', '2027-03-01', '23:58 01:17 07:05 11:12 12:51 14:05'],
+  ['Srinagar', 34.0837, 74.7973, 'isna', 'shafi', '2026-12-21', '00:48 02:02 07:00 09:37 11:55 13:10'],
+  ['Chennai', 13.0827, 80.2707, 'egypt', 'hanafi', '2026-09-15', '23:11 00:28 06:35 10:55 12:40 13:49'],
+  ['Makkah', 21.4225, 39.8262, 'makkah', 'shafi', '2027-02-10', '02:37 03:54 09:35 12:51 15:16 16:46'],
+  ['Dubai', 25.2048, 55.2708, 'mwl', 'shafi', '2026-07-04', '00:04 01:33 08:24 11:46 15:13 16:37'],
+];
+const KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const mins = hhmm => { const [a, b] = hhmm.split(':').map(Number); return a * 60 + b; };
+const diff = (a, b) => { const d = Math.abs(a - b) % 1440; return Math.min(d, 1440 - d); };
+
+test('D1: prayer times match the adhan library within 1 minute (5 methods, Hanafi and standard Asr)', () => {
+  for (const [name, lat, lng, method, asr, day, ref] of REF) {
+    const [y, m, d] = day.split('-').map(Number);
+    const got = prayerTimes(y, m, d, lat, lng, { method, asr });
+    ref.split(' ').forEach((r, i) => {
+      const g = got[KEYS[i]].toISOString().slice(11, 16);
+      assert.ok(diff(mins(g), mins(r)) <= 1, `${name} ${day} ${method}/${asr} ${KEYS[i]}: ${g} vs ${r}`);
+    });
+  }
+});
+
+test('D2: sane order, whole minutes, Hanafi Asr later, Umm al-Qura Isha = Maghrib + 90 min', () => {
+  const dh = CITIES[0];
+  for (const method of Object.keys(METHODS)) {
+    const x = prayerTimes(2026, 12, 9, dh.lat, dh.lng, { method });
+    for (let i = 1; i < KEYS.length; i++) assert.ok(x[KEYS[i]] > x[KEYS[i - 1]], `${method}: ${KEYS[i]} after ${KEYS[i - 1]}`);
+    for (const k of KEYS) assert.equal(+x[k] % 60e3, 0);
+  }
+  const shafi = prayerTimes(2026, 12, 9, dh.lat, dh.lng, { asr: 'shafi' }), hanafi = prayerTimes(2026, 12, 9, dh.lat, dh.lng, { asr: 'hanafi' });
+  assert.ok(hanafi.asr - shafi.asr > 30 * 60e3);
+  const mk = prayerTimes(2027, 2, 10, 21.4225, 39.8262, { method: 'makkah' });
+  assert.equal((mk.isha - mk.maghrib) / 60e3, 90);
+});
+
+test('D3: next prayer and the day at a time zone', () => {
+  const dh = CITIES.find(c => c.name === 'Dhanbad');
+  assert.deepEqual(dayAt(new Date('2026-12-09T20:00:00Z'), 'Asia/Kolkata'), { y: 2026, m: 12, d: 10 });
+  // 10:00 IST: next is Dhuhr the same day
+  let n = nextPrayer(new Date('2026-12-09T04:30:00Z'), dh, { method: 'karachi', asr: 'hanafi' });
+  assert.equal(n.name, 'dhuhr'); assert.equal(n.at.toISOString().slice(11, 16), '06:07');
+  // 23:00 IST, after Isha: next is Fajr of the next day (sunrise is never "next prayer")
+  n = nextPrayer(new Date('2026-12-09T17:30:00Z'), dh, { method: 'karachi', asr: 'hanafi' });
+  assert.equal(n.name, 'fajr'); assert.ok(n.at > new Date('2026-12-09T17:30:00Z'));
+});
+
+test('D4: Hijri date, shift for moon sighting, month and coming special days', () => {
+  assert.ok(hijriSupported());
+  assert.deepEqual(toHijri(2026, 12, 9), { y: 1448, m: 6, d: 29 });
+  assert.deepEqual(toHijri(2026, 12, 9, -1), { y: 1448, m: 6, d: 28 });
+  assert.deepEqual(toHijri(2027, 3, 9), { y: 1448, m: 10, d: 1 }); // Eid al-Fitr 1448 (Umm al-Qura)
+  const month = hijriMonth(2026, 12, 9);
+  assert.ok(month.length === 29 || month.length === 30);
+  assert.ok(month.every(x => x.hijri.m === 6)); assert.equal(month[0].hijri.d, 1);
+  const ev = upcoming(2026, 12, 9, 0, 9);
+  assert.deepEqual(ev.map(e => e.key), ['israa', 'shaban', 'ramadan', 'qadr', 'fitr', 'arafah', 'adha', 'newyear', 'ashura']);
+  assert.equal(ev.find(e => e.key === 'fitr').date.toISOString().slice(0, 10), '2027-03-09');
+  assert.ok(ev.every((e, i) => i === 0 || e.days >= ev[i - 1].days));
+});

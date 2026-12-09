@@ -87,7 +87,7 @@ test('D4 / safeguard 3: default is Jitsi - no calling variables -> calls off, co
   assert.match(js, /"FEATURES":\{"calls_provider":"jitsi","calls_fallback":false\}/);
   assert.match(js, /"LIVEKIT_URL":""/);
   const h = (await a.get('/')).headers;
-  assert.equal(h.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(), payment=(self)');
+  assert.equal(h.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(self), payment=(self)');
   assert.ok(!h.get('content-security-policy').includes('127.0.0.1:' + lkPort));
   for (const ep of ['token', 'end', 'remove', 'fallback']) assert.equal((await a.post('/api/v1/calls/' + ep, { token: 'tok.ali', json: {} })).status, 503, ep);
 });
@@ -113,7 +113,7 @@ test('A7 + H: with LiveKit on, config.js has only FEATURES + LIVEKIT_URL, never 
   assert.ok(js.includes(`"LIVEKIT_URL":"ws://127.0.0.1:${lkPort}"`));
   assert.ok(!js.includes(LK_SECRET) && !js.includes(LK_KEY) && !js.includes(SERVICE), 'no key, secret or service key');
   const h = (await a.get('/')).headers;
-  assert.equal(h.get('permissions-policy'), 'camera=(self), microphone=(self), geolocation=(), payment=(self)');
+  assert.equal(h.get('permissions-policy'), 'camera=(self), microphone=(self), geolocation=(self), payment=(self)');
   assert.ok(h.get('content-security-policy').includes(`ws://127.0.0.1:${lkPort} http://127.0.0.1:${lkPort}`));
 });
 

@@ -33,7 +33,8 @@ const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
 export const APP_ROUTES = ['/', '/explore', '/qa', '/ask', '/q/:id', '/scholars', '/scholar/:id', '/categories', '/c/:group', '/c/:group/:sub', '/search', '/profile',
   '/my-questions', '/saved', '/following', '/settings', '/notifications', '/login', '/signup', '/forgot', '/reset', '/dashboard',
   '/become-scholar', '/admin', '/premium', '/privacy', '/terms', '/refund', '/contact', '/reels', '/consult/:id', '/consultations', '/messages', '/messages/:id', '/calls', '/call-test',
-  '/articles/:id', '/write', '/write/:id', '/my-articles', '/ulama', '/hub'];
+  '/articles/:id', '/write', '/write/:id', '/my-articles', '/ulama', '/hub',
+  '/daily', '/prayer', '/calendar', '/tasbeeh'];
 const ROUTE_RES = APP_ROUTES.map(p => new RegExp('^' + p.replace(/:\w+/g, '[^/]+') + '/?$'));
 
 export function createServer(cfg = loadConfig(), log = console) {

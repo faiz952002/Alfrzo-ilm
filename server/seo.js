@@ -34,8 +34,12 @@ const STATIC = {
   '/terms': ['नियम और शर्तें · Terms & Conditions', 'Alfrzo Ilm इस्तेमाल करने के नियम। The rules for using Alfrzo Ilm: accounts, fair use, Premium and payments.'],
   '/refund': ['रिफ़ंड नीति · Refund & Cancellation Policy', 'Premium और मशविरे का रिफ़ंड और रद्द करने के नियम। Refund and cancellation rules for Premium and consultations.'],
   '/contact': ['संपर्क · Contact us', 'Alfrzo Ilm से संपर्क करें: धनबाद, झारखंड, भारत। Contact Alfrzo Ilm, Dhanbad, Jharkhand, India.'],
+  '/daily': ['रोज़ाना: नमाज़, तस्बीह, कैलेंडर · Daily', 'नमाज़ के वक़्त, हिजरी तारीख़ और डिजिटल तस्बीह एक जगह। Prayer times, Hijri date and a digital tasbeeh in one place.'],
+  '/prayer': ['नमाज़ के वक़्त · Prayer times', 'अपने शहर के नमाज़ के वक़्त: फ़ज्र, ज़ुहर, अस्र, मग़रिब, इशा। Prayer times for your city, Hanafi and standard Asr.'],
+  '/calendar': ['हिजरी कैलेंडर · Hijri calendar', 'आज की हिजरी तारीख़, इस्लामी महीने और आने वाले ख़ास दिन। Today\'s Hijri date, Islamic months and coming special days.'],
+  '/tasbeeh': ['डिजिटल तस्बीह · Tasbeeh counter', 'सुब्हानअल्लाह, अल्हम्दुलिल्लाह, अल्लाहु अकबर गिनने के लिए डिजिटल तस्बीह। A digital tasbeeh counter for dhikr.'],
 };
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact'];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh'];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }

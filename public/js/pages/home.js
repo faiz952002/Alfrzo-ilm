@@ -7,6 +7,10 @@ import { h, icon, toast } from '../ui.js';
 import { scholarFigure } from '../home-art.js';
 import { avatarUrl } from '../avatar.js';
 import { reelSrc, watchMissing } from './reels.js';
+import '../i18n.daily.js';
+import { toHijri, hijriSupported } from '../hijri.js';
+import { nextPrayer } from '../prayer.js';
+import { settings, today, fmtTime } from '../dailydata.js';
 
 // Home (mockup v3, light blue: design/home-mockup-v3.png): banner, search (+ voice), popular categories, our scholars,
 // reels. Pictures come from tools/extract_home_v3_images.py. Every tile links to an existing page.
@@ -80,6 +84,16 @@ export default async function home(view, ctx) {
   search.append(mic);
   attachSuggest(input, { go: q => { remember(q); S.go('/search?q=' + encodeURIComponent(q)); } });
 
+  // ---- daily strip: Hijri date, next prayer (when a place is chosen), tasbeeh. All calculated on the device.
+  const ds = settings(), d0 = today();
+  let np = null; try { np = ds.place && nextPrayer(new Date(), ds.place, { method: ds.method, asr: ds.asr }); } catch { np = null; }
+  const hj = hijriSupported() ? toHijri(d0.y, d0.m, d0.d, ds.hijriAdj) : null;
+  const daily = h('nav.h7-daily', { 'aria-label': t('dy.title') },
+    hj ? h('a', { href: '/calendar' }, icon('calendar'), h('span', h('small', t('hc.title')), h('b', `${hj.d} ${t('hm.' + hj.m)}`))) : null,
+    h('a', { href: '/prayer' }, icon('clock'), h('span', h('small', np ? t('pt.next') : t('pt.title')),
+      h('b', np ? `${t(np.name === 'asr' ? 'pt.asrN' : 'pt.' + np.name)} ${fmtTime(np.at, ds.place.tz)}` : t('pt.pick')))),
+    h('a', { href: '/tasbeeh' }, icon('lotus'), h('span', h('small', t('dy.title')), h('b', t('tb.title')))));
+
   const head = (title, href) => h('div.h4-head', h('h2', title), h('a', { href }, t('home3.viewall'), ' ', icon('arrowRs')));
 
   // ---- popular categories
@@ -101,7 +115,7 @@ export default async function home(view, ctx) {
       h('a.h5-pill', { href: '/reels' }, t('home5.more'), ' ', icon('arrowRs'))), rl.wrap);
   for (let i = 0; i < 4; i++) rl.row.append(h('div.h5-reel.skel'));
 
-  view.append(h('div.h4-body', hero, search, cats, scholars, reels));
+  view.append(h('div.h4-body', hero, search, daily, cats, scholars, reels));
 
   const [r, rr] = await Promise.all([
     S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false }).limit(12),
