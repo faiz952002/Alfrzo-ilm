@@ -7,6 +7,7 @@
 //   * all JavaScript as one versioned file kept by browsers for a year (server/bundle.js); files read once, kept in memory
 import http from 'node:http';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,7 @@ export const APP_ROUTES = ['/', '/explore', '/qa', '/ask', '/q/:id', '/scholars'
   '/my-questions', '/saved', '/following', '/settings', '/notifications', '/login', '/signup', '/forgot', '/reset', '/dashboard',
   '/become-scholar', '/admin', '/premium', '/privacy', '/terms', '/refund', '/contact', '/reels', '/consult/:id', '/consultations', '/messages', '/messages/:id', '/calls', '/call-test',
   '/articles/:id', '/write', '/write/:id', '/my-articles', '/ulama', '/hub',
-  '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers'];
+  '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', '/hadith/:c', '/hadith/:c/:b'];
 const ROUTE_RES = APP_ROUTES.map(p => new RegExp('^' + p.replace(/:\w+/g, '[^/]+') + '/?$'));
 
 export function createServer(cfg = loadConfig(), log = console) {
@@ -93,6 +94,14 @@ export function createServer(cfg = loadConfig(), log = console) {
             const c = files.get(file);
             if (c && c.key === key) body = c.body;
             else { body = await fs.readFile(file); if (st.size <= 2_000_000) files.set(file, { key, body }); }
+          }
+          // pre-compressed data (public/data/**/*.json.gz, e.g. the hadith books): JSON sent with Content-Encoding: gzip
+          if (file.endsWith('.json.gz')) {
+            const gzOk = /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
+            const out = body && !gzOk ? zlib.gunzipSync(body) : body;
+            res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': cache, ETag: etag, Vary: 'Accept-Encoding',
+              ...(gzOk ? { 'Content-Encoding': 'gzip', 'Content-Length': st.size } : out ? { 'Content-Length': out.length } : {}) });
+            return res.end(out);
           }
           res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'Content-Length': st.size, ETag: etag });
           return res.end(body);

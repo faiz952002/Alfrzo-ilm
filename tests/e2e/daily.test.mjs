@@ -106,12 +106,12 @@ test('T4: reachable from the menu and Home; public pages that search engines may
   await page.click('.h7-daily a[href="/tasbeeh"]'); await page.waitForSelector('h1:has-text("तस्बीह")');
   await page.click('header.topbar button.menu');
   await page.click('.drawer a[href="/daily"]'); await page.waitForSelector('h1:has-text("रोज़ाना")');
-  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']) {
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', '/hadith/bukhari', '/hadith/bukhari/1']) {
     const r = await fetch(stack.url + p); const html = await r.text();
     assert.equal(r.status, 200, p); assert.ok(!html.includes('noindex'), p);
   }
   const sm = await (await fetch(stack.url + '/sitemap.xml')).text();
-  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']) assert.ok(sm.includes(`${p}</loc>`), p);
+  for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', '/hadith/muslim']) assert.ok(sm.includes(`${p}</loc>`), p);
   await ctx.close();
   assert.deepEqual(errors, []);
 });
@@ -179,6 +179,43 @@ test('T6: wallpapers are drawn on the device; choices change the picture; the do
   assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, '1920x1080');
   await page.goto(stack.url + '/daily');
   assert.equal(await page.locator('.dy-links a[href="/wallpapers"]').count(), 1);
+  await ctx.close();
+});
+
+test('T7: hadith - the day\'s hadith, the collections, a book, going to a number, more on request; Arabic only', async () => {
+  const { ctx, page } = await open('en', '/hadith');
+  assert.equal(await page.locator('h1').innerText(), 'Hadith');
+  await page.waitForSelector('.hd-day .hd-card');
+  // 2026-12-09: the same one for everyone that day (an-Nawawi's Forty in turn)
+  const days = Math.floor(Date.UTC(2026, 11, 9) / 864e5), n = (days % 42) + 1;
+  assert.equal(await page.locator('.hd-day .hd-card').getAttribute('data-n'), String(n));
+  assert.equal(await page.locator('.hd-day .hd-ar').getAttribute('lang'), 'ar');
+  assert.equal(await page.locator('.hd-coll').count(), 8);
+  await shot(page, 'hadith-home');
+  await page.click('.hd-coll[data-c="bukhari"]'); await page.waitForSelector('.hd-books li');
+  assert.equal(await page.locator('h1').innerText(), 'Sahih al-Bukhari');
+  assert.equal(await page.locator('.hd-books li').count(), 97);
+  assert.match(await page.locator('#root').innerText(), /7,580 hadith · 97 books/);
+  await page.fill('.hd-go input', '99999'); await page.click('.hd-go button'); await page.waitForSelector('text=No hadith with this number');
+  await page.fill('.hd-go input', '521'); await page.click('.hd-go button');
+  await page.waitForSelector('#h-521.hl');
+  assert.equal(new URL(page.url()).pathname, '/hadith/bukhari/9');
+  assert.equal(await page.locator('h1').innerText(), 'Times of the Prayers');
+  assert.equal(await page.locator('.hd-list .hd-card').count(), 40);
+  await shot(page, 'hadith-book');
+  await page.click('button:has-text("Show more hadith")');
+  assert.equal(await page.locator('.hd-list .hd-card').count(), 80);
+  await page.click('button:has-text("Show more hadith")');
+  assert.equal(await page.locator('.hd-list .hd-card').count(), 82); assert.ok(await page.locator('button:has-text("Show more hadith")').isHidden());
+  assert.doesNotMatch(await page.locator('.hd-list').innerText().then(x => x.replace(/#\d+|Sahih al-Bukhari \d+/g, '')), /[a-zA-Z]{4,}/, 'no translation text');
+  await page.click('.hd-nav a:has-text("Next")'); await page.waitForSelector('h1:has-text("Call to Prayers")');
+  // a deep link opened directly, and unknown books
+  await page.goto(stack.url + '/hadith/nawawi/1#h-42'); await page.waitForSelector('#h-42.hl');
+  assert.equal(await page.locator('.hd-list .hd-card').count(), 42);
+  await page.goto(stack.url + '/hadith/nope'); await page.waitForSelector('text=This book was not found');
+  await page.goto(stack.url + '/hadith/bukhari/500'); await page.waitForSelector('text=This book was not found');
+  await page.goto(stack.url + '/daily');
+  assert.equal(await page.locator('.dy-links a[href="/hadith"]').count(), 1);
   await ctx.close();
   assert.deepEqual(errors, []);
 });
