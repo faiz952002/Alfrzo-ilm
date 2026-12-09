@@ -7,6 +7,7 @@ import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
+import { today } from '../dailydata.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', via: 'fawazahmed0/quran-api' };
 const memo = new Map();
@@ -24,6 +25,20 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
+const MARKS = 'alfrzo.quran.marks', MAX_MARKS = 300;
+export const marks = () => { const a = store.get(MARKS); return Array.isArray(a) ? a.filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])) : []; };
+const isMarked = (s, v) => marks().some(([a, b]) => a === s && b === v);
+function toggleMark(s, v) {
+  const on = !isMarked(s, v), rest = marks().filter(([a, b]) => a !== s || b !== v);
+  store.set(MARKS, on ? [[s, v], ...rest].slice(0, MAX_MARKS) : rest);
+  return on;
+}
+// ayah of the day: all 6236 verses in turn, the same one for everyone on the same calendar day
+export function ayahOfDay(index, { y, m, d }) {
+  let i = ((Math.floor(Date.UTC(y, m - 1, d) / 864e5) % index.total) + index.total) % index.total;
+  for (const x of index.surahs) { if (i < x.ayas) return { s: x.n, v: i + 1 }; i -= x.ayas; }
+  return { s: 1, v: 1 };
+}
 export const lastRead = () => { const x = store.get(LAST); return x && Number.isInteger(x.s) && Number.isInteger(x.v) ? x : null; };
 
 let fontAsked = false;
@@ -67,6 +82,18 @@ async function home(view, ctx) {
     ? h('a.card.qr-cont', { href: `/quran/${last.s}#v-${last.v}` }, icon('book'), h('span.grow', h('b', t('qr.continue')), h('small.muted', t('qr.contAt', { s: lastS.name, v: last.v }))), h('span', '›'))
     : null;
 
+  const dayRef = ayahOfDay(index, today()), dayS = index.surahs[dayRef.s - 1];
+  const dayBox = h('a.card.qr-day', { href: `/quran/${dayRef.s}#v-${dayRef.v}` }, h('small.muted', t('qr.day')), h('div.skeleton'));
+  loadSurah(dayRef.s).then(a => { if (ctx.alive()) dayBox.replaceChildren(h('small.muted', t('qr.day')), ar(a[dayRef.v - 1], 'p.qr-ar.qr-dayar'), h('small.ln-ref', `${dayS.name} ${dayRef.s}:${dayRef.v}`)); })
+    .catch(() => { if (ctx.alive()) dayBox.replaceChildren(h('small.muted', t('qr.day')), h('b', `${dayS.name} ${dayRef.s}:${dayRef.v}`)); });
+  const saved = marks().filter(([s, v]) => s >= 1 && s <= 114 && v >= 1 && v <= index.surahs[s - 1].ayas);
+  const markBox = saved.length ? h('section.qr-marks', h('h2.dy-h', icon('bookmark'), t('qr.marks')),
+    h('div.qr-marklist', ...saved.map(([s, v]) => {
+      const row = h('div.card.row.qr-markrow', { 'data-m': `${s}:${v}` }, h('a.grow', { href: `/quran/${s}#v-${v}` }, h('b', index.surahs[s - 1].name), h('small.muted', ` ${s}:${v}`)),
+        h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qr.unmark'), title: t('qr.unmark'), onclick: () => { toggleMark(s, v); row.remove(); if (!markBox.querySelector('.qr-markrow')) markBox.remove(); } }, icon('x')));
+      return row;
+    }))) : null;
+
   const list = h('div.qr-list', ...index.surahs.map(surahRow));
   const none = h('p.muted.center', { hidden: true }, t('qr.none'));
   const find = h('input', { type: 'search', placeholder: t('qr.find'), 'aria-label': t('qr.find'), oninput: () => {
@@ -85,7 +112,7 @@ async function home(view, ctx) {
     for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
     surahBox.hidden = key !== 'surahs'; juzList.hidden = key !== 'juzs';
   } }, t('qr.' + key));
-  wait.replaceWith(...[cont, h('div.row.qr-tabs', { role: 'group' }, tab('surahs', true), tab('juzs', false)), surahBox, juzList, credit()].filter(Boolean));
+  wait.replaceWith(...[cont, dayBox, markBox, h('div.row.qr-tabs', { role: 'group' }, tab('surahs', true), tab('juzs', false)), surahBox, juzList, credit()].filter(Boolean));
 }
 
 async function surah(view, ctx, n) {
@@ -113,7 +140,10 @@ async function surah(view, ctx, n) {
       h('p.qr-ar', { lang: 'ar', dir: 'rtl' }, body, ' ', h('span.qr-end', { 'aria-label': t('qr.aya', { n: v }) }, `۝${arNum(v)}`)),
       h('div.row.qr-tools',
         h('span.small.muted.grow', `${n}:${v}`, sajda.has(v) ? h('span.qr-sajda', t(sajda.get(v) ? 'qr.sajdaW' : 'qr.sajda')) : null),
-        h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('bookmark')),
+        h('button.iconbtn.sm.qr-mark', { type: 'button', 'aria-label': t('qr.mark'), title: t('qr.mark'), 'aria-pressed': String(isMarked(n, v)), onclick: e => {
+          const on = toggleMark(n, v); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(t(on ? 'qr.marked' : 'qr.unmarked'));
+        } }, icon('bookmark')),
+        h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
         h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))));
   };
   text.append(...ayat.map((body, i) => ayaEl(i + 1, body)));

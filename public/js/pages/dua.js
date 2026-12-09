@@ -25,7 +25,7 @@ function duaCard(cat, i, d) {
   };
   return h('article.card.hd-card.du-card', { id: `d-${i + 1}` },
     h('div.row.hd-head', h('b.hd-num', `${i + 1}`), h('h2.grow.du-t', d.title),
-      h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('bookmark')),
+      h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))),
     h('p.hd-ar', { lang: 'ar', dir: 'rtl' }, d.arabic),
     d.latin ? h('p.du-lat', { lang: 'ar-Latn' }, d.latin) : null,

@@ -1009,4 +1009,12 @@ p.hd-coll-ar{margin:0 0 6px}
 .qr-end{color:var(--gold);white-space:nowrap}
 .qr-tools{align-items:center;gap:4px}
 .qr-sajda{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;background:var(--gold-100);color:var(--ink);font-size:.75rem;font-weight:600}
+.qr-day{display:flex;flex-direction:column;gap:4px;padding:14px;margin:12px 0;color:inherit;text-decoration:none}
+.qr-dayar{--qr-size:1.45rem}
+.qr-marks{margin:14px 0}
+.qr-marklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.qr-markrow{align-items:center;gap:6px;padding:8px 10px 8px 14px;margin:0}
+.qr-markrow a{color:inherit;text-decoration:none}
+.qr-mark[aria-pressed=true]{color:var(--gold)}
+.qr-mark[aria-pressed=true] svg{fill:currentColor}
 .qr-juzmark{margin:0 0 6px;text-align:center;font-size:.8rem;font-weight:700;color:var(--gold);letter-spacing:.3px}

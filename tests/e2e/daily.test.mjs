@@ -44,7 +44,7 @@ test('T1: tasbeeh counts, keeps the count after a reload, phrases and target; th
   assert.equal(await page.locator('.tb-num').innerText(), '0');
   assert.match(await text(page), /Today in total: 40 \/ 100/, 'reset clears the counter, not the day\'s total');
 
-  await page.goto(stack.url + '/daily'); await page.waitForSelector('h1:has-text("Daily")');
+  await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a'); await page.waitForSelector('h1:has-text("Daily")');
   assert.match(await text(page), /40 \/ 100 · Today in total/);
   await ctx.close();
 });
@@ -147,7 +147,7 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
   await page.selectOption('select[name="basis"]', 'gold');
   assert.match(await page.locator('.zk-res').innerText(), /below the nisab/);
   assert.equal(await page.locator('.notice a[href="/ask"]').count(), 1);
-  await page.goto(stack.url + '/daily');
+  await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
   assert.equal(await page.locator('.dy-links a[href="/qibla"]').count(), 1);
   assert.equal(await page.locator('.dy-links a[href="/zakat"]').count(), 1);
   await ctx.close();
@@ -177,7 +177,7 @@ test('T6: wallpapers are drawn on the device; choices change the picture; the do
   const file = await dl.path(); const b = (await import('node:fs')).readFileSync(file);
   assert.equal(b.subarray(1, 4).toString(), 'PNG');
   assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, '1920x1080');
-  await page.goto(stack.url + '/daily');
+  await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
   assert.equal(await page.locator('.dy-links a[href="/wallpapers"]').count(), 1);
   await ctx.close();
 });
@@ -214,7 +214,7 @@ test('T7: hadith - the day\'s hadith, the collections, a book, going to a number
   assert.equal(await page.locator('.hd-list .hd-card').count(), 42);
   await page.goto(stack.url + '/hadith/nope'); await page.waitForSelector('text=This book was not found');
   await page.goto(stack.url + '/hadith/bukhari/500'); await page.waitForSelector('text=This book was not found');
-  await page.goto(stack.url + '/daily');
+  await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
   assert.equal(await page.locator('.dy-links a[href="/hadith"]').count(), 1);
   await ctx.close();
 });
@@ -244,7 +244,7 @@ test('T8: duas - the dua of the day, the reading of the hour, a section with Ara
   await page.goto(stack.url + '/dua/daily-dua#d-5'); await page.waitForSelector('#d-5.hl');
   await page.goto(stack.url + '/dua/nope'); await page.waitForSelector('text=यह हिस्सा नहीं मिला');
   const lic = await fetch(stack.url + '/data/dua/LICENSE.txt'); assert.equal(lic.status, 200); assert.match(await lic.text(), /MIT License/);
-  await page.goto(stack.url + '/daily');
+  await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
   assert.equal(await page.locator('.dy-links a[href="/dua"]').count(), 1);
   await ctx.close();
 });
@@ -253,16 +253,16 @@ test('T9: learn - today\'s hadith and dua (the same as on their pages), reading 
   const { ctx, page } = await open('en', '/');
   await page.click('header.topbar button.menu'); await page.click('.drawer a[href="/learn"]');
   await page.waitForSelector('h1:has-text("Learn")');
-  await page.waitForSelector('.ln-today .ln-ref');
+  await page.waitForSelector('.ln-hadith .ln-ref');
   const days = Math.floor(Date.UTC(2026, 11, 9) / 864e5), n = (days % 42) + 1;
-  assert.equal(await page.locator('.ln-today').first().getAttribute('href'), `/hadith/nawawi/1#h-${n}`);
-  assert.match(await page.locator('.ln-ref').innerText(), new RegExp(`Forty Hadith of an-Nawawi ${n}$`));
-  await page.waitForSelector('.ln-today >> nth=1 >> b');
+  assert.equal(await page.locator('.ln-hadith').getAttribute('href'), `/hadith/nawawi/1#h-${n}`);
+  assert.match(await page.locator('.ln-hadith .ln-ref').innerText(), new RegExp(`Forty Hadith of an-Nawawi ${n}$`));
+  await page.waitForSelector('.ln-dua b');
   const { gunzipSync } = await import('node:zlib'), { readFileSync } = await import('node:fs');
   const daily = JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/dua/dua.json.gz', import.meta.url)))).categories.find(c => c.slug === 'daily-dua').items;
   const i = days % daily.length;
-  assert.equal(await page.locator('.ln-today').nth(1).locator('b').innerText(), daily[i].title);
-  assert.equal(await page.locator('.ln-today').nth(1).getAttribute('href'), `/dua/daily-dua#d-${i + 1}`);
+  assert.equal(await page.locator('.ln-dua').locator('b').innerText(), daily[i].title);
+  assert.equal(await page.locator('.ln-dua').getAttribute('href'), `/dua/daily-dua#d-${i + 1}`);
   assert.equal(await page.locator('.ln-tile[data-k="dua"]').getAttribute('href'), '/dua/morning-dhikr', '10:00: the morning adhkar');
   assert.equal(await page.locator('.ln-small .ln-tile').count(), 6);
   await shot(page, 'learn');
@@ -347,9 +347,32 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-cont');
   assert.match(await page.locator('.qr-cont').getAttribute('href'), /^\/quran\/2#v-25[45]$/);
   await page.goto(stack.url + '/quran/2'); await page.waitForSelector('.qr-aya'); assert.ok(await size() > before, 'the text size is kept');
+  // verse of the day (all 6236 in turn), on /quran and on Learn
+  let k = Math.floor(Date.UTC(2026, 11, 9) / 864e5) % 6236, ds = 1; while (k >= index.surahs[ds - 1].ayas) { k -= index.surahs[ds - 1].ayas; ds++; }
+  const dv = k + 1;
+  await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-day .qr-ar');
+  assert.equal(await page.locator('.qr-day').getAttribute('href'), `/quran/${ds}#v-${dv}`);
+  assert.equal(await page.locator('.qr-day .qr-ar').innerText(), surah(ds)[dv - 1]);
+  // bookmarks: on the verse, listed on /quran, removable there
+  assert.equal(await page.locator('.qr-marks').count(), 0);
+  await page.goto(stack.url + '/quran/112'); await page.waitForSelector('.qr-aya');
+  await page.click('#v-2 .qr-mark'); await page.waitForSelector('text=Bookmarked (on this device only)');
+  assert.equal(await page.locator('#v-2 .qr-mark').getAttribute('aria-pressed'), 'true');
+  await page.click('#v-4 .qr-mark');
+  await page.reload(); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('#v-2 .qr-mark').getAttribute('aria-pressed'), 'true');
+  await page.click('#v-4 .qr-mark'); assert.equal(await page.locator('#v-4 .qr-mark').getAttribute('aria-pressed'), 'false');
+  await page.click('#v-4 .qr-mark');
+  await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-marks');
+  assert.deepEqual(await page.locator('.qr-markrow').evaluateAll(r => r.map(x => x.dataset.m)), ['112:4', '112:2']);
+  await shot(page, 'quran-marks');
+  await page.click('.qr-markrow[data-m="112:4"] button'); assert.equal(await page.locator('.qr-markrow').count(), 1);
+  await page.click('.qr-markrow[data-m="112:2"] a'); await page.waitForSelector('#v-2.hl');
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-aya .hd-ar');
+  assert.equal(await page.locator('.ln-aya').getAttribute('href'), `/quran/${ds}#v-${dv}`);
+  assert.equal(await page.locator('.ln-aya .hd-ar').innerText(), surah(ds)[dv - 1]);
   await page.goto(stack.url + '/quran/115'); await page.waitForSelector('text=This surah was not found.');
   await page.goto(stack.url + '/learn'); await page.click('.ln-tile[data-k="quran"]'); await page.waitForSelector('.qr-row');
-  await page.goto(stack.url + '/daily'); assert.equal(await page.locator('.dy-links a[href="/quran"]').count(), 1);
+  await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a'); assert.equal(await page.locator('.dy-links a[href="/quran"]').count(), 1);
   // the bottom bar: Home, Quran, Reels, Learn, Profile; the daily tools count as Learn, a surah as Quran
   const current = () => page.locator('nav.bottomnav a[aria-current="page"]').getAttribute('href');
   assert.equal(await current(), '/learn');

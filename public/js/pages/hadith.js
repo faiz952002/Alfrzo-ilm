@@ -24,7 +24,7 @@ function hadithCard(c, n, text) {
   };
   return h('article.card.hd-card', { id: `h-${n}`, 'data-n': n },
     h('div.row.hd-head', h('b.hd-num', `#${n}`), h('span.grow.small.muted', ref),
-      h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('bookmark')),
+      h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))),
     ar(text));
 }
