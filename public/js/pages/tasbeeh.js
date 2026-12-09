@@ -1,9 +1,12 @@
-// /tasbeeh: a digital tasbeeh (counter for dhikr). Counts are kept on this device (js/dailydata.js), per day and phrase.
+// /tasbeeh: a digital tasbeeh (counter for dhikr). Counts are kept on this device (js/dailydata.js), per day and phrase,
+// and for signed-in members also with their account (js/tasbeehsync.js, migration 025).
 import { t } from '../i18n.js';
 import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { tasbeeh, saveTasbeeh, today, dayKey, dayTotal, streak, fmtDate } from '../dailydata.js';
+import { S } from '../store.js';
+import { syncTasbeeh, syncSoon, syncPending, syncAvailable } from '../tasbeehsync.js';
 
 // The common words of remembrance (Arabic with full vowel marks). Meanings: i18n.daily.js.
 export const PHRASES = [
@@ -11,6 +14,7 @@ export const PHRASES = [
   ['tahlil', 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ'], ['istighfar', 'أَسْتَغْفِرُ ٱللَّٰهَ'], ['salawat', 'ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ'],
 ];
 const TARGETS = [33, 99, 100, 0]; // 0 = no limit
+let flushOn = false; // leaving the app sends counts still waiting (set up once)
 
 export default async function tasbeehPage(view, ctx) {
   ctx.setTitle(t('tb.title'), t('dy.intro'));
@@ -50,7 +54,7 @@ export default async function tasbeehPage(view, ctx) {
     const hit = s.target && s.counter % s.target === 0;
     if (s.vibrate && navigator.vibrate) try { navigator.vibrate(hit ? [120, 60, 120] : 15); } catch { /* not supported */ }
     if (hit) toast(t('tb.done', { n: s.counter }));
-    saveTasbeeh(); draw();
+    saveTasbeeh(); draw(); syncSoon(4000, showSync);
     btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
   };
   const reset = h('button.btn.ghost.sm', { type: 'button', onclick: () => { if (s.counter && !confirm(t('tb.resetQ'))) return; s.counter = 0; saveTasbeeh(); draw(); } }, icon('trash'), t('tb.reset'));
@@ -58,13 +62,23 @@ export default async function tasbeehPage(view, ctx) {
   const goal = h('select', { 'aria-label': t('tb.goal'), onchange: e => { s.goal = +e.target.value; saveTasbeeh(); draw(); } },
     ...[33, 100, 300, 500, 1000].map(n => h('option', { value: n, selected: s.goal === n }, String(n))));
 
+  const syncEl = h('p.small.muted.center.tb-sync');
+  if (!S.user) syncEl.replaceChildren(t('tb.sync.login'), ' ', h('a', { href: '/login?next=/tasbeeh' }, t('login')));
+  else syncEl.textContent = t('dy.device');
   view.append(pageTitle(t('tb.title')), chips,
     h('section.card.tb-main', arabic, name, mean, btn, h('div.row.tb-ctl', reset, vib)),
     h('section.card', h('h2.dy-h', icon('star'), t('tb.target')), tchips),
     h('section.card', h('div.row', h('span.grow', t('tb.today'), ': ', totalEl), h('label.row.small', t('tb.goal'), goal)), streakEl,
       h('h3.small.muted', { style: 'margin-top:10px' }, t('tb.week')), bars),
-    h('p.small.muted.center', t('dy.device')));
+    syncEl);
   draw();
+  // signed in: the same counts on every device (quietly; the counter works the same without it)
+  function showSync(state) {
+    if (state === 'ok') { syncEl.className = 'small muted center tb-sync ok'; syncEl.replaceChildren(icon('check'), ' ', t('tb.sync.ok')); }
+    else if (state === 'error') { syncEl.className = 'small muted center tb-sync'; syncEl.textContent = t('tb.sync.later'); }
+  }
+  if (syncAvailable()) syncTasbeeh().then(st => { if (view.isConnected) { showSync(st); draw(); } });
+  if (!flushOn) { flushOn = true; addEventListener('pagehide', syncPending); document.addEventListener('visibilitychange', () => { if (document.hidden) syncPending(); }); }
   // keyboard: space/enter on the page counts too (button focus), handy on a laptop
   btn.focus({ preventScroll: true });
 }

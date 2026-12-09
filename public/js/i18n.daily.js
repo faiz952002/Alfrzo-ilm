@@ -64,6 +64,8 @@ addStrings({
 
   'tb.title': 'तस्बीह', 'tb.tap': 'गिनने के लिए दबाएँ', 'tb.count': 'गिनती', 'tb.target': 'लक्ष्य', 'tb.free': 'बिना सीमा',
   'tb.reset': 'शून्य करें', 'tb.resetQ': 'यह गिनती शून्य कर दें?', 'tb.done': 'माशाअल्लाह! {n} पूरे हुए', 'tb.vibrate': 'कंपन (वाइब्रेशन)',
+  'tb.sync.ok': 'आपके अकाउंट में सेव है - हर डिवाइस पर वही गिनती।', 'tb.sync.later': 'अभी अकाउंट में सेव नहीं हुआ; गिनती इस फ़ोन में सुरक्षित है, बाद में फिर कोशिश होगी।',
+  'tb.sync.login': 'गिनती हर डिवाइस पर रखने के लिए', 
   'tb.today': 'आज कुल', 'tb.goal': 'रोज़ का लक्ष्य', 'tb.streak': 'लगातार {n} दिन', 'tb.week': 'पिछले 7 दिन', 'tb.custom': 'अपनी संख्या',
   'tb.p.subhan': 'सुब्हानअल्लाह', 'tb.m.subhan': 'अल्लाह पाक है',
   'tb.p.hamd': 'अल्हम्दुलिल्लाह', 'tb.m.hamd': 'सारी तारीफ़ अल्लाह के लिए है',
@@ -129,6 +131,8 @@ addStrings({
 
   'tb.title': 'Tasbeeh', 'tb.tap': 'Tap to count', 'tb.count': 'Count', 'tb.target': 'Target', 'tb.free': 'No limit',
   'tb.reset': 'Reset', 'tb.resetQ': 'Reset this count to zero?', 'tb.done': 'MashaAllah! {n} completed', 'tb.vibrate': 'Vibration',
+  'tb.sync.ok': 'Saved with your account - the same counts on every device.', 'tb.sync.later': 'Not saved with your account yet; the counts are safe on this phone and will be sent later.',
+  'tb.sync.login': 'To keep your counts on every device,', 
   'tb.today': 'Today in total', 'tb.goal': 'Daily goal', 'tb.streak': '{n} days in a row', 'tb.week': 'Last 7 days', 'tb.custom': 'Own number',
   'tb.p.subhan': 'SubhanAllah', 'tb.m.subhan': 'Glory be to Allah',
   'tb.p.hamd': 'Alhamdulillah', 'tb.m.hamd': 'All praise is for Allah',

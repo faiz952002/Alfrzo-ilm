@@ -93,7 +93,8 @@ test('home opens in Hindi for a new visitor: brand, category tiles, voice search
   assert.deepEqual(hrefs, [['quran', '/c/islamic-spirituality/quran'], ['hadith', '/c/islamic-spirituality/hadith'], ['fiqh', '/c/islamic-spirituality/fiqh'],
     ['health', '/c/health-wellness'], ['career', '/c/career-education/career-guidance'], ['finance', '/c/wealth-finance/personal-finance'],
     ['education', '/c/career-education/higher-education'], ['family', '/c/family-life/family'], ['ask', '/ask'], ['call', '/ulama']], 'every tile opens its dashboard');
-  assert.ok(await page.locator('.h4-cats .h6-cat img').evaluateAll(a => a.length === 8 && a.every(i => i.complete && i.naturalWidth > 0)), 'category pictures load');
+  // pictures may still be arriving on a busy CI machine: wait (up to 8 s) instead of checking one instant
+  assert.ok(await page.waitForFunction(() => { const a = [...document.querySelectorAll('.h4-cats .h6-cat img')]; return a.length === 8 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'category pictures load');
   assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="ask"] .fig svg').count(), 1, 'Ask Scholar drawing');
   assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="call"] i svg').count(), 1, 'Video Call icon');
   await page.click('.h4-cats a[data-k="quran"]'); await page.waitForURL('**/c/islamic-spirituality/quran'); await page.waitForSelector('.cat-head h1');
