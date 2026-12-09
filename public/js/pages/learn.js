@@ -9,6 +9,7 @@ import { pageTitle } from '../components.js';
 import { today } from '../dailydata.js';
 import { COLLECTIONS, loadIndex, loadBook, dailyIndex } from '../hadith.js';
 import { loadDuas } from './dua.js';
+import { loadNames, nameOfDay } from './names.js';
 import { articlesSection } from '../articles.js';
 
 const tile = (href, ic, title, sub, data) => h('a.card.ln-tile', { href, ...(data ? { 'data-k': data } : {}) }, h('span.ln-ic', icon(ic)), h('b', title), sub ? h('small.muted', sub) : null);
@@ -17,14 +18,16 @@ export default async function learnPage(view, ctx) {
   ctx.setTitle(t('ln.title'), t('ln.intro'));
   const hadithBox = h('a.card.ln-today', { href: '/hadith' }, h('div.skeleton'));
   const duaBox = h('a.card.ln-today', { href: '/dua' }, h('div.skeleton'));
+  const nameBox = h('a.card.ln-today.ln-name', { href: '/asma-ul-husna' }, h('div.skeleton'));
   const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
 
   view.append(pageTitle(t('ln.title')), h('p.muted', t('ln.intro')),
-    h('h2.ln-h', icon('star'), t('ln.today')), h('div.ln-two', hadithBox, duaBox),
+    h('h2.ln-h', icon('star'), t('ln.today')), h('div.ln-two', hadithBox, duaBox, nameBox),
     h('h2.ln-h', icon('book'), t('ln.read')),
     h('div.ln-grid',
       tile('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith'),
       tile(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua'),
+      tile('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names'),
       tile('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa'),
       tile('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats'),
       tile('/ulama', 'scholar', t('ln.ask'), t('ln.askSub'), 'ask')),
@@ -52,5 +55,12 @@ export default async function learnPage(view, ctx) {
       duaBox.href = `/dua/daily-dua#d-${i + 1}`;
       duaBox.replaceChildren(h('small.muted', t('du.day')), h('b', daily[i].title), h('p.hd-ar.ln-clip', { lang: 'ar', dir: 'rtl' }, daily[i].arabic));
     } catch { if (ctx.alive()) duaBox.replaceChildren(h('small.muted', t('du.day')), h('b', t('du.title'))); }
+  })();
+  (async () => {
+    try {
+      const x = nameOfDay(await loadNames(), { y, m, d }); if (!ctx.alive()) return;
+      nameBox.href = `/asma-ul-husna#n-${x.n}`;
+      nameBox.replaceChildren(h('small.muted', t('an.day')), h('b.an-ar', { lang: 'ar', dir: 'rtl' }, x.arabic), h('b', `${x.n}. ${x.latin}`), h('small', { lang: 'en' }, x.meaning));
+    } catch { if (ctx.alive()) nameBox.replaceChildren(h('small.muted', t('an.day')), h('b', t('an.title'))); }
   })();
 }

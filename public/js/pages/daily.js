@@ -77,7 +77,7 @@ function hub(view, ctx) {
     h('a.btn.sm.dy-more', { href: '/tasbeeh' }, t('dy.open'), ' ', icon('arrowRs'))));
 
   parts.push(card('compass', t('dy.more'), h('nav.dy-links', h('a.btn.ghost.sm', { href: '/qibla' }, icon('compass'), t('qb.title')),
-    h('a.btn.ghost.sm', { href: '/zakat' }, icon('scales'), t('zk.title')), h('a.btn.ghost.sm', { href: '/wallpapers' }, icon('image'), t('wp.title')), h('a.btn.ghost.sm', { href: '/hadith' }, icon('book'), t('hd.title')), h('a.btn.ghost.sm', { href: '/dua' }, icon('lotus'), t('du.title')))));
+    h('a.btn.ghost.sm', { href: '/zakat' }, icon('scales'), t('zk.title')), h('a.btn.ghost.sm', { href: '/wallpapers' }, icon('image'), t('wp.title')), h('a.btn.ghost.sm', { href: '/hadith' }, icon('book'), t('hd.title')), h('a.btn.ghost.sm', { href: '/dua' }, icon('lotus'), t('du.title')), h('a.btn.ghost.sm', { href: '/asma-ul-husna' }, icon('star'), t('an.title')))));
   view.append(pageTitle(t('dy.title')), h('p.muted', t('dy.intro')), h('div.dy-grid', ...parts), h('p.small.muted.center', t('dy.device')));
   const tick = setInterval(() => { if (settings().place) fillPrayer(); }, 60e3);
   ctx.cleanup(() => clearInterval(tick));
