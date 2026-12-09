@@ -54,11 +54,12 @@ for (const [k, [hi, en]] of Object.entries(HADITH)) STATIC['/hadith/' + k] = [`$
 // duas and adhkar (public/data/dua): one page per section
 const DUA = { 'morning-dhikr': ['सुबह के अज़कार', 'Morning adhkar'], 'evening-dhikr': ['शाम के अज़कार', 'Evening adhkar'],
   'dhikr-after-salah': ['नमाज़ के बाद के अज़कार', 'Adhkar after salah'], 'daily-dua': ['रोज़ की दुआएँ', 'Everyday duas'], 'selected-dua': ['चुनी हुई दुआएँ', 'Selected duas'] };
+STATIC['/quran'] = ['क़ुरआन मजीद · The Holy Quran (Arabic)', 'पूरा क़ुरआन अरबी में - 114 सूरह और 30 पारे, Tanzil का जाँचा हुआ पाठ। The whole Quran in Arabic: 114 surahs and 30 juz, the verified Tanzil text.'];
 STATIC['/asma-ul-husna'] = ['अस्मा-उल-हुस्ना · 99 Names of Allah', 'अल्लाह के 99 नाम अरबी, उच्चारण, मतलब और हवालों के साथ। The 99 Names of Allah with Arabic, transliteration, meaning and references.'];
 STATIC['/learn'] = ['सीखें · Learn', 'हदीस, दुआएँ, लेख, सवाल-जवाब और रोज़ के काम एक जगह। Hadith, duas, articles, questions and answers and daily tools in one place.'];
 STATIC['/dua'] = ['दुआ और अज़कार · Duas and adhkar', 'सुबह-शाम के अज़कार, नमाज़ के बाद के ज़िक्र और रोज़ की दुआएँ - अरबी, उच्चारण, मतलब और हवाले के साथ। Morning and evening adhkar and everyday duas with Arabic, transliteration, meaning and reference.'];
 for (const [k, [hi, en]] of Object.entries(DUA)) STATIC['/dua/' + k] = [`${hi} · ${en}`, `${hi} (${en}) - अरबी, रोमन उच्चारण, अंग्रेज़ी मतलब और हवाले के साथ। ${en} in Arabic with transliteration, English meaning and reference.`];
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/asma-ul-husna', '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }
@@ -68,6 +69,11 @@ class TtlCache {
 
 export function seo(cfg, sb) {
   // the book numbers of each hadith collection, read once from public/data/hadith/<c>/index.json
+  let surahs;
+  const surahInfo = n => {
+    if (surahs === undefined) { try { surahs = JSON.parse(readFileSync(path.join(cfg.publicDir || new URL('../public', import.meta.url).pathname, 'data', 'quran', 'index.json'), 'utf8')).surahs; } catch { surahs = []; } }
+    return surahs[n - 1];
+  };
   const hadithBooks = new Map();
   const bookTitle = (c, n) => {
     if (!hadithBooks.has(c)) {
@@ -134,6 +140,12 @@ export function seo(cfg, sb) {
       const bt = bookTitle(m[1], +m[2]);
       if (bt === undefined) return { noindex: true };
       return { title: `${bt ? bt + ' · ' : ''}${c[1]} ${m[2]}`, desc: `${c[0]} (${c[1]}), अध्याय ${m[2]}: सभी हदीसें अरबी में, नंबर के साथ। Book ${m[2]} of ${c[1]}: every hadith in Arabic with its number.` };
+    }
+    // the Quran: one page per surah (1-114), named from public/data/quran/index.json
+    if ((m = /^\/quran\/([^/]+)\/?$/.exec(p))) {
+      const x = /^[1-9]\d{0,2}$/.test(m[1]) ? surahInfo(+m[1]) : undefined;
+      if (!x) return { noindex: true };
+      return { title: `सूरह ${x.name} (${x.n}) · Surah ${x.name} - ${x.en}`, desc: `सूरह ${x.name} (${x.ar}) अरबी में - ${x.ayas} आयतें, ${x.rev === 'makki' ? 'मक्की' : 'मदनी'}। Surah ${x.name} (${x.en}) in Arabic: ${x.ayas} verses, ${x.rev === 'makki' ? 'Makki' : 'Madani'}.` };
     }
     if ((m = /^\/q\/([^/]+)$/.exec(p))) {
       if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };

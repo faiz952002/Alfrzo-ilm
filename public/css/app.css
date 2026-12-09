@@ -986,3 +986,27 @@ p.hd-coll-ar{margin:0 0 6px}
 .an-find{display:flex;gap:8px;align-items:center;margin:14px 0 4px}
 .an-find input{flex:1;min-width:0}
 .ln-name .an-ar{text-align:right}
+.qr-tabs{gap:8px;margin:12px 0 4px}
+.qr-list,.qr-juz{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+.qr-row{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0;color:inherit;text-decoration:none}
+.qr-no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold-100);color:var(--gold);font-weight:700;font-size:.85rem}
+.qr-names{display:flex;flex-direction:column;min-width:0}
+.qr-names small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.3rem;color:var(--em-800);flex:none}
+.qr-juz .card{display:flex;flex-direction:column;padding:10px 14px;margin:0;color:inherit;text-decoration:none}
+.qr-cont{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:12px 0;color:inherit;text-decoration:none;border:1px solid var(--gold)}
+.qr-cont .grow{display:flex;flex-direction:column}
+.qr-head{text-align:center;padding:14px}
+.qr-head p{margin:2px 0}
+.qr-sname{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.9rem;color:var(--em-800);line-height:1.6}
+.qr-bism{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.7rem;line-height:2;margin-top:8px!important;color:var(--ink)}
+.qr-bar{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.qr-size{gap:6px;align-items:center}
+.qr-text{--qr-size:1.6rem;margin:6px 0}
+.qr-aya{border-bottom:1px solid var(--line);padding:10px 2px 6px;scroll-margin-top:80px}
+.qr-aya.hl{background:var(--gold-100);border-radius:10px}
+.qr-ar{margin:0;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:var(--qr-size);line-height:2.15;text-align:right;color:var(--ink);overflow-wrap:anywhere}
+.qr-end{color:var(--gold);white-space:nowrap}
+.qr-tools{align-items:center;gap:4px}
+.qr-sajda{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;background:var(--gold-100);color:var(--ink);font-size:.75rem;font-weight:600}
+.qr-juzmark{margin:0 0 6px;text-align:center;font-size:.8rem;font-weight:700;color:var(--gold);letter-spacing:.3px}
