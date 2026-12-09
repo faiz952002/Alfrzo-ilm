@@ -350,6 +350,15 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.goto(stack.url + '/quran/115'); await page.waitForSelector('text=This surah was not found.');
   await page.goto(stack.url + '/learn'); await page.click('.ln-tile[data-k="quran"]'); await page.waitForSelector('.qr-row');
   await page.goto(stack.url + '/daily'); assert.equal(await page.locator('.dy-links a[href="/quran"]').count(), 1);
+  // the bottom bar: Home, Quran, Reels, Learn, Profile; the daily tools count as Learn, a surah as Quran
+  const current = () => page.locator('nav.bottomnav a[aria-current="page"]').getAttribute('href');
+  assert.equal(await current(), '/learn');
+  await page.click('nav.bottomnav a[href="/quran"]'); await page.waitForSelector('.qr-row'); assert.equal(await current(), '/quran');
+  await page.click('.qr-row[data-n="1"]'); await page.waitForSelector('.qr-aya'); assert.equal(await current(), '/quran');
+  await page.click('nav.bottomnav a[href="/learn"]'); await page.waitForSelector('.ln-tile'); assert.equal(await current(), '/learn');
+  await page.click('button.menu'); assert.equal(await page.locator('.drawer a[href="/search"]').count(), 1); assert.equal(await page.locator('.drawer a[href="/saved"]').count(), 1);
+  await page.keyboard.press('Escape');
+  await shot(page, 'bottomnav');
   await ctx.close();
   const hi = await open('hi', '/quran'); assert.equal(await hi.page.locator('h1').innerText(), 'क़ुरआन मजीद');
   const r = await fetch(stack.url + '/quran/36'); assert.equal(r.status, 200); assert.match(await r.text(), new RegExp(`<title>सूरह ${index.surahs[35].name}`));

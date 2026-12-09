@@ -106,7 +106,7 @@ test('home opens in Hindi for a new visitor: brand, category tiles, voice search
   assert.equal(await page.locator('.h5-reels a.h5-pill[href="/reels"]').count(), 1, 'reels section with Watch More');
   assert.equal(await page.locator('header.topbar a.premium-btn[href="/premium"]').count(), 1, 'Premium button in the header');
   await page.waitForSelector('.h4-sch-row .h4-scholar:not(.skel)');
-  assert.equal(await page.locator('nav.bottomnav a').count(), 6);
+  assert.deepEqual(await page.locator('nav.bottomnav a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/', '/quran', '/reels', '/learn', '/profile']);
   assert.equal(await page.locator('nav.bottomnav a[href="/reels"] i.new').count(), 0, 'no "New" label in the navy bottom bar');
   assert.match(await page.locator('nav.bottomnav').innerText(), /होम/);
   await shot(page, '01-home-empty-hi'); await ctx.close();

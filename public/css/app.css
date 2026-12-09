@@ -380,7 +380,7 @@ h1,h2,h3{color:var(--ink)}
 .is-home .topbar{background:transparent}.is-home .topbar.scrolled{background:rgba(214,228,255,.94)}
 
 /* bottom bar */
-.bottomnav{grid-template-columns:repeat(6,1fr);background:#fff;border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(20,60,140,.12)}
+.bottomnav{grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(20,60,140,.12)}
 .bottomnav a{color:var(--em-900);font-weight:600;position:relative}
 .bottomnav a svg{stroke-width:2.1}
 .bottomnav a[aria-current=page]{color:var(--em-600);font-weight:800}
