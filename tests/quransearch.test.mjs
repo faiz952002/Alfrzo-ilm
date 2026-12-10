@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { foldAr, foldTr, searchQuran, MAX_HITS } from '../public/js/quransearch.js';
+import { foldAr, foldTr, foldMap, findRanges, searchQuran, MAX_HITS } from '../public/js/quransearch.js';
 
 const DIR = new URL('../public/data/quran/', import.meta.url).pathname;
 const g = p => JSON.parse(zlib.gunzipSync(fs.readFileSync(DIR + p)));
@@ -36,4 +36,14 @@ test('QS2: search: Arabic without marks, words in any order, each translation, t
     const x = tr.english_rwwad[s][v - 1], t = foldTr(Array.isArray(x) ? x[0] : x);
     assert.ok(t.includes('mercy') && t.includes('forgiving'), `${s}:${v}`);
   }
+});
+
+test('QS3: the found words are marked in the original text, with their vowel marks', () => {
+  const samples = ['إِنَّمَا   الْأَعْمَالُ\nبِالنِّيَّاتِ', 'ـ ٱلرَّحْمَٰنِ  ة', ...Object.values(arabic).flat().slice(0, 300)];
+  for (const x of samples) assert.equal(foldMap(x).s, foldAr(x), 'the same folding as the search');
+  const x = 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ';
+  const r = findRanges(x, ['انما', 'بالنيات']);
+  assert.deepEqual(r.map(([a, b]) => x.slice(a, b)), ['إِنَّمَا', 'بِالنِّيَّاتِ', 'إِنَّمَا']);
+  assert.deepEqual(findRanges(x, ['الا', 'اعمال']).map(([a, b]) => x.slice(a, b)), ['الْأَعْمَالُ'], 'overlapping finds are one mark');
+  assert.deepEqual(findRanges(x, ['zz']), []);
 });

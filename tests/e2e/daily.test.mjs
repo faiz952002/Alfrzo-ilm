@@ -23,7 +23,8 @@ const open = async (lang, path, extra = {}) => {
 };
 const text = page => page.locator('#root').innerText();
 const SHOTS = process.env.SHOTS || '';
-const shot = async (page, name) => { if (SHOTS) { const fs = await import('node:fs'); fs.mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); } };
+// fullPage = false for very long pages (al-Baqarah with a translation is too tall for one full-page picture)
+const shot = async (page, name, fullPage = true) => { if (SHOTS) { const fs = await import('node:fs'); fs.mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage }); } };
 
 test('T1: tasbeeh counts, keeps the count after a reload, phrases and target; the hub shows today\'s total', async () => {
   const { ctx, page } = await open('en', '/tasbeeh');
@@ -436,7 +437,7 @@ test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language
   const v = tr('hindi_omari', 2)[254];
   assert.equal(await hi.page.locator('#v-255 .qr-tr').innerText(), Array.isArray(v) ? v[0] : v);
   assert.equal(await hi.page.locator('.qr-aya .qr-tr').count(), 286);
-  await shot(hi.page, 'quran-tr-hi');
+  await shot(hi.page, 'quran-tr-hi', false);
   await hi.ctx.close();
   assert.deepEqual(errors, []);
 });
@@ -493,6 +494,35 @@ test('T14: khatam tracker - tick juz as read, progress kept on the device, untic
   await page.waitForSelector('text=MashaAllah! The whole Quran is read (1)');
   assert.equal(await progress(), '0/30 juz read'); assert.match(await page.locator('.qr-kdone').innerText(), /finished 1 times/);
   assert.equal(await page.locator('.qr-juz .card').count(), 30);
+  await ctx.close();
+  assert.deepEqual(errors, []);
+});
+
+test('T15: search in a hadith collection - Arabic without vowel marks, found words marked, result opens the hadith, kept in the address', async () => {
+  const { ctx, page } = await open('en', '/hadith/bukhari');
+  await page.waitForSelector('.hd-search input');
+  await page.fill('.hd-search input', 'ا'); await page.click('.hd-search button'); await page.waitForSelector('text=Type at least 2 letters.');
+  await page.fill('.hd-search input', 'إنما الأعمال بالنيات'); await page.click('.hd-search button');
+  await page.waitForSelector('.hd-hit');
+  assert.match(await page.locator('.hd-hitcount').innerText(), /^\d+ hadith found$/);
+  const first = page.locator('.hd-hit').first();
+  assert.equal(await first.getAttribute('href'), '/hadith/bukhari/1#h-1');
+  assert.equal(await first.locator('.hd-hitar').getAttribute('lang'), 'ar');
+  const marks = await first.locator('mark').allInnerTexts();
+  assert.ok(marks.length >= 3 && marks.some(m => /الْأَعْمَالُ/.test(m)), marks.join(' | '));
+  assert.equal(new URL(page.url()).searchParams.get('q'), 'إنما الأعمال بالنيات');
+  await shot(page, 'hadith-search');
+  // many results: 40 at a time
+  await page.fill('.hd-search input', 'قال'); await page.click('.hd-search button');
+  await page.waitForSelector('text=The first 200 hadith; try more exact words');
+  assert.equal(await page.locator('.hd-hit').count(), 40);
+  await page.click('.hd-hits button:has-text("Show more hadith")'); assert.equal(await page.locator('.hd-hit').count(), 80);
+  await page.fill('.hd-search input', 'zzqq'); await page.click('.hd-search button'); await page.waitForSelector('text=No hadith found.');
+  // a link with ?q= searches at once; a result opens the hadith in its book
+  await page.goto(stack.url + '/hadith/nawawi?q=' + encodeURIComponent('الدين النصيحة'));
+  await page.waitForSelector('.hd-hit'); assert.equal(await page.locator('.hd-hit').count(), 1);
+  await page.click('.hd-hit'); await page.waitForSelector('#h-7.hl');
+  assert.equal(new URL(page.url()).pathname, '/hadith/nawawi/1');
   await ctx.close();
   assert.deepEqual(errors, []);
 });

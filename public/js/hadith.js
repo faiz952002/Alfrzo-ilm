@@ -1,6 +1,8 @@
 // Hadith data (public/data/hadith/, built by tools/hadith-import.mjs from the public-domain hadith-api dataset, pinned
 // and checked with SHA-256). ARABIC text and numbers only; book titles as published in the dataset. Loaded on demand,
 // one book at a time, and kept for this visit.
+import { foldAr, foldTr } from './quransearch.js';
+
 export const COLLECTIONS = [
   ['bukhari', 'صحيح البخاري'], ['muslim', 'صحيح مسلم'], ['abudawud', 'سنن أبي داود'], ['tirmidhi', 'جامع الترمذي'],
   ['nasai', 'سنن النسائي'], ['ibnmajah', 'سنن ابن ماجه'], ['nawawi', 'الأربعون النووية'], ['qudsi', 'الأحاديث القدسية'],
@@ -15,6 +17,28 @@ const get = url => {
 };
 export const loadIndex = c => get(`/data/hadith/${c}/index.json`);           // { name, total, books: [{ n, title, first, last, count }] }
 export const loadBook = (c, b) => get(`/data/hadith/${c}/${b}.json.gz`);     // [[number, arabic text], ...]
+export const loadAll = c => get(`/data/hadith/${c}/all.json.gz`);            // { book: [[number, arabic text], ...] } (for the search)
+
+// search in a collection's Arabic text (without vowel marks, alif / ya / ha forms folded): the hadith that hold all the
+// words of q, in any order, in book order; { hits: [{ b, n, text }], more }
+export const MAX_HITS = 200;
+const folded = new WeakMap();
+export function searchHadith(q, index, all) {
+  const words = foldTr(q).trim().split(' ').filter(Boolean);
+  if (!words.length) return { hits: [], more: false, words };
+  let f = folded.get(all);
+  if (!f) { f = {}; for (const bk of index.books) f[bk.n] = (all[bk.n] || []).map(([, text]) => foldAr(text)); folded.set(all, f); }
+  const hits = [];
+  for (const bk of index.books) {
+    const rows = all[bk.n] || [];
+    for (let i = 0; i < rows.length; i++) {
+      if (!words.every(w => f[bk.n][i].includes(w))) continue;
+      if (hits.length === MAX_HITS) return { hits, more: true, words };
+      hits.push({ b: bk.n, n: rows[i][0], text: rows[i][1] });
+    }
+  }
+  return { hits, more: false, words };
+}
 
 // the book that holds hadith number n (numbers run on through the books)
 export const bookOf = (index, n) => index.books.find(b => n >= b.first && n <= b.last) || null;

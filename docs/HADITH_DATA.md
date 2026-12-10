@@ -29,4 +29,10 @@ Notes on the dataset, kept as published:
 **Rebuild / check:** `node tools/hadith-import.mjs` (writes the files) or `node tools/hadith-import.mjs --check`
 (compares). Both download from GitHub; `HADITH_CACHE=<folder>` reuses files already downloaded there.
 Each book is one gzip file (`<book>.json.gz`); the server sends it as JSON with `Content-Encoding: gzip` (plain JSON to
-a browser that does not accept gzip). Tests: `tests/hadith.test.mjs` (H1–H5), browser `tests/e2e/daily.test.mjs` T7.
+a browser that does not accept gzip). `all.json.gz` holds every book of the collection in one file (the same text) for
+the search, so a search is one download instead of one per book (5.3 MB for all eight collections; al-Bukhari 1.4 MB).
+
+**Search** (`/hadith/<collection>?q=...`): in the Arabic text, without vowel marks and with the alif / ya / ha forms
+folded, words in any order; at most 200 results, 40 shown at a time; the found words are marked in the text, which is
+always shown exactly as published. Tests: `tests/hadith.test.mjs` (H1–H6), `tests/quransearch.test.mjs` QS3, browser
+`tests/e2e/daily.test.mjs` T7 and T15.

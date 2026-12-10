@@ -949,6 +949,11 @@ p.hd-coll-ar{margin:0 0 6px}
 .hd-nav{justify-content:space-between;flex-wrap:wrap;gap:8px;margin:14px 0}
 .hd-list .hd-card{margin-bottom:10px}
 .hd-src{margin-top:18px}
+.hd-search{max-width:560px}
+.hd-hitlist{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.hd-hit{display:flex;flex-direction:column;gap:4px;padding:12px 14px;color:inherit;text-decoration:none}
+.hd-hitar{margin:0;font-size:1.25rem;line-height:2}
+.hd-hitar mark{background:#fbe3a1;color:inherit;border-radius:3px;padding:0 1px}
 /* duas (pages/dua.js) */
 .du-t{font-size:1rem;margin:0;line-height:1.35}
 .du-lat{font-style:italic;color:var(--muted);margin:8px 0 0;line-height:1.55}

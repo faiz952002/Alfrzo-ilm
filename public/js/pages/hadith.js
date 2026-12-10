@@ -6,7 +6,8 @@ import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
-import { COLLECTIONS, SOURCE, isCollection, loadIndex, loadBook, bookOf, dailyIndex } from '../hadith.js';
+import { COLLECTIONS, SOURCE, isCollection, loadIndex, loadBook, loadAll, bookOf, dailyIndex, searchHadith } from '../hadith.js';
+import { findRanges, foldTr } from '../quransearch.js';
 import { today } from '../dailydata.js';
 
 const PAGE = 40;   // hadith shown at a time in a book (more on request)
@@ -73,11 +74,48 @@ async function collection(view, ctx, c) {
     if (!bk) return toast(t('hd.noNum'));
     S.go(`/hadith/${c}/${bk.n}#h-${n}`);
   } }, num, h('button.btn.sm', { type: 'submit' }, icon('search'), t('hd.go')));
+  // search in this collection's Arabic text; ?q= keeps the search in the address
+  const startQ = (new URLSearchParams(location.search).get('q') || '').slice(0, 100);
+  const sq = h('input', { type: 'search', name: 'q', placeholder: t('hd.sPh'), 'aria-label': t('hd.search'), lang: 'ar', dir: 'auto' });
+  const out = h('div.hd-hits', { 'aria-live': 'polite' });
+  const runSearch = async q => {
+    q = q.trim(); if (foldTr(q).replace(/ /g, '').length < 2) { out.replaceChildren(h('p.muted.center', t('hd.sShort'))); return; }
+    out.replaceChildren(h('div.skeleton'));
+    let all;
+    try { all = await loadAll(c); } catch { if (ctx.alive()) out.replaceChildren(h('p.muted.center', t('hd.error'))); return; }
+    if (!ctx.alive()) return;
+    const { hits, more, words } = searchHadith(q, idx, all);
+    const list = h('div.hd-hitlist'), next = h('button.btn.ghost', { type: 'button', onclick: () => show(shown + PAGE) }, t('hd.more'));
+    let shown = 0;
+    const show = upto => {
+      const end = Math.min(hits.length, upto);
+      list.append(...hits.slice(shown, end).map(x => hitCard(c, x, words)));
+      shown = end; next.hidden = shown >= hits.length;
+    };
+    out.replaceChildren(h('p.small.muted.hd-hitcount', hits.length ? t(more ? 'hd.sMore' : 'hd.sFound', { n: hits.length }) : t('hd.sNone')), list, next);
+    show(PAGE);
+  };
+  const search = h('form.an-find.hd-search', { role: 'search', onsubmit: e => {
+    e.preventDefault();
+    const u = new URL(location.href); u.searchParams.set('q', sq.value.trim()); history.replaceState(history.state, '', u.pathname + u.search);
+    runSearch(sq.value);
+  } }, icon('search'), sq, h('button.btn.sm', { type: 'submit' }, t('hd.sGo')));
   view.append(pageTitle(name(c)), ar(COLLECTIONS.find(([k]) => k === c)[1], 'p.hd-coll-ar.center'),
     h('p.muted', t('hd.count', { n: idx.total.toLocaleString('en-IN'), b: idx.books.length })), go,
+    search, h('p.small.muted', t('hd.sHelp')), out,
     h('ol.hd-books', ...idx.books.map(bk => h('li', h('a.card', { href: `/hadith/${c}/${bk.n}` },
       h('b.hd-bn', String(bk.n)), h('span.grow', bk.title || name(c)), h('small.muted', `${bk.first}–${bk.last}`))))),
     credit());
+  if (startQ) { sq.value = startQ; runSearch(startQ); }
+}
+
+// one search result: the reference (opens the hadith in its book) and the text with the found words marked
+function hitCard(c, { b, n, text }, words) {
+  const parts = []; let at = 0;
+  for (const [x, y] of findRanges(text, words)) { if (x > at) parts.push(text.slice(at, x)); parts.push(h('mark', text.slice(x, y))); at = y; }
+  if (at < text.length) parts.push(text.slice(at));
+  return h('a.card.hd-hit', { href: `/hadith/${c}/${b}#h-${n}`, 'data-n': n },
+    h('small.ln-ref', `${name(c)} ${n} · ${t('hd.book')} ${b}`), h('p.hd-ar.hd-hitar', { lang: 'ar', dir: 'rtl' }, ...parts));
 }
 
 async function book(view, ctx, c, b) {
