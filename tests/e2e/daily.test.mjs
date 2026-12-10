@@ -468,3 +468,30 @@ test('T13: search in the Quran - Arabic and the chosen translation, results link
   await hi.ctx.close();
   assert.deepEqual(errors, []);
 });
+
+test('T14: khatam tracker - tick juz as read, progress kept on the device, untick, start again, a full khatam is counted', async () => {
+  const { ctx, page } = await open('en', '/quran');
+  await page.waitForSelector('.qr-list .qr-row');
+  await page.click('button[data-tab="juzs"]');
+  const progress = () => page.locator('.qr-ktext').innerText();
+  assert.equal(await progress(), '0/30 juz read'); assert.ok(await page.locator('.qr-krestart').isHidden());
+  await page.click('.qr-jread[data-j="1"]'); await page.waitForSelector('text=Juz 1 marked as read');
+  await page.click('.qr-jread[data-j="2"]');
+  assert.equal(await progress(), '2/30 juz read');
+  assert.equal(await page.locator('.qr-jread[data-j="1"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.qr-jread[data-j="3"]').getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('.qr-kbar').getAttribute('aria-valuenow'), '2');
+  await page.reload(); await page.waitForSelector('.qr-list .qr-row'); await page.click('button[data-tab="juzs"]');
+  assert.equal(await progress(), '2/30 juz read', 'kept after a reload');
+  await page.click('.qr-jread[data-j="2"]'); assert.equal(await progress(), '1/30 juz read');
+  await shot(page, 'quran-khatam');
+  page.once('dialog', d => d.dismiss()); await page.click('.qr-krestart'); assert.equal(await progress(), '1/30 juz read', 'cancel keeps the marks');
+  page.once('dialog', d => d.accept()); await page.click('.qr-krestart'); assert.equal(await progress(), '0/30 juz read');
+  // all 30 = one khatam: the marks start again and the count goes up
+  for (let j = 1; j <= 30; j++) await page.click(`.qr-jread[data-j="${j}"]`);
+  await page.waitForSelector('text=MashaAllah! The whole Quran is read (1)');
+  assert.equal(await progress(), '0/30 juz read'); assert.match(await page.locator('.qr-kdone').innerText(), /finished 1 times/);
+  assert.equal(await page.locator('.qr-juz .card').count(), 30);
+  await ctx.close();
+  assert.deepEqual(errors, []);
+});
