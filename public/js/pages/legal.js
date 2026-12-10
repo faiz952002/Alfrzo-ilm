@@ -27,7 +27,7 @@ export default async function legal(view, ctx) {
   ctx.setTitle(t(pg.title), t(pg.intro));
   const cfg = S.cfg.PAYMENTS || {};
   const vars = { price: fmtMoney(cfg.amountPaise || 9900), days: cfg.days || 30 };
-  const card = (ic, title, ...body) => h('section.card', h('h3', { style: 'display:flex;gap:8px;align-items:center;color:var(--em-800)' }, icon(ic, ''), title), ...body);
+  const card = (ic, title, ...body) => h('section.card', h('h2', { style: 'display:flex;gap:8px;align-items:center;color:var(--em-800);font-size:1.17em' }, icon(ic, ''), title), ...body);
   const row = (label, value) => h('p', { style: 'margin:8px 0 0' }, h('b', label + ': '), value);
 
   view.append(pageTitle(t(pg.title)), h('div.notice', icon('info'), h('div', t(pg.intro))),
@@ -38,7 +38,7 @@ export default async function legal(view, ctx) {
   } else if (ctx.path.startsWith('/refund')) {
     view.append(card('mail', t('lg.contact'), h('p', { style: 'margin:8px 0 0' }, mailLink())));
   }
-  view.append(h('section.card', h('h3', t('lg.more')), h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin-top:8px' },
+  view.append(h('section.card', h('h2', { style: 'font-size:1.17em' }, t('lg.more')), h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin-top:8px' },
     ...POLICY_LINKS.filter(([p]) => p !== ctx.path).map(([p, k]) => h('a.btn.ghost.sm', { href: p }, t(k))))),
   h('p.center.small.muted', t('lg.updated')));
 }

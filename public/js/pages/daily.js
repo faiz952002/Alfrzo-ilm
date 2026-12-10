@@ -72,7 +72,7 @@ function hub(view, ctx) {
   }
   const tb = tasbeeh(), done = dayTotal(dayKey(d0)), pct = Math.min(100, Math.round(done / tb.goal * 100));
   parts.push(card('lotus', t('tb.title'), h('p', h('b', String(done)), ' / ', String(tb.goal), ' · ', t('tb.today')),
-    h('div.dy-bar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(tb.goal), 'aria-valuenow': String(done) }, h('i', { style: `width:${pct}%` })),
+    h('div.dy-bar', { role: 'progressbar', 'aria-label': `${t('tb.title')} · ${t('tb.today')}`, 'aria-valuemin': '0', 'aria-valuemax': String(tb.goal), 'aria-valuenow': String(done) }, h('i', { style: `width:${pct}%` })),
     streak() > 0 ? h('p.small.muted', t('tb.streak', { n: streak() })) : null,
     h('a.btn.sm.dy-more', { href: '/tasbeeh' }, t('dy.open'), ' ', icon('arrowRs'))));
 
@@ -195,7 +195,7 @@ function calendarPage(view, ctx) {
     const todayKey = dayKey(d0), ev = new Map(upcoming(days[0].date.getUTCFullYear(), days[0].date.getUTCMonth() + 1, days[0].date.getUTCDate(), s.hijriAdj, 9)
       .filter(e => e.days < days.length).map(e => [e.hijri.d, e.key]));
     const lead = days[0].date.getUTCDay();
-    const grid = h('div.dy-cal', { role: 'grid', 'aria-label': `${t('hm.' + hm.m)} ${hm.y}` },
+    const grid = h('div.dy-cal', { role: 'group', 'aria-label': `${t('hm.' + hm.m)} ${hm.y}` },
       ...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => h('span.wd', { 'aria-hidden': 'true' }, fmtDate(new Date(Date.UTC(2026, 10, 1 + i)), 'UTC', { weekday: 'narrow' }) || x)),
       ...Array.from({ length: lead }, () => h('span.pad')),
       ...days.map(x => {
