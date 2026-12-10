@@ -50,7 +50,16 @@ function notFound(view, ctx) {
 async function home(view, ctx) {
   ctx.setTitle(t('hd.title'), t('hd.intro'));
   const day = h('section.card.hd-day', h('h2.dy-h', icon('star'), t('hd.day')), h('div.skeleton'));
-  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), day,
+  // search: choose a collection, the search runs on its page
+  const hq = h('input', { type: 'search', name: 'q', placeholder: t('hd.sPh'), 'aria-label': t('hd.searchAll'), lang: 'ar', dir: 'auto',
+    value: (new URLSearchParams(location.search).get('q') || '').slice(0, 100) });
+  const hc = h('select.hd-hsel', { 'aria-label': t('hd.sIn') }, ...COLLECTIONS.map(([k]) => h('option', { value: k }, name(k))));
+  const hsearch = h('form.hd-hsearch', { role: 'search', onsubmit: e => {
+    e.preventDefault();
+    if (foldTr(hq.value).replace(/ /g, '').length < 2) return toast(t('hd.sShort'));
+    S.go(`/hadith/${hc.value}?q=${encodeURIComponent(hq.value.trim())}`);
+  } }, h('div.an-find', icon('search'), hq), h('div.row.hd-hrow', h('label.small.muted', t('hd.sIn'), ' ', hc), h('button.btn.sm', { type: 'submit' }, t('hd.sGo'))));
+  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), hsearch, day,
     h('div.hd-grid', ...COLLECTIONS.map(([k, arName]) => h('a.card.hd-coll', { href: `/hadith/${k}`, 'data-c': k },
       ar(arName, 'b.hd-coll-ar'), h('b', name(k)), h('small.muted', t('hd.d.' + k))))),
     credit());
@@ -92,7 +101,10 @@ async function collection(view, ctx, c) {
       list.append(...hits.slice(shown, end).map(x => hitCard(c, x, words)));
       shown = end; next.hidden = shown >= hits.length;
     };
-    out.replaceChildren(h('p.small.muted.hd-hitcount', hits.length ? t(more ? 'hd.sMore' : 'hd.sFound', { n: hits.length }) : t('hd.sNone')), list, next);
+    // the same words in the other collections (each is searched on its own page, one download each)
+    const also = h('nav.hd-also', { 'aria-label': t('hd.sAlso') }, h('span.small.muted', t('hd.sAlso')),
+      ...COLLECTIONS.filter(([k]) => k !== c).map(([k]) => h('a.chip', { href: `/hadith/${k}?q=${encodeURIComponent(q)}`, 'data-c': k }, name(k))));
+    out.replaceChildren(h('p.small.muted.hd-hitcount', hits.length ? t(more ? 'hd.sMore' : 'hd.sFound', { n: hits.length }) : t('hd.sNone')), list, next, also);
     show(PAGE);
   };
   const search = h('form.an-find.hd-search', { role: 'search', onsubmit: e => {

@@ -518,9 +518,16 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   assert.equal(await page.locator('.hd-hit').count(), 40);
   await page.click('.hd-hits button:has-text("Show more hadith")'); assert.equal(await page.locator('.hd-hit').count(), 80);
   await page.fill('.hd-search input', 'zzqq'); await page.click('.hd-search button'); await page.waitForSelector('text=No hadith found.');
-  // a link with ?q= searches at once; a result opens the hadith in its book
-  await page.goto(stack.url + '/hadith/nawawi?q=' + encodeURIComponent('الدين النصيحة'));
-  await page.waitForSelector('.hd-hit'); assert.equal(await page.locator('.hd-hit').count(), 1);
+  // the same words in another collection
+  assert.equal(await page.locator('.hd-also a').count(), 7);
+  assert.equal(await page.locator('.hd-also a[data-c="muslim"]').getAttribute('href'), '/hadith/muslim?q=zzqq');
+  // from /hadith (and the site search): choose a collection
+  await page.goto(stack.url + '/hadith?q=' + encodeURIComponent('الدين النصيحة')); await page.waitForSelector('.hd-hsearch');
+  assert.equal(await page.locator('.hd-hsearch input').inputValue(), 'الدين النصيحة');
+  await page.selectOption('.hd-hsel', 'nawawi'); await page.click('.hd-hsearch button');
+  await page.waitForSelector('.hd-hit'); assert.equal(new URL(page.url()).pathname, '/hadith/nawawi');
+  // ?q= searches at once; a result opens the hadith in its book
+  assert.equal(new URL(page.url()).searchParams.get('q'), 'الدين النصيحة'); assert.equal(await page.locator('.hd-hit').count(), 1);
   await page.click('.hd-hit'); await page.waitForSelector('#h-7.hl');
   assert.equal(new URL(page.url()).pathname, '/hadith/nawawi/1');
   await ctx.close();

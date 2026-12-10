@@ -83,6 +83,9 @@ test('S1: "All" shows each kind with counts; only public content; words are high
   assert.match(await p.locator('main a.gs-quran').innerText(), /zakat/i);
   await go(p, '/search?q=' + encodeURIComponent('zzqqxx')); await p.waitForSelector('main .empty');
   assert.equal(await p.locator('main a.gs-quran').getAttribute('href'), '/quran?q=zzqqxx', 'also when nothing else is found');
+  assert.equal(await p.locator('main a.gs-hadith').count(), 0, 'the hadith books only for Arabic words (their text is Arabic)');
+  await go(p, '/search?q=' + encodeURIComponent('الصبر')); await p.waitForSelector('main a.gs-hadith');
+  assert.equal(await p.locator('main a.gs-hadith').getAttribute('href'), '/hadith?q=' + encodeURIComponent('الصبر'));
 });
 
 test('S2: suggestions while typing (home + search page), keyboard navigation, Enter opens the result', async () => {
