@@ -70,8 +70,8 @@ export default async function dashboard(view, ctx) {
     const done = items.filter(x => x[1]).length;
     if (done === items.length) return;
     checklist.append(h('section.card.ob-check', { 'aria-labelledby': 'obc-h' },
-      h('h3#obc-h', t('ob.check.title')), h('p.small.muted', { style: 'margin:2px 0 0' }, t('ob.check.d')),
-      h('div.ob-bar', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': items.length, 'aria-valuenow': done }, h('span', { style: `width:${Math.round(100 * done / items.length)}%` })),
+      h('h2#obc-h', { style: 'font-size:1.17em' }, t('ob.check.title')), h('p.small.muted', { style: 'margin:2px 0 0' }, t('ob.check.d')),
+      h('div.ob-bar', { role: 'progressbar', 'aria-labelledby': 'obc-h', 'aria-valuemin': 0, 'aria-valuemax': items.length, 'aria-valuenow': done }, h('span', { style: `width:${Math.round(100 * done / items.length)}%` })),
       h('div.small', t('ob.check.done', { n: done, m: items.length })),
       h('ul', items.map(([k, ok, href]) => h('li' + (ok ? '.fin' : '.todo'), h('span' + (ok ? '.ok' : '.no'), ok ? '✓' : '○'), h('span.grow', t(k)),
         ok ? null : h('a.btn.ghost.sm', { href }, t('ob.check.go')))))));

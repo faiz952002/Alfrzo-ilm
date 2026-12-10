@@ -14,8 +14,8 @@ export default async function privacy(view, ctx) {
   const mail = S.cfg.CONTACT_EMAIL;
   view.append(pageTitle(t('privacy.title')),
     h('div.notice.good', icon('shield'), h('div', t('pv.intro'))),
-    ...SECTIONS.map(([ic, k]) => h('section.card', h('h3', { style: 'display:flex;gap:8px;align-items:center;color:var(--em-800)' }, icon(ic, ''), t(k + '.t')), h('p', { style: 'margin:8px 0 0' }, t(k + '.d')))),
-    h('section.card', h('h3', t('pv.contact.t')), h('p', { style: 'margin:8px 0 0' }, mail ? [t('pv.contact.d'), ' ', h('a', { href: 'mailto:' + mail }, mail)] : t('pv.contact.none'))),
-    h('section.card', h('h3', t('lg.more')), h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin-top:8px' }, ...POLICY_LINKS.filter(([p]) => p !== '/privacy').map(([p, k]) => h('a.btn.ghost.sm', { href: p }, t(k))))),
+    ...SECTIONS.map(([ic, k]) => h('section.card', h('h2', { style: 'display:flex;gap:8px;align-items:center;color:var(--em-800);font-size:1.17em' }, icon(ic, ''), t(k + '.t')), h('p', { style: 'margin:8px 0 0' }, t(k + '.d')))),
+    h('section.card', h('h2', { style: 'font-size:1.17em' }, t('pv.contact.t')), h('p', { style: 'margin:8px 0 0' }, mail ? [t('pv.contact.d'), ' ', h('a', { href: 'mailto:' + mail }, mail)] : t('pv.contact.none'))),
+    h('section.card', h('h2', { style: 'font-size:1.17em' }, t('lg.more')), h('div.row', { style: 'gap:8px;flex-wrap:wrap;margin-top:8px' }, ...POLICY_LINKS.filter(([p]) => p !== '/privacy').map(([p, k]) => h('a.btn.ghost.sm', { href: p }, t(k))))),
     h('p.center.small.muted', t('pv.updated')));
 }

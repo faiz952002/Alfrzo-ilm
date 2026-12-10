@@ -21,7 +21,7 @@ export function nameProblem(raw) {
 }
 export const pwProblem = pw => (pw.length < 8 || pw.length > 72 || !/\p{L}/u.test(pw) || !/\d/.test(pw)) ? 'set.pw.rule' : null;
 
-const section = (id, ic, title, ...kids) => h('section.card.set-sec', { id, 'aria-labelledby': id + '-h' }, h('h3', { id: id + '-h' }, icon(ic, ''), title), ...kids);
+const section = (id, ic, title, ...kids) => h('section.card.set-sec', { id, 'aria-labelledby': id + '-h' }, h('h2', { id: id + '-h' }, icon(ic, ''), title), ...kids);
 
 export default async function settings(view, ctx) {
   ctx.setTitle(t('set.title'));
@@ -244,7 +244,7 @@ export default async function settings(view, ctx) {
   });
   // 015: two-step verification - offered to admins (required for them once the owner switches it on)
   const mfaSec = S.profile?.role === 'admin' ? await settingsSection() : null;
-  const danger = h('section.card.set-sec.danger-zone', h('h3', { style: 'color:var(--danger)' }, icon('trash', ''), t('set.danger')), h('p.muted.small', t('set.del.d')), delBtn);
+  const danger = h('section.card.set-sec.danger-zone', h('h2', { style: 'color:var(--danger)' }, icon('trash', ''), t('set.danger')), h('p.muted.small', t('set.del.d')), delBtn);
 
   const nav = h('nav.set-nav', { 'aria-label': t('set.title') }, [['profile', 'set.profile'], ['privacy', 'set.privacy'], ['notifications', 'set.notif'], ['security', 'set.security']]
     .map(([id, key]) => h('button.chip', { type: 'button', onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t(key))));

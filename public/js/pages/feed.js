@@ -23,7 +23,7 @@ export default async function feed(view, ctx) {
   const list = h('div'), more = h('div.center', { style: 'margin:12px 0 16px' });
   let rows = null;
   const tabs = h('div.chips', { role: 'tablist', 'aria-label': t('filter') });
-  const paintTabs = () => { clear(tabs); TABS.forEach(([k, lk]) => tabs.append(h('button.chip', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), 'aria-pressed': String(tab === k), onclick: () => {
+  const paintTabs = () => { clear(tabs); TABS.forEach(([k, lk]) => tabs.append(h('button.chip', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => {
     if (k === 'following' && !S.user) { S.go('/login?next=' + encodeURIComponent('/qa?tab=following')); return; }
     tab = k; paintTabs(); load(true);
   } }, t(lk)))); };
