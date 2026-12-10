@@ -19,6 +19,8 @@ const get = url => {
 };
 export const loadIndex = () => get('/data/quran/index.json');          // { total, bismillah, surahs: [{ n, ar, name, en, rev, ayas, bism? }], juz: [[s, v]], sajda: [[s, v, obligatory]] }
 export const loadSurah = n => get(`/data/quran/${n}.json.gz`);          // [verse text, ...]
+export const loadAll = () => get('/data/quran/all.json.gz');           // [[verse text, ...] for each of the 114 surahs]
+export const loadTrText = id => get(`/data/quran/tr/${id}/text.json.gz`); // [[translation text, ...] per surah], no footnotes
 export const loadTrIndex = () => get('/data/quran/tr/index.json');      // [{ id, lang, dir, title, version, url }]
 export const loadTr = (id, n) => get(`/data/quran/tr/${id}/${n}.json.gz`); // [text | [text, footnotes], ...]
 const TR_LANG = { hi: 'हिन्दी', ur: 'اردو', en: 'English' };
@@ -176,9 +178,9 @@ async function home(view, ctx) {
     let trs = [], tr = null, arabic = {}, trData = null;
     try {
       trs = await loadTrIndex().catch(() => []); tr = trs.find(x => x.id === trChoice(trs)) || null;
-      const ns = index.surahs.map(x => x.n);
-      const [a, b] = await Promise.all([Promise.all(ns.map(loadSurah)), tr ? Promise.all(ns.map(n => loadTr(tr.id, n))).catch(() => null) : null]);
-      ns.forEach((n, i) => { arabic[n] = a[i]; }); if (b) { trData = {}; ns.forEach((n, i) => { trData[n] = b[i]; }); }
+      // one file for the Arabic and one for the chosen translation's text (all surahs), not 114 + 114
+      const [a, b] = await Promise.all([loadAll(), tr ? loadTrText(tr.id).catch(() => null) : null]);
+      a.forEach((x, i) => { arabic[i + 1] = x; }); if (b) { trData = {}; b.forEach((x, i) => { trData[i + 1] = x; }); }
     } catch { if (ctx.alive()) out.replaceChildren(h('p.muted.center', t('qr.error'))); return; }
     if (!ctx.alive()) return;
     const { hits, more } = searchQuran(q, arabic, trData);

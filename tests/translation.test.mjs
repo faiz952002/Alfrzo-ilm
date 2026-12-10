@@ -67,6 +67,8 @@ test('TR3: the committed translations: pinned, credited, 6236 verses each, the s
       }
     }
     assert.equal(total, 6236); assert.ok(notes > 1000, `${t.id}: footnotes kept`);
+    // the one-file text for the verse search: the same text, verse by verse (the footnotes stay in the surah files)
+    assert.deepEqual(JSON.parse(zlib.gunzipSync(fs.readFileSync(DIR + `tr/${t.id}/text.json.gz`))), quran.surahs.map(s => tr(t.id, s.n).map(x => Array.isArray(x) ? x[0] : x)));
   }
   // a few verses, as QuranEnc.com has them
   assert.equal(tr('hindi_omari', 1)[0], 'अल्लाह के नाम से, जो अत्यंत दयावान्, असीम दया वाला है।');
