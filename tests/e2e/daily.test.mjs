@@ -344,7 +344,8 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.fill('.hd-go input', '999'); await page.click('.hd-go button'); await page.waitForSelector('text=This surah has no verse with that number.');
   await page.fill('.hd-go input', '255'); await page.click('.hd-go button'); await page.waitForSelector('#v-255.hl');
   assert.equal(await first(page, 255), surah(2)[254]);
-  await page.waitForTimeout(600);
+  await page.waitForFunction(() => /"v":25[45]\}/.test(localStorage.getItem('alfrzo.quran.last')));
+  await page.waitForTimeout(1500);   // a late scroll save must not move it
   await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-cont');
   assert.match(await page.locator('.qr-cont').getAttribute('href'), /^\/quran\/2#v-25[45]$/);
   await page.goto(stack.url + '/quran/2'); await page.waitForSelector('.qr-aya'); assert.ok(await size() > before, 'the text size is kept');

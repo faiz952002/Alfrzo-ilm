@@ -79,6 +79,8 @@ test('QR3: the committed data: pinned, licensed, 114 surahs, 6236 verses, 30 juz
   }
   assert.equal(total, 6236);
   assert.deepEqual(index.surahs.filter(x => x.bism).map(x => x.n), [95, 97]);
+  // the one-file copy for the verse search is exactly the surah files
+  assert.deepEqual(JSON.parse(zlib.gunzipSync(fs.readFileSync(DIR + 'all.json.gz'))), index.surahs.map(x => surah(x.n)));
   assert.equal(surah(1)[0], index.bismillah);
   assert.deepEqual([index.surahs[0].ayas, index.surahs[1].ayas, index.surahs[113].ayas], [7, 286, 6]);
   assert.deepEqual(index.surahs.map(x => x.n), Array.from({ length: 114 }, (_, i) => i + 1));

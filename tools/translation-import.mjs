@@ -135,6 +135,8 @@ async function main() {
     const { info, surahs } = build(tr, buf.toString('utf8'), ayas);
     files[`${tr.id}/INFO.txt`] = Buffer.from(infoText(tr, info));
     for (const [n, list] of Object.entries(surahs)) files[`${tr.id}/${n}.json.gz`] = gz(list);
+    // the text of every verse (no footnotes), all surahs in one file, for the verse search
+    files[`${tr.id}/text.json.gz`] = gz(Object.keys(surahs).sort((a, b) => a - b).map(n => surahs[n].map(x => Array.isArray(x) ? x[0] : x)));
     index.push({ id: tr.id, lang: tr.lang, dir: tr.dir, title: tr.title, version: tr.version, url: BROWSE(tr.id) });
     console.log(`${tr.id} ${tr.version}: 6236 verses`);
   }

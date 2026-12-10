@@ -166,12 +166,14 @@ async function main() {
 
   const files = { 'index.json': Buffer.from(JSON.stringify(index)), 'LICENSE.txt': Buffer.concat([Buffer.from(licenceText(tz.notice)), got.LICENSE]) };
   for (const [n, ayat] of Object.entries(surahs)) files[`${n}.json.gz`] = gz(ayat);
+  // all 114 surahs in one file, for the verse search (one download instead of 114)
+  files['all.json.gz'] = gz(Object.keys(surahs).sort((a, b) => a - b).map(n => surahs[n]));
   let bad = 0;
   if (check) { for (const [f, b] of Object.entries(files)) { const p = path.join(OUT, f); if (!fs.existsSync(p) || !fs.readFileSync(p).equals(b)) { bad++; console.log('differs:', f); } } }
   else {
     // only this tool's own files: public/data/quran/tr (the translations) belongs to tools/translation-import.mjs
     fs.mkdirSync(OUT, { recursive: true });
-    for (const f of fs.readdirSync(OUT)) if (/^(\d+\.json\.gz|index\.json|LICENSE\.txt)$/.test(f)) fs.rmSync(path.join(OUT, f));
+    for (const f of fs.readdirSync(OUT)) if (/^(\d+\.json\.gz|all\.json\.gz|index\.json|LICENSE\.txt)$/.test(f)) fs.rmSync(path.join(OUT, f));
     for (const [f, b] of Object.entries(files)) fs.writeFileSync(path.join(OUT, f), b);
   }
   console.log(check ? (bad ? `${bad} files differ` : 'same') : 'written', Object.keys(files).length, 'files');

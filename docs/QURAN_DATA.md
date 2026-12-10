@@ -90,14 +90,16 @@ run the tests. `--check` downloads the pinned files again and compares them with
 
 ## Files
 
-Total size: 640 KB for the Arabic, 3476 KB for the translations.
+Total size: 896 KB for the Arabic, 4448 KB for the translations.
 
 | File | Contents |
 |---|---|
 | `public/data/quran/index.json` | 114 surahs (number, Arabic name, name, English meaning, Makki/Madani, verses, own Bismillah if different), 30 juz starts, 15 sajdas, the Bismillah |
 | `public/data/quran/<n>.json.gz` | the verses of surah *n*, as a list of strings |
+| `public/data/quran/all.json.gz` | the same verses, all 114 surahs in one file (for the verse search) |
 | `public/data/quran/tr/index.json` | the translations: id, language, direction, title, version, link |
 | `public/data/quran/tr/<id>/<n>.json.gz` | surah *n*: per verse, the text, or `[text, footnotes]` |
+| `public/data/quran/tr/<id>/text.json.gz` | the translation's text of every verse, all surahs in one file, without footnotes (for the verse search) |
 | `public/data/quran/tr/<id>/INFO.txt` | title, version, source, and QuranEnc's Translation Info block, unchanged |
 | `public/data/quran/LICENSE.txt` | Tanzil's copyright block (unchanged) and the quran-api licence |
 
