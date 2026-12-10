@@ -1,10 +1,10 @@
 // The Quran data (public/data/quran, built and cross-checked by tools/quran-import.mjs from the Tanzil "Simple" text
-// in fawazahmed0/quran-api), the import's checks, and the search-engine tags of the Quran pages.
+// downloaded from tanzil.net), the import's checks, and the search-engine tags of the Quran pages.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { build, crossCheck, skeleton, FILES, SOURCE, CROSS, KNOWN } from '../tools/quran-import.mjs';
+import { build, crossCheck, skeleton, parseTanzil, FILES, SOURCE, TANZIL, CROSS, KNOWN } from '../tools/quran-import.mjs';
 import { seo } from '../server/seo.js';
 
 const DIR = new URL('../public/data/quran/', import.meta.url).pathname;
@@ -34,6 +34,20 @@ test('QR1: the import keeps the text as it is, moves the Bismillah out of verse 
   assert.throws(bad(x => { x.edition.quran.find(q => q.chapter === 2 && q.verse === 1).text = 'نَصٌّ'; }), /2:1 has no Bismillah/);
   assert.throws(bad(x => { x.edition.quran.find(q => q.chapter === 9 && q.verse === 1).text = 'بِسْمِ اللَّهِ نَصٌّ'; }), /9:1 must not/);
   assert.throws(bad(x => { x.edition.quran[20].text = 'نَصٌّ <b>'; }), /unexpected characters/);
+  // Tanzil's spelling with a shadda on the first letter (95, 97) is kept as that surah's own Bismillah
+  const v = fake(); v.edition.quran.find(q => q.chapter === 95 && q.verse === 1).text = 'بِّسْمِ اللَّهِ نَصٌّ';
+  const b = build(v.edition, v.info);
+  assert.equal(b.index.surahs[94].bism, 'بِّسْمِ اللَّهِ'); assert.equal(b.surahs[95][0], 'نَصٌّ'); assert.equal(b.index.surahs[1].bism, undefined);
+  assert.throws(bad(x => { x.edition.quran.find(q => q.chapter === 95 && q.verse === 1).text = 'بِّسْمِ اللَّهِّ نَصٌّ'; }), /95:1 has no Bismillah/, 'one shadda only');
+});
+
+test('QR1b: the Tanzil download is read line by line and needs its copyright block', () => {
+  const head = '#  Tanzil Quran Text (Simple, Version 1.1)\n#  Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.';
+  const r = parseTanzil('1|1|بِسْمِ اللَّهِ\n1|2|نَصٌّ\n\n' + head + '\n');
+  assert.deepEqual(r.quran, [{ chapter: 1, verse: 1, text: 'بِسْمِ اللَّهِ' }, { chapter: 1, verse: 2, text: 'نَصٌّ' }]);
+  assert.match(r.notice, /CHANGING IT IS NOT ALLOWED/); assert.match(r.versesSha256, /^[0-9a-f]{64}$/);
+  assert.throws(() => parseTanzil('1|1|نَصٌّ\n'), /copyright block/);
+  assert.throws(() => parseTanzil('1|1|نَصٌّ\n<html>\n' + head), /unexpected line/);
 });
 
 test('QR2: the cross-check with the Uthmani copy passes only when the letters agree (apart from the known spelling)', () => {
@@ -50,9 +64,9 @@ test('QR2: the cross-check with the Uthmani copy passes only when the letters ag
 });
 
 test('QR3: the committed data: pinned, licensed, 114 surahs, 6236 verses, 30 juz, 15 sajdas', () => {
-  assert.match(SOURCE.commit, /^[0-9a-f]{40}$/); for (const s of [...Object.values(FILES), CROSS.sha256, CROSS.memberSha256]) assert.match(s, /^[0-9a-f]{64}$/);
+  assert.match(SOURCE.commit, /^[0-9a-f]{40}$/); for (const s of [...Object.values(FILES), TANZIL.versesSha256, CROSS.sha256, CROSS.memberSha256]) assert.match(s, /^[0-9a-f]{64}$/);
   const lic = fs.readFileSync(DIR + 'LICENSE.txt', 'utf8');
-  assert.match(lic, /Tanzil Quran Text \(Simple\)[\s\S]*tanzil\.net[\s\S]*Creative Commons Attribution 3\.0/);
+  assert.match(lic, /Tanzil Quran Text \(Simple, Version 1\.1\)[\s\S]*tanzil\.net[\s\S]*PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK[\s\S]*Creative Commons Attribution 3\.0[\s\S]*CHANGING IT IS NOT ALLOWED/);
   assert.match(lic, /free and unencumbered software released into the public domain/);
   assert.equal(index.surahs.length, 114); assert.equal(index.total, 6236);
   let total = 0;
@@ -61,8 +75,10 @@ test('QR3: the committed data: pinned, licensed, 114 surahs, 6236 verses, 30 juz
     assert.equal(a.length, x.ayas, `surah ${x.n}`);
     assert.ok(a.every(t => /^[؀-ۿ ]+$/.test(t)), `surah ${x.n}: Arabic only`);
     if (x.n !== 1) assert.ok(!a[0].startsWith(index.bismillah), `surah ${x.n}: the Bismillah is not inside verse 1`);
+    if (x.bism) assert.equal(x.bism.replace(/\u0651/g, ''), index.bismillah.replace(/\u0651/g, ''), `surah ${x.n}: its own Bismillah`);
   }
   assert.equal(total, 6236);
+  assert.deepEqual(index.surahs.filter(x => x.bism).map(x => x.n), [95, 97]);
   assert.equal(surah(1)[0], index.bismillah);
   assert.deepEqual([index.surahs[0].ayas, index.surahs[1].ayas, index.surahs[113].ayas], [7, 286, 6]);
   assert.deepEqual(index.surahs.map(x => x.n), Array.from({ length: 114 }, (_, i) => i + 1));

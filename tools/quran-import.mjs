@@ -1,10 +1,13 @@
-// Builds public/data/quran/ (the Arabic text of the Qur'an, no translation) from the Tanzil "Simple" text as published in
-// fawazahmed0/quran-api (edition ara-quransimple, The Unlicense), pinned to one commit and checked with SHA-256, with
-// the surah names, revelation place, juz starts and sajdas from the same repository's info.json.
+// Builds public/data/quran/ (the Arabic text of the Qur'an, no translation) from the Tanzil Quran Text (Simple,
+// Version 1.1), downloaded from tanzil.net itself and checked with SHA-256 (of the verse lines; the copyright block
+// below them carries the current year). Surah names, revelation place, juz starts and sajdas come from
+// fawazahmed0/quran-api's info.json (The Unlicense), pinned to one commit and checked with SHA-256.
 //
-// The text is the Tanzil Project's (tanzil.net, CC BY 3.0: verbatim copies only, source shown with a link to tanzil.net).
-// The only thing done to it: the Bismillah that the source puts in front of verse 1 of every surah except al-Fatiha and
-// at-Tawba is kept separately (as Tanzil's own XML does) and shown above the surah, not as part of verse 1.
+// The text is the Tanzil Project's (CC BY 3.0: verbatim copies only, source shown with a link to tanzil.net; their
+// copyright block is copied, unchanged, into public/data/quran/LICENSE.txt). The only thing done: the Bismillah that the
+// text puts in front of verse 1 of every surah except al-Fatiha and at-Tawba is kept separately (as Tanzil's own XML
+// does) and shown above the surah, not as part of verse 1. In 95 and 97 Tanzil spells it with a shadda on the first
+// letter (بِّسْمِ); that spelling is kept and shown for those two surahs (index.json: surahs[].bism).
 //
 // Cross-check: the text is compared, letter by letter, with an independent copy of Tanzil's Uthmani text (the SQLite
 // file in the npm package quran@0.0.9, checked with SHA-256). After the usual differences between the simple and the
@@ -14,6 +17,7 @@
 //   node tools/quran-import.mjs            download (pinned), verify, cross-check, write the files
 //   node tools/quran-import.mjs --check    the same, then compare with the files in the repository instead of writing
 //   QURAN_CACHE=<dir>                      use files already downloaded there (same names as below)
+//   NODE_USE_ENV_PROXY=1                   needed for the downloads where the network goes through an HTTPS proxy
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,8 +25,12 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 
 export const SOURCE = { repo: 'https://github.com/fawazahmed0/quran-api', licence: 'The Unlicense (public domain)', commit: '93e6f64925ae76273520d636fcaaf061129f2316' };
+export const TANZIL = {
+  url: 'https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&rub=false&tatweel=true&quranType=simple&outType=txt-2&agree=true',
+  cacheName: 'quran-simple.txt', name: 'Tanzil Quran Text (Simple, Version 1.1)',
+  versesSha256: '350d4c8df7214b761775a5e0fb5dace67fc4f4c52cb26d632d712549524b31b9',      // SHA-256 of the 6236 "sura|aya|text" lines joined with \n
+};
 export const FILES = {
-  'editions/ara-quransimple.json': 'e430798cdda553f703b54f5601835bbbd8e9a81dce3db42c7e6f09314a4ec3cb',
   'info.json': '99c654caeea7c63bf9634703167ea0f806d90c55f98d23e2e82d3e3d1b74075c',
   'LICENSE': '6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e',
 };
@@ -31,11 +39,25 @@ export const KNOWN = ['21:88', '72:16'];
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public', 'data', 'quran');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 
+// "sura|aya|text" lines and the copyright block (lines starting with #) of Tanzil's text download
+export function parseTanzil(txt) {
+  const lines = txt.replace(/^\uFEFF/, '').split(/\r?\n/), verses = [], notice = [];
+  for (const l of lines) {
+    if (l.startsWith('#')) { notice.push(l); continue; }
+    if (!l.trim()) continue;
+    const m = /^(\d{1,3})\|(\d{1,3})\|(.+)$/.exec(l);
+    if (!m) throw new Error('unexpected line in the Tanzil text: ' + l.slice(0, 40));
+    verses.push({ chapter: +m[1], verse: +m[2], text: m[3] });
+  }
+  if (!notice.some(l => l.includes('Tanzil Quran Text')) || !notice.some(l => /CHANGING IT IS NOT ALLOWED/.test(l))) throw new Error('the Tanzil copyright block is missing');
+  return { quran: verses, notice: notice.join('\n'), versesSha256: sha(lines.filter(l => /^\d/.test(l)).join('\n')) };
+}
+
 export function build(edition, info) {
   const q = edition.quran, chapters = info.chapters;
   if (!Array.isArray(q) || q.length !== 6236) throw new Error('expected 6236 verses');
   if (!Array.isArray(chapters) || chapters.length !== 114) throw new Error('expected 114 surahs');
-  const bismillah = q[0].text, prefix = bismillah + ' ';
+  const bismillah = q[0].text, bism = {};
   const surahs = {}; let i = 0;
   for (const ch of chapters) {
     const ayat = [];
@@ -44,8 +66,11 @@ export function build(edition, info) {
       if (!x || x.chapter !== ch.chapter || x.verse !== v) throw new Error(`${ch.chapter}:${v} out of order`);
       let text = x.text;
       if (v === 1 && ch.chapter !== 1 && ch.chapter !== 9) {
-        if (!text.startsWith(prefix)) throw new Error(`${ch.chapter}:1 has no Bismillah in front`);
-        text = text.slice(prefix.length);
+        // Tanzil writes the Bismillah of 95 and 97 with a shadda on the first letter (بِّسْمِ); that spelling is kept as-is
+        const own = text.split(' ').slice(0, bismillah.split(' ').length).join(' ');
+        if (own.replace(/\u0651/g, '') !== bismillah.replace(/\u0651/g, '') || own.split('\u0651').length - bismillah.split('\u0651').length > 1 || !text.startsWith(own + ' ')) throw new Error(`${ch.chapter}:1 has no Bismillah in front`);
+        if (own !== bismillah) bism[ch.chapter] = own;
+        text = text.slice(own.length + 1);
       }
       if (!/[ء-ي]/.test(text) || /[^؀-ۿݐ-ݿࢠ-ࣿ ]/.test(text)) throw new Error(`${ch.chapter}:${v}: unexpected characters`);
       ayat.push(text);
@@ -56,7 +81,7 @@ export function build(edition, info) {
   if (q.find(x => x.chapter === 9 && x.verse === 1).text.startsWith(bismillah)) throw new Error('9:1 must not start with the Bismillah');
   const index = {
     total: 6236, bismillah,
-    surahs: chapters.map(ch => ({ n: ch.chapter, ar: ch.arabicname, name: ch.name, en: ch.englishname, rev: ch.revelation === 'Mecca' ? 'makki' : 'madani', ayas: ch.verses.length })),
+    surahs: chapters.map(ch => ({ n: ch.chapter, ar: ch.arabicname, name: ch.name, en: ch.englishname, rev: ch.revelation === 'Mecca' ? 'makki' : 'madani', ayas: ch.verses.length, ...(bism[ch.chapter] ? { bism: bism[ch.chapter] } : {}) })),
     juz: info.juzs.references.map(j => [j.start.chapter, j.start.verse]),
     sajda: info.sajdas.references.map(s => [s.chapter, s.verse, s.obligatory ? 1 : 0]),
   };
@@ -100,14 +125,15 @@ async function fetchBuf(url, cacheName, cache) {
   return Buffer.from(await r.arrayBuffer());
 }
 
-export const licenceText = () => [
-  'Qur\'an text: Tanzil Quran Text (Simple), Tanzil Project - https://tanzil.net',
-  'Licence: Creative Commons Attribution 3.0. Verbatim copies only - changing the text is not allowed; the source',
-  '(Tanzil Project) must be shown, with a link to tanzil.net so readers can follow corrections.',
+export const licenceText = notice => [
+  `Qur'an text: ${TANZIL.name}, Tanzil Project - https://tanzil.net (downloaded from tanzil.net).`,
   'This app shows the text unchanged. The Bismillah in front of verse 1 is shown above each surah (not inside verse 1).',
+  'The Tanzil copyright notice, as it comes with the text:',
   '',
-  `Taken from ${SOURCE.repo} (edition ara-quransimple, commit ${SOURCE.commit}), with the surah names, juz and sajda`,
-  'data from the same repository (info.json). That repository is released under this licence:',
+  notice,
+  '',
+  `Surah names, Makki / Madani, juz and sajda data: ${SOURCE.repo} (info.json, commit ${SOURCE.commit}),`,
+  'released under this licence:',
   '', '',
 ].join('\n');
 
@@ -121,7 +147,9 @@ async function main() {
     if (sha(buf) !== sum) throw new Error(`${f}: SHA-256 mismatch (${sha(buf)}) - refusing to use it`);
     got[f] = buf;
   }
-  const { index, surahs } = build(JSON.parse(got['editions/ara-quransimple.json']), JSON.parse(got['info.json']));
+  const tz = parseTanzil((await fetchBuf(TANZIL.url, TANZIL.cacheName, cache)).toString('utf8'));
+  if (tz.versesSha256 !== TANZIL.versesSha256) throw new Error(`Tanzil text: SHA-256 of the verses is ${tz.versesSha256}, expected ${TANZIL.versesSha256} - refusing to use it (if Tanzil published a correction, check it and pin the new value)`);
+  const { index, surahs } = build(tz, JSON.parse(got['info.json']));
 
   const tgz = await fetchBuf(CROSS.url, path.basename(CROSS.url), cache);
   if (sha(tgz) !== CROSS.sha256) throw new Error(`cross-check package: SHA-256 mismatch (${sha(tgz)})`);
@@ -136,7 +164,7 @@ async function main() {
   crossCheck(surahs, rows);
   console.log('cross-check: all 6236 verses agree with the Uthmani copy, apart from the known spelling differences', KNOWN.join(', '));
 
-  const files = { 'index.json': Buffer.from(JSON.stringify(index)), 'LICENSE.txt': Buffer.concat([Buffer.from(licenceText()), got.LICENSE]) };
+  const files = { 'index.json': Buffer.from(JSON.stringify(index)), 'LICENSE.txt': Buffer.concat([Buffer.from(licenceText(tz.notice)), got.LICENSE]) };
   for (const [n, ayat] of Object.entries(surahs)) files[`${n}.json.gz`] = gz(ayat);
   let bad = 0;
   if (check) { for (const [f, b] of Object.entries(files)) { const p = path.join(OUT, f); if (!fs.existsSync(p) || !fs.readFileSync(p).equals(b)) { bad++; console.log('differs:', f); } } }

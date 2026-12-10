@@ -321,7 +321,7 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.click('button[data-tab="juzs"]'); assert.equal(await page.locator('.qr-juz .card:visible').count(), 30); assert.ok(await page.locator('.qr-list').isHidden());
   assert.equal(await page.locator('.qr-juz .card[data-j="2"]').getAttribute('href'), '/quran/2#v-142');
   await page.click('button[data-tab="surahs"]');
-  assert.match(await page.locator('.hd-src').innerText(), /Tanzil Quran Text \(Simple\) · CC BY 3\.0/);
+  assert.match(await page.locator('.hd-src').innerText(), /Tanzil Quran Text \(Simple, Version 1\.1\) · CC BY 3\.0/);
 
   await page.click('.qr-row[data-n="112"]'); await page.waitForSelector('.qr-aya');
   assert.equal(await page.locator('h1').innerText(), index.surahs[111].name);
@@ -333,6 +333,7 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.goto(stack.url + '/quran/1'); await page.waitForSelector('.qr-aya');
   assert.equal(await page.locator('.qr-bism').count(), 0); assert.equal(await first(page, 1), index.bismillah);
   await page.goto(stack.url + '/quran/9'); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('.qr-bism').count(), 0);
+  await page.goto(stack.url + '/quran/95'); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('.qr-bism').innerText(), index.surahs[94].bism, "Tanzil's own spelling in 95");
   await page.goto(stack.url + '/quran/96#v-19'); await page.waitForSelector('#v-19.hl');
   assert.equal(await page.locator('#v-19 .qr-sajda').innerText(), 'Sajda (obligatory)');
   await page.goto(stack.url + '/quran/2#v-142'); await page.waitForSelector('#v-142.hl');

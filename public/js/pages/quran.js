@@ -9,13 +9,13 @@ import { pageTitle } from '../components.js';
 import { S } from '../store.js';
 import { today } from '../dailydata.js';
 
-export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', via: 'fawazahmed0/quran-api' };
+export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
 const memo = new Map();
 const get = url => {
   if (!memo.has(url)) memo.set(url, fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { memo.delete(url); throw e; }));
   return memo.get(url);
 };
-export const loadIndex = () => get('/data/quran/index.json');          // { total, bismillah, surahs: [{ n, ar, name, en, rev, ayas }], juz: [[s, v]], sajda: [[s, v, obligatory]] }
+export const loadIndex = () => get('/data/quran/index.json');          // { total, bismillah, surahs: [{ n, ar, name, en, rev, ayas, bism? }], juz: [[s, v]], sajda: [[s, v, obligatory]] }
 export const loadSurah = n => get(`/data/quran/${n}.json.gz`);          // [verse text, ...]
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -45,7 +45,7 @@ let fontAsked = false;
 const arabicFont = () => { if (!fontAsked) { fontAsked = true; document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Amiri&display=swap' })); } };
 const ar = (text, cls) => h(cls, { lang: 'ar', dir: 'rtl' }, text);
 const norm = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
-const credit = () => h('p.small.muted.center.hd-src', t('qr.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, 'Tanzil Quran Text (Simple)'),
+const credit = () => h('p.small.muted.center.hd-src', t('qr.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.text),
   ' · ', h('a', { href: '/data/quran/LICENSE.txt', target: '_blank' }, SOURCE.licence), ` · ${t('qr.arOnly')}`);
 const failed = view => view.append(h('div.empty', icon('alert'), h('p', t('qr.error')), h('button.btn.ghost.sm', { type: 'button', onclick: () => S.go(location.pathname + location.hash, true) }, t('retry'))));
 const juzOf = (index, s, v) => { let j = 1; index.juz.forEach(([js, jv], i) => { if (s > js || (s === js && v >= jv)) j = i + 1; }); return j; };
@@ -165,7 +165,7 @@ async function surah(view, ctx, n) {
 
   view.append(pageTitle(x.name),
     h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
-      n !== 1 && n !== 9 ? ar(index.bismillah, 'p.qr-bism') : null),
+      n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null),
     h('div.row.qr-bar', go, sizer), text, nav, credit());
 
   // remember the verse at the top of the screen (on this device only)
