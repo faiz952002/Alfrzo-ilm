@@ -31,6 +31,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 const MARKS = 'alfrzo.quran.marks', MAX_MARKS = 300;
+// khatam: the juz marked as read in the current reading, and how many full readings were finished (this device only)
+const KHATAM = 'alfrzo.quran.khatam';
+export const khatam = () => {
+  const x = store.get(KHATAM) || {};
+  const read = Array.isArray(x.read) ? [...new Set(x.read.filter(j => Number.isInteger(j) && j >= 1 && j <= 30))].sort((a, b) => a - b) : [];
+  return { read, done: Number.isInteger(x.done) && x.done > 0 ? x.done : 0 };
+};
 export const marks = () => { const a = store.get(MARKS); return Array.isArray(a) ? a.filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])) : []; };
 const isMarked = (s, v) => marks().some(([a, b]) => a === s && b === v);
 function toggleMark(s, v) {
@@ -128,8 +135,35 @@ async function home(view, ctx) {
     }
     none.hidden = shown > 0;
   } });
-  const juzList = h('div.qr-juz', { hidden: true }, ...index.juz.map(([js, jv], i) =>
-    h('a.card', { href: `/quran/${js}#v-${jv}`, 'data-j': i + 1 }, h('b', t('qr.juz', { n: i + 1 })), h('small.muted', `${index.surahs[js - 1].name} ${js}:${jv}`))));
+  // khatam tracker: tick each juz when read; all 30 = one khatam
+  const kBar = h('i.qr-kfill'), kText = h('b.qr-ktext'), kDone = h('small.muted.qr-kdone');
+  const kRestart = h('button.btn.ghost.sm.qr-krestart', { type: 'button', onclick: () => {
+    if (!confirm(t('qr.kRestartQ'))) return;
+    store.set(KHATAM, { read: [], done: khatam().done }); paintK();
+  } }, t('qr.kRestart'));
+  const kBox = h('div.card.qr-khatam', h('div.row.qr-khead', h('span.grow', kText, ' ', kDone), kRestart),
+    h('div.qr-kbar', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 30, 'aria-label': t('qr.khatam') }, kBar), h('small.muted', t('qr.kNote')));
+  const jMark = j => h('button.iconbtn.sm.qr-jread', { type: 'button', 'data-j': j, onclick: () => {
+    const k = khatam(), on = !k.read.includes(j);
+    let read = on ? [...k.read, j] : k.read.filter(x => x !== j), done = k.done;
+    if (on && read.length === 30) { read = []; done++; toast(t('qr.kComplete', { n: done })); } else toast(t(on ? 'qr.jRead' : 'qr.jUnread', { n: j }));
+    store.set(KHATAM, { read, done }); paintK();
+  } }, icon('check'));
+  const juzItems = index.juz.map(([js, jv], i) => h('div.qr-jitem',
+    h('a.card', { href: `/quran/${js}#v-${jv}`, 'data-j': i + 1 }, h('b', t('qr.juz', { n: i + 1 })), h('small.muted', `${index.surahs[js - 1].name} ${js}:${jv}`)), jMark(i + 1)));
+  function paintK() {
+    const k = khatam();
+    kText.textContent = t('qr.kProgress', { n: k.read.length }); kDone.textContent = k.done ? t('qr.kDone', { n: k.done }) : '';
+    kBar.style.width = `${(k.read.length / 30) * 100}%`; kBar.parentNode.setAttribute('aria-valuenow', k.read.length);
+    kRestart.hidden = !k.read.length;
+    for (const el of juzItems) {
+      const b = el.querySelector('.qr-jread'), on = k.read.includes(+b.dataset.j);
+      b.setAttribute('aria-pressed', String(on)); el.classList.toggle('read', on);
+      const label = t(on ? 'qr.jUnmark' : 'qr.jMark', { n: +b.dataset.j }); b.setAttribute('aria-label', label); b.title = label;
+    }
+  }
+  const juzList = h('div', { hidden: true }, kBox, h('div.qr-juz', ...juzItems));
+  paintK();
   const startQ = (new URLSearchParams(location.search).get('q') || '').slice(0, 100);
   const surahBox = h('div', h('div.an-find', icon('search'), find), list, none);
 

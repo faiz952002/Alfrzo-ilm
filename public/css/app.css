@@ -994,6 +994,17 @@ p.hd-coll-ar{margin:0 0 6px}
 .qr-names small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qr-ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.3rem;color:var(--em-800);flex:none}
 .qr-juz .card{display:flex;flex-direction:column;padding:10px 14px;margin:0;color:inherit;text-decoration:none}
+.qr-jitem{position:relative}
+.qr-jitem .card{padding-right:56px}
+.qr-jread{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:1.5px solid var(--line)}
+.qr-jread svg{opacity:.25}
+.qr-jitem.read .qr-jread{background:var(--gold);border-color:var(--gold);color:#fff}
+.qr-jitem.read .qr-jread svg{opacity:1}
+.qr-jitem.read .card{border-color:var(--gold)}
+.qr-khatam{padding:12px 14px;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.qr-khead{align-items:center;gap:8px}
+.qr-kbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.qr-kfill{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
 .qr-cont{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:12px 0;color:inherit;text-decoration:none;border:1px solid var(--gold)}
 .qr-cont .grow{display:flex;flex-direction:column}
 .qr-head{text-align:center;padding:14px}
