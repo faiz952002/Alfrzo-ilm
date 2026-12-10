@@ -78,6 +78,11 @@ test('S1: "All" shows each kind with counts; only public content; words are high
   assert.ok(await p.locator('main mark.gs-hit').count() >= 3, 'the searched word is highlighted');
   assert.ok(await noHScroll(p), 'no sideways scrolling on a phone');
   await shot(p, 's1-all-mobile');
+  // the same words in the Quran's verses
+  assert.equal(await p.locator('main a.gs-quran').getAttribute('href'), '/quran?q=zakat');
+  assert.match(await p.locator('main a.gs-quran').innerText(), /zakat/i);
+  await go(p, '/search?q=' + encodeURIComponent('zzqqxx')); await p.waitForSelector('main .empty');
+  assert.equal(await p.locator('main a.gs-quran').getAttribute('href'), '/quran?q=zzqqxx', 'also when nothing else is found');
 });
 
 test('S2: suggestions while typing (home + search page), keyboard navigation, Enter opens the result', async () => {
