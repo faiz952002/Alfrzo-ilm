@@ -105,7 +105,7 @@ async function collection(view, ctx, c) {
     // the same words in the other collections (each is searched on its own page, one download each)
     const also = h('nav.hd-also', { 'aria-label': t('hd.sAlso') }, h('span.small.muted', t('hd.sAlso')),
       ...COLLECTIONS.filter(([k]) => k !== c).map(([k]) => h('a.chip', { href: `/hadith/${k}?q=${encodeURIComponent(q)}`, 'data-c': k }, name(k))));
-    out.replaceChildren(h('p.small.muted.hd-hitcount', hits.length ? t(more ? 'hd.sMore' : 'hd.sFound', { n: hits.length }) : t('hd.sNone')), list, next, also);
+    out.replaceChildren(h('p.small.muted.hd-hitcount', hits.length ? t(more ? 'hd.sMore' : hits.length === 1 ? 'hd.sFound1' : 'hd.sFound', { n: hits.length }) : t('hd.sNone')), list, next, also);
     show(PAGE);
   };
   const search = h('form.an-find.hd-search', { role: 'search', onsubmit: e => {

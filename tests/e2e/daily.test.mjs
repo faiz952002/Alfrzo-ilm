@@ -231,7 +231,7 @@ test('T8: duas - the dua of the day, the reading of the hour, a section with Ara
   // find a dua: all words in any order, in the title, Arabic, transliteration, meaning or reference
   await page.fill('.du-find input', 'sleeping before');
   await page.waitForSelector('.du-hit');
-  assert.equal(await page.locator('.du-hitcount').innerText(), '1 दुआएँ मिलीं');
+  assert.equal(await page.locator('.du-hitcount').innerText(), '1 दुआ मिली', 'one: singular');
   assert.equal(await page.locator('.du-hit').getAttribute('href'), '/dua/daily-dua#d-1');
   assert.match(await page.locator('.du-hit b').innerText(), /Supplication Before Sleeping/);
   assert.ok(await page.locator('.hd-day').isHidden(), 'the dua of the day steps aside while searching');
@@ -468,6 +468,10 @@ test('T13: search in the Quran - Arabic and the chosen translation, results link
   await page.waitForSelector('.qr-hit');
   assert.match(await page.locator('.qr-hitcount').innerText(), /^\d+ verses found$/);
   assert.equal(new URL(page.url()).search, '?q=patience');
+  await page.fill('.qr-vsearch input', 'الله الصمد'); await page.click('.qr-vsearch button[type="submit"]');
+  await page.waitForSelector('text=1 verse found'); assert.equal(await page.locator('.qr-hit').count(), 1);
+  await page.fill('.qr-vsearch input', 'patience'); await page.click('.qr-vsearch button[type="submit"]');
+  await page.waitForSelector('text=/^\\d+ verses found$/');
   const first = page.locator('.qr-hit').first();
   assert.match((await first.locator('.qr-hittr').innerText()).toLowerCase(), /patien/);
   assert.equal(await page.locator('.qr-hit[href="/quran/2#v-153"]').count(), 1);
@@ -546,7 +550,7 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   await page.selectOption('.hd-hsel', 'nawawi'); await page.click('.hd-hsearch button');
   await page.waitForSelector('.hd-hit'); assert.equal(new URL(page.url()).pathname, '/hadith/nawawi');
   // ?q= searches at once; a result opens the hadith in its book
-  assert.equal(new URL(page.url()).searchParams.get('q'), 'الدين النصيحة'); assert.equal(await page.locator('.hd-hit').count(), 1);
+  assert.equal(new URL(page.url()).searchParams.get('q'), 'الدين النصيحة'); assert.equal(await page.locator('.hd-hit').count(), 1); assert.equal(await page.locator('.hd-hitcount').innerText(), '1 hadith found');
   await page.click('.hd-hit'); await page.waitForSelector('#h-7.hl');
   assert.equal(new URL(page.url()).pathname, '/hadith/nawawi/1');
   await ctx.close();
