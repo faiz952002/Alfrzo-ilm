@@ -113,7 +113,7 @@ export default async function category(view, ctx) {
   let tab = 'latest', term = '';
   const list = questionList(ctx, [sub.id], { ask: askPlain(sub) });
   const tabs = h('div.chips', { role: 'tablist', 'aria-label': t('filter') });
-  const paint = () => { clear(tabs); TABS.forEach(([k, lk]) => tabs.append(h('button.chip', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), 'aria-pressed': String(tab === k), onclick: () => {
+  const paint = () => { clear(tabs); TABS.forEach(([k, lk]) => tabs.append(h('button.chip', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => {
     tab = k; paint(); list.set({ tab: k === 'unanswered' ? 'latest' : k, status: k === 'unanswered' ? 'open' : '' }); list.load(term);
   } }, t(lk)))); };
   const related = subsOf(g).filter(c => c.id !== sub.id);

@@ -46,7 +46,7 @@ after(async () => { await browser?.close(); await stack?.stop(); });
 test('B1: the application form has three steps, a tracker and the new profile fields; they are saved cleaned', async () => {
   await go(A, '/become-scholar');
   await A.waitForSelector('form.ob-form');
-  assert.equal(await A.locator('form.ob-form h3.ob-step').count(), 3);
+  assert.equal(await A.locator('form.ob-form h2.ob-step').count(), 3);
   assert.equal(await A.locator('ol.ob-track li').count(), 3);
   assert.equal(await A.getAttribute('ol.ob-track li:nth-child(1)', 'aria-current'), 'step');
   // the browser refuses a bad experience value and contact details before sending

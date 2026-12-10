@@ -87,7 +87,7 @@ test('S1: "All" shows each kind with counts; only public content; words are high
 
 test('S2: suggestions while typing (home + search page), keyboard navigation, Enter opens the result', async () => {
   const p = visitor.page;
-  await go(p, '/'); await p.waitForSelector('form.h4-search input');
+  await go(p, '/'); await p.waitForSelector('form.h4-search input[role="combobox"]');   // suggestions attached
   const inp = p.locator('form.h4-search input');
   await inp.fill('zak'); await p.waitForSelector('form.h4-search .gs-sugg:not([hidden]) .gs-opt[data-kind="question"]');
   assert.equal(await inp.getAttribute('aria-expanded'), 'true');
@@ -99,7 +99,7 @@ test('S2: suggestions while typing (home + search page), keyboard navigation, En
   assert.ok(await inp.getAttribute('aria-activedescendant'));
   await inp.press('Enter'); await p.waitForFunction(() => location.pathname.startsWith('/scholar/'));
   // on /search the first option runs the full search; Escape closes the list
-  await go(p, '/search'); await p.waitForSelector('main .searchbar input');
+  await go(p, '/search'); await p.waitForSelector('main .searchbar input[role="combobox"]');   // attached after the version check
   const s = p.locator('main .searchbar input');
   await s.fill('gold'); await p.waitForSelector('main .gs-sugg:not([hidden]) .gs-opt');
   await s.press('Escape'); assert.equal(await s.getAttribute('aria-expanded'), 'false');

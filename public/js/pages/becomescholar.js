@@ -80,7 +80,7 @@ export default async function becomeScholar(view, ctx) {
   const docs = h('input', { id: 'bd', type: 'file', multiple: true, accept: 'application/pdf,image/jpeg,image/png,image/webp', style: 'padding:9px' });
   const err = h('div.err', { role: 'alert' });
   const btn = h('button.btn.block', { type: 'submit' }, icon('send'), t('bs.submit'));
-  const step = (n, title) => h('h3.ob-step', h('span.ob-num', String(n)), h('span', h('span.small.muted', t('ob.step', { n })), h('br'), title));
+  const step = (n, title) => h('h2.ob-step', h('span.ob-num', String(n)), h('span', h('span.small.muted', t('ob.step', { n })), h('br'), title));
   const form = h('form.card.ob-form', { novalidate: true, onsubmit: async e => {
     e.preventDefault(); err.textContent = '';
     const q = quals.value.trim(), b = bio.value.trim(), n = note.value.trim(), sp = picker.value;
