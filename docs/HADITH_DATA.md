@@ -34,5 +34,6 @@ the search, so a search is one download instead of one per book (5.3 MB for all 
 
 **Search** (`/hadith/<collection>?q=...`): in the Arabic text, without vowel marks and with the alif / ya / ha forms
 folded, words in any order; at most 200 results, 40 shown at a time; the found words are marked in the text, which is
-always shown exactly as published. Tests: `tests/hadith.test.mjs` (H1–H6), `tests/quransearch.test.mjs` QS3, browser
+always shown exactly as published. `/hadith?q=...&in=all` searches all eight collections one after the other (5.3 MB, only when
+"All 8" is chosen) and shows up to 5 results per collection with a link to all of them. Tests: `tests/hadith.test.mjs` (H1–H6), `tests/quransearch.test.mjs` QS3, browser
 `tests/e2e/daily.test.mjs` T7 and T15.

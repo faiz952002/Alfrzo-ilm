@@ -50,25 +50,55 @@ function notFound(view, ctx) {
 async function home(view, ctx) {
   ctx.setTitle(t('hd.title'), t('hd.intro'));
   const day = h('section.card.hd-day', h('h2.dy-h', icon('star'), t('hd.day')), h('div.skeleton'));
-  // search: choose a collection, the search runs on its page
-  const hq = h('input', { type: 'search', name: 'q', placeholder: t('hd.sPh'), 'aria-label': t('hd.searchAll'), lang: 'ar', dir: 'auto',
-    value: (new URLSearchParams(location.search).get('q') || '').slice(0, 100) });
-  const hc = h('select.hd-hsel', { 'aria-label': t('hd.sIn') }, ...COLLECTIONS.map(([k]) => h('option', { value: k }, name(k))));
+  // search: choose a collection (the search runs on its page), or all eight here (a bigger download, so only when chosen)
+  const sp = new URLSearchParams(location.search), q0 = (sp.get('q') || '').slice(0, 100), inAll = sp.get('in') === 'all';
+  const hq = h('input', { type: 'search', name: 'q', placeholder: t('hd.sPh'), 'aria-label': t('hd.searchAll'), lang: 'ar', dir: 'auto', value: q0 });
+  const hc = h('select.hd-hsel', { 'aria-label': t('hd.sIn') }, ...COLLECTIONS.map(([k]) => h('option', { value: k }, name(k))),
+    h('option', { value: 'all' }, t('hd.sAllOpt')));
+  if (inAll) hc.value = 'all';
   const hsearch = h('form.hd-hsearch', { role: 'search', onsubmit: e => {
     e.preventDefault();
     if (foldTr(hq.value).replace(/ /g, '').length < 2) return toast(t('hd.sShort'));
-    S.go(`/hadith/${hc.value}?q=${encodeURIComponent(hq.value.trim())}`);
+    const q = encodeURIComponent(hq.value.trim());
+    S.go(hc.value === 'all' ? `/hadith?q=${q}&in=all` : `/hadith/${hc.value}?q=${q}`);
   } }, h('div.an-find', icon('search'), hq), h('div.row.hd-hrow', h('label.small.muted', t('hd.sIn'), ' ', hc), h('button.btn.sm', { type: 'submit' }, t('hd.sGo'))));
-  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), hsearch, day,
+  const allOut = h('div.hd-hits.hd-allhits', { 'aria-live': 'polite' });
+  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), hsearch, allOut, day,
     h('div.hd-grid', ...COLLECTIONS.map(([k, arName]) => h('a.card.hd-coll', { href: `/hadith/${k}`, 'data-c': k },
       ar(arName, 'b.hd-coll-ar'), h('b', name(k)), h('small.muted', t('hd.d.' + k))))),
     credit());
+  if (inAll && foldTr(q0).replace(/ /g, '').length >= 2) searchAll(ctx, q0, allOut, day);
   try {
     const { y, m, d } = today(), idx = await loadIndex('nawawi'), rows = await loadBook('nawawi', idx.books[0].n);
     if (!ctx.alive()) return;
     const [n, text] = rows[dailyIndex(y, m, d, rows.length)];
     day.replaceChildren(h('h2.dy-h', icon('star'), t('hd.day')), hadithCard('nawawi', n, text));
   } catch { day.replaceChildren(h('h2.dy-h', icon('star'), t('hd.day')), h('p.muted.small', t('hd.error'))); }
+}
+
+// the same words in all eight collections, one after the other (each file is kept for this visit and offline);
+// a few results per collection, with a link to all of them on the collection's page
+const ALL_SHOW = 5;
+async function searchAll(ctx, q, out, day) {
+  day.hidden = true;
+  const status = h('p.small.muted.center.hd-sload', { role: 'status' }), groups = h('div.hd-groups');
+  out.replaceChildren(status, groups);
+  let total = 0;
+  for (const [i, [c]] of COLLECTIONS.entries()) {
+    status.textContent = t('hd.sAllProgress', { i: i + 1, n: COLLECTIONS.length });
+    let idx, all;
+    try { [idx, all] = await Promise.all([loadIndex(c), loadAll(c)]); } catch { if (ctx.alive()) status.textContent = t('hd.error'); return; }
+    if (!ctx.alive()) return;
+    const { hits, more, words } = searchHadith(q, idx, all);
+    total += hits.length;
+    if (!hits.length) continue;
+    const href = `/hadith/${c}?q=${encodeURIComponent(q)}`;
+    groups.append(h('section.hd-group', { 'data-c': c },
+      h('h2.hd-gh', h('span.grow', name(c)), h('small.muted', t(more ? 'hd.sMoreN' : hits.length === 1 ? 'hd.sFound1' : 'hd.sFound', { n: hits.length }))),
+      h('div.hd-hitlist', ...hits.slice(0, ALL_SHOW).map(x => hitCard(c, x, words))),
+      hits.length > ALL_SHOW ? h('a.btn.ghost.sm.hd-gall', { href }, t('hd.sSeeAll', { n: more ? `${hits.length}+` : hits.length }), ' ›') : null));
+  }
+  status.textContent = total ? t('hd.sAllDone') : t('hd.sNone');
 }
 
 async function collection(view, ctx, c) {
