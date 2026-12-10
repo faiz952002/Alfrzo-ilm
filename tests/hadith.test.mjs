@@ -7,7 +7,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import http from 'node:http';
 import { build, EDITIONS, SOURCE } from '../tools/hadith-import.mjs';
-import { COLLECTIONS, bookOf, dailyIndex } from '../public/js/hadith.js';
+import { COLLECTIONS, bookOf, dailyIndex, searchHadith, MAX_HITS } from '../public/js/hadith.js';
+import { foldAr } from '../public/js/quransearch.js';
 import { createServer } from '../server/server.js';
 import { loadConfig } from '../server/config.js';
 import { seo } from '../server/seo.js';
@@ -46,6 +47,9 @@ test('H2: the committed data: pinned source, every collection complete and consi
       for (const [num, text] of rows) { assert.ok(Number.isFinite(num) && text.length > 0); assert.doesNotMatch(text, /[a-zA-Z]{4,}/, `${c} ${num}: no Latin text`); }
     }
     assert.equal(n, ix.total); totals[c] = n;
+    const all = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DATA, c, 'all.json.gz'))));
+    assert.deepEqual(Object.keys(all).map(Number), ix.books.map(b => b.n), `${c}: all.json.gz has every book`);
+    for (const b of ix.books) assert.deepEqual(all[b.n], book(c, b.n), `${c} ${b.n}: all.json.gz is the same as the book file`);
   }
   assert.deepEqual(totals, TOTALS, 'the numbers of hadith with Arabic text, as published');
   // the first hadith of al-Bukhari (compared without vowel marks, so the check does not depend on their order)
@@ -62,6 +66,19 @@ test('H3: number lookup and the hadith of the day', () => {
   const all = new Set(); for (let d = 1; d <= 42; d++) all.add(dailyIndex(2026, 1, d));
   assert.equal(all.size, 42, 'every one of the 42 in turn');
   assert.equal(dailyIndex(2026, 12, 9), dailyIndex(2026, 12, 9)); assert.notEqual(dailyIndex(2026, 12, 9), dailyIndex(2026, 12, 10));
+});
+
+test('H6: search in a collection: Arabic without vowel marks, words in any order, the limit', () => {
+  const all = c => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DATA, c, 'all.json.gz'))));
+  const bk = all('bukhari'), ix = index('bukhari');
+  const r = searchHadith('إنما الأعمال بالنيات', ix, bk);
+  assert.equal(r.more, false); assert.deepEqual(r.hits[0], { b: 1, n: 1, text: book('bukhari', 1)[0][1] }, 'al-Bukhari 1 first, in book order');
+  assert.deepEqual(searchHadith('بالنيات الاعمال انما', ix, bk).hits.map(x => x.n), r.hits.map(x => x.n), 'order of words does not matter');
+  for (const x of r.hits) { const f = foldAr(x.text); assert.ok(['انما', 'الاعمال', 'بالنيات'].every(w => f.includes(w)), String(x.n)); assert.equal(bookOf(ix, x.n).n, x.b); }
+  const many = searchHadith('قال', ix, bk); assert.equal(many.hits.length, MAX_HITS); assert.equal(many.more, true);
+  assert.equal(searchHadith('   ', ix, bk).hits.length, 0); assert.equal(searchHadith('zzqq', ix, bk).hits.length, 0);
+  const nw = searchHadith('الدين النصيحة', index('nawawi'), all('nawawi'));
+  assert.deepEqual(nw.hits.map(x => x.n), [7], 'an-Nawawi 7: "religion is sincere advice"');
 });
 
 let app, base;

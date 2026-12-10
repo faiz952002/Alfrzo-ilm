@@ -7,7 +7,8 @@
 //   node tools/hadith-import.mjs --check    rebuild in memory and compare with the files in the repository
 //
 // Output per collection: index.json (name, books with their first / last number and count) and one gzip file per book
-// (<book>.json.gz = [[number, text], ...]); the server sends it as JSON with Content-Encoding: gzip.
+// (<book>.json.gz = [[number, text], ...]), and all.json.gz with every book ({ book: [[number, text], ...] }) for the
+// search; the server sends them as JSON with Content-Encoding: gzip.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -79,6 +80,7 @@ async function main() {
     const dir = path.join(OUT, id);
     const files = { 'index.json': Buffer.from(JSON.stringify(index)) };
     for (const [n, rows] of Object.entries(books)) files[`${n}.json.gz`] = gz(rows);
+    files['all.json.gz'] = gz(books);   // every book in one file, for the search (one download instead of one per book)
     if (check) {
       for (const [f, b] of Object.entries(files)) { const p = path.join(dir, f); if (!fs.existsSync(p) || !fs.readFileSync(p).equals(b)) { bad++; console.log('differs:', id, f); } }
     } else {
