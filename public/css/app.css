@@ -960,6 +960,9 @@ p.hd-coll-ar{margin:0 0 6px}
 .hd-hrow{gap:8px;align-items:center;flex-wrap:wrap}
 .hd-hrow label{display:flex;gap:6px;align-items:center;flex:1;min-width:0}
 .hd-hsel{flex:1;min-width:0}
+.hd-group{margin:14px 0}
+.hd-gh{display:flex;gap:8px;align-items:baseline;font-size:1.05rem;margin:0 0 6px}
+.hd-gall{margin-top:4px}
 .du-find{max-width:560px}
 .du-hits{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
 .du-hit{display:flex;flex-direction:column;gap:4px;padding:12px 14px;color:inherit;text-decoration:none}

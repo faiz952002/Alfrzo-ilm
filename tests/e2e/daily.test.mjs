@@ -553,6 +553,23 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   assert.equal(new URL(page.url()).searchParams.get('q'), 'الدين النصيحة'); assert.equal(await page.locator('.hd-hit').count(), 1); assert.equal(await page.locator('.hd-hitcount').innerText(), '1 hadith found');
   await page.click('.hd-hit'); await page.waitForSelector('#h-7.hl');
   assert.equal(new URL(page.url()).pathname, '/hadith/nawawi/1');
+  // all eight collections at once, only when chosen (a bigger download): grouped, a few each, a link to all
+  await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-hsearch');
+  assert.match(await page.locator('.hd-hsel option[value="all"]').innerText(), /^All 8 \(5\.3 MB\)$/);
+  await page.fill('.hd-hsearch input', 'الدين النصيحة'); await page.selectOption('.hd-hsel', 'all'); await page.click('.hd-hsearch button');
+  await page.waitForSelector('text=Searched all 8 collections.');
+  const u = new URL(page.url()); assert.equal(u.pathname, '/hadith'); assert.equal(u.searchParams.get('in'), 'all');
+  assert.equal(await page.locator('.hd-hsel').inputValue(), 'all'); assert.ok(await page.locator('.hd-day').isHidden());
+  const groups = await page.locator('.hd-group').evaluateAll(els => els.map(e => e.dataset.c));
+  assert.ok(groups.includes('nawawi') && groups.length >= 2, groups.join(' '));
+  assert.deepEqual(groups, ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'nawawi', 'qudsi'].filter(c => groups.includes(c)), 'in the usual order');
+  for (const c of groups) assert.ok(await page.locator(`.hd-group[data-c="${c}"] .hd-hit`).count() <= 5);
+  assert.equal(await page.locator('.hd-group[data-c="nawawi"] .hd-hit').getAttribute('href'), '/hadith/nawawi/1#h-7');
+  await page.goto(stack.url + '/hadith?in=all&q=' + encodeURIComponent('قال')); await page.waitForSelector('text=Searched all 8 collections.');
+  const seeAll = page.locator('.hd-group[data-c="bukhari"] .hd-gall');
+  assert.equal(await seeAll.getAttribute('href'), '/hadith/bukhari?q=' + encodeURIComponent('قال')); assert.match(await seeAll.innerText(), /See all 200\+/);
+  assert.match(await page.locator('.hd-group[data-c="bukhari"] .hd-gh').innerText(), /200\+ hadith/);
+  await shot(page, 'hadith-search-all');
   await ctx.close();
   assert.deepEqual(errors, []);
 });
