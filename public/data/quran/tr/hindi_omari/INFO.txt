@@ -1,0 +1,18 @@
+Hindi Translation - Azizul Haq Al-Omari (version 1.1.5)
+Translated by Azizul Haq Al-Omari
+Source: QuranEnc.com - https://quranenc.com/en/browse/hindi_omari
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Hindi
+# Translation ID: hindi_omari
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/hindi_omari
+# Last update: 2025-08-05 22:15:01 (v1.1.5-csv.1)
+# Check for updates: https://quranenc.com/check/hindi_omari/v1.1.5-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

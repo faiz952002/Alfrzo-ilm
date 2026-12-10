@@ -1008,6 +1008,12 @@ p.hd-coll-ar{margin:0 0 6px}
 .qr-ar{margin:0;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:var(--qr-size);line-height:2.15;text-align:right;color:var(--ink);overflow-wrap:anywhere}
 .qr-end{color:var(--gold);white-space:nowrap}
 .qr-tools{align-items:center;gap:4px}
+.qr-trpick{gap:6px;align-items:center}
+.qr-trsel{width:auto;min-height:36px;padding:4px 8px}
+.qr-trbox:empty{display:none}
+.qr-tr{margin:6px 0 0;font-size:1rem;line-height:1.7;color:var(--ink)}
+.qr-tr[dir=rtl]{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:1.05rem;line-height:2.1}
+.qr-fn{margin:6px 0 0;font-size:.82rem;line-height:1.6;color:var(--muted);white-space:pre-line;border-inline-start:2px solid var(--line);padding-inline-start:8px}
 .qr-sajda{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;background:var(--gold-100);color:var(--ink);font-size:.75rem;font-weight:600}
 .qr-day{display:flex;flex-direction:column;gap:4px;padding:14px;margin:12px 0;color:inherit;text-decoration:none}
 .qr-dayar{--qr-size:1.45rem}

@@ -249,7 +249,7 @@ jobs:
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2edaily 2>&1 | tee "$RUNNER_TEMP/e2edaily.txt"
-          grep -qx '# pass 11' "$RUNNER_TEMP/e2edaily.txt"
+          grep -qx '# pass 12' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2edaily.txt"
       - name: Prayer reminders (card, saved setting, server sends the alert) - must be 4 passed

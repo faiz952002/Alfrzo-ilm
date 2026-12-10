@@ -1,0 +1,18 @@
+English Translation - Rowwad Translation Center (version 1.0.22)
+Translated by the team of the Rowwad Translation Center, in cooperation with the Rabwah Dawah Association, the Islamic Content Service Association in Languages, and the IslamHouse.com website.
+Source: QuranEnc.com - https://quranenc.com/en/browse/english_rwwad
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: English
+# Translation ID: english_rwwad
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/english_rwwad
+# Last update: 2026-12-09 15:13:22 (v1.0.22-csv.1)
+# Check for updates: https://quranenc.com/check/english_rwwad/v1.0.22-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

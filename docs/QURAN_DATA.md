@@ -47,16 +47,58 @@ al-Fatiha and at-Tawba. The app shows it above the surah instead, the way Tanzil
   two surahs (`bism` in `index.json`).
 - The Bismillah inside 27:30 stays where it is.
 
-There is no translation yet; one will be added only from a licensed source.
+The translations are separate files (next section); the Arabic text is never mixed with them.
+
+## Translations
+
+Three translations of the meanings, from [QuranEnc.com](https://quranenc.com) (the Encyclopedia of the Translations of
+the Meanings of the Noble Qur'an). They are built by `tools/translation-import.mjs` into `public/data/quran/tr/`.
+
+| Language | QuranEnc id | Version | Title (as QuranEnc gives it) |
+|---|---|---|---|
+| Hindi | `hindi_omari` | 1.1.5 | Hindi Translation - Azizul Haq Al-Omari |
+| Urdu | `urdu_junagarhi` | 1.1.3 | Urdu Translation - Muhammad Junagarhi |
+| English | `english_rwwad` | 1.0.22 | English Translation - Rowwad Translation Center |
+
+- Each comes from QuranEnc's versioned CSV file (`https://quranenc.com/downloads/csv/<id>_v<version>-csv.1.csv`),
+  pinned with SHA-256.
+- The surah page shows the translation in the app's language by default (Hindi or English). Urdu and "Arabic only"
+  can be chosen; the choice is kept on the device.
+- Copy and share include the translation's title and "QuranEnc.com" when a translation is shown.
+
+### QuranEnc's terms, and how the app keeps them
+
+| Term | How |
+|---|---|
+| 1. No change, addition or deletion | Text and footnotes are copied exactly; the tests compare the page with the files. |
+| 2. Name the publisher and the source | The title and a link to the translation on QuranEnc.com are shown under every surah. |
+| 3. Mention the version | "version x.y.z" is shown with the title. |
+| 4. Keep the translation info | The "Translation Info" block is kept unchanged in `tr/<id>/INFO.txt`, linked from the page. |
+| 5. Send notes to QuranEnc.com | Any mistake found in a translation is reported to QuranEnc.com, not fixed here. |
+| 6. Keep to the latest version | Run `node tools/translation-import.mjs --updates` from time to time (see below). |
+| 7. No unsuitable ads | The Quran pages show no ads. |
+
+### Updating a translation
+
+```
+NODE_USE_ENV_PROXY=1 node tools/translation-import.mjs --updates   # lists translations with a newer version
+```
+
+For a newer version: put its file name, version and SHA-256 in `TRANSLATIONS`, run the tool, check the changes, and
+run the tests. `--check` downloads the pinned files again and compares them with the committed ones.
+`QURAN_TR_CACHE=<dir>` reuses downloaded CSV files.
 
 ## Files
 
-Total size: 640 KB.
+Total size: 640 KB for the Arabic, 3476 KB for the translations.
 
 | File | Contents |
 |---|---|
 | `public/data/quran/index.json` | 114 surahs (number, Arabic name, name, English meaning, Makki/Madani, verses, own Bismillah if different), 30 juz starts, 15 sajdas, the Bismillah |
 | `public/data/quran/<n>.json.gz` | the verses of surah *n*, as a list of strings |
+| `public/data/quran/tr/index.json` | the translations: id, language, direction, title, version, link |
+| `public/data/quran/tr/<id>/<n>.json.gz` | surah *n*: per verse, the text, or `[text, footnotes]` |
+| `public/data/quran/tr/<id>/INFO.txt` | title, version, source, and QuranEnc's Translation Info block, unchanged |
 | `public/data/quran/LICENSE.txt` | Tanzil's copyright block (unchanged) and the quran-api licence |
 
 ## Rebuild
