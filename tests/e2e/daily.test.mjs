@@ -518,8 +518,11 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   const { ctx, page } = await open('en', '/hadith/bukhari');
   await page.waitForSelector('.hd-search input');
   await page.fill('.hd-search input', 'ا'); await page.click('.hd-search button'); await page.waitForSelector('text=Type at least 2 letters.');
+  // the first search loads the whole collection: a slow download shows what is happening
+  await page.route('**/data/hadith/bukhari/all.json.gz', async r => { await new Promise(x => setTimeout(x, 800)); await r.continue(); });
   await page.fill('.hd-search input', 'إنما الأعمال بالنيات'); await page.click('.hd-search button');
-  await page.waitForSelector('.hd-hit');
+  await page.waitForSelector('.hd-sload:has-text("Loading the whole collection")');
+  await page.waitForSelector('.hd-hit'); assert.equal(await page.locator('.hd-sload').count(), 0);
   assert.match(await page.locator('.hd-hitcount').innerText(), /^\d+ hadith found$/);
   const first = page.locator('.hd-hit').first();
   assert.equal(await first.getAttribute('href'), '/hadith/bukhari/1#h-1');
