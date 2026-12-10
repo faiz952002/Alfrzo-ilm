@@ -89,7 +89,8 @@ async function collection(view, ctx, c) {
   const out = h('div.hd-hits', { 'aria-live': 'polite' });
   const runSearch = async q => {
     q = q.trim(); if (foldTr(q).replace(/ /g, '').length < 2) { out.replaceChildren(h('p.muted.center', t('hd.sShort'))); return; }
-    out.replaceChildren(h('div.skeleton'));
+    // the first search downloads the whole collection (up to 1.4 MB, kept for later); say so while it loads
+    out.replaceChildren(h('p.small.muted.center.hd-sload', { role: 'status' }, t('hd.sLoading')), h('div.skeleton'));
     let all;
     try { all = await loadAll(c); } catch { if (ctx.alive()) out.replaceChildren(h('p.muted.center', t('hd.error'))); return; }
     if (!ctx.alive()) return;
