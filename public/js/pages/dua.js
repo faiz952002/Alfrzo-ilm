@@ -74,7 +74,7 @@ export default async function duaPage(view, ctx) {
       rest.forEach(el => { el.hidden = words.length > 0; });
       if (!words.length) return out.replaceChildren();
       const hits = all.filter(a => words.every(w => a.hay.includes(w)));
-      out.replaceChildren(h('p.small.muted.du-hitcount', hits.length ? t('du.found', { n: hits.length }) : t('du.noneFound')),
+      out.replaceChildren(h('p.small.muted.du-hitcount', hits.length ? t(hits.length === 1 ? 'du.found1' : 'du.found', { n: hits.length }) : t('du.noneFound')),
         ...hits.map(({ cat: c, i, x }) => h('a.card.du-hit', { href: `/dua/${c}#d-${i + 1}` },
           h('small.ln-ref', `${t('du.c.' + c)} · ${i + 1}`), h('b', x.title), x.meaning ? h('span.small.muted.du-hitm', { lang: 'en' }, x.meaning) : null)));
     };

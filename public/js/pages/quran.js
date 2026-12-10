@@ -185,7 +185,7 @@ async function home(view, ctx) {
     if (!ctx.alive()) return;
     const { hits, more } = searchQuran(q, arabic, trData);
     out.replaceChildren(
-      h('p.small.muted.qr-hitcount', hits.length ? t(more ? 'qr.vmore' : 'qr.vfound', { n: hits.length }) : t('qr.vnone')),
+      h('p.small.muted.qr-hitcount', hits.length ? t(more ? 'qr.vmore' : hits.length === 1 ? 'qr.vfound1' : 'qr.vfound', { n: hits.length }) : t('qr.vnone')),
       ...hits.map(({ s, v }) => h('a.card.qr-hit', { href: `/quran/${s}#v-${v}` },
         h('small.ln-ref', `${index.surahs[s - 1].name} ${s}:${v}`),
         ar(arabic[s][v - 1], 'p.qr-ar.qr-hitar'),
