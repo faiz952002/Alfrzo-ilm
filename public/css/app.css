@@ -976,7 +976,7 @@ p.hd-coll-ar{margin:0 0 6px}
 .an-card{margin:0;padding:0}
 .an-card summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"num ar" "num lat" "num mean";column-gap:12px;align-items:center;padding:12px 14px}
 .an-card summary::-webkit-details-marker{display:none}
-.an-num{grid-area:num;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold-100);color:var(--gold);font-weight:700;font-size:.85rem}
+.an-num{grid-area:num;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold-100);color:#8a5a00;font-weight:700;font-size:.85rem}
 .an-ar{grid-area:ar;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.6rem;font-weight:400;text-align:right;line-height:1.6}
 .an-lat{grid-area:lat;font-weight:600}
 .an-mean{grid-area:mean;color:var(--muted)}
@@ -989,7 +989,7 @@ p.hd-coll-ar{margin:0 0 6px}
 .qr-tabs{gap:8px;margin:12px 0 4px}
 .qr-list,.qr-juz{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
 .qr-row{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0;color:inherit;text-decoration:none}
-.qr-no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold-100);color:var(--gold);font-weight:700;font-size:.85rem}
+.qr-no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold-100);color:#8a5a00;font-weight:700;font-size:.85rem}
 .qr-names{display:flex;flex-direction:column;min-width:0}
 .qr-names small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qr-ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.3rem;color:var(--em-800);flex:none}
