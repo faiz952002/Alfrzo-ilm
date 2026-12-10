@@ -6,6 +6,7 @@ import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { today } from '../dailydata.js';
+import { foldAr, foldTr } from '../quransearch.js';
 
 export const DUA_CATS = ['morning-dhikr', 'evening-dhikr', 'dhikr-after-salah', 'daily-dua', 'selected-dua'];
 const CAT_ICON = { 'morning-dhikr': 'star', 'evening-dhikr': 'clock', 'dhikr-after-salah': 'dome', 'daily-dua': 'lotus', 'selected-dua': 'heart' };
@@ -60,12 +61,35 @@ export default async function duaPage(view, ctx) {
     const daily = byCat['daily-dua'], { y, m, d: dd } = today();
     const i = Math.floor(Date.UTC(y, m - 1, dd) / 864e5) % daily.length;
     const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
-    view.append(pageTitle(t('du.title')), h('p.muted', t('du.intro')),
-      now ? h('a.card.du-now', { href: `/dua/${now}` }, icon(CAT_ICON[now]), h('span.grow', h('b', t('du.c.' + now)), h('small.muted', t('du.nowHint'))), icon('chev')) : null,
-      h('section.card.hd-day', h('h2.dy-h', icon('star'), t('du.day')), duaCard('daily-dua', i, daily[i])),
+    // find a dua by its title, Arabic, transliteration, meaning or reference (all words, any order); ?q= in the address
+    const all = d.categories.filter(c => DUA_CATS.includes(c.slug)).flatMap(c => c.items.map((x, i) => ({ cat: c.slug, i, x,
+      hay: [foldTr(x.title || ''), foldAr(x.arabic || ''), foldTr(x.latin || ''), foldTr(x.meaning || ''), foldTr(x.source || '')].join(' \u0000 ') })));
+    const out = h('div.du-hits', { 'aria-live': 'polite' }), rest = [];
+    const q0 = (new URLSearchParams(location.search).get('q') || '').slice(0, 100);
+    const find = h('input', { type: 'search', name: 'q', value: q0, placeholder: t('du.findPh'), 'aria-label': t('du.find') });
+    const run = q => {
+      const words = foldTr(q).trim().split(' ').filter(Boolean);
+      const u = new URL(location.href); if (words.length) u.searchParams.set('q', q.trim()); else u.searchParams.delete('q');
+      history.replaceState(history.state, '', u.pathname + u.search);
+      rest.forEach(el => { el.hidden = words.length > 0; });
+      if (!words.length) return out.replaceChildren();
+      const hits = all.filter(a => words.every(w => a.hay.includes(w)));
+      out.replaceChildren(h('p.small.muted.du-hitcount', hits.length ? t('du.found', { n: hits.length }) : t('du.noneFound')),
+        ...hits.map(({ cat: c, i, x }) => h('a.card.du-hit', { href: `/dua/${c}#d-${i + 1}` },
+          h('small.ln-ref', `${t('du.c.' + c)} · ${i + 1}`), h('b', x.title), x.meaning ? h('span.small.muted.du-hitm', { lang: 'en' }, x.meaning) : null)));
+    };
+    find.addEventListener('input', () => run(find.value));
+    const findBox = h('form.an-find.du-find', { role: 'search', onsubmit: e => { e.preventDefault(); run(find.value); } }, icon('search'), find);
+    const nowCard = now ? h('a.card.du-now', { href: `/dua/${now}` }, icon(CAT_ICON[now]), h('span.grow', h('b', t('du.c.' + now)), h('small.muted', t('du.nowHint'))), icon('chev')) : null;
+    const dayCard = h('section.card.hd-day', h('h2.dy-h', icon('star'), t('du.day')), duaCard('daily-dua', i, daily[i]));
+    rest.push(...[nowCard, dayCard].filter(Boolean));
+    view.append(pageTitle(t('du.title')), h('p.muted', t('du.intro')), findBox, out,
+      nowCard,
+      dayCard,
       h('div.hd-grid', ...DUA_CATS.map(c => h('a.card.hd-coll.du-cat', { href: `/dua/${c}`, 'data-c': c },
         icon(CAT_ICON[c]), h('b', t('du.c.' + c)), h('small.muted', t('du.n', { n: byCat[c].length }))))),
       credit());
+    if (q0) run(q0);
     return;
   }
   ctx.setTitle(t('du.c.' + cat), t('du.intro'));
