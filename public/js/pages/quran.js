@@ -292,20 +292,24 @@ async function surah(view, ctx, n) {
   if (!ctx.alive()) return;
 
   // remember the verse at the top of the screen (on this device only)
-  let saveT = 0;
+  // (not while leaving the page, and not right after a jump, which saves its own verse)
+  let saveT = 0, quietUntil = 0;
   const onScroll = () => {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
+      if (performance.now() < quietUntil || document.visibilityState !== 'visible' || !text.isConnected) return;
       for (const el of text.children) { if (el.getBoundingClientRect().bottom > 90) { store.set(LAST, { s: n, v: +el.dataset.v }); break; } }
     }, 400);
   };
+  const onHide = () => clearTimeout(saveT);
   addEventListener('scroll', onScroll, { passive: true });
-  ctx.cleanup(() => { removeEventListener('scroll', onScroll); clearTimeout(saveT); });
+  addEventListener('pagehide', onHide);
+  ctx.cleanup(() => { removeEventListener('scroll', onScroll); removeEventListener('pagehide', onHide); clearTimeout(saveT); });
 
   function jump(v) {
     const el = document.getElementById(`v-${v}`); if (!el) return;
     text.querySelectorAll('.qr-aya.hl').forEach(e => e.classList.remove('hl'));
-    el.classList.add('hl'); el.scrollIntoView({ block: 'start' });
+    el.classList.add('hl'); clearTimeout(saveT); quietUntil = performance.now() + 1000; el.scrollIntoView({ block: 'start' });
     store.set(LAST, { s: n, v });
   }
   const want = +(location.hash.match(/^#v-(\d+)$/)?.[1] ?? NaN);
