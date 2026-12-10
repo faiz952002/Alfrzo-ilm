@@ -58,6 +58,16 @@ export function trChoice(list) {
   return (list.find(x => x.lang === getLang()) || list.find(x => x.lang === 'en') || { id: 'none' }).id;
 }
 const trText = x => Array.isArray(x) ? x[0] : x;
+// the chosen translation of one verse, for the verse-of-the-day cards: its text and where it is from (the footnotes
+// are on the surah page, one tap away); nothing when "Arabic only" is chosen or it cannot be loaded
+export async function trOfAyah(s, v) {
+  try {
+    const list = await loadTrIndex(), id = trChoice(list), tr = list.find(x => x.id === id);
+    if (!tr) return [];
+    const x = (await loadTr(tr.id, s))[v - 1];
+    return x === undefined ? [] : [h('p.qr-tr.qr-daytr', { lang: tr.lang, dir: tr.dir }, trText(x)), h('small.muted.qr-daysrc', `${tr.title} · QuranEnc.com`)];
+  } catch { return []; }
+}
 const failed = view => view.append(h('div.empty', icon('alert'), h('p', t('qr.error')), h('button.btn.ghost.sm', { type: 'button', onclick: () => S.go(location.pathname + location.hash, true) }, t('retry'))));
 const juzOf = (index, s, v) => { let j = 1; index.juz.forEach(([js, jv], i) => { if (s > js || (s === js && v >= jv)) j = i + 1; }); return j; };
 
@@ -95,7 +105,7 @@ async function home(view, ctx) {
 
   const dayRef = ayahOfDay(index, today()), dayS = index.surahs[dayRef.s - 1];
   const dayBox = h('a.card.qr-day', { href: `/quran/${dayRef.s}#v-${dayRef.v}` }, h('small.muted', t('qr.day')), h('div.skeleton'));
-  loadSurah(dayRef.s).then(a => { if (ctx.alive()) dayBox.replaceChildren(h('small.muted', t('qr.day')), ar(a[dayRef.v - 1], 'p.qr-ar.qr-dayar'), h('small.ln-ref', `${dayS.name} ${dayRef.s}:${dayRef.v}`)); })
+  Promise.all([loadSurah(dayRef.s), trOfAyah(dayRef.s, dayRef.v)]).then(([a, tx]) => { if (ctx.alive()) dayBox.replaceChildren(h('small.muted', t('qr.day')), ar(a[dayRef.v - 1], 'p.qr-ar.qr-dayar'), ...tx, h('small.ln-ref', `${dayS.name} ${dayRef.s}:${dayRef.v}`)); })
     .catch(() => { if (ctx.alive()) dayBox.replaceChildren(h('small.muted', t('qr.day')), h('b', `${dayS.name} ${dayRef.s}:${dayRef.v}`)); });
   const saved = marks().filter(([s, v]) => s >= 1 && s <= 114 && v >= 1 && v <= index.surahs[s - 1].ayas);
   const markBox = saved.length ? h('section.qr-marks', h('h2.dy-h', icon('bookmark'), t('qr.marks')),

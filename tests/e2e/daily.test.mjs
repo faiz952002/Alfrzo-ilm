@@ -390,7 +390,7 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   assert.deepEqual(errors, []);
 });
 
-test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language, exactly as in the data, footnotes, Urdu right to left, Arabic only, credit and version', async () => {
+test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language, exactly as in the data, footnotes, verse of the day, Urdu right to left, Arabic only, credit and version', async () => {
   const { readFileSync } = await import('node:fs'); const { gunzipSync } = await import('node:zlib');
   const dir = new URL('../../public/data/quran/tr/', import.meta.url);
   const list = JSON.parse(readFileSync(new URL('index.json', dir))), tr = (id, n) => JSON.parse(gunzipSync(readFileSync(new URL(`${id}/${n}.json.gz`, dir))));
@@ -406,6 +406,16 @@ test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language
   assert.equal(await page.locator('.qr-trsrc a').first().getAttribute('href'), en.url);
   assert.equal(await page.locator('.qr-trsrc a').nth(1).getAttribute('href'), '/data/quran/tr/english_rwwad/INFO.txt');
   await shot(page, 'quran-tr-en');
+  // the verse of the day, with the same translation, on /quran and on Learn
+  const quranIx = JSON.parse(readFileSync(new URL('../index.json', dir)));
+  let k = Math.floor(Date.UTC(2026, 11, 9) / 864e5) % 6236, ds = 1; while (k >= quranIx.surahs[ds - 1].ayas) { k -= quranIx.surahs[ds - 1].ayas; ds++; }
+  const dayTr = id => { const x = tr(id, ds)[k]; return Array.isArray(x) ? x[0] : x; };
+  await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-day .qr-tr');
+  assert.equal(await page.locator('.qr-day .qr-tr').textContent(), dayTr('english_rwwad'));
+  assert.match(await page.locator('.qr-day .qr-daysrc').innerText(), /English Translation - Rowwad Translation Center · QuranEnc\.com/);
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-aya .qr-tr');
+  assert.equal(await page.locator('.ln-aya .qr-tr').textContent(), dayTr('english_rwwad'));
+  await page.goto(stack.url + '/quran/1'); await page.waitForSelector('.qr-tr');
   await page.selectOption('.qr-trsel', 'urdu_junagarhi');
   await page.waitForFunction(() => document.querySelector('.qr-tr')?.dir === 'rtl');
   assert.deepEqual(await shown(page), want('urdu_junagarhi', 1));
@@ -418,6 +428,7 @@ test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language
   await page.waitForFunction(() => !document.querySelector('.qr-tr'));
   assert.ok(await page.locator('.qr-trsrc').isHidden());
   await page.reload(); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('.qr-tr').count(), 0, 'Arabic only is kept');
+  await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-day .qr-ar'); assert.equal(await page.locator('.qr-day .qr-tr').count(), 0, 'Arabic only on the card too');
   await ctx.close();
   const hi = await open('hi', '/quran/2#v-255'); await hi.page.waitForSelector('#v-255 .qr-tr');
   assert.equal(await hi.page.locator('.qr-trsel').inputValue(), 'hindi_omari', 'Hindi app: the Hindi translation');

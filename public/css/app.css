@@ -1011,6 +1011,8 @@ p.hd-coll-ar{margin:0 0 6px}
 .qr-trpick{gap:6px;align-items:center}
 .qr-trsel{width:auto;min-height:36px;padding:4px 8px}
 .qr-trbox:empty{display:none}
+.qr-daytr{font-size:.95rem;margin:4px 0 2px}
+.qr-daysrc{display:block;font-size:.72rem}
 .qr-tr{margin:6px 0 0;font-size:1rem;line-height:1.7;color:var(--ink)}
 .qr-tr[dir=rtl]{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:1.05rem;line-height:2.1}
 .qr-fn{margin:6px 0 0;font-size:.82rem;line-height:1.6;color:var(--muted);white-space:pre-line;border-inline-start:2px solid var(--line);padding-inline-start:8px}
