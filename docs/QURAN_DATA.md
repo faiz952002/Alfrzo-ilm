@@ -2,15 +2,24 @@
 
 ## Source
 
-- **Text:** Tanzil Quran Text (Simple), from the Tanzil Project (https://tanzil.net).
+- **Text:** Tanzil Quran Text (Simple, Version 1.1), from the Tanzil Project, downloaded from https://tanzil.net itself
+  (options: pause marks, sajdah sign, tatweel; no rub-el-hizb sign).
   - Licence: CC BY 3.0. Only verbatim copies are allowed, and the source must be shown with a link to tanzil.net.
-  - The page credits Tanzil and links to `public/data/quran/LICENSE.txt`.
-- **Taken from:** [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) (The Unlicense).
-  - Edition `ara-quransimple`, commit `93e6f64925ae76273520d636fcaaf061129f2316`.
-  - The surah names, Makki/Madani, juz starts and sajdas come from `info.json` in the same repository.
-- **Why not tanzil.net directly?** That host is not allowed in this build environment.
-  - The text is instead cross-checked with an independent copy of Tanzil's text (next section).
-  - When tanzil.net can be reached, the text can be compared with it as well.
+  - Tanzil's copyright block is copied unchanged into `public/data/quran/LICENSE.txt`.
+  - The page credits Tanzil and links to that file.
+  - Pinned: SHA-256 of the 6236 verse lines, `350d4c8df7214b761775a5e0fb5dace67fc4f4c52cb26d632d712549524b31b9`.
+    The copyright block is not part of the hash, because it carries the current year.
+- **Surah data:** surah names, Makki/Madani, juz starts and sajdas come from `info.json` in
+  [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) (The Unlicense), commit
+  `93e6f64925ae76273520d636fcaaf061129f2316`, checked with SHA-256.
+
+### Earlier source (replaced)
+
+The first version took the text from quran-api's `ara-quransimple` edition, because tanzil.net could not be reached
+from the build environment then. Once it could, the two were compared: only 2038 of 6236 verses matched Tanzil's
+current Simple 1.1 text exactly. The letters were the same; the differences were diacritics and tatweel
+(for example `لِّلْمُتَّقِينَ` against `لِلْمُتَّقِينَ`). The app now uses Tanzil's own text, and the import checks
+that every verse (with its Bismillah put back) is the same as in the download.
 
 ## Cross-check
 
@@ -29,23 +38,26 @@ If any other verse differs, the import stops.
 
 ## What is changed
 
-Only the place of the Bismillah. The source puts it in front of verse 1 of every surah except al-Fatiha and at-Tawba. The app shows it above the surah instead, the way Tanzil's own XML keeps it separate.
+Nothing in the text. Only the place of the Bismillah: the text puts it in front of verse 1 of every surah except
+al-Fatiha and at-Tawba. The app shows it above the surah instead, the way Tanzil's own XML keeps it separate.
 
 - In al-Fatiha, the Bismillah is verse 1.
 - At-Tawba has no Bismillah.
+- In 95 and 97 Tanzil spells it `بِّسْمِ` (a shadda on the first letter). That spelling is kept and shown for those
+  two surahs (`bism` in `index.json`).
 - The Bismillah inside 27:30 stays where it is.
 
-Everything else is shown unchanged. There is no translation yet; one will be added only from a licensed source.
+There is no translation yet; one will be added only from a licensed source.
 
 ## Files
 
-Total size: 636 KB.
+Total size: 640 KB.
 
 | File | Contents |
 |---|---|
-| `public/data/quran/index.json` | 114 surahs (number, Arabic name, name, English meaning, Makki/Madani, verses), 30 juz starts, 15 sajdas, the Bismillah |
+| `public/data/quran/index.json` | 114 surahs (number, Arabic name, name, English meaning, Makki/Madani, verses, own Bismillah if different), 30 juz starts, 15 sajdas, the Bismillah |
 | `public/data/quran/<n>.json.gz` | the verses of surah *n*, as a list of strings |
-| `public/data/quran/LICENSE.txt` | Tanzil terms and the quran-api licence |
+| `public/data/quran/LICENSE.txt` | Tanzil's copyright block (unchanged) and the quran-api licence |
 
 ## Rebuild
 
@@ -54,4 +66,5 @@ node tools/quran-import.mjs          # download (pinned, SHA-256), cross-check, 
 node tools/quran-import.mjs --check  # the same, then compare with the committed files
 ```
 
-`QURAN_CACHE=<dir>` reuses downloaded files. The cross-check needs Node 22 or later, for `node:sqlite`.
+`QURAN_CACHE=<dir>` reuses downloaded files. Behind an HTTPS proxy, add `NODE_USE_ENV_PROXY=1`.
+The copyright block carries the year, so after a new year `--check` reports `LICENSE.txt` as changed; rebuild then. The cross-check needs Node 22 or later, for `node:sqlite`.
