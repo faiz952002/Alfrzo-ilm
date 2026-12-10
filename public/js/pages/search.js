@@ -118,6 +118,8 @@ export default async function search(view, ctx) {
     const qrows = qs.data || [];
     const deco = await decorate(qrows); if (my !== seq || !ctx.alive()) return;
     clear(results);
+    // the same words in the Quran's verses (Arabic and translation), on /quran
+    results.append(h('a.card.row.gs-quran', { href: `/quran?q=${encodeURIComponent(st.q)}` }, icon('book'), h('span.grow', t('gs.inQuran', { q: st.q })), h('span', '›')));
     const total = d.scholars_n + d.questions_n + d.refs_n + d.articles_n + d.categories_n;
     if (!total) { results.append(empty('search', t('gs.none'), h('a.btn.sm', { href: '/ask' }, t('home.ask')))); return; }
     const sec = (k, n, els) => n ? [h('div.section-h', h('h2', tabLabel(k)), n > els.length ? h('button.linkbtn', { type: 'button', onclick: () => { st.tab = k; tabsBar(); run(); } }, t('gs.seeall', { n })) : null), ...els] : [];

@@ -439,3 +439,32 @@ test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language
   await hi.ctx.close();
   assert.deepEqual(errors, []);
 });
+
+test('T13: search in the Quran - Arabic and the chosen translation, results link to the verse, kept in the address', async () => {
+  const { ctx, page } = await open('en', '/quran');
+  await page.waitForSelector('.qr-list .qr-row');
+  await page.click('button[data-tab="search"]'); assert.ok(await page.locator('.qr-list').isHidden());
+  await page.fill('.qr-vsearch input', 'a'); await page.click('.qr-vsearch button[type="submit"]');
+  await page.waitForSelector('text=Type at least 2 letters.');
+  await page.fill('.qr-vsearch input', 'patience'); await page.click('.qr-vsearch button[type="submit"]');
+  await page.waitForSelector('.qr-hit');
+  assert.match(await page.locator('.qr-hitcount').innerText(), /^\d+ verses found$/);
+  assert.equal(new URL(page.url()).search, '?q=patience');
+  const first = page.locator('.qr-hit').first();
+  assert.match((await first.locator('.qr-hittr').innerText()).toLowerCase(), /patien/);
+  assert.equal(await page.locator('.qr-hit[href="/quran/2#v-153"]').count(), 1);
+  await shot(page, 'quran-search');
+  await page.click('.qr-hit[href="/quran/2#v-153"]'); await page.waitForSelector('#v-153.hl');
+  // Arabic without marks finds the verse with marks; the address opens the search directly
+  await page.goto(stack.url + '/quran?q=' + encodeURIComponent('الرحمن الرحيم')); await page.waitForSelector('.qr-hit');
+  assert.equal(await page.locator('.qr-vsearch input').inputValue(), 'الرحمن الرحيم');
+  assert.equal(await page.locator('button[data-tab="search"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.qr-hit[href="/quran/1#v-1"]').count(), 1);
+  await page.fill('.qr-vsearch input', 'zzqqxx'); await page.click('.qr-vsearch button[type="submit"]'); await page.waitForSelector('text=No verse found.');
+  await ctx.close();
+  const hi = await open('hi', '/quran?q=' + encodeURIComponent('सब्र')); await hi.page.waitForSelector('.qr-hit');
+  assert.equal(await hi.page.locator('.qr-hit .qr-hittr').first().getAttribute('lang'), 'hi');
+  assert.ok((await hi.page.locator('.qr-hit .qr-hittr').first().innerText()).includes('सब्र'));
+  await hi.ctx.close();
+  assert.deepEqual(errors, []);
+});

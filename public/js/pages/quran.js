@@ -9,6 +9,7 @@ import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
 import { today } from '../dailydata.js';
+import { foldTr, searchQuran } from '../quransearch.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
 const memo = new Map();
@@ -58,6 +59,7 @@ export function trChoice(list) {
   return (list.find(x => x.lang === getLang()) || list.find(x => x.lang === 'en') || { id: 'none' }).id;
 }
 const trText = x => Array.isArray(x) ? x[0] : x;
+
 // the chosen translation of one verse, for the verse-of-the-day cards: its text and where it is from (the footnotes
 // are on the surah page, one tap away); nothing when "Arabic only" is chosen or it cannot be loaded
 export async function trOfAyah(s, v) {
@@ -128,12 +130,46 @@ async function home(view, ctx) {
   } });
   const juzList = h('div.qr-juz', { hidden: true }, ...index.juz.map(([js, jv], i) =>
     h('a.card', { href: `/quran/${js}#v-${jv}`, 'data-j': i + 1 }, h('b', t('qr.juz', { n: i + 1 })), h('small.muted', `${index.surahs[js - 1].name} ${js}:${jv}`))));
+  const startQ = (new URLSearchParams(location.search).get('q') || '').slice(0, 100);
   const surahBox = h('div', h('div.an-find', icon('search'), find), list, none);
+
+  // search in all verses (Arabic, and the translation chosen on this device); ?q= keeps the search in the address
+  const sq = h('input', { type: 'search', name: 'q', placeholder: t('qr.vsearchPh'), 'aria-label': t('qr.vsearch') });
+  const out = h('div.qr-hits', { 'aria-live': 'polite' });
+  const runSearch = async q => {
+    q = q.trim(); if (foldTr(q).replace(/ /g, '').length < 2) { out.replaceChildren(h('p.muted.center', t('qr.vshort'))); return; }
+    out.replaceChildren(h('div.skeleton'));
+    let trs = [], tr = null, arabic = {}, trData = null;
+    try {
+      trs = await loadTrIndex().catch(() => []); tr = trs.find(x => x.id === trChoice(trs)) || null;
+      const ns = index.surahs.map(x => x.n);
+      const [a, b] = await Promise.all([Promise.all(ns.map(loadSurah)), tr ? Promise.all(ns.map(n => loadTr(tr.id, n))).catch(() => null) : null]);
+      ns.forEach((n, i) => { arabic[n] = a[i]; }); if (b) { trData = {}; ns.forEach((n, i) => { trData[n] = b[i]; }); }
+    } catch { if (ctx.alive()) out.replaceChildren(h('p.muted.center', t('qr.error'))); return; }
+    if (!ctx.alive()) return;
+    const { hits, more } = searchQuran(q, arabic, trData);
+    out.replaceChildren(
+      h('p.small.muted.qr-hitcount', hits.length ? t(more ? 'qr.vmore' : 'qr.vfound', { n: hits.length }) : t('qr.vnone')),
+      ...hits.map(({ s, v }) => h('a.card.qr-hit', { href: `/quran/${s}#v-${v}` },
+        h('small.ln-ref', `${index.surahs[s - 1].name} ${s}:${v}`),
+        ar(arabic[s][v - 1], 'p.qr-ar.qr-hitar'),
+        trData ? h('p.qr-tr.qr-hittr', { lang: tr.lang, dir: tr.dir }, trText(trData[s][v - 1])) : null)),
+      hits.length && trData ? h('p.small.muted.center', t('qr.trBy'), ' ', h('a', { href: tr.url, target: '_blank', rel: 'noopener' }, tr.title), ` · ${t('qr.trVer', { v: tr.version })} · QuranEnc.com`) : null);
+  };
+  const searchBox = h('div.qr-vsearch', { hidden: true },
+    h('form.an-find', { role: 'search', onsubmit: e => {
+      e.preventDefault();
+      const u = new URL(location.href); u.searchParams.set('q', sq.value.trim()); history.replaceState(history.state, '', u.pathname + u.search);
+      runSearch(sq.value);
+    } }, icon('search'), sq, h('button.btn.sm', { type: 'submit' }, t('qr.vgo'))),
+    h('p.small.muted', t('qr.vhelp')), out);
   const tab = (key, show) => h('button.chip', { type: 'button', 'data-tab': key, 'aria-pressed': String(show), onclick: e => {
     for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-    surahBox.hidden = key !== 'surahs'; juzList.hidden = key !== 'juzs';
+    surahBox.hidden = key !== 'surahs'; juzList.hidden = key !== 'juzs'; searchBox.hidden = key !== 'search';
+    if (key === 'search') sq.focus();
   } }, t('qr.' + key));
-  wait.replaceWith(...[cont, dayBox, markBox, h('div.row.qr-tabs', { role: 'group' }, tab('surahs', true), tab('juzs', false)), surahBox, juzList, credit()].filter(Boolean));
+  if (startQ) { surahBox.hidden = true; searchBox.hidden = false; sq.value = startQ; runSearch(startQ); }
+  wait.replaceWith(...[cont, dayBox, markBox, h('div.row.qr-tabs', { role: 'group' }, tab('surahs', !startQ), tab('juzs', false), tab('search', !!startQ)), surahBox, juzList, searchBox, credit()].filter(Boolean));
 }
 
 async function surah(view, ctx, n) {
