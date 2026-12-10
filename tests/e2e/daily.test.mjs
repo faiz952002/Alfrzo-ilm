@@ -228,6 +228,22 @@ test('T8: duas - the dua of the day, the reading of the hour, a section with Ara
   assert.equal(await page.locator('.du-cat').count(), 5);
   assert.match(await page.locator('.hd-src').innerText(), /fitrahive\/dua-dhikr · MIT/);
   await shot(page, 'dua-home');
+  // find a dua: all words in any order, in the title, Arabic, transliteration, meaning or reference
+  await page.fill('.du-find input', 'sleeping before');
+  await page.waitForSelector('.du-hit');
+  assert.equal(await page.locator('.du-hitcount').innerText(), '1 दुआएँ मिलीं');
+  assert.equal(await page.locator('.du-hit').getAttribute('href'), '/dua/daily-dua#d-1');
+  assert.match(await page.locator('.du-hit b').innerText(), /Supplication Before Sleeping/);
+  assert.ok(await page.locator('.hd-day').isHidden(), 'the dua of the day steps aside while searching');
+  assert.equal(new URL(page.url()).searchParams.get('q'), 'sleeping before');
+  await page.fill('.du-find input', 'كرسيه'); await page.waitForSelector('.du-hit >> nth=2');
+  assert.ok(await page.locator('.du-hit').count() >= 3, 'Arabic without marks (Ayat al-Kursi)');
+  await page.fill('.du-find input', 'zzqq'); await page.waitForSelector('text=कोई दुआ नहीं मिली।');
+  await page.fill('.du-find input', ''); await page.waitForSelector('.hd-day', { state: 'visible' });
+  assert.equal(await page.locator('.du-hit').count(), 0); assert.equal(new URL(page.url()).search, '');
+  await page.goto(stack.url + '/dua?q=sleeping'); await page.waitForSelector('.du-hit');
+  await page.click('.du-hit[href="/dua/daily-dua#d-1"]'); await page.waitForSelector('#d-1.hl');
+  await page.goto(stack.url + '/dua'); await page.waitForSelector('.du-cat');
   await page.click('.du-cat[data-c="morning-dhikr"]'); await page.waitForSelector('.du-card');
   assert.equal(await page.locator('h1').innerText(), 'सुबह के अज़कार');
   assert.equal(await page.locator('.du-card').count(), 19);
