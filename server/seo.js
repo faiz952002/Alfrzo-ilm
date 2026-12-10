@@ -54,7 +54,7 @@ for (const [k, [hi, en]] of Object.entries(HADITH)) STATIC['/hadith/' + k] = [`$
 // duas and adhkar (public/data/dua): one page per section
 const DUA = { 'morning-dhikr': ['सुबह के अज़कार', 'Morning adhkar'], 'evening-dhikr': ['शाम के अज़कार', 'Evening adhkar'],
   'dhikr-after-salah': ['नमाज़ के बाद के अज़कार', 'Adhkar after salah'], 'daily-dua': ['रोज़ की दुआएँ', 'Everyday duas'], 'selected-dua': ['चुनी हुई दुआएँ', 'Selected duas'] };
-STATIC['/quran'] = ['क़ुरआन मजीद · The Holy Quran (Arabic)', 'पूरा क़ुरआन अरबी में - 114 सूरह और 30 पारे, Tanzil का जाँचा हुआ पाठ। The whole Quran in Arabic: 114 surahs and 30 juz, the verified Tanzil text.'];
+STATIC['/quran'] = ['क़ुरआन मजीद · The Holy Quran (Arabic)', 'पूरा क़ुरआन अरबी में, हिंदी, उर्दू और अंग्रेज़ी तर्जुमे के साथ - 114 सूरह और 30 पारे, Tanzil का पाठ। The whole Quran in Arabic with Hindi, Urdu and English translations (QuranEnc.com): 114 surahs and 30 juz, the Tanzil text.'];
 STATIC['/asma-ul-husna'] = ['अस्मा-उल-हुस्ना · 99 Names of Allah', 'अल्लाह के 99 नाम अरबी, उच्चारण, मतलब और हवालों के साथ। The 99 Names of Allah with Arabic, transliteration, meaning and references.'];
 STATIC['/learn'] = ['सीखें · Learn', 'हदीस, दुआएँ, लेख, सवाल-जवाब और रोज़ के काम एक जगह। Hadith, duas, articles, questions and answers and daily tools in one place.'];
 STATIC['/dua'] = ['दुआ और अज़कार · Duas and adhkar', 'सुबह-शाम के अज़कार, नमाज़ के बाद के ज़िक्र और रोज़ की दुआएँ - अरबी, उच्चारण, मतलब और हवाले के साथ। Morning and evening adhkar and everyday duas with Arabic, transliteration, meaning and reference.'];
