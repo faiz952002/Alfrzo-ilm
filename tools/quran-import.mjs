@@ -168,7 +168,12 @@ async function main() {
   for (const [n, ayat] of Object.entries(surahs)) files[`${n}.json.gz`] = gz(ayat);
   let bad = 0;
   if (check) { for (const [f, b] of Object.entries(files)) { const p = path.join(OUT, f); if (!fs.existsSync(p) || !fs.readFileSync(p).equals(b)) { bad++; console.log('differs:', f); } } }
-  else { fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); for (const [f, b] of Object.entries(files)) fs.writeFileSync(path.join(OUT, f), b); }
+  else {
+    // only this tool's own files: public/data/quran/tr (the translations) belongs to tools/translation-import.mjs
+    fs.mkdirSync(OUT, { recursive: true });
+    for (const f of fs.readdirSync(OUT)) if (/^(\d+\.json\.gz|index\.json|LICENSE\.txt)$/.test(f)) fs.rmSync(path.join(OUT, f));
+    for (const [f, b] of Object.entries(files)) fs.writeFileSync(path.join(OUT, f), b);
+  }
   console.log(check ? (bad ? `${bad} files differ` : 'same') : 'written', Object.keys(files).length, 'files');
   if (bad) process.exit(1);
 }

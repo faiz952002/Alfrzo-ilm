@@ -1,8 +1,9 @@
 // /quran, /quran/:s - the Quran in Arabic: the Tanzil "Simple" text, unchanged (public/data/quran, built and
 // cross-checked by tools/quran-import.mjs). The Bismillah is shown above each surah except at-Tawba (in al-Fatiha it
-// is verse 1). No translation yet: one will be added only from a licensed source. Last place read and the text size
-// are kept on this device only.
-import { t } from '../i18n.js';
+// is verse 1). Translations of the meanings (Hindi, Urdu, English) come from QuranEnc.com, unchanged, each shown with
+// its title, version and a link to its source (public/data/quran/tr, built by tools/translation-import.mjs). Last
+// place read, the text size and the chosen translation are kept on this device only.
+import { t, getLang } from '../i18n.js';
 import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
@@ -17,10 +18,13 @@ const get = url => {
 };
 export const loadIndex = () => get('/data/quran/index.json');          // { total, bismillah, surahs: [{ n, ar, name, en, rev, ayas, bism? }], juz: [[s, v]], sajda: [[s, v, obligatory]] }
 export const loadSurah = n => get(`/data/quran/${n}.json.gz`);          // [verse text, ...]
+export const loadTrIndex = () => get('/data/quran/tr/index.json');      // [{ id, lang, dir, title, version, url }]
+export const loadTr = (id, n) => get(`/data/quran/tr/${id}/${n}.json.gz`); // [text | [text, footnotes], ...]
+const TR_LANG = { hi: 'हिन्दी', ur: 'اردو', en: 'English' };
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export const arNum = n => String(n).replace(/\d/g, d => AR_DIGITS[d]);
-const LAST = 'alfrzo.quran.last', SIZE = 'alfrzo.quran.size', SIZES = [1.35, 1.6, 1.9, 2.25, 2.6];
+const LAST = 'alfrzo.quran.last', SIZE = 'alfrzo.quran.size', TR = 'alfrzo.quran.tr', SIZES = [1.35, 1.6, 1.9, 2.25, 2.6];
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
@@ -46,7 +50,14 @@ const arabicFont = () => { if (!fontAsked) { fontAsked = true; document.head.app
 const ar = (text, cls) => h(cls, { lang: 'ar', dir: 'rtl' }, text);
 const norm = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 const credit = () => h('p.small.muted.center.hd-src', t('qr.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.text),
-  ' · ', h('a', { href: '/data/quran/LICENSE.txt', target: '_blank' }, SOURCE.licence), ` · ${t('qr.arOnly')}`);
+  ' · ', h('a', { href: '/data/quran/LICENSE.txt', target: '_blank' }, SOURCE.licence));
+// the translation chosen on this device; by default the one in the app's language
+export function trChoice(list) {
+  const c = store.get(TR);
+  if (c === 'none' || list.some(x => x.id === c)) return c;
+  return (list.find(x => x.lang === getLang()) || list.find(x => x.lang === 'en') || { id: 'none' }).id;
+}
+const trText = x => Array.isArray(x) ? x[0] : x;
 const failed = view => view.append(h('div.empty', icon('alert'), h('p', t('qr.error')), h('button.btn.ghost.sm', { type: 'button', onclick: () => S.go(location.pathname + location.hash, true) }, t('retry'))));
 const juzOf = (index, s, v) => { let j = 1; index.juz.forEach(([js, jv], i) => { if (s > js || (s === js && v >= jv)) j = i + 1; }); return j; };
 
@@ -116,8 +127,8 @@ async function home(view, ctx) {
 }
 
 async function surah(view, ctx, n) {
-  let index, ayat;
-  try { [index, ayat] = await Promise.all([loadIndex(), loadSurah(n)]); } catch { if (ctx.alive()) failed(view); return; }
+  let index, ayat, trs;
+  try { [index, ayat, trs] = await Promise.all([loadIndex(), loadSurah(n), loadTrIndex().catch(() => [])]); } catch { if (ctx.alive()) failed(view); return; }
   if (!ctx.alive()) return;
   const x = index.surahs[n - 1];
   ctx.setTitle(`${x.name} (${x.en}) · ${t('qr.title')}`, `${x.ar} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`);
@@ -130,14 +141,17 @@ async function surah(view, ctx, n) {
 
   const ayaEl = (v, body) => {
     const ref = `${x.name} ${n}:${v}`, j = juzStart.get(`${n}:${v}`);
-    const copy = async () => { try { await navigator.clipboard.writeText(`${body}\n\n— ${ref}`); toast(t('qr.copied')); } catch { toast(t('hd.copyNo')); } };
+    // with the translation on screen, its text and source go along (QuranEnc's terms: name the source)
+    const full = () => { const tx = cur.list?.[v - 1]; return tx ? `${body}\n\n${trText(tx)}\n\n— ${ref} · ${cur.tr.title} (QuranEnc.com)` : `${body}\n\n— ${ref}`; };
+    const copy = async () => { try { await navigator.clipboard.writeText(full()); toast(t('qr.copied')); } catch { toast(t('hd.copyNo')); } };
     const share = async () => {
       const url = `${location.origin}/quran/${n}#v-${v}`;
-      try { if (navigator.share) await navigator.share({ title: ref, text: `${body}\n\n— ${ref}`, url }); else { await navigator.clipboard.writeText(url); toast(t('hd.linkCopied')); } } catch { /* closed */ }
+      try { if (navigator.share) await navigator.share({ title: ref, text: full(), url }); else { await navigator.clipboard.writeText(url); toast(t('hd.linkCopied')); } } catch { /* closed */ }
     };
     return h('article.qr-aya', { id: `v-${v}`, 'data-v': v },
       j && v !== 1 ? h('p.qr-juzmark', t('qr.juz', { n: j })) : null,
       h('p.qr-ar', { lang: 'ar', dir: 'rtl' }, body, ' ', h('span.qr-end', { 'aria-label': t('qr.aya', { n: v }) }, `۝${arNum(v)}`)),
+      h('div.qr-trbox'),
       h('div.row.qr-tools',
         h('span.small.muted.grow', `${n}:${v}`, sajda.has(v) ? h('span.qr-sajda', t(sajda.get(v) ? 'qr.sajdaW' : 'qr.sajda')) : null),
         h('button.iconbtn.sm.qr-mark', { type: 'button', 'aria-label': t('qr.mark'), title: t('qr.mark'), 'aria-pressed': String(isMarked(n, v)), onclick: e => {
@@ -146,7 +160,32 @@ async function surah(view, ctx, n) {
         h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
         h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))));
   };
+  const cur = { tr: null, list: null };
   text.append(...ayat.map((body, i) => ayaEl(i + 1, body)));
+
+  // translation of the meanings: as it comes from QuranEnc.com, with its title, version and source under the surah
+  const trCredit = h('p.small.muted.center.qr-trsrc', { hidden: true });
+  const showTr = async id => {
+    const tr = trs.find(x => x.id === id) || null;
+    let list = null;
+    if (tr) { try { list = await loadTr(tr.id, n); } catch { if (ctx.alive()) toast(t('qr.trError')); } }
+    if (!ctx.alive() || sel.value !== id) return;
+    cur.tr = list ? tr : null; cur.list = list;
+    [...text.children].forEach((el, i) => {
+      const box = el.querySelector('.qr-trbox'), x = list?.[i];
+      box.replaceChildren(...(x === undefined ? [] : [
+        h('p.qr-tr', { lang: tr.lang, dir: tr.dir }, trText(x)),
+        Array.isArray(x) ? h('p.qr-fn', { lang: tr.lang, dir: tr.dir }, x[1]) : null,
+      ].filter(Boolean)));
+    });
+    trCredit.hidden = !cur.tr;
+    trCredit.replaceChildren(...(cur.tr ? [t('qr.trBy'), ' ', h('a', { href: tr.url, target: '_blank', rel: 'noopener' }, tr.title), ` · ${t('qr.trVer', { v: tr.version })} · `,
+      h('a', { href: `/data/quran/tr/${tr.id}/INFO.txt`, target: '_blank' }, 'QuranEnc.com'), ` · ${t('qr.trNote')}`] : []));
+  };
+  const sel = h('select.qr-trsel', { 'aria-label': t('qr.tr'), onchange: () => { store.set(TR, sel.value); showTr(sel.value); } },
+    h('option', { value: 'none' }, t('qr.trNone')), ...trs.map(x => h('option', { value: x.id, lang: x.lang }, TR_LANG[x.lang] || x.lang)));
+  sel.value = trChoice(trs);
+  const trBar = trs.length ? h('label.row.qr-trpick', h('span.small.muted', t('qr.tr')), sel) : null;
 
   const num = h('input', { type: 'number', min: 1, inputmode: 'numeric', placeholder: t('qr.ayaPh'), 'aria-label': t('qr.go') });
   const go = h('form.row.hd-go', { onsubmit: e => {
@@ -166,7 +205,9 @@ async function surah(view, ctx, n) {
   view.append(pageTitle(x.name),
     h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
       n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null),
-    h('div.row.qr-bar', go, sizer), text, nav, credit());
+    h('div.row.qr-bar', go, trBar, sizer), text, nav, trCredit, credit());
+  if (sel.value !== 'none') await showTr(sel.value);
+  if (!ctx.alive()) return;
 
   // remember the verse at the top of the screen (on this device only)
   let saveT = 0;

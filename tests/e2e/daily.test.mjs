@@ -389,3 +389,42 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await hi.ctx.close();
   assert.deepEqual(errors, []);
 });
+
+test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language, exactly as in the data, footnotes, Urdu right to left, Arabic only, credit and version', async () => {
+  const { readFileSync } = await import('node:fs'); const { gunzipSync } = await import('node:zlib');
+  const dir = new URL('../../public/data/quran/tr/', import.meta.url);
+  const list = JSON.parse(readFileSync(new URL('index.json', dir))), tr = (id, n) => JSON.parse(gunzipSync(readFileSync(new URL(`${id}/${n}.json.gz`, dir))));
+  const shown = page => page.$$eval('.qr-aya', els => els.map(e => [e.querySelector('.qr-tr')?.textContent ?? null, e.querySelector('.qr-fn')?.textContent ?? null]));
+  const want = (id, n) => tr(id, n).map(x => Array.isArray(x) ? x : [x, null]);
+  const { ctx, page } = await open('en', '/quran/1');
+  await page.waitForSelector('.qr-tr');
+  assert.equal(await page.locator('.qr-trsel').inputValue(), 'english_rwwad', 'English app: the English translation');
+  assert.deepEqual(await shown(page), want('english_rwwad', 1), 'text and footnotes as in the data');
+  const en = list.find(x => x.id === 'english_rwwad');
+  const credit = await page.locator('.qr-trsrc').innerText();
+  assert.ok(credit.includes(en.title) && credit.includes(`version ${en.version}`) && credit.includes('QuranEnc.com'), credit);
+  assert.equal(await page.locator('.qr-trsrc a').first().getAttribute('href'), en.url);
+  assert.equal(await page.locator('.qr-trsrc a').nth(1).getAttribute('href'), '/data/quran/tr/english_rwwad/INFO.txt');
+  await shot(page, 'quran-tr-en');
+  await page.selectOption('.qr-trsel', 'urdu_junagarhi');
+  await page.waitForFunction(() => document.querySelector('.qr-tr')?.dir === 'rtl');
+  assert.deepEqual(await shown(page), want('urdu_junagarhi', 1));
+  assert.equal(await page.locator('.qr-tr').first().getAttribute('lang'), 'ur');
+  await shot(page, 'quran-tr-ur');
+  // the choice is kept, also for other surahs
+  await page.goto(stack.url + '/quran/112'); await page.waitForSelector('.qr-tr');
+  assert.equal(await page.locator('.qr-trsel').inputValue(), 'urdu_junagarhi'); assert.deepEqual(await shown(page), want('urdu_junagarhi', 112));
+  await page.selectOption('.qr-trsel', 'none');
+  await page.waitForFunction(() => !document.querySelector('.qr-tr'));
+  assert.ok(await page.locator('.qr-trsrc').isHidden());
+  await page.reload(); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('.qr-tr').count(), 0, 'Arabic only is kept');
+  await ctx.close();
+  const hi = await open('hi', '/quran/2#v-255'); await hi.page.waitForSelector('#v-255 .qr-tr');
+  assert.equal(await hi.page.locator('.qr-trsel').inputValue(), 'hindi_omari', 'Hindi app: the Hindi translation');
+  const v = tr('hindi_omari', 2)[254];
+  assert.equal(await hi.page.locator('#v-255 .qr-tr').innerText(), Array.isArray(v) ? v[0] : v);
+  assert.equal(await hi.page.locator('.qr-aya .qr-tr').count(), 286);
+  await shot(hi.page, 'quran-tr-hi');
+  await hi.ctx.close();
+  assert.deepEqual(errors, []);
+});
