@@ -150,6 +150,16 @@ test('S4: city discovery: city chips, scholars tab by city, /ulama city filter, 
   await p.selectOption('select.ul-city', 'Lucknow'); assert.equal(await p.locator('.ul-card').count(), 1);
   assert.match(await p.locator('.ul-card').innerText(), /Lucknow, Uttar Pradesh/);
   await go(p, '/scholar/' + SC); await p.waitForSelector('.sp-city'); assert.match(await p.locator('.sp-city').innerText(), /Lucknow, Uttar Pradesh/);
+  // a slow city list and quick tab changes: the cities are shown once, by the newest start page only
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await ctx2.addInitScript(() => { try { localStorage.setItem('askdeen.lang', 'en'); } catch {} });
+  const p2 = await ctx2.newPage(); let calls = 0;
+  await p2.route('**/rest/v1/rpc/scholar_cities', async r => { if (calls++) await new Promise(f => setTimeout(f, 1200)); await r.continue(); });
+  await go(p2, '/search'); await p2.waitForSelector('.gs-tab[data-tab="scholars"]');
+  await p2.click('.gs-tab[data-tab="scholars"]'); await p2.click('.gs-tab[data-tab="all"]');
+  await p2.waitForSelector('.gs-cities .chip'); await p2.waitForTimeout(2600);
+  assert.equal(await p2.locator('.gs-cities').count(), 1, 'one city list');
+  await ctx2.close();
 });
 
 test('S5: recent searches stay in this browser: listed, one removed, all cleared', async () => {

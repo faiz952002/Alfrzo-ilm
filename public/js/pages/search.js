@@ -1,6 +1,6 @@
-import { S, catById, catName, catGroups, subsOf, topics } from '../store.js';
+import { S, errMsg, catById, catName, catGroups, subsOf, topics } from '../store.js';
 import { t, getLang } from '../i18n.js';
-import { h, icon, clear, debounce, modal, timeAgo } from '../ui.js';
+import { h, icon, clear, debounce, modal, timeAgo, toast } from '../ui.js';
 import { questionCard, skeletons, empty, pageTitle, errorBox, verifiedBadge } from '../components.js';
 import { fetchFeed, decorate } from '../data.js';
 import { avatarEl } from '../avatar.js';
@@ -52,7 +52,7 @@ export default async function search(view, ctx) {
   async function run() {
     const my = ++seq; setUrl(); clear(results);
     // scholars can be discovered by city without any words; every other kind needs 2+ characters
-    if (st.q.length < 2 && !(st.tab === 'scholars' && (st.f.city || st.f.state || st.f.lang || st.f.avail))) return start();
+    if (st.q.length < 2 && !(st.tab === 'scholars' && (st.f.city || st.f.state || st.f.lang || st.f.avail))) return start(my);
     results.append(...skeletons(2));
     try {
       if (st.tab === 'all') return await allTab(my);
@@ -65,7 +65,7 @@ export default async function search(view, ctx) {
   }
 
   // ---- nothing typed: recent searches (this browser only) and scholars by city --------------------------------
-  async function start() {
+  async function start(my) {
     const r = recent();
     if (r.length) {
       const box = h('div.card.list.recent');
@@ -80,7 +80,7 @@ export default async function search(view, ctx) {
       paintR(); results.append(box);
     } else results.append(empty('search', t('search.hint')));
     const cs = await cities();
-    if (!ctx.alive() || st.q) return;
+    if (!ctx.alive() || my !== seq) return;   // a newer search or tab has the page now
     if (cs.length) results.append(h('div.section-h', h('h2', t('gs.cities'))),
       h('div.gs-wrap.gs-cities', cs.slice(0, 24).map(c => h('button.chip', { type: 'button', onclick: () => { st.tab = 'scholars'; st.f = { city: c.city }; tabsBar(); run(); } },
         icon('pin', 'i'), c.city, c.state ? h('span.muted', ` · ${c.state}`) : null, h('b.gs-n', String(c.scholars))))));
@@ -161,7 +161,7 @@ export default async function search(view, ctx) {
     loadCounts().catch(() => {});
     const tab = st.tab, list = h('div.gs-list');
     let offset = 0, total = 0;
-    const more = h('button.btn.ghost.gs-more', { type: 'button', hidden: true, onclick: () => page() }, t('gs.more'));
+    const more = h('button.btn.ghost.gs-more', { type: 'button', hidden: true, onclick: () => page().catch(e => { if (my === seq && ctx.alive()) { more.disabled = false; toast(errMsg(e), true); } }) }, t('gs.more'));
     const countEl = h('span.muted.small');
     async function page() {
       more.disabled = true;
