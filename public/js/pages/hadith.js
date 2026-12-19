@@ -12,6 +12,19 @@ import { today } from '../dailydata.js';
 
 const PAGE = 40;   // hadith shown at a time in a book (more on request)
 const name = c => t('hd.c.' + c);
+
+// saved hadith: [collection, book, number], newest first, on this device only (like the Quran bookmarks)
+const MARKS = 'alfrzo.hadith.marks', MAX_MARKS = 300;
+export function marks() {
+  let a = null; try { a = JSON.parse(localStorage.getItem(MARKS)); } catch { /* storage blocked */ }
+  return Array.isArray(a) ? a.filter(m => Array.isArray(m) && isCollection(m[0]) && Number.isInteger(m[1]) && Number.isInteger(m[2])) : [];
+}
+const isMarked = (c, n) => marks().some(m => m[0] === c && m[2] === n);
+function toggleMark(c, b, n) {
+  const on = !isMarked(c, n), rest = marks().filter(m => m[0] !== c || m[2] !== n);
+  try { localStorage.setItem(MARKS, JSON.stringify(on ? [[c, b, n], ...rest].slice(0, MAX_MARKS) : rest)); } catch { /* private mode */ }
+  return on;
+}
 const ar = (text, cls = 'p.hd-ar') => h(cls, { lang: 'ar', dir: 'rtl' }, text);
 const credit = () => h('p.small.muted.center.hd-src', t('hd.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name), ` · ${SOURCE.licence} · ${t('hd.arOnly')}`);
 const failed = (view, retry) => view.append(h('div.empty', icon('alert'), h('p', t('hd.error')), h('button.btn.ghost.sm', { type: 'button', onclick: retry }, t('retry'))));
@@ -25,6 +38,9 @@ function hadithCard(c, b, n, text) {
   };
   return h('article.card.hd-card', { id: `h-${n}`, 'data-n': n },
     h('div.row.hd-head', h('b.hd-num', `#${n}`), h('span.grow.small.muted', ref),
+      h('button.iconbtn.sm.hd-mark', { type: 'button', 'aria-label': t('qr.mark'), title: t('qr.mark'), 'aria-pressed': String(isMarked(c, n)), onclick: e => {
+        const on = toggleMark(c, b, n); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(t(on ? 'qr.marked' : 'qr.unmarked'));
+      } }, icon('bookmark')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))),
     ar(text));
@@ -63,7 +79,14 @@ async function home(view, ctx) {
     S.go(hc.value === 'all' ? `/hadith?q=${q}&in=all` : `/hadith/${hc.value}?q=${q}`);
   } }, h('div.an-find', icon('search'), hq), h('div.row.hd-hrow', h('label.small.muted', t('hd.sIn'), ' ', hc), h('button.btn.sm', { type: 'submit' }, t('hd.sGo'))));
   const allOut = h('div.hd-hits.hd-allhits', { 'aria-live': 'polite' });
-  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), hsearch, allOut, day,
+  const saved = marks();
+  const markBox = saved.length ? h('section.qr-marks.hd-marks', h('h2.dy-h', icon('bookmark'), t('hd.marks')),
+    h('div.qr-marklist', ...saved.map(([c, b, n]) => {
+      const row = h('div.card.row.qr-markrow', { 'data-m': `${c}:${n}` }, h('a.grow', { href: `/hadith/${c}/${b}#h-${n}` }, h('b', name(c)), h('small.muted', ` #${n}`)),
+        h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qr.unmark'), title: t('qr.unmark'), onclick: () => { toggleMark(c, b, n); row.remove(); if (!markBox.querySelector('.qr-markrow')) markBox.remove(); } }, icon('x')));
+      return row;
+    }))) : null;
+  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), hsearch, allOut, ...(markBox ? [markBox] : []), day,
     h('div.hd-grid', ...COLLECTIONS.map(([k, arName]) => h('a.card.hd-coll', { href: `/hadith/${k}`, 'data-c': k },
       ar(arName, 'b.hd-coll-ar'), h('b', name(k)), h('small.muted', t('hd.d.' + k))))),
     credit());
