@@ -17,6 +17,19 @@ export const loadDuas = () => data ??= fetch('/data/dua/dua.json.gz').then(r => 
 const credit = () => h('p.small.muted.center.hd-src', t('du.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name),
   ' · ', h('a', { href: '/data/dua/LICENSE.txt', target: '_blank' }, 'MIT'), ' · ', t('du.enOnly'));
 
+// saved duas: [section, number], newest first, on this device only (like the Quran and hadith bookmarks)
+const MARKS = 'alfrzo.dua.marks', MAX_MARKS = 300;
+export function marks() {
+  let a = null; try { a = JSON.parse(localStorage.getItem(MARKS)); } catch { /* storage blocked */ }
+  return Array.isArray(a) ? a.filter(m => Array.isArray(m) && DUA_CATS.includes(m[0]) && Number.isInteger(m[1]) && m[1] >= 1) : [];
+}
+const isMarked = (c, n) => marks().some(m => m[0] === c && m[1] === n);
+function toggleMark(c, n) {
+  const on = !isMarked(c, n), rest = marks().filter(m => m[0] !== c || m[1] !== n);
+  try { localStorage.setItem(MARKS, JSON.stringify(on ? [[c, n], ...rest].slice(0, MAX_MARKS) : rest)); } catch { /* private mode */ }
+  return on;
+}
+
 function duaCard(cat, i, d) {
   const text = [d.title, d.arabic, d.latin, d.meaning, d.source ? `(${d.source})` : ''].filter(Boolean).join('\n\n');
   const copy = async () => { try { await navigator.clipboard.writeText(text); toast(t('hd.copied')); } catch { toast(t('hd.copyNo')); } };
@@ -26,6 +39,9 @@ function duaCard(cat, i, d) {
   };
   return h('article.card.hd-card.du-card', { id: `d-${i + 1}` },
     h('div.row.hd-head', h('b.hd-num', `${i + 1}`), h('h2.grow.du-t', d.title),
+      h('button.iconbtn.sm.hd-mark', { type: 'button', 'aria-label': t('qr.mark'), title: t('qr.mark'), 'aria-pressed': String(isMarked(cat, i + 1)), onclick: e => {
+        const on = toggleMark(cat, i + 1); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(t(on ? 'qr.marked' : 'qr.unmarked'));
+      } }, icon('bookmark')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))),
     h('p.hd-ar', { lang: 'ar', dir: 'rtl' }, d.arabic),
@@ -82,9 +98,16 @@ export default async function duaPage(view, ctx) {
     const findBox = h('form.an-find.du-find', { role: 'search', onsubmit: e => { e.preventDefault(); run(find.value); } }, icon('search'), find);
     const nowCard = now ? h('a.card.du-now', { href: `/dua/${now}` }, icon(CAT_ICON[now]), h('span.grow', h('b', t('du.c.' + now)), h('small.muted', t('du.nowHint'))), icon('chev')) : null;
     const dayCard = h('section.card.hd-day', h('h2.dy-h', icon('star'), t('du.day')), duaCard('daily-dua', i, daily[i]));
-    rest.push(...[nowCard, dayCard].filter(Boolean));
+    const saved = marks().filter(([c, n]) => n <= byCat[c].length);
+    const markBox = saved.length ? h('section.qr-marks.du-marks', h('h2.dy-h', icon('bookmark'), t('du.marks')),
+      h('div.qr-marklist', ...saved.map(([c, n]) => {
+        const row = h('div.card.row.qr-markrow', { 'data-m': `${c}:${n}` }, h('a.grow', { href: `/dua/${c}#d-${n}` }, h('b', byCat[c][n - 1].title), h('small.muted', ` ${t('du.c.' + c)}`)),
+          h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qr.unmark'), title: t('qr.unmark'), onclick: () => { toggleMark(c, n); row.remove(); if (!markBox.querySelector('.qr-markrow')) markBox.remove(); } }, icon('x')));
+        return row;
+      }))) : null;
+    rest.push(...[markBox, nowCard, dayCard].filter(Boolean));
     view.append(pageTitle(t('du.title')), h('p.muted', t('du.intro')), findBox, out,
-      nowCard,
+      ...[markBox, nowCard].filter(Boolean),   // (Element.append would write "null" as text)
       dayCard,
       h('div.hd-grid', ...DUA_CATS.map(c => h('a.card.hd-coll.du-cat', { href: `/dua/${c}`, 'data-c': c },
         icon(CAT_ICON[c]), h('b', t('du.c.' + c)), h('small.muted', t('du.n', { n: byCat[c].length }))))),
