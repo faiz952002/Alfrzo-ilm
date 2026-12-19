@@ -448,6 +448,19 @@ test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language
   await page.reload(); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('.qr-tr').count(), 0, 'Arabic only is kept');
   await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-day .qr-ar'); assert.equal(await page.locator('.qr-day .qr-tr').count(), 0, 'Arabic only on the card too');
   await ctx.close();
+  // a verse link does not wait for the translation: the verse first, the translation when it comes, still at the verse
+  const slow = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await slow.addInitScript(() => { try { localStorage.setItem('askdeen.lang', 'hi'); } catch {} });
+  const sp = await slow.newPage(); sp.on('pageerror', e => errors.push(`T12 slow: ${e.message}`));
+  await sp.route('**/data/quran/tr/hindi_omari/2.json.gz', async r => { await new Promise(x => setTimeout(x, 2500)); await r.continue(); });
+  await sp.goto(stack.url + '/quran/2#v-255'); await sp.waitForSelector('#v-255.hl');
+  assert.equal(await sp.locator('.qr-tr').count(), 0, 'jumped before the translation arrived');
+  assert.match(await sp.evaluate(() => localStorage.getItem('alfrzo.quran.last') || ''), /"v":255\}/, 'reading position saved at once');
+  await sp.waitForSelector('#v-255 .qr-tr');
+  // (smooth scrolling takes a moment)
+  const back = await sp.waitForFunction(() => { const t = document.getElementById('v-255').getBoundingClientRect().top; return t >= -5 && t < 200; }, null, { timeout: 6000 }).then(() => true, () => false);
+  assert.ok(back, `still at 2:255 after the translation came (top ${await sp.locator('#v-255').evaluate(el => Math.round(el.getBoundingClientRect().top))})`);
+  await slow.close();
   const hi = await open('hi', '/quran/2#v-255'); await hi.page.waitForSelector('#v-255 .qr-tr');
   assert.equal(await hi.page.locator('.qr-trsel').inputValue(), 'hindi_omari', 'Hindi app: the Hindi translation');
   const v = tr('hindi_omari', 2)[254];

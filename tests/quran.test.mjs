@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { build, crossCheck, skeleton, parseTanzil, FILES, SOURCE, TANZIL, CROSS, KNOWN } from '../tools/quran-import.mjs';
+import { build, crossCheck, skeleton, parseTanzil, sameLicence, FILES, SOURCE, TANZIL, CROSS, KNOWN } from '../tools/quran-import.mjs';
 import { seo } from '../server/seo.js';
 
 const DIR = new URL('../public/data/quran/', import.meta.url).pathname;
@@ -98,4 +98,12 @@ test('QR4: search engines: the Quran page and one page per surah; anything else 
   for (const p of ['/quran/0', '/quran/115', '/quran/abc', '/quran/036']) assert.match(await head(p), /noindex/, p);
   const map = await api.sitemap('https://ilm.example');
   assert.ok(map.includes('/quran</loc>') && map.includes('/quran/1</loc>') && map.includes('/quran/114</loc>'));
+});
+
+test('QR4: --check: a new year in the Tanzil copyright line is not a change; anything else is', () => {
+  const have = fs.readFileSync(new URL('../public/data/quran/LICENSE.txt', import.meta.url), 'utf8');
+  assert.match(have, /Copyright \(C\) 2007-\d{4} Tanzil Project/);
+  assert.ok(sameLicence(have, have.replace(/(Copyright \(C\) 2007)-\d{4}/, '$1-2031')), 'only the year changed');
+  assert.ok(!sameLicence(have, have.replace('CHANGING IT IS NOT ALLOWED', 'CHANGING IT IS ALLOWED')), 'the terms changed');
+  assert.ok(!sameLicence(have, have + 'x'));
 });
