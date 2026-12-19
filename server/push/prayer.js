@@ -35,7 +35,7 @@ export function dueReminders(t, from, to) {
 }
 
 export function prayerWorker(cfg, { sb, vapid, log = console, send = sendPush, now = () => Date.now(), tickMs = 30_000, refreshMs = 300_000 }) {
-  let timer = null, running = false, missingUntil = 0, targets = [], loadedAt = 0, last = 0;
+  let timer = null, running = false, missingUntil = 0, targets = [], loadedAt = 0, last = 0, hasList = false;
   const sent = new Map();   // key -> time it was due (forgotten after 3 hours)
   const stats = { rounds: 0, sent: 0, failed: 0, dropped: 0, dbFailures: 0, members: 0 };
 
@@ -46,7 +46,7 @@ export function prayerWorker(cfg, { sb, vapid, log = console, send = sendPush, n
       else { stats.dbFailures++; log.warn?.('prayer reminders: list failed ' + r.status); }
       return false;
     }
-    targets = Array.isArray(r.data) ? r.data : []; loadedAt = t; stats.members = targets.length;
+    targets = Array.isArray(r.data) ? r.data : []; loadedAt = t; hasList = true; stats.members = targets.length;
     return true;
   }
 
@@ -55,8 +55,11 @@ export function prayerWorker(cfg, { sb, vapid, log = console, send = sendPush, n
     if (running || t < missingUntil) return stats;
     running = true; stats.rounds++;
     try {
-      if (t - loadedAt >= refreshMs && !(await load(t))) return stats;
-      const from = last || t - tickMs; last = t;
+      // the list could not be refreshed: go on with the one already loaded; with none, skip this round (and its window)
+      if (t - loadedAt >= refreshMs && !(await load(t)) && !hasList) { last = t; return stats; }
+      // only what fell due since the last round, and never more than two rounds back: after an outage or a pause,
+      // reminders that are already late ("Fajr in 10 minutes" at Dhuhr) are not sent
+      const from = Math.max(last || 0, t - 2 * tickMs); last = t;
       for (const [k, due] of sent) if (due < t - 3 * 3600e3) sent.delete(k);
       const gone = [];
       for (const m of targets) {

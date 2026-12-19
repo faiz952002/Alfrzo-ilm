@@ -76,6 +76,7 @@ function zakatPage(view, ctx) {
     result.replaceChildren(h('h2.dy-h', icon('scales'), t('zk.result')),
       ...rows.map(([k, n]) => h('p.zk-row', h('span', t(k)), h('b', money(n)))),
       h('p.zk-row', h('span', t('zk.r.nisab', { g: NISAB_G[r.basis], m: t('zk.' + r.basis) })), h('b', r.nisab == null ? t('zk.r.needPrice', { m: t('zk.' + r.basis) }) : money(r.nisab))),
+      r.missing.length ? h('div.notice.zk-miss', icon('info'), h('div', r.missing.map(m => t('zk.r.needPrice', { m: t('zk.' + m) })).join(' · '))) :
       r.nisab == null ? null : r.due
         ? h('div.zk-due', h('small', t('zk.r.due', { p: RATE * 100 })), h('b', money(r.amount)))
         : h('div.notice', icon('info'), h('div', t('zk.r.below'))));

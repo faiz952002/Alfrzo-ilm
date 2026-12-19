@@ -7,7 +7,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import http from 'node:http';
 import { build, EDITIONS, SOURCE } from '../tools/hadith-import.mjs';
-import { COLLECTIONS, bookOf, dailyIndex, searchHadith, MAX_HITS } from '../public/js/hadith.js';
+import { COLLECTIONS, bookOf, findBook, dailyIndex, searchHadith, MAX_HITS } from '../public/js/hadith.js';
 import { foldAr } from '../public/js/quransearch.js';
 import { createServer } from '../server/server.js';
 import { loadConfig } from '../server/config.js';
@@ -57,6 +57,14 @@ test('H2: the committed data: pinned source, every collection complete and consi
   const b1 = book('bukhari', 1)[0];
   assert.equal(b1[0], 1); assert.match(bare(b1[1]), /^حدثنا الحميدي عبد الله بن الزبير/); assert.match(bare(b1[1]), /إنما الأعمال بالنيات/);
   assert.equal(book('nawawi', 1).length, 42);
+});
+
+test('H3b: go to number finds the real book where book ranges overlap (every number of every collection)', async () => {
+  for (const [c] of COLLECTIONS) {
+    const ix = index(c), load = (_, b) => book(c, b);
+    for (const bk of ix.books) for (const [n] of book(c, bk.n)) assert.equal((await findBook(c, ix, n, load)).n, bk.n, `${c} ${n}`);
+  }
+  assert.equal(await findBook('bukhari', index('bukhari'), 999999, () => { throw new Error('no load'); }), null);
 });
 
 test('H3: number lookup and the hadith of the day', () => {

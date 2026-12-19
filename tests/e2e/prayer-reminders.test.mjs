@@ -70,6 +70,15 @@ test('PA2: changing the method on the page keeps the saved reminder in step; a r
   assert.equal(await page.locator('.pr-card select').inputValue(), '10');
   await page.selectOption('label:has-text("Calculation method") select', 'karachi');
   for (let i = 0; i < 20 && sql(`select method from prayer_reminders where user_id='${UID}'`) !== 'karachi'; i++) await page.waitForTimeout(150);
+  // saved for another place on another device: opening the page here does not move it; it says so; Save changes does
+  const where = () => sql(`select lat||'|'||lng||'|'||tz from prayer_reminders where user_id='${UID}'`);
+  sql(`update prayer_reminders set lat=51.51, lng=-0.13, tz='Europe/London' where user_id='${UID}'`);
+  await page.reload(); await page.waitForSelector('.pr-other');
+  assert.match(await page.locator('.pr-other').innerText(), /Alerts are on for another place/);
+  await page.waitForTimeout(1500);
+  assert.equal(where(), '51.51|-0.13|Europe/London', 'opening the page did not change the saved place');
+  await page.click('.pr-card button:has-text("Save changes")'); await page.waitForSelector('text=Alerts are on · Dhanbad');
+  assert.equal(where(), '23.80|86.43|Asia/Kolkata');
 });
 
 test('PA3: the server reads the reminder through PostgREST (service role) and sends the Dhuhr alert, once', async () => {
