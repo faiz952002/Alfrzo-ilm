@@ -125,6 +125,9 @@ async function fetchBuf(url, cacheName, cache) {
   return Buffer.from(await r.arrayBuffer());
 }
 
+// LICENSE.txt with the same content: Tanzil's copyright line carries the current year ("2007-2026"), so a new year
+// alone is not a change of the licence or the text (--check compares without it)
+export const sameLicence = (a, b) => { const y = x => x.replace(/(Copyright \(C\) \d{4})-\d{4}/g, '$1-YYYY'); return y(a) === y(b); };
 export const licenceText = notice => [
   `Qur'an text: ${TANZIL.name}, Tanzil Project - https://tanzil.net (downloaded from tanzil.net).`,
   'This app shows the text unchanged. The Bismillah in front of verse 1 is shown above each surah (not inside verse 1).',
@@ -169,7 +172,12 @@ async function main() {
   // all 114 surahs in one file, for the verse search (one download instead of 114)
   files['all.json.gz'] = gz(Object.keys(surahs).sort((a, b) => a - b).map(n => surahs[n]));
   let bad = 0;
-  if (check) { for (const [f, b] of Object.entries(files)) { const p = path.join(OUT, f); if (!fs.existsSync(p) || !fs.readFileSync(p).equals(b)) { bad++; console.log('differs:', f); } } }
+  if (check) {
+    for (const [f, b] of Object.entries(files)) {
+      const p = path.join(OUT, f), have = fs.existsSync(p) ? fs.readFileSync(p) : null;
+      if (!have || !(f === 'LICENSE.txt' ? sameLicence(have.toString(), b.toString()) : have.equals(b))) { bad++; console.log('differs:', f); }
+    }
+  }
   else {
     // only this tool's own files: public/data/quran/tr (the translations) belongs to tools/translation-import.mjs
     fs.mkdirSync(OUT, { recursive: true });

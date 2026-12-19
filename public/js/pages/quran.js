@@ -288,12 +288,12 @@ async function surah(view, ctx, n) {
     h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
       n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null),
     h('div.row.qr-bar', go, trBar, sizer), text, nav, trCredit, credit());
-  if (sel.value !== 'none') await showTr(sel.value);
-  if (!ctx.alive()) return;
+  // the translation loads in the background: the verse link and reading position do not wait for it
+  const trReady = sel.value !== 'none' ? showTr(sel.value) : null;
 
   // remember the verse at the top of the screen (on this device only)
   // (not while leaving the page, and not right after a jump, which saves its own verse)
-  let saveT = 0, quietUntil = 0;
+  let saveT = 0, quietUntil = 0, moved = false;
   const onScroll = () => {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
@@ -302,9 +302,12 @@ async function surah(view, ctx, n) {
     }, 400);
   };
   const onHide = () => clearTimeout(saveT);
+  // the reader moved on by themselves (touch, wheel, keys) - not a scroll caused by the page growing
+  const onMove = () => { moved = true; }, MOVES = ['wheel', 'touchmove', 'keydown'];
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('pagehide', onHide);
-  ctx.cleanup(() => { removeEventListener('scroll', onScroll); removeEventListener('pagehide', onHide); clearTimeout(saveT); });
+  MOVES.forEach(ev => addEventListener(ev, onMove, { passive: true }));
+  ctx.cleanup(() => { removeEventListener('scroll', onScroll); removeEventListener('pagehide', onHide); MOVES.forEach(ev => removeEventListener(ev, onMove)); clearTimeout(saveT); });
 
   function jump(v) {
     const el = document.getElementById(`v-${v}`); if (!el) return;
@@ -313,6 +316,9 @@ async function surah(view, ctx, n) {
     store.set(LAST, { s: n, v });
   }
   const want = +(location.hash.match(/^#v-(\d+)$/)?.[1] ?? NaN);
-  if (want >= 1 && want <= x.ayas) requestAnimationFrame(() => jump(want));
-  else store.set(LAST, { s: n, v: 1 });
+  if (want >= 1 && want <= x.ayas) {
+    requestAnimationFrame(() => jump(want));
+    // the translation pushes the verses down when it arrives: go back to the verse, unless the reader has moved on
+    trReady?.then(() => { if (ctx.alive() && !moved) requestAnimationFrame(() => jump(want)); });
+  } else store.set(LAST, { s: n, v: 1 });
 }
