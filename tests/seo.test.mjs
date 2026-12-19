@@ -91,7 +91,10 @@ test('S3: a published question: its own title, escaped; QAPage data with the sch
   // not published (unknown, private, under review): opened by the app, but not indexed
   const n = await headOf('/q/' + NOPE);
   assert.match(n, /noindex/); assert.match(n, /<title>Alfrzo Ilm – /); assert.equal(ldOf(n).length, 0);
-  assert.match(await headOf('/q/not-a-uuid'), /<title>Alfrzo Ilm – /);
+  // an address that can never be a real question, article, scholar or topic: not indexed (no canonical)
+  for (const p of ['/q/not-a-uuid', '/articles/x', '/scholar/123', '/c/Bad_Slug', '/c/namaz/Bad!']) {
+    const x = await headOf(p); assert.match(x, /<title>Alfrzo Ilm – /, p); assert.match(x, /noindex/, p); assert.doesNotMatch(x, /rel="canonical"/, p);
+  }
 });
 
 test('S4: articles, scholar profiles and category pages get their content and structured data', async () => {

@@ -148,6 +148,12 @@ test('A5: the service worker shows the alert with links to this site only (a lin
     const n = (await (await navigator.serviceWorker.ready).getNotifications()).find(x => x.tag === 'n-y'); return n ? n.data.url : null;
   });
   assert.equal(url2, '/notifications');
+  // nor "/\\host" (a browser reads the backslash as a slash: another site)
+  await cdp.send('ServiceWorker.deliverPushMessage', { origin: stack.url, registrationId: reg.registrationId, data: JSON.stringify({ body: 'x', url: '/\\evil.example/', tag: 'n-z' }) });
+  const url3 = await poll(async () => {
+    const n = (await (await navigator.serviceWorker.ready).getNotifications()).find(x => x.tag === 'n-z'); return n ? n.data.url : null;
+  });
+  assert.equal(url3, '/notifications');
 });
 
 test('A6: switching alerts off removes the device; signing out also removes it (shared phone)', async () => {

@@ -148,7 +148,8 @@ export function seo(cfg, sb) {
       return { title: `सूरह ${x.name} (${x.n}) · Surah ${x.name} - ${x.en}`, desc: `सूरह ${x.name} (${x.ar}) अरबी में - ${x.ayas} आयतें, ${x.rev === 'makki' ? 'मक्की' : 'मदनी'}। Surah ${x.name} (${x.en}) in Arabic: ${x.ayas} verses, ${x.rev === 'makki' ? 'Makki' : 'Madani'}.` };
     }
     if ((m = /^\/q\/([^/]+)$/.exec(p))) {
-      if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };
+      if (!UUID.test(m[1])) return { noindex: true };   // never a real page
+      if (!ready()) return {};
       const q = await question(m[1]);
       // not a published question (unknown, private, under review or deleted): the app still opens it for the person
       // allowed to see it, but search engines must not index the page
@@ -161,7 +162,8 @@ export function seo(cfg, sb) {
           dateCreated: q.created_at, answerCount: answers.length, author: author(q.asker_name), suggestedAnswer: answers.length ? answers : undefined } }] };
     }
     if ((m = /^\/articles\/([^/]+)$/.exec(p))) {
-      if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };
+      if (!UUID.test(m[1])) return { noindex: true };   // never a real page
+      if (!ready()) return {};
       const a = await article(m[1]);
       if (!a) return { noindex: a === null };
       return { title: clip(a.title, 70), desc: clip(a.summary || a.body || a.title, 155), type: 'article',
@@ -170,7 +172,8 @@ export function seo(cfg, sb) {
           author: { '@type': 'Person', name: a.author_name || SITE }, publisher: org, mainEntityOfPage: url, image: origin + '/img/og.jpg' }] };
     }
     if ((m = /^\/scholar\/([^/]+)$/.exec(p))) {
-      if (!UUID.test(m[1]) || !ready()) return { noindex: ready() && UUID.test(m[1]) };
+      if (!UUID.test(m[1])) return { noindex: true };   // never a real page
+      if (!ready()) return {};
       const s = await scholar(m[1]);
       if (!s) return { noindex: s === null };
       return { title: clip(s.display_name, 60), desc: clip(`${s.qualifications || ''} ${s.bio || ''}`, 155) || STATIC['/scholars'][1], type: 'profile',
@@ -180,7 +183,8 @@ export function seo(cfg, sb) {
     }
     if ((m = /^\/c\/([^/]+)(?:\/([^/]+))?$/.exec(p))) {
       const slug = m[2] || m[1];
-      if (!SLUG.test(m[1]) || (m[2] && !SLUG.test(m[2])) || !ready()) return {};
+      if (!SLUG.test(m[1]) || (m[2] && !SLUG.test(m[2]))) return { noindex: true };
+      if (!ready()) return {};
       const c = await category(slug);
       if (!c) return { noindex: c === null };
       return { title: `${c.name_hi} · ${c.name_en}`, desc: clip(`${c.description_hi || ''} ${c.description_en || ''}`, 155) || STATIC['/categories'][1] };
