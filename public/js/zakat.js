@@ -5,6 +5,7 @@ export const RATE = 0.025;
 export const NISAB_G = { gold: 87.48, silver: 612.36 };
 
 // v: { cash, goldG, goldPrice, silverG, silverPrice, business, owed, debts, basis: 'silver'|'gold' } (rupees, grams)
+// result.missing: metals with a weight but no price (then due is false and the page asks for the price)
 export function zakat(v) {
   const n = k => { const x = Number(v[k]); return Number.isFinite(x) && x > 0 ? x : 0; };
   const gold = n('goldG') * n('goldPrice'), silver = n('silverG') * n('silverPrice');
@@ -13,6 +14,8 @@ export function zakat(v) {
   const basis = v.basis === 'gold' ? 'gold' : 'silver';
   const price = basis === 'gold' ? n('goldPrice') : n('silverPrice');
   const nisab = price ? NISAB_G[basis] * price : null; // unknown until the price is entered
-  const due = nisab != null && net >= nisab;
-  return { gold, silver, assets, net, basis, nisab, due, amount: due ? Math.round(net * RATE * 100) / 100 : 0 };
+  // a weight typed without its price cannot be counted: no answer until the price is there (not a wrong "not due")
+  const missing = ['gold', 'silver'].filter(m => n(m + 'G') > 0 && !n(m + 'Price'));
+  const due = !missing.length && nisab != null && net >= nisab;
+  return { gold, silver, assets, net, basis, nisab, due, missing, amount: due ? Math.round(net * RATE * 100) / 100 : 0 };
 }

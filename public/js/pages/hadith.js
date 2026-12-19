@@ -6,7 +6,7 @@ import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
-import { COLLECTIONS, SOURCE, isCollection, loadIndex, loadBook, loadAll, bookOf, dailyIndex, searchHadith } from '../hadith.js';
+import { COLLECTIONS, SOURCE, isCollection, loadIndex, loadBook, loadAll, findBook, dailyIndex, searchHadith } from '../hadith.js';
 import { findRanges, foldTr } from '../quransearch.js';
 import { today } from '../dailydata.js';
 
@@ -16,11 +16,11 @@ const ar = (text, cls = 'p.hd-ar') => h(cls, { lang: 'ar', dir: 'rtl' }, text);
 const credit = () => h('p.small.muted.center.hd-src', t('hd.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name), ` · ${SOURCE.licence} · ${t('hd.arOnly')}`);
 const failed = (view, retry) => view.append(h('div.empty', icon('alert'), h('p', t('hd.error')), h('button.btn.ghost.sm', { type: 'button', onclick: retry }, t('retry'))));
 
-function hadithCard(c, n, text) {
+function hadithCard(c, b, n, text) {
   const ref = `${name(c)} ${n}`;
   const copy = async () => { try { await navigator.clipboard.writeText(`${text}\n\n— ${ref}`); toast(t('hd.copied')); } catch { toast(t('hd.copyNo')); } };
   const share = async () => {
-    const url = `${location.origin}${location.pathname}#h-${n}`;
+    const url = `${location.origin}/hadith/${c}/${b}#h-${n}`;   // the hadith in its book (also from the hadith of the day)
     try { if (navigator.share) await navigator.share({ title: ref, text: `${text}\n\n— ${ref}`, url }); else { await navigator.clipboard.writeText(url); toast(t('hd.linkCopied')); } } catch { /* closed */ }
   };
   return h('article.card.hd-card', { id: `h-${n}`, 'data-n': n },
@@ -72,7 +72,7 @@ async function home(view, ctx) {
     const { y, m, d } = today(), idx = await loadIndex('nawawi'), rows = await loadBook('nawawi', idx.books[0].n);
     if (!ctx.alive()) return;
     const [n, text] = rows[dailyIndex(y, m, d, rows.length)];
-    day.replaceChildren(h('h2.dy-h', icon('star'), t('hd.day')), hadithCard('nawawi', n, text));
+    day.replaceChildren(h('h2.dy-h', icon('star'), t('hd.day')), hadithCard('nawawi', idx.books[0].n, n, text));
   } catch { day.replaceChildren(h('h2.dy-h', icon('star'), t('hd.day')), h('p.muted.small', t('hd.error'))); }
 }
 
@@ -110,9 +110,12 @@ async function collection(view, ctx, c) {
   try { idx = await loadIndex(c); } catch { if (ctx.alive()) failed(view, () => S.go(location.pathname, true)); return; }
   if (!ctx.alive()) return;
   const num = h('input', { type: 'number', min: 1, inputmode: 'numeric', placeholder: t('hd.numPh'), 'aria-label': t('hd.go') });
-  const go = h('form.row.hd-go', { onsubmit: e => {
+  const go = h('form.row.hd-go', { onsubmit: async e => {
     e.preventDefault();
-    const n = +num.value, bk = Number.isFinite(n) ? bookOf(idx, n) : null;
+    const n = +num.value;
+    let bk = null;
+    try { bk = Number.isInteger(n) ? await findBook(c, idx, n) : null; } catch { return toast(t('hd.error')); }
+    if (!ctx.alive()) return;
     if (!bk) return toast(t('hd.noNum'));
     S.go(`/hadith/${c}/${bk.n}#h-${n}`);
   } }, num, h('button.btn.sm', { type: 'submit' }, icon('search'), t('hd.go')));
@@ -178,7 +181,7 @@ async function book(view, ctx, c, b) {
   let shown = 0;
   function show(upto) {
     const next = Math.min(rows.length, upto);
-    list.append(...rows.slice(shown, next).map(([n, text]) => hadithCard(c, n, text)));
+    list.append(...rows.slice(shown, next).map(([n, text]) => hadithCard(c, b, n, text)));
     shown = next; more.hidden = shown >= rows.length;
   }
   const nav = h('nav.row.hd-nav',

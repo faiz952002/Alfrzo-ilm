@@ -192,6 +192,10 @@ test('T7: hadith - the day\'s hadith, the collections, a book, going to a number
   assert.equal(await page.locator('.hd-day .hd-card').getAttribute('data-n'), String(n));
   assert.equal(await page.locator('.hd-day .hd-ar').getAttribute('lang'), 'ar');
   assert.equal(await page.locator('.hd-coll').count(), 8);
+  // sharing opens the hadith in its book (not book = number)
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async d => { window.__shared = d.url; } }));
+  await page.click('.hd-day .hd-card button[aria-label="Share"]');
+  assert.equal(await page.waitForFunction(() => window.__shared).then(x => x.jsonValue()), `${stack.url}/hadith/nawawi/1#h-${n}`);
   await shot(page, 'hadith-home');
   await page.click('.hd-coll[data-c="bukhari"]'); await page.waitForSelector('.hd-books li');
   assert.equal(await page.locator('h1').innerText(), 'Sahih al-Bukhari');
@@ -210,6 +214,14 @@ test('T7: hadith - the day\'s hadith, the collections, a book, going to a number
   assert.equal(await page.locator('.hd-list .hd-card').count(), 82); assert.ok(await page.locator('button:has-text("Show more hadith")').isHidden());
   assert.doesNotMatch(await page.locator('.hd-list').innerText().then(x => x.replace(/#\d+|Sahih al-Bukhari \d+/g, '')), /[a-zA-Z]{4,}/, 'no translation text');
   await page.click('.hd-nav a:has-text("Next")'); await page.waitForSelector('h1:has-text("Call to Prayers")');
+  // at-Tirmidhi: book 32 holds a stray far-off number, so its range overlaps book 33's; 2158 is in book 33
+  await page.goto(stack.url + '/hadith/tirmidhi'); await page.waitForSelector('.hd-books li');
+  await page.fill('.hd-go input', '2158'); await page.click('.hd-go button');
+  await page.waitForSelector('#h-2158.hl');
+  assert.equal(new URL(page.url()).pathname, '/hadith/tirmidhi/33');
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async d => { window.__shared = d.url; } }));
+  await page.click('#h-2158 button[aria-label="Share"]');
+  assert.equal(await page.waitForFunction(() => window.__shared).then(x => x.jsonValue()), stack.url + '/hadith/tirmidhi/33#h-2158');
   // a deep link opened directly, and unknown books
   await page.goto(stack.url + '/hadith/nawawi/1#h-42'); await page.waitForSelector('#h-42.hl');
   assert.equal(await page.locator('.hd-list .hd-card').count(), 42);

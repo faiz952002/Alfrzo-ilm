@@ -95,10 +95,10 @@ function prayerPage(view, ctx) {
   const draw = () => {
     const s = settings(), pl = s.place;
     body.replaceChildren();
-    const setup = h('section.card', h('h2.dy-h', icon('pin'), t('pt.place')), placePicker(draw),
-      h('label.dy-lbl', t('pt.method'), h('select', { onchange: e => { saveSettings({ method: e.target.value }); draw(); } },
+    const setup = h('section.card', h('h2.dy-h', icon('pin'), t('pt.place')), placePicker(() => { changed = true; draw(); }),
+      h('label.dy-lbl', t('pt.method'), h('select', { onchange: e => { saveSettings({ method: e.target.value }); changed = true; draw(); } },
         ...Object.keys(METHODS).map(k => h('option', { value: k, selected: s.method === k }, t('pt.m.' + k))))),
-      h('label.dy-lbl', t('pt.asr'), h('select', { onchange: e => { saveSettings({ asr: e.target.value }); draw(); } },
+      h('label.dy-lbl', t('pt.asr'), h('select', { onchange: e => { saveSettings({ asr: e.target.value }); changed = true; draw(); } },
         ...['hanafi', 'shafi'].map(k => h('option', { value: k, selected: s.asr === k }, t('pt.' + k))))),
       h('p.small.muted', t('pt.privacy')));
     if (!pl) { body.append(h('div.notice', icon('info'), h('div', t('pt.noPlace'))), setup); return; }
@@ -109,8 +109,10 @@ function prayerPage(view, ctx) {
         hijriSupported() ? ' · ' + hijriText(toHijri(day.y, day.m, day.d, s.hijriAdj)) : '')),
       h('button.iconbtn.fwd', { type: 'button', 'aria-label': t('pt.nextDay'), onclick: () => { shift++; draw(); } }, icon('chev')));
     body.append(h('section.card', shift === 0 ? nextCard(pl) : null, nav, timesList(day, pl)), setup);
-    rem.sync();
+    rem.sync(changed); changed = false;
   };
+  // only a change made here (place, method, Asr) moves the saved reminder - not opening the page or the minute tick
+  let changed = false;
   const rem = reminderCard(ctx);
   draw();
   view.append(pageTitle(t('pt.title')), body, rem.el, h('div.notice', icon('info'), h('div', t('pt.note'))));
@@ -156,7 +158,9 @@ function reminderCard(ctx) {
       if (r.error) return toast(t('pr.fail'));
       row = null; toast(t('pr.offDone')); render();
     } }, t('pr.off')) : null;
-    el.replaceChildren(head, row ? h('p.pr-state', icon('check'), t('pr.isOn', { place: pl.name })) : h('p.muted', t('pr.intro')),
+    // saved for another place (set on another device): say so; Update uses this one
+    const other = row && placeKey() !== lastKey;
+    el.replaceChildren(head, row ? (other ? h('p.pr-state.pr-other', icon('info'), t('pr.other')) : h('p.pr-state', icon('check'), t('pr.isOn', { place: pl.name }))) : h('p.muted', t('pr.intro')),
       h('div.pr-ps', ...boxes), h('label.dy-lbl', t('pr.when'), mins), h('div.row', { style: 'flex-wrap:wrap' }, go, off), h('p.small.muted', t('pr.privacy')));
   };
   (async () => {
@@ -167,12 +171,12 @@ function reminderCard(ctx) {
       row = r.data || null;
       if (row) lastKey = [Number(row.lat).toFixed(2), Number(row.lng).toFixed(2), row.tz, row.method, row.asr].join('|');
     }
-    ready = true; render(); sync();
+    ready = true; render();
   })();
-  // the place, method or Asr rule changed on this page: keep the saved reminder in step
-  function sync() {
+  // the place, method or Asr rule was changed on this page: keep the saved reminder in step (once per change)
+  function sync(userChanged) {
     if (!ready) return;
-    if (row && settings().place && placeKey() !== lastKey) save(row.prayers, row.minutes_before).then(() => toast(t('pr.saved'))).catch(() => toast(t('pr.fail')));
+    if (userChanged && row && settings().place && placeKey() !== lastKey) save(row.prayers, row.minutes_before).then(() => { toast(t('pr.saved')); render(); }).catch(() => toast(t('pr.fail')));
     render();
   }
   return { el, sync };

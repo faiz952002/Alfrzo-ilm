@@ -82,6 +82,10 @@ test('D5: Qibla direction matches the adhan library (to 0.01°) and the distance
 });
 
 test('D6: zakat: 2.5% of net wealth at or above the nisab; nothing below it; no answer without a price', () => {
+  // a gold weight without its price: no "not due" answer, the price is asked for
+  let m = zakat({ goldG: 100, silverPrice: 90, cash: 20000 });
+  assert.deepEqual(m.missing, ['gold']); assert.equal(m.due, false);
+  m = zakat({ goldG: 100, goldPrice: 7000, silverPrice: 90, cash: 20000 }); assert.deepEqual(m.missing, []); assert.equal(m.due, true);
   assert.equal(zakat({ cash: 100000 }).nisab, null);
   assert.equal(zakat({ cash: 100000 }).due, false);
   let r = zakat({ cash: 50000, silverPrice: 100 });              // nisab 612.36 g x 100 = 61,236

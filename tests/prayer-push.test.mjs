@@ -56,3 +56,21 @@ test('R3: without migration 024 the worker backs off quietly; a restart within t
   const w2 = prayerWorker({ push: { subject: 's' } }, { sb: sb2, vapid: {}, send: async d => { sent.push(d.id); return { status: 201 }; }, now: () => at('2026-12-09T06:30:00Z'), log: {} });
   await w2.round(); assert.equal(sent.length, 0);
 });
+
+test('R4: after the list could not be read for a while, late reminders are not sent; a failed refresh keeps the old list', async () => {
+  // a round at 05:50, then none until 06:30 (the server was asleep or the list could not be read): the 05:57 Dhuhr
+  // reminder is not sent 33 minutes late
+  let clock = at('2026-12-09T05:50:00Z'), fail = false; const sent = [];
+  const sb = { rpc: async () => (fail ? { ok: false, status: 500, data: {} } : { ok: true, data: [DH] }) };
+  const w = prayerWorker({ push: { subject: 's' } }, { sb, vapid: {}, send: async d => { sent.push(d.id); return { status: 201 }; }, now: () => clock, log: { warn() {} } });
+  await w.round();
+  clock = at('2026-12-09T06:30:00Z'); await w.round();
+  assert.equal(sent.length, 0, 'not sent 33 minutes late');
+  // the list was read once; a later refresh fails: the reminder still goes out on time with the list already read
+  let clock2 = at('2026-12-09T05:40:00Z'), fail2 = false; const sent2 = [];
+  const sb2 = { rpc: async () => (fail2 ? { ok: false, status: 500, data: {} } : { ok: true, data: [DH] }) };
+  const w2 = prayerWorker({ push: { subject: 's' } }, { sb: sb2, vapid: {}, send: async d => { sent2.push(d.id); return { status: 201 }; }, now: () => clock2, log: { warn() {} }, refreshMs: 60e3 });
+  await w2.round(); fail2 = true;
+  for (clock2 += 30e3; clock2 <= at('2026-12-09T05:58:00Z'); clock2 += 30e3) await w2.round();
+  assert.deepEqual(sent2, ['d1', 'd2'], 'sent once to both devices, on time');
+});

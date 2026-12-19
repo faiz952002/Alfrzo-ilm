@@ -40,8 +40,18 @@ export function searchHadith(q, index, all) {
   return { hits, more: false, words };
 }
 
-// the book that holds hadith number n (numbers run on through the books)
-export const bookOf = (index, n) => index.books.find(b => n >= b.first && n <= b.last) || null;
+// the books whose number range takes in hadith number n (numbers run on through the books); a few books in
+// at-Tirmidhi and Ibn Majah hold a stray far-off number, so their ranges overlap the next books'
+export const booksFor = (index, n) => index.books.filter(b => n >= b.first && n <= b.last);
+export const bookOf = (index, n) => booksFor(index, n)[0] || null;
+
+// the book that really holds hadith number n: where ranges overlap, look in the books' rows
+export async function findBook(c, index, n, load = loadBook) {
+  const cands = booksFor(index, n);
+  if (cands.length < 2) return cands[0] || null;
+  for (const b of cands) if ((await load(c, b.n)).some(([x]) => x === n)) return b;
+  return cands[0];
+}
 
 // hadith of the day: the Forty of an-Nawawi in turn, the same for everyone on the same calendar day
 export function dailyIndex(y, m, d, count = 42) { const days = Math.floor(Date.UTC(y, m - 1, d) / 864e5); return ((days % count) + count) % count; }

@@ -42,7 +42,8 @@ export function syncTasbeeh() {
   busy = (async () => {
     const s = tasbeeh(), me = S.user.id;
     // counts left on this device by another account are not added to this one: start from this account's counts
-    if (s.owner && s.owner !== me) { s.days = {}; s.counter = 0; }
+    // (the device belongs to this account from now on, even if this sync fails: its new counts are not wiped again)
+    if (s.owner && s.owner !== me) { s.days = {}; s.counter = 0; s.owner = me; saveTasbeeh(); }
     let r;
     try { r = await S.sb.rpc('tasbeeh_sync', { p_days: recentDays(s.days) }); } catch { return 'error'; }
     if (r.error) { if (missing(r.error)) off = true; return off ? 'off' : 'error'; }
