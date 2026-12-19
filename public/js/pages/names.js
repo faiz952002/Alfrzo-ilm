@@ -2,6 +2,7 @@
 // MIT-licensed wnr-code/asmaul_husna dataset (public/data/names, built and checked by tools/names-import.mjs).
 // Shown as published; nothing is translated or written here.
 import { t } from '../i18n.js';
+import { foldAr } from '../quransearch.js';
 import '../i18n.daily.js';
 import { h, icon } from '../ui.js';
 import { pageTitle } from '../components.js';
@@ -14,7 +15,9 @@ const SOURCE = { name: 'wnr-code/asmaul_husna', url: 'https://github.com/wnr-cod
 
 let fontAsked = false;
 const arabicFont = () => { if (!fontAsked) { fontAsked = true; document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Amiri&display=swap' })); } };
-const norm = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
+// for finding only: Latin without accents, spaces or hyphens ('Ar Rahmaan' = 'Ar-Rahmaan'); Arabic without its marks
+const norm = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+const normAr = s => foldAr(s).replace(/ /g, '');
 
 export function nameCard(x, open = false) {
   return h('details.card.an-card', { id: `n-${x.n}`, 'data-n': x.n, ...(open ? { open: true } : {}) },
@@ -36,10 +39,10 @@ export default async function namesPage(view, ctx) {
   const grid = h('div.an-grid', ...names.map(x => nameCard(x)));
   const none = h('p.muted.center', { hidden: true }, t('an.none'));
   const find = h('input', { type: 'search', placeholder: t('an.find'), 'aria-label': t('an.find'), oninput: () => {
-    const q = norm(find.value.trim()); let shown = 0;
+    const raw = find.value.trim(), q = norm(raw), qa = normAr(raw); let shown = 0;
     for (const el of grid.children) {
       const x = names[+el.dataset.n - 1];
-      const hit = !q || String(x.n) === q || norm(x.latin).includes(q) || norm(x.meaning).includes(q) || x.arabic.includes(find.value.trim());
+      const hit = !raw || (q && (String(x.n) === q || norm(x.latin).includes(q) || norm(x.meaning).includes(q))) || (qa && normAr(x.arabic).includes(qa));
       el.hidden = !hit; if (hit) shown++;
     }
     none.hidden = shown > 0;

@@ -185,14 +185,28 @@ test('A8: without internet a page load shows the offline page (only app code is 
   await page.evaluate(() => navigator.serviceWorker.ready);
   const cached = await page.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(k + ' ' + new URL(r.url).pathname); return out.sort(); });
   assert.deepEqual(cached.filter(x => x.startsWith('alfrzo-offline-v1 ')), ['alfrzo-offline-v1 /icons/icon-192.png', 'alfrzo-offline-v1 /offline.html']);
-  // no reading page opened yet: the reading copy holds only the app code and styles
-  assert.deepEqual(cached.filter(x => !x.startsWith('alfrzo-offline-v1 ') && !/^alfrzo-read-v1 \/(js|css)\//.test(x)), []);
+  // no reading page opened yet: the reading copy holds only the app page itself, its code and styles
+  assert.deepEqual(cached.filter(x => !x.startsWith('alfrzo-offline-v1 ') && !/^alfrzo-read-v1 \/(js|css)\//.test(x) && x !== 'alfrzo-read-v1 /__read-shell'), []);
   await ctx.setOffline(true);
   await page.goto(stack.url + '/scholars').catch(() => {});
   await page.waitForSelector('text=You are offline', { timeout: 8000 });
   await shot('a8-offline');
   await ctx.setOffline(false);
   await page.goto(stack.url + '/scholars'); await page.waitForSelector('#root .topbar', { timeout: 8000 });
+  assert.deepEqual(errors, []);
+});
+
+test('A10: first visit at Home, then the Quran opened inside the app (no page load): it can be read offline', async () => {
+  const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } }); const p2 = await c2.newPage();
+  p2.on('pageerror', e => errors.push('A10: ' + e.message));
+  await p2.goto(stack.url + '/'); await p2.evaluate(() => navigator.serviceWorker.ready);
+  await p2.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+  await p2.click('nav.bottomnav a[href="/quran"]'); await p2.waitForSelector('.qr-row');
+  await p2.click('.qr-row[data-n="112"]'); await p2.waitForSelector('.qr-aya');
+  await c2.setOffline(true);
+  await p2.reload(); await p2.waitForSelector('.qr-aya', { timeout: 8000 });
+  assert.equal(await p2.locator('.qr-aya').count(), 4);
+  await c2.setOffline(false); await c2.close();
   assert.deepEqual(errors, []);
 });
 

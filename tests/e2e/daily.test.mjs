@@ -308,6 +308,10 @@ test('T10: the 99 Names - name of the day (also on Learn), all 99 in order, find
   const visible = () => page.locator('.an-grid .an-card:visible').count();
   await page.fill('.an-find input', '99'); assert.equal(await visible(), 1);
   await page.fill('.an-find input', 'merciful'); assert.ok(await visible() >= 1);
+  // spaces instead of the hyphen, and Arabic without its vowel marks
+  await page.fill('.an-find input', 'Ar Rahmaan'); assert.ok(await page.locator('.an-grid #n-1').isVisible()); assert.ok(await visible() < 5);
+  await page.fill('.an-find input', 'الرحمن'); assert.ok(await page.locator('.an-grid #n-1').isVisible()); assert.ok(await visible() < 5, 'Arabic filters (not all 99)');
+  await page.fill('.an-find input', 'الودود'); assert.equal(await visible(), 1);
   await page.fill('.an-find input', 'zzzz'); assert.equal(await visible(), 0); assert.ok(await page.locator('text=No name found').isVisible());
   await page.fill('.an-find input', ''); assert.equal(await visible(), 99);
   assert.match(await page.locator('.hd-src').innerText(), /wnr-code\/asmaul_husna · MIT/);
@@ -398,6 +402,9 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.click('nav.bottomnav a[href="/quran"]'); await page.waitForSelector('.qr-row'); assert.equal(await current(), '/quran');
   await page.click('.qr-row[data-n="1"]'); await page.waitForSelector('.qr-aya'); assert.equal(await current(), '/quran');
   await page.click('nav.bottomnav a[href="/learn"]'); await page.waitForSelector('.ln-tile'); assert.equal(await current(), '/learn');
+  // a question or a category page counts as Learn too
+  for (const p of ['/c/fiqh', '/q/70e00000-0000-4000-8000-00000000a001']) { await page.goto(stack.url + p); await page.waitForSelector('nav.bottomnav'); await page.waitForTimeout(300); assert.equal(await current(), '/learn', p); }
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-tile');
   await page.click('button.menu'); assert.equal(await page.locator('.drawer a[href="/search"]').count(), 1); assert.equal(await page.locator('.drawer a[href="/saved"]').count(), 1);
   await page.keyboard.press('Escape');
   await shot(page, 'bottomnav');
