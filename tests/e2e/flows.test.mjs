@@ -56,9 +56,9 @@ after(async () => { await browser?.close(); await stack?.stop(); if (VIDEO) fs.r
 test('voice search: one listening session at a time (no stacked messages), a second tap stops, the spoken words are searched, a refusal says why', async () => {
   const { ctx, page } = await mk('en', 'voice');
   await ctx.addInitScript(() => {
-    window.__sr = { starts: 0, stops: 0, last: null };
+    window.__sr = { starts: 0, stops: 0, aborts: 0, last: null };
     const Fake = class { constructor() { window.__sr.last = this; }
-      start() { window.__sr.starts++; } stop() { window.__sr.stops++; setTimeout(() => this.onend?.(), 10); } };
+      start() { window.__sr.starts++; } stop() { window.__sr.stops++; setTimeout(() => this.onend?.(), 10); } abort() { window.__sr.aborts++; } };
     // Chromium has its own (read-only) speech recognition: replace it, so no real microphone is used
     for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, k, { value: Fake, configurable: true, writable: true });
   });
@@ -79,6 +79,15 @@ test('voice search: one listening session at a time (no stacked messages), a sec
   await page.click('form.h4-search button.mic');
   await page.evaluate(() => { const r = window.__sr.last; r.onresult?.({ results: [[{ transcript: 'zakat' }]] }); r.onend?.(); });
   await page.waitForFunction(() => location.pathname === '/search' && location.search === '?q=zakat');
+  // leaving the home page while listening stops the microphone; words heard later never open a search
+  await go(page, '/'); await page.waitForSelector('form.h4-search button.mic');
+  await page.click('form.h4-search button.mic');
+  await page.evaluate(() => { window.__heard = window.__sr.last.onresult; document.querySelector('a.h4-explore').click(); });
+  await page.waitForFunction(() => location.pathname === '/explore');
+  assert.equal(await page.evaluate(() => window.__sr.aborts), 1);
+  await page.evaluate(() => { const r = window.__sr.last; (r.onresult || window.__heard)?.({ results: [[{ transcript: 'namaz' }]] }); });
+  await page.waitForTimeout(400);
+  assert.equal(new URL(page.url()).pathname, '/explore');
   await ctx.close();
 });
 

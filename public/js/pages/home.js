@@ -36,16 +36,18 @@ export const tileHref = (slug, fallback) => { const c = slug && S.cats.find(x =>
 // voice search (Chrome / Edge / Safari: SpeechRecognition); without it the button explains that it is not available.
 // One listening session at a time: tapping the mic again stops it. While listening the button pulses and the
 // search box says so (no stacked messages); every failure says why (permission, nothing heard, offline).
-function voiceSearch(input, form, btn) {
+function voiceSearch(input, form, btn, ctx) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   const ph = input.placeholder;
+  // leaving the page stops listening, and words heard after that never open a search
+  ctx.cleanup(() => { const r = rec; rec = null; if (r) { r.onresult = null; try { r.abort(); } catch { /* already stopped */ } } });
   const done = () => { rec = null; btn.classList.remove('listening'); btn.setAttribute('aria-pressed', 'false'); input.placeholder = ph; };
   return () => {
     if (!SR) { toast(t('home5.mic.na'), true); input.focus(); return; }
     if (rec) { try { rec.stop(); } catch { /* already stopped */ } return; }
     rec = new SR(); rec.lang = getLang() === 'hi' ? 'hi-IN' : 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
-    rec.onresult = e => { const said = e.results?.[0]?.[0]?.transcript?.trim(); if (said) { input.value = said; form.requestSubmit(); } };
+    rec.onresult = e => { if (!ctx.alive()) return; const said = e.results?.[0]?.[0]?.transcript?.trim(); if (said) { input.value = said; form.requestSubmit(); } };
     rec.onerror = e => {
       const k = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'home5.mic.denied'
         : e.error === 'no-speech' ? 'home5.mic.none' : e.error === 'network' ? 'home5.mic.net' : e.error === 'aborted' ? null : 'home5.mic.fail';
@@ -80,7 +82,7 @@ export default async function home(view, ctx) {
     e.preventDefault(); const q = input.value.trim(); S.go('/search' + (q ? '?q=' + encodeURIComponent(q) : ''));
   } }, h('button.go', { type: 'submit', 'aria-label': t('home3.searchgo') }, icon('search')), input);
   const mic = h('button.mic', { type: 'button', 'aria-label': t('home5.mic'), 'aria-pressed': 'false' }, icon('mic'));
-  mic.onclick = voiceSearch(input, search, mic);
+  mic.onclick = voiceSearch(input, search, mic, ctx);
   search.append(mic);
   attachSuggest(input, { go: q => { remember(q); S.go('/search?q=' + encodeURIComponent(q)); } });
 
