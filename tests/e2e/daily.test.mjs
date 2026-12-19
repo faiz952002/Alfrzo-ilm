@@ -570,6 +570,25 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   assert.equal(await seeAll.getAttribute('href'), '/hadith/bukhari?q=' + encodeURIComponent('قال')); assert.match(await seeAll.innerText(), /See all 200\+/);
   assert.match(await page.locator('.hd-group[data-c="bukhari"] .hd-gh').innerText(), /200\+ hadith/);
   await shot(page, 'hadith-search-all');
+  // without the service worker (it would answer from its cache, past the routes below):
+  // one collection that cannot be loaded does not stop the others; it is named, with a retry
+  const nc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await nc.addInitScript(() => { try { localStorage.setItem('askdeen.lang', 'en'); } catch {} });
+  const np = await nc.newPage(); np.on('pageerror', e => errors.push(`T15 no-sw: ${e.message}`));
+  await np.route('**/data/hadith/muslim/all.json.gz', r => r.abort());
+  await np.goto(stack.url + '/hadith?in=all&q=' + encodeURIComponent('الدين النصيحة'));
+  await np.waitForSelector('text=Could not load: Sahih Muslim.');
+  assert.equal(await np.locator('.hd-group[data-c="nawawi"]').count(), 1, 'the collections after it were searched');
+  await np.unroute('**/data/hadith/muslim/all.json.gz');
+  await np.click('.hd-sload button'); await np.waitForSelector('text=Searched all 8 collections.');
+  // on a collection page, a newer search wins over an older one still downloading
+  await np.route('**/data/hadith/bukhari/all.json.gz', async r => { await new Promise(x => setTimeout(x, 1500)); await r.continue(); });
+  await np.goto(stack.url + '/hadith/bukhari'); await np.waitForSelector('.hd-search input');
+  await np.fill('.hd-search input', 'إنما الأعمال'); await np.click('.hd-search button');
+  await np.fill('.hd-search input', 'ا'); await np.click('.hd-search button'); await np.waitForSelector('text=Type at least 2 letters.');
+  await np.waitForTimeout(2500);
+  assert.equal(await np.locator('.hd-hit').count(), 0, 'the older search did not come back'); assert.ok(await np.locator('text=Type at least 2 letters.').isVisible());
+  await nc.close();
   await ctx.close();
   assert.deepEqual(errors, []);
 });

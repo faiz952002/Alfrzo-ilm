@@ -83,11 +83,11 @@ async function searchAll(ctx, q, out, day) {
   day.hidden = true;
   const status = h('p.small.muted.center.hd-sload', { role: 'status' }), groups = h('div.hd-groups');
   out.replaceChildren(status, groups);
-  let total = 0;
+  let total = 0; const failed = [];
   for (const [i, [c]] of COLLECTIONS.entries()) {
     status.textContent = t('hd.sAllProgress', { i: i + 1, n: COLLECTIONS.length });
     let idx, all;
-    try { [idx, all] = await Promise.all([loadIndex(c), loadAll(c)]); } catch { if (ctx.alive()) status.textContent = t('hd.error'); return; }
+    try { [idx, all] = await Promise.all([loadIndex(c), loadAll(c)]); } catch { if (!ctx.alive()) return; failed.push(c); continue; }   // the others are still searched
     if (!ctx.alive()) return;
     const { hits, more, words } = searchHadith(q, idx, all);
     total += hits.length;
@@ -98,7 +98,10 @@ async function searchAll(ctx, q, out, day) {
       h('div.hd-hitlist', ...hits.slice(0, ALL_SHOW).map(x => hitCard(c, x, words))),
       hits.length > ALL_SHOW ? h('a.btn.ghost.sm.hd-gall', { href }, t('hd.sSeeAll', { n: more ? `${hits.length}+` : hits.length }), ' ›') : null));
   }
-  status.textContent = total ? t('hd.sAllDone') : t('hd.sNone');
+  if (failed.length) {
+    status.replaceChildren(t('hd.sAllFailed', { list: failed.map(name).join(', ') }), ' ',
+      h('button.linkbtn', { type: 'button', onclick: () => searchAll(ctx, q, out, day) }, t('retry')));
+  } else status.textContent = total ? t('hd.sAllDone') : t('hd.sNone');
 }
 
 async function collection(view, ctx, c) {
@@ -117,13 +120,15 @@ async function collection(view, ctx, c) {
   const startQ = (new URLSearchParams(location.search).get('q') || '').slice(0, 100);
   const sq = h('input', { type: 'search', name: 'q', placeholder: t('hd.sPh'), 'aria-label': t('hd.search'), lang: 'ar', dir: 'auto' });
   const out = h('div.hd-hits', { 'aria-live': 'polite' });
+  let seq = 0;   // a newer search wins over one still waiting for the download
   const runSearch = async q => {
+    const my = ++seq;
     q = q.trim(); if (foldTr(q).replace(/ /g, '').length < 2) { out.replaceChildren(h('p.muted.center', t('hd.sShort'))); return; }
     // the first search downloads the whole collection (up to 1.4 MB, kept for later); say so while it loads
     out.replaceChildren(h('p.small.muted.center.hd-sload', { role: 'status' }, t('hd.sLoading')), h('div.skeleton'));
     let all;
-    try { all = await loadAll(c); } catch { if (ctx.alive()) out.replaceChildren(h('p.muted.center', t('hd.error'))); return; }
-    if (!ctx.alive()) return;
+    try { all = await loadAll(c); } catch { if (ctx.alive() && my === seq) out.replaceChildren(h('p.muted.center', t('hd.error'))); return; }
+    if (!ctx.alive() || my !== seq) return;
     const { hits, more, words } = searchHadith(q, idx, all);
     const list = h('div.hd-hitlist'), next = h('button.btn.ghost', { type: 'button', onclick: () => show(shown + PAGE) }, t('hd.more'));
     let shown = 0;
