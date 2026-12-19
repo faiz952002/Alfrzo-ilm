@@ -65,7 +65,8 @@ self.addEventListener('fetch', event => {
     (url.pathname === '/js/app.bundle.js' && await caches.match(req.url, { cacheName: READ, ignoreSearch: true })) || Response.error()));
 });
 
-const safeUrl = u => (typeof u === 'string' && /^\/(?!\/)/.test(u) ? u : '/notifications');
+// a path on this site only: not "//host" or "/\host" (browsers read a backslash as a slash)
+const safeUrl = u => (typeof u === 'string' && /^\/(?![/\\])/.test(u) ? u : '/notifications');
 
 self.addEventListener('push', event => {
   let d = {};
