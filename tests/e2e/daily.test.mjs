@@ -208,6 +208,18 @@ test('T7: hadith - the day\'s hadith, the collections, a book, going to a number
   assert.equal(await page.locator('h1').innerText(), 'Times of the Prayers');
   assert.equal(await page.locator('.hd-list .hd-card').count(), 40);
   await shot(page, 'hadith-book');
+  // save a hadith (this device only): listed on /hadith, opens it in its book, can be removed
+  assert.equal(await page.getAttribute('#h-521 .hd-mark', 'aria-pressed'), 'false');
+  await page.click('#h-521 .hd-mark'); await page.waitForSelector('#toasts .toast:has-text("Bookmarked")');
+  assert.equal(await page.getAttribute('#h-521 .hd-mark', 'aria-pressed'), 'true');
+  await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-marks .qr-markrow');
+  assert.equal(await page.locator('.hd-marks .qr-markrow').count(), 1);
+  assert.match(await page.locator('.hd-marks').innerText(), /My saved hadith[\s\S]*Sahih al-Bukhari #521/);
+  await page.click('.hd-marks a'); await page.waitForSelector('#h-521.hl'); assert.equal(new URL(page.url()).pathname, '/hadith/bukhari/9');
+  assert.equal(await page.getAttribute('#h-521 .hd-mark', 'aria-pressed'), 'true');
+  await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-marks');
+  await page.click('.hd-marks .qr-markrow button'); assert.equal(await page.locator('.hd-marks').count(), 0);
+  await page.goto(stack.url + '/hadith/bukhari/9#h-521'); await page.waitForSelector('#h-521.hl');
   await page.click('button:has-text("Show more hadith")');
   assert.equal(await page.locator('.hd-list .hd-card').count(), 80);
   await page.click('button:has-text("Show more hadith")');
