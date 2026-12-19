@@ -14,8 +14,21 @@ const READ_FILES = /^\/(data\/(quran|hadith|dua|names)\/|js\/|css\/)/;      // w
 const SHELL = '/__read-shell';                                              // the app page itself (the same for every route)
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(OFFLINE).then(c => c.addAll(OFFLINE_FILES)).catch(() => {}).then(() => self.skipWaiting()));
+  event.waitUntil(Promise.all([caches.open(OFFLINE).then(c => c.addAll(OFFLINE_FILES)).catch(() => {}), keepShell()]).then(() => self.skipWaiting()));
 });
+// the first visit loads the page and its code before this worker runs, and later pages open inside the app (no page
+// load): so the app page and the code and styles it names are kept here, at install, for reading offline later
+async function keepShell() {
+  try {
+    const res = await fetch('/', { credentials: 'same-origin' });
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return;
+    const html = await res.clone().text();
+    await keep(SHELL, res);
+    for (const m of html.matchAll(/(?:src|href)="(\/(?:js|css)\/[^"]+)"/g)) {
+      const r = await fetch(m[1]); if (r.ok && r.type === 'basic') await keep(m[1], r);
+    }
+  } catch { /* no network or storage: kept on a later page load */ }
+}
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== OFFLINE && k !== READ).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -37,7 +50,8 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     const reading = READ_PAGES.test(url.pathname);
     event.respondWith(fetch(req).then(res => {
-      if (reading && res.ok) event.waitUntil(keep(SHELL, res.clone()));
+      // the app page is the same for every address: any page load refreshes the copy (used offline for reading pages only)
+      if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) event.waitUntil(keep(SHELL, res.clone()));
       return res;
     }).catch(async () => (reading && await caches.match(SHELL, { cacheName: READ })) || (await caches.match('/offline.html', { cacheName: OFFLINE })) || Response.error()));
     return;

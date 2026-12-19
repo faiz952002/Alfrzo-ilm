@@ -136,7 +136,7 @@ function activeFor(p) {
   if (p === '/') return '/';
   if (/^\/quran(\/|$)/.test(p)) return '/quran';
   if (p === '/reels') return '/reels';
-  if (/^\/(learn|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat|wallpapers|articles|categories|c\/|qa|q\/)(\/|$)/.test(p)) return '/learn';
+  if (/^\/(?:(learn|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat|wallpapers|articles|categories|qa)(\/|$)|c\/|q\/)/.test(p)) return '/learn';
   if (/^\/(profile|settings|my-questions|saved|consultations|consult\/|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
   return null;
 }
