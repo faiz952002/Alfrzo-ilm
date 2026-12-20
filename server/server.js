@@ -120,7 +120,10 @@ export function createServer(cfg = loadConfig(), log = console) {
     const sbPre = sbOrigin ? `<link rel="preconnect" href="${sbOrigin}" crossorigin>` : '';
     // Quran / hadith / dua / 99 names: the Arabic font (Amiri) starts with the page instead of after the JavaScript ran
     const arPre = /^\/(?:quran|hadith|dua)(?:\/|$)|^\/asma-ul-husna\/?$/.test(pathname) ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&display=swap">' : '';
-    const headPre = sbPre + arPre + (pathname === '/' ? '<link rel="preload" as="image" href="/img/home3/hero.webp" type="image/webp" fetchpriority="high">' : '');
+    // a surah page: its text and the surah list are fetched at once, not after the JavaScript ran
+    const qm = pathname.match(/^\/quran\/(\d{1,3})\/?$/), qn = qm ? Number(qm[1]) : 0;
+    const dataPre = qn >= 1 && qn <= 114 ? `<link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/${qn}.json.gz" crossorigin>` : '';
+    const headPre = sbPre + arPre + dataPre + (pathname === '/' ? '<link rel="preload" as="image" href="/img/home3/hero.webp" type="image/webp" fetchpriority="high">' : '');
     html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${headPre}${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
     if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);
     if (cssV) html = html.replace('<link rel="stylesheet" href="/css/app.css">', () => `<link rel="stylesheet" href="/css/app.css?v=${cssV}">`);

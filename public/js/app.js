@@ -262,9 +262,17 @@ async function boot() {
     if (r?.error) toast(r.error.message, true);
     await S.sb.auth.restore().catch(() => {});
     S.sb.auth.beforeSignOut(pushBeforeSignOut);   // this device stops this member's phone alerts first (js/push.js)
-    await connect();
-    let savedLang = null; try { savedLang = localStorage.getItem('askdeen.lang'); } catch { /* storage blocked */ }
-    if (S.profile?.language && !savedLang) { setLang(S.profile.language); buildShell(root); }
+    // pages that need no database (Quran, hadith, dua, daily tools...) do not wait for the profile and categories:
+    // they draw at once, and the profile (language, name, unread) is applied when it arrives
+    const quick = NO_DB.test(location.pathname);
+    const dbReady = connect();
+    const applyProfile = () => {
+      let savedLang = null; try { savedLang = localStorage.getItem('askdeen.lang'); } catch { /* storage blocked */ }
+      if (S.profile?.language && !savedLang && S.profile.language !== getLang()) { setLang(S.profile.language); buildShell(root); if (quick) render(); }
+      else if (quick) S.refreshShell?.();
+    };
+    if (quick) dbReady.then(applyProfile);
+    else { await dbReady; applyProfile(); }
     S.sb.auth.onChange(async ev => {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }
