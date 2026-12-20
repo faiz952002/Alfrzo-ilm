@@ -1039,6 +1039,7 @@ p.hd-coll-ar{margin:0 0 6px}
 .qr-end{color:var(--gold);white-space:nowrap}
 .qr-tools{align-items:center;gap:4px}
 .qr-trpick{gap:6px;align-items:center}
+.qr-trslot{display:contents}
 .qr-trsel{width:auto;min-height:36px;padding:4px 8px}
 .qr-trbox:empty{display:none}
 .qr-daytr{font-size:.95rem;margin:4px 0 2px}
