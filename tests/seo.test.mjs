@@ -134,6 +134,24 @@ test('S6: the sitemap lists public pages, questions, articles, scholars and topi
   assert.ok(!/\/(login|admin|dashboard)/.test(xml));
 });
 
+test('S7: the sitemap lists every hadith book page (each with its own title), not the one-book collections twice', async () => {
+  const xml = await api.sitemap(ORIGIN);
+  const books = [...xml.matchAll(/<loc>[^<]*\/hadith\/([a-z]+)\/(\d+)<\/loc>/g)].map(m => [m[1], +m[2]]);
+  const want = {};
+  for (const c of ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'nawawi', 'qudsi'])
+    want[c] = JSON.parse(fs.readFileSync(path.join(PUB, 'data/hadith', c, 'index.json'), 'utf8')).books.map(b => b.n);
+  for (const c of ['nawawi', 'qudsi']) assert.equal(want[c].length, 1, c + ' has one book');
+  assert.equal(books.length, Object.values(want).filter(ns => ns.length > 1).reduce((a, ns) => a + ns.length, 0), 'all books of the six collections');
+  assert.ok(!books.some(([c]) => c === 'nawawi' || c === 'qudsi'), 'a one-book collection only as its collection page');
+  assert.equal(new Set(books.map(b => b.join('/'))).size, books.length, 'no duplicates');
+  assert.ok(xml.includes(`<loc>${ORIGIN}/hadith/muslim/0</loc>`) && xml.includes(`<loc>${ORIGIN}/hadith/bukhari/97</loc>`));
+  for (const [c, n] of [['muslim', 0], ['bukhari', 97], ['tirmidhi', 33]]) {
+    const head = await api.head(INDEX, `/hadith/${c}/${n}`, ORIGIN);
+    assert.doesNotMatch(head, /noindex/, `${c}/${n} is indexed`);
+    assert.match(head, new RegExp(`<link rel="canonical" href="${ORIGIN.replace(/\./g, '\\.')}/hadith/${c}/${n}"`));
+  }
+});
+
 test('P1: each page lists every JavaScript file it needs, once, dependencies first', () => {
   const links = modulePreloader(PUB);
   const list = p => [...links(p).matchAll(/href="\/js\/([^"]+)"/g)].map(m => m[1]);
