@@ -1,6 +1,6 @@
-import { S, catById, catName, errMsg, isVerifiedScholar, isAdmin } from '../store.js';
+import { S, catById, errMsg, isVerifiedScholar, isAdmin } from '../store.js';
 import { t, getLang } from '../i18n.js';
-import { h, icon, toast, clear, timeAgo, modal, confirmBox, busy, CONTACT_RE } from '../ui.js';
+import { h, icon, toast, clear, timeAgo, confirmBox, CONTACT_RE } from '../ui.js';
 import { pageTitle, statusTag, catTag, verifiedBadge, avatar, shareQuestion, reportModal, toggleLike, toggleSave, needLogin, skeletons, empty } from '../components.js';
 import { scholarMap } from '../data.js';
 import { avatarEl } from '../avatar.js';

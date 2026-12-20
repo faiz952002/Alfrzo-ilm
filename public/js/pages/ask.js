@@ -1,6 +1,6 @@
-import { S, catName, errMsg, requireAuth } from '../store.js';
+import { S, errMsg, requireAuth } from '../store.js';
 import { t } from '../i18n.js';
-import { h, icon, toast, clear, dirOf } from '../ui.js';
+import { h, icon, toast, clear } from '../ui.js';
 import { containsContactInfo } from '../rules.js';
 import { pageTitle, catSelect } from '../components.js';
 

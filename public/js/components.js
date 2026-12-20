@@ -1,6 +1,6 @@
 import { S, catById, catName, errMsg, catGroups, subsOf, topics, catHref, catImg } from './store.js';
 import { t, getLang } from './i18n.js';
-import { h, icon, toast, modal, timeAgo, initial, dirOf, busy } from './ui.js';
+import { h, icon, toast, modal, timeAgo, initial, busy } from './ui.js';
 import { avatarEl } from './avatar.js';
 
 export const skeletons = (n = 3) => Array.from({ length: n }, () => h('div.skeleton'));
