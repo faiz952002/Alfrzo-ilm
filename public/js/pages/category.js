@@ -38,12 +38,13 @@ function saveBtn(c) {
 // a list of questions in the given categories with "load more"; returns { el, load(q) }
 function questionList(ctx, ids, opts = {}) {
   const el = h('div'), more = h('div.center', { style: 'margin:10px 0 14px' });
-  let offset = 0, term = '', rows = null;
+  let offset = 0, term = '', rows = null, seq = 0;   // seq: a newer search / tab wins, an older late answer is dropped
   async function load(reset) {
-    if (reset) { offset = 0; rows = null; clear(el); clear(more); el.append(...skeletons(2)); }
+    if (reset) { seq++; offset = 0; rows = null; clear(el); clear(more); el.append(...skeletons(2)); }
+    const my = seq;
     try {
       const r = await fetchFeed({ tab: opts.tab || 'latest', status: opts.status || '', cat: ids, q: term, offset });
-      if (!ctx.alive()) return;
+      if (!ctx.alive() || my !== seq) return;
       if (reset) clear(el);
       clear(more);
       if (!r.items.length && reset) {
@@ -54,7 +55,7 @@ function questionList(ctx, ids, opts = {}) {
       r.items.forEach(i => rows.append(questionRow(i)));
       offset += r.items.length;
       if (!opts.limit && offset < r.total && r.items.length === PAGE) more.append(h('button.btn.ghost', { type: 'button', onclick: e => { e.target.disabled = true; load(false); } }, t('loadmore')));
-    } catch { if (ctx.alive()) { clear(el); el.append(errorBox(() => load(true))); } }
+    } catch { if (ctx.alive() && my === seq) { clear(el); el.append(errorBox(() => load(true))); } }
   }
   return { el: h('div', el, more), load: (q = term) => { term = q; return load(true); }, set: o => Object.assign(opts, o) };
 }

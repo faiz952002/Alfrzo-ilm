@@ -40,11 +40,13 @@ export default async function feed(view, ctx) {
   view.append(pageTitle(cobj ? catName(cobj) : t('feed.all'), true, h('a.iconbtn', { href: '/explore', 'aria-label': t('search') }, icon('search'))), tabs, cats, list, more);
   paintTabs(); paintCats();
 
+  let seq = 0;   // a newer tab / topic choice wins: an older answer that arrives later is dropped (not mixed in)
   async function load(reset) {
-    if (reset) { offset = 0; rows = null; clear(list); clear(more); list.append(...skeletons(3)); }
+    if (reset) { seq++; offset = 0; rows = null; clear(list); clear(more); list.append(...skeletons(3)); }
+    const my = seq;
     try {
       const r = await fetchFeed({ tab: tab === 'unanswered' ? 'latest' : tab, status: tab === 'unanswered' ? 'open' : '', cat: cat ? S.cats.find(c => c.slug === cat)?.id : null, offset });
-      if (!ctx.alive()) return;
+      if (!ctx.alive() || my !== seq) return;
       if (reset) clear(list);
       clear(more);
       if (!r.items.length && reset) {
@@ -55,7 +57,7 @@ export default async function feed(view, ctx) {
       r.items.forEach(i => rows.append(questionRow(i)));
       offset += r.items.length;
       if (offset < r.total && r.items.length === PAGE) more.append(h('button.btn.ghost', { type: 'button', onclick: e => { e.target.disabled = true; load(false); } }, t('loadmore')));
-    } catch (e) { if (ctx.alive()) { clear(list); list.append(errorBox(() => load(true))); } }
+    } catch (e) { if (ctx.alive() && my === seq) { clear(list); list.append(errorBox(() => load(true))); } }
   }
   load(true);
 }

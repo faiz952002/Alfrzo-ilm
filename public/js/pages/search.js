@@ -280,7 +280,7 @@ export default async function search(view, ctx) {
         if (!ctx.alive() || input.value.trim() !== q) return;
         clear(results);
         if (!r.items.length) { results.append(empty('search', t('search.none'), h('a.btn.sm', { href: '/ask' }, t('home.ask')))); return; }
-        const deco = await decorate(r.items); if (!ctx.alive()) return;
+        const deco = await decorate(r.items); if (!ctx.alive() || input.value.trim() !== q) return;
         results.append(h('p.muted.small', t('search.count', { n: r.total })), ...r.items.map(i => questionCard(i, deco)));
       } catch { if (ctx.alive()) { clear(results); results.append(errorBox(() => old(false))); } }
     }
