@@ -215,6 +215,10 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   const amiri = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Amiri&display=swap">/;
   for (const p of ['/quran', '/quran/2', '/hadith/bukhari/1', '/dua', '/asma-ul-husna']) assert.match(await (await fetch(base + p)).text(), amiri, `${p}: the Arabic font starts with the page`);
   assert.ok(!amiri.test(home) && !amiri.test(html), 'other pages do not load the Arabic font');
+  const q2 = await (await fetch(base + '/quran/2')).text();
+  assert.match(q2, /<link rel="preload" as="fetch" href="\/data\/quran\/index\.json" crossorigin>/, 'surah page: the surah list starts at once');
+  assert.match(q2, /<link rel="preload" as="fetch" href="\/data\/quran\/2\.json\.gz" crossorigin>/, 'surah page: the surah text starts at once');
+  assert.ok(!/data\/quran\/\d+\.json\.gz" crossorigin>/.test(await (await fetch(base + '/quran/999')).text()), 'no preload for a bad surah number');
   assert.ok(!/rel="preconnect" href="https:\/\/[^"]*supabase/.test(home), 'no Supabase configured: no connection hint');
   const sbApp = createServer(loadConfig({ SITE_URL: ORIGIN, JS_BUNDLE: '0', SUPABASE_URL: 'https://demo-ref.supabase.co/', SUPABASE_ANON_KEY: 'sb_publishable_test' }), { log() {}, warn() {}, error() {} });
   await new Promise(r => sbApp.listen(0, '127.0.0.1', r));

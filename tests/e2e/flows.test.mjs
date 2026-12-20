@@ -229,6 +229,16 @@ test('a group dashboard lists the questions of all its topics; search inside it;
   sql(`delete from questions where user_id = '${U}'; delete from auth.users where email in ('asker@example.com','cats@example.com')`);
 });
 
+test('Quran page draws before the database answers: a slow profile / categories call does not hold it back', async () => {
+  const { ctx, page } = await mk('en', 'qfast');
+  await page.route(/\/rest\/v1\/categories/, async r => { await new Promise(x => setTimeout(x, 4000)); await r.continue(); });
+  const t0 = Date.now(); await go(page, '/quran/2');
+  await page.waitForSelector('.qr-ar', { timeout: 3500 });
+  assert.ok(Date.now() - t0 < 3500, 'the surah text is shown without waiting for the 4s database call');
+  assert.equal(await page.locator('.empty').count(), 0, 'no error or empty state while the database is still answering');
+  await ctx.close();
+});
+
 // ============================== accounts ==============================
 test('signup works, validation is enforced, and the profile shows the new account', async () => {
   const { page } = user;
