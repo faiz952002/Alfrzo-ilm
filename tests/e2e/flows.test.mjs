@@ -210,6 +210,14 @@ test('a group dashboard lists the questions of all its topics; search inside it;
   assert.equal(await page.locator('nav.cat-grid.small a.cat-tile').count(), 9, 'related: the 9 other topics of the group');
   assert.equal(await page.locator('a.btn[href="/ask?cat=mental-health"]').count(), 1, 'Ask with this topic');
   await shot(page, '16-topic');
+  // a search typed while the topic list is still loading wins: the older list that arrives later is not put back
+  const slow = /\/rest\/v1\/question_feed/;
+  await page.route(slow, async r => { if (!/ilike/.test(decodeURIComponent(r.request().url()))) await new Promise(x => setTimeout(x, 2000)); await r.continue(); });
+  await go(page, '/c/health-wellness/mental-health'); await page.waitForSelector('form.searchbar input');
+  await page.fill('form.searchbar input', 'zzzz-nothing');
+  await page.waitForSelector('.empty'); await page.waitForTimeout(2600);
+  assert.equal(await page.locator('a.qrow').count(), 0, 'the older, slower list must not replace the search result');
+  await page.unroute(slow);
   // Ask with ?cat= picks that topic in the grouped list
   const nu = await mk('en', 'cats'); const u = nu.page; await signup(u, 'Cat Tester', 'cats@example.com');
   await go(u, '/ask?cat=mental-health'); await u.waitForSelector('#qc optgroup', { state: 'attached' });
