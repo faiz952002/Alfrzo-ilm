@@ -9,8 +9,8 @@ import { marks as quranMarks } from './quran.js';
 import { marks as hadithMarks } from './hadith.js';
 import { marks as duaMarks } from './dua.js';
 
-// Quran verses, hadith and duas bookmarked on this device (kept in this browser only, never on the server):
-// a count for each, linking to its list (on /quran, /hadith and /dua)
+// Quran verses, hadith and duas bookmarked on this device (kept in this browser, and with the account once migration
+// 026 is run: js/bookmarksync.js): a count for each, linking to its list (on /quran, /hadith and /dua)
 function deviceMarks() {
   const rows = [['/quran', 'quran', 'saved.dev.quran', quranMarks().length], ['/hadith', 'book', 'saved.dev.hadith', hadithMarks().length],
     ['/dua', 'lotus', 'saved.dev.dua', duaMarks().length]].filter(r => r[3] > 0);
