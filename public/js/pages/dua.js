@@ -7,6 +7,7 @@ import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { today } from '../dailydata.js';
 import { foldAr, foldTr } from '../quransearch.js';
+import { noteMark } from '../bookmarksync.js';
 
 export const DUA_CATS = ['morning-dhikr', 'evening-dhikr', 'dhikr-after-salah', 'daily-dua', 'selected-dua'];
 const CAT_ICON = { 'morning-dhikr': 'star', 'evening-dhikr': 'clock', 'dhikr-after-salah': 'dome', 'daily-dua': 'lotus', 'selected-dua': 'heart' };
@@ -17,7 +18,7 @@ export const loadDuas = () => data ??= fetch('/data/dua/dua.json.gz').then(r => 
 const credit = () => h('p.small.muted.center.hd-src', t('du.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name),
   ' · ', h('a', { href: '/data/dua/LICENSE.txt', target: '_blank' }, 'MIT'), ' · ', t('du.enOnly'));
 
-// saved duas: [section, number], newest first, on this device only (like the Quran and hadith bookmarks)
+// saved duas: [section, number], newest first, on this device (and with the account when signed in)
 const MARKS = 'alfrzo.dua.marks', MAX_MARKS = 300;
 export function marks() {
   let a = null; try { a = JSON.parse(localStorage.getItem(MARKS)); } catch { /* storage blocked */ }
@@ -27,6 +28,7 @@ const isMarked = (c, n) => marks().some(m => m[0] === c && m[1] === n);
 function toggleMark(c, n) {
   const on = !isMarked(c, n), rest = marks().filter(m => m[0] !== c || m[1] !== n);
   try { localStorage.setItem(MARKS, JSON.stringify(on ? [[c, n], ...rest].slice(0, MAX_MARKS) : rest)); } catch { /* private mode */ }
+  noteMark('dua', [c, n], on);   // with the account too, when signed in (js/bookmarksync.js)
   return on;
 }
 

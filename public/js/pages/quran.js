@@ -10,6 +10,7 @@ import { pageTitle } from '../components.js';
 import { S } from '../store.js';
 import { today } from '../dailydata.js';
 import { foldTr, searchQuran } from '../quransearch.js';
+import { noteMark } from '../bookmarksync.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
 const memo = new Map();
@@ -45,6 +46,7 @@ const isMarked = (s, v) => marks().some(([a, b]) => a === s && b === v);
 function toggleMark(s, v) {
   const on = !isMarked(s, v), rest = marks().filter(([a, b]) => a !== s || b !== v);
   store.set(MARKS, on ? [[s, v], ...rest].slice(0, MAX_MARKS) : rest);
+  noteMark('quran', [s, v], on);   // with the account too, when signed in (js/bookmarksync.js)
   return on;
 }
 // ayah of the day: all 6236 verses in turn, the same one for everyone on the same calendar day

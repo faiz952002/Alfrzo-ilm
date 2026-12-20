@@ -8,6 +8,7 @@ import './i18n.daily.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
+import { syncMarks, syncPending as marksPending } from './bookmarksync.js';
 
 const routes = [
   ['/', 'home'], ['/explore', 'explore'], ['/qa', 'feed'], ['/ask', 'ask'], ['/q/:id', 'detail'], ['/scholars', 'scholars'], ['/scholar/:id', 'scholar'],
@@ -226,6 +227,8 @@ document.addEventListener('click', e => {
   if (href.startsWith('/') && !href.startsWith('//')) { e.preventDefault(); navigate(href); }
 });
 addEventListener('popstate', render);
+// bookmarks changed by another device of this account (js/bookmarksync.js): the open list shows them
+addEventListener('alfrzo:marks', () => { if (/^\/(quran|hadith|dua|saved)$/.test(location.pathname)) render(); });
 
 // Load the signed-in profile and the categories. Returns false (and remembers it) when the database is unreachable.
 let offline = false;
@@ -263,14 +266,15 @@ async function boot() {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }
       pollUnread();
-      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); pushSignedIn(); }
+      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); pushSignedIn(); syncMarks(); }
       if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult|calls)/.test(location.pathname)) navigate('/login', true); }
     });
     if (r?.type === 'recovery') history.replaceState(null, '', '/reset');
     setInterval(pollUnread, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); else marksPending(); });
+    addEventListener('pagehide', marksPending);
     pollUnread();
-    if (S.user) { initCalls(); scholarRequests(); pushSync(); }   // in-app calls: only when the server reports LiveKit on (call.js)
+    if (S.user) { initCalls(); scholarRequests(); pushSync(); syncMarks(); }   // bookmarks: the same on every device (js/bookmarksync.js)   // in-app calls: only when the server reports LiveKit on (call.js)
   }
   // legacy "#/q/<id>" links created by database notifications
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
