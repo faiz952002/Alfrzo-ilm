@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { startStack, sql } from './harness.mjs';
+import { NULL_PARTS, nullProblems } from './nullparts.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const SHOTS = process.env.SHOTS || '';
@@ -230,6 +231,23 @@ test('D7: without migration 020 the new tabs stay hidden and nothing else breaks
     await new Promise(r => setTimeout(r, 1500));
   }
   await go(scholar.page, '/dashboard?tab=earnings'); await scholar.page.waitForSelector('.dash-pay');
+});
+
+test('D7b: no stray "null" on the signed-in pages of a member, a scholar and an admin', async () => {
+  const PAGES = ['/', '/ulama', '/hub', '/profile', '/settings', '/notifications', '/my-questions', '/saved', '/following', '/messages', '/calls', '/ask',
+    '/become-scholar', '/dashboard', '/dashboard?tab=overview', '/dashboard?tab=reviews', '/dashboard?tab=earnings', '/dashboard?tab=calls', '/dashboard?tab=reels',
+    '/admin', '/admin?tab=scholars', '/admin?tab=analytics', '/admin?tab=users', '/admin?tab=payments', '/admin?tab=reels', '/admin?tab=articles',
+    '/my-articles', '/write', '/q/70e00000-0000-4000-8000-00000000a001', '/scholar/SC', '/consult/SC', '/consultations', '/prayer', '/tasbeeh'];
+  const found = [];
+  for (const [who, x] of [['member', user], ['scholar', scholar], ['admin', admin]]) {
+    await x.ctx.addInitScript(NULL_PARTS);
+    for (const raw of PAGES) {
+      const p = raw.replace('SC', SC);
+      await go(x.page, p); await x.page.waitForSelector('h1, .empty'); await x.page.waitForTimeout(800);
+      for (const n of await nullProblems(x.page)) found.push(`${who} ${p}: ${n}`);
+    }
+  }
+  assert.deepEqual(found, []);
 });
 
 test('D8: no page errors', () => { assert.deepEqual(errors, []); });
