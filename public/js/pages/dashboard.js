@@ -117,6 +117,7 @@ export default async function dashboard(view, ctx) {
     rows = q.data.filter(x => !done.has(x.id)).sort((x, y) => (y.is_premium - x.is_premium) || (new Date(x.created_at) - new Date(y.created_at)));
     render();
     function render() {
+      if (!rows) return;   // a chip before the queue arrived: kept, applied when it arrives
       clear(list);
       const items = rows.filter(x => (!cat || x.category_id === cat) && (!onlyMine || (() => { const c = catById(x.category_id); return c && myNames().some(n => n === c.name_en.toLowerCase()); })()));
       if (!items.length) { list.append(empty('inbox', t('dash.queue.empty'))); return; }

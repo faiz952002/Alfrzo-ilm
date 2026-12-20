@@ -8,7 +8,6 @@ export default async function scholars(view, ctx) {
   let filter = 'all', term = '';
   const q = h('input', { type: 'search', placeholder: t('sch.search'), 'aria-label': t('sch.search'), maxlength: 60 });
   const chips = h('div.chips'), list = h('div');
-  const specs = [...new Set(S.cats.map(c => c.slug))];
   const paint = () => { clear(chips); [['all', t('cat.all')], ...S.cats.map(c => [c.slug, c.icon + ' ' + (getLang() === 'en' ? c.name_en : c.name_hi)])].forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; paint(); render(); } }, l))); };
   let all = null, followed = new Set();
   view.append(pageTitle(t('sch.title'), false), h('form.searchbar', { style: 'margin:0 0 12px', onsubmit: e => e.preventDefault() }, icon('search', 'i'), q), chips, list);
@@ -19,6 +18,7 @@ export default async function scholars(view, ctx) {
   if (r.error) { clear(list); list.append(errorBox(() => S.go(location.pathname + location.search))); return; }
   all = r.data; followed = new Set((f.data || []).map(x => x.scholar_id)); render();
   function render() {
+    if (!all) return;   // a chip / search before the list arrived: kept, applied when it arrives
     clear(list);
     const slugToName = Object.fromEntries(S.cats.map(c => [c.slug, [c.name_en, c.name_hi].map(x => x.toLowerCase())]));
     const items = all.filter(s => {

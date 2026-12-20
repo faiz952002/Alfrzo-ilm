@@ -15,7 +15,7 @@ export default async function ulama(view, ctx) {
   ctx.setTitle(t('ul.title'), t('ul.sub'));
   const q = h('input', { type: 'search', placeholder: t('ul.search'), 'aria-label': t('ul.search'), maxlength: 60 });
   const chips = h('div.chips'), list = h('div.ul-list');
-  let avail = false, lang = '', sort = 'rating', term = '', city = ctx.query.get('city') || '', all = [];
+  let avail = false, lang = '', sort = 'rating', term = '', city = ctx.query.get('city') || '', all = null;
   view.append(pageTitle(t('ul.title')), h('p.muted', { style: 'margin:-4px 0 10px' }, t('ul.sub')),
     h('form.searchbar', { role: 'search', style: 'margin:0 0 10px', onsubmit: e => e.preventDefault() }, icon('search', 'i'), q), chips, list);
   q.addEventListener('input', debounce(() => { term = cleanSearch(q.value).toLowerCase(); render(); }, 200));
@@ -57,6 +57,7 @@ export default async function ulama(view, ctx) {
           h('span.btn.sm.ghost.ul-go', icon('video'), t('ul.book')))));
   }
   function render() {
+    if (!all) return;   // typed before the list arrived: kept, applied when it arrives (not "no scholars")
     clear(list);
     if (!all.length) { list.append(empty('scholars', t('ul.empty'))); return; }
     let items = all.filter(s => (!avail || s.available_now) && (!city || s.city === city) && (!lang || (s.languages || []).includes(lang)) &&
