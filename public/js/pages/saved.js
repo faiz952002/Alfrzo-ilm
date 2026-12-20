@@ -1,7 +1,7 @@
 import { S, requireAuth } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo, toast } from '../ui.js';
-import { pageTitle, skeletons, empty, toggleSave, verifiedBadge } from '../components.js';
+import { pageTitle, skeletons, empty, toggleSave } from '../components.js';
 import { scholarMap } from '../data.js';
 import { articlesReady, articleCard, FIELDS } from '../articles.js';
 import '../i18n.daily.js';

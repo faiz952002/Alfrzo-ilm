@@ -1,6 +1,6 @@
 import { S, errMsg, loadProfile } from '../store.js';
 import { t } from '../i18n.js';
-import { h, icon, logo, toast, clear } from '../ui.js';
+import { h, logo, toast, clear } from '../ui.js';
 import { codeForm } from '../mfa.js';
 
 const safeNext = n => (n && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/login') && !n.startsWith('/signup')) ? n : '/';

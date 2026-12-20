@@ -1,4 +1,4 @@
-import { S, requireAuth, catById, catName } from '../store.js';
+import { S, requireAuth } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo } from '../ui.js';
 import { pageTitle, statusTag, catTag, skeletons, empty, errorBox } from '../components.js';

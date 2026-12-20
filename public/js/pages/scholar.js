@@ -1,7 +1,7 @@
 import { S } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo } from '../ui.js';
-import { avatar, verifiedBadge, pageTitle, skeletons, empty, toggleFollow } from '../components.js';
+import { verifiedBadge, pageTitle, skeletons, empty, toggleFollow } from '../components.js';
 import { duskScene } from '../art.js';
 import { withReelSrc } from './reels.js';
 import { avatarEl } from '../avatar.js';
