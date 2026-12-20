@@ -4,12 +4,14 @@
 //   * reading offline: the Quran, hadith, dua and 99 Names pages (and the app code they need) keep a copy of what was
 //     opened, so a surah or book read once can be read again without internet. Nothing else is kept: no API answers,
 //     no personal data, nothing from other sites;
+//   * the daily tools that work on the phone alone (prayer times, Hijri calendar, tasbeeh, Qibla, zakat) open offline
+//     too: they need only the app page and its code, kept the same way;
 //   * other pages show the small offline page when there is no internet;
 //   * phone / desktop alerts (Web Push, migration 022): show the alert; a tap opens the right page.
 const OFFLINE = 'alfrzo-offline-v1';
 const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png'];
 const READ = 'alfrzo-read-v1';
-const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna)(\/|$)/;            // pages that work offline once opened
+const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;   // pages that work offline
 const READ_FILES = /^\/(data\/(quran|hadith|dua|names)\/|js\/|css\/)/;      // what they need (code, styles, texts)
 const SHELL = '/__read-shell';                                              // the app page itself (the same for every route)
 
