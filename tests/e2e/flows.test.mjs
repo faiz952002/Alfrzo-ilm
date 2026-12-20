@@ -900,4 +900,19 @@ test('admin two-step verification: set up with an authenticator, made compulsory
   await fresh.ctx?.close?.(); await third.ctx?.close?.();
 });
 
+test('scholar lists: a chip or search used before the list arrived is kept and applied (no error, no false "none")', async () => {
+  const { ctx, page } = await mk('en', 'early');
+  await page.route(/\/rest\/v1\/scholar_directory/, async r => { await new Promise(x => setTimeout(x, 1500)); await r.continue(); });
+  await go(page, '/scholars'); await page.waitForSelector('.chips .chip:nth-child(2)');
+  await page.click('.chips .chip:nth-child(2)'); await page.fill('input[type=search]', 'zzzz-nobody');
+  assert.equal(await page.locator('.chips .chip:nth-child(2)').getAttribute('aria-pressed'), 'true');
+  await page.waitForSelector('.empty', { timeout: 8000 });   // the list arrived and the search was applied to it
+  assert.equal(await page.inputValue('input[type=search]'), 'zzzz-nobody');
+  await go(page, '/ulama'); await page.waitForSelector('input[type=search]');
+  await page.fill('input[type=search]', 'zzzz'); await page.waitForTimeout(400);
+  assert.equal(await page.locator('.ul-list .empty').count(), 0, 'no "no scholars" while the list is still loading');
+  await page.waitForSelector('.ul-list .empty, .ul-list .card', { timeout: 8000 });
+  await ctx.close();
+});
+
 test('no uncaught JavaScript errors happened in any flow', () => { assert.deepEqual(errors, []); });

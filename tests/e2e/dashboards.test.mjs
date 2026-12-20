@@ -250,4 +250,15 @@ test('D7b: no stray "null" on the signed-in pages of a member, a scholar and an 
   assert.deepEqual(found, []);
 });
 
+test('D7c: a queue chip tapped before the queue arrived is kept and applied, without an error', async () => {
+  const p = scholar.page;
+  await p.route(/\/rest\/v1\/scholar_queue/, async r => { await new Promise(x => setTimeout(x, 1500)); await r.continue(); });
+  try {
+    await go(p, '/dashboard?tab=queue'); await p.waitForSelector('.chips .chip');
+    await p.locator('.chips .chip').first().click();   // "my speciality" while the queue is still loading
+    assert.equal(await p.locator('.chips .chip').first().getAttribute('aria-pressed'), 'true');
+    await p.waitForSelector('.card.q, .empty', { timeout: 8000 });
+  } finally { await p.unroute(/\/rest\/v1\/scholar_queue/); }
+});
+
 test('D8: no page errors', () => { assert.deepEqual(errors, []); });
