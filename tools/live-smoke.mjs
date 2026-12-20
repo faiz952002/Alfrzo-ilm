@@ -3,7 +3,9 @@
 //   node tools/live-smoke.mjs https://alfrzo-ilm.onrender.com [--shots DIR] [--json]
 // What it does: opens public pages in Chromium (phone size), reads /api/health and the public /js/config.js, checks the
 // security headers, and records page errors, failed requests and sideways scrolling. It infers which migrations are
-// present from what the pages themselves request (017 articles, 018 profile/reviews, 019 call now, 021 search).
+// present from what the pages themselves request (017 articles, 018 profile/reviews, 019 call now, 021 search), and
+// asks the database directly, as a visitor, for the members-only functions of 022 - 027 (each must exist and refuse
+// visitors; the tables must refuse visitors too).
 // What it never does: sign in, submit a form, click a button that changes something, or send any key of its own.
 // The browser key is only checked for its TYPE (publishable / anon) and never printed. Exit code 1 if a check fails.
 import { createRequire } from 'node:module';
@@ -133,6 +135,34 @@ for (const [m, s] of Object.entries(mig)) {
   else if (s < 400 || s === 401 || s === 403) ok('migration ' + m, s < 400 ? 'present' : `present (visitors are refused: ${s})`);
   else warn('migration ' + m, `answer ${s}`);
 }
+// members-only functions (022 - 027): called as a visitor with the site's own public key and empty values. A function
+// that exists refuses visitors ("permission denied"), so nothing runs; one that is missing is "not found" (PGRST202).
+// Anything else means visitors may run it: a failure. Without the key nothing can be told, which is also a failure
+// (an answer without a key is "no API key", not "refused").
+const MEMBER_ONLY = [
+  ['022 phone alerts', 'push_subscribe', { p_endpoint: null, p_p256dh: null, p_auth: null }, 'push_subscriptions'],
+  ['024 prayer reminders', 'prayer_reminder_set', { p_lat: null, p_lng: null, p_tz: null, p_method: null, p_asr: null, p_prayers: null, p_minutes: null }, 'prayer_reminders'],
+  ['025 tasbeeh sync', 'tasbeeh_sync', { p_days: null }, 'tasbeeh_counts'],
+  ['026 bookmarks sync', 'bookmarks_sync', { p_items: null }, 'bookmarks'],
+  ['027 Quran progress sync', 'quran_progress_sync', { p: null }, 'quran_progress'],
+];
+const sbUrl = String(pub.SUPABASE_URL || '').replace(/\/+$/, '');
+if (!key || !/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(sbUrl + '/')) fail('members-only functions', 'no database address / public key in /js/config.js: cannot check 022 - 027');
+else for (const [m, fn, body, table] of MEMBER_ONLY) {
+  const h = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
+  let r, j = {};
+  try { r = await fetch(`${sbUrl}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body) }); j = await r.json().catch(() => ({})); }
+  catch (e) { warn('migration ' + m, 'database not reachable: ' + e.message); continue; }
+  if (r.status === 404 && j.code === 'PGRST202') { warn('migration ' + m, 'NOT present on the database (works on the device only)'); continue; }
+  // only the database's own refusal counts: a function that visitors may run answers NOT_SIGNED_IN with the same code
+  const refused = (res, body) => (res.status === 401 || res.status === 403) && body.code === '42501' && /^permission denied for /.test(String(body.message));
+  if (!refused(r, j)) { fail('migration ' + m, `visitors are not refused: ${r.status} ${String(j.code || j.message || '').slice(0, 60)}`); continue; }
+  const t = await fetch(`${sbUrl}/rest/v1/${table}?select=user_id&limit=1`, { headers: h }).catch(() => null);
+  const tj = t ? await t.json().catch(() => ({})) : {};
+  if (t && refused(t, tj)) ok('migration ' + m, 'present (visitors are refused: function and table)');
+  else fail('migration ' + m, `table ${table} does not refuse visitors: ${t ? t.status : 'no answer'}`);
+}
+
 const ul = pageReport.find(r => r.page === '/ulama');
 if (ul) (ul.ulFilters > 0 ? ok : warn)('migration 018 profile/reviews', ul.ulFilters > 0 ? 'present (filters shown)' : 'filters hidden (018 missing or no scholars)');
 
