@@ -45,6 +45,7 @@ export function createServer(cfg = loadConfig(), log = console) {
   const pay = cfg.paymentsReady ? paymentsApi(cfg, { sb, rzp: razorpayClient(cfg), limiter, log }) : null;
   const seoApi = seo(cfg, sb);
   const preloads = modulePreloader(cfg.publicDir);
+  let sbOrigin = ''; try { if (cfg.supabaseReady) sbOrigin = new URL(cfg.supabaseUrl).origin; } catch { /* no hint */ }
   const bundle = cfg.jsBundle === false ? null : jsBundle(cfg.publicDir, log);
   // the stylesheet's URL carries a hash of its content too, so it can also be kept for a year
   let cssV = ''; try { cssV = crypto.createHash('sha256').update(readFileSync(path.join(cfg.publicDir, 'css', 'app.css'))).digest('base64url').slice(0, 12); } catch { /* no stylesheet */ }
@@ -114,7 +115,11 @@ export function createServer(cfg = loadConfig(), log = console) {
     // Single-page app route: index.html with this page's SEO tags and the list of JS files it needs
     const known = ROUTE_RES.some(re => re.test(pathname));
     let html = await seoApi.head(await getIndex(), pathname, origin(req), known);
-    html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
+    // every page's first data call goes to Supabase: open that connection (DNS + TLS) while the JavaScript downloads;
+    // home: its largest picture (the hero, a CSS background) starts loading with the page, not after the first data call
+    const sbPre = sbOrigin ? `<link rel="preconnect" href="${sbOrigin}" crossorigin>` : '';
+    const headPre = sbPre + (pathname === '/' ? '<link rel="preload" as="image" href="/img/home3/hero.webp" type="image/webp" fetchpriority="high">' : '');
+    html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${headPre}${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
     if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);
     if (cssV) html = html.replace('<link rel="stylesheet" href="/css/app.css">', () => `<link rel="stylesheet" href="/css/app.css?v=${cssV}">`);
     const etag = `W/"${crypto.createHash('sha1').update(html).digest('base64url').slice(0, 20)}"`;

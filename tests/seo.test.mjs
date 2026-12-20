@@ -210,6 +210,15 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   assert.equal(again.status, 304);
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /pages\/home\.js/); assert.ok(!/pages\/scholars\.js/.test(home));
+  assert.match(home, /<link rel="preload" as="image" href="\/img\/home3\/hero\.webp" type="image\/webp" fetchpriority="high">/, 'home: the hero picture starts at once');
+  assert.ok(!/rel="preload" as="image"/.test(html), 'other pages do not load the home picture');
+  assert.ok(!/rel="preconnect" href="https:\/\/[^"]*supabase/.test(home), 'no Supabase configured: no connection hint');
+  const sbApp = createServer(loadConfig({ SITE_URL: ORIGIN, JS_BUNDLE: '0', SUPABASE_URL: 'https://demo-ref.supabase.co/', SUPABASE_ANON_KEY: 'sb_publishable_test' }), { log() {}, warn() {}, error() {} });
+  await new Promise(r => sbApp.listen(0, '127.0.0.1', r));
+  try {
+    const sbHtml = await (await fetch(`http://127.0.0.1:${sbApp.address().port}/quran`)).text();
+    assert.match(sbHtml, /<link rel="preconnect" href="https:\/\/demo-ref\.supabase\.co" crossorigin>/, 'the Supabase connection opens early');
+  } finally { await new Promise(r => sbApp.close(r)); }
   const nf = await fetch(base + '/no-such-page', { headers: { 'If-None-Match': r.headers.get('etag') } });
   assert.equal(nf.status, 404); assert.equal(nf.headers.get('etag'), null); assert.match(await nf.text(), /noindex/);
   const robots = await (await fetch(base + '/robots.txt')).text();
