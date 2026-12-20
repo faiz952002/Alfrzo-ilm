@@ -9,11 +9,12 @@ import { S } from '../store.js';
 import { COLLECTIONS, SOURCE, isCollection, loadIndex, loadBook, loadAll, findBook, dailyIndex, searchHadith } from '../hadith.js';
 import { findRanges, foldTr } from '../quransearch.js';
 import { today } from '../dailydata.js';
+import { noteMark } from '../bookmarksync.js';
 
 const PAGE = 40;   // hadith shown at a time in a book (more on request)
 const name = c => t('hd.c.' + c);
 
-// saved hadith: [collection, book, number], newest first, on this device only (like the Quran bookmarks)
+// saved hadith: [collection, book, number], newest first, on this device (and with the account when signed in)
 const MARKS = 'alfrzo.hadith.marks', MAX_MARKS = 300;
 export function marks() {
   let a = null; try { a = JSON.parse(localStorage.getItem(MARKS)); } catch { /* storage blocked */ }
@@ -23,6 +24,7 @@ const isMarked = (c, n) => marks().some(m => m[0] === c && m[2] === n);
 function toggleMark(c, b, n) {
   const on = !isMarked(c, n), rest = marks().filter(m => m[0] !== c || m[2] !== n);
   try { localStorage.setItem(MARKS, JSON.stringify(on ? [[c, b, n], ...rest].slice(0, MAX_MARKS) : rest)); } catch { /* private mode */ }
+  noteMark('hadith', [c, b, n], on);   // with the account too, when signed in (js/bookmarksync.js)
   return on;
 }
 const ar = (text, cls = 'p.hd-ar') => h(cls, { lang: 'ar', dir: 'rtl' }, text);
