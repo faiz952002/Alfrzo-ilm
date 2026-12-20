@@ -73,13 +73,14 @@ function zakatPage(view, ctx) {
   const calc = () => {
     const r = zakat(v);
     const rows = [['zk.r.assets', r.assets], ['zk.f.debts', -(r.assets - r.net) || 0], ['zk.r.net', r.net]];
-    result.replaceChildren(h('h2.dy-h', icon('scales'), t('zk.result')),
+    // (replaceChildren would write a null part as the text "null": the empty parts are left out)
+    result.replaceChildren(...[h('h2.dy-h', icon('scales'), t('zk.result')),
       ...rows.map(([k, n]) => h('p.zk-row', h('span', t(k)), h('b', money(n)))),
       h('p.zk-row', h('span', t('zk.r.nisab', { g: NISAB_G[r.basis], m: t('zk.' + r.basis) })), h('b', r.nisab == null ? t('zk.r.needPrice', { m: t('zk.' + r.basis) }) : money(r.nisab))),
       r.missing.length ? h('div.notice.zk-miss', icon('info'), h('div', r.missing.map(m => t('zk.r.needPrice', { m: t('zk.' + m) })).join(' · '))) :
       r.nisab == null ? null : r.due
         ? h('div.zk-due', h('small', t('zk.r.due', { p: RATE * 100 })), h('b', money(r.amount)))
-        : h('div.notice', icon('info'), h('div', t('zk.r.below'))));
+        : h('div.notice', icon('info'), h('div', t('zk.r.below')))].filter(Boolean));
   };
   const basis = h('select', { name: 'basis', onchange: e => { v.basis = e.target.value; calc(); } },
     h('option', { value: 'silver', selected: true }, t('zk.b.silver')), h('option', { value: 'gold' }, t('zk.b.gold')));

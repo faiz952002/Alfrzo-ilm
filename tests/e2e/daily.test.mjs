@@ -140,6 +140,7 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
   await page.goto(stack.url + '/zakat');
   await page.waitForSelector('h1:has-text("Zakat calculator")');
   assert.match(await page.locator('.zk-res').innerText(), /Enter the silver price/);
+  assert.doesNotMatch(await page.locator('.zk-res').innerText(), /\bnull\b/, 'no stray "null" before a price is given');
   for (const [k, val] of [['cash', '80000'], ['goldG', '10'], ['goldPrice', '7000'], ['silverPrice', '100'], ['business', '20000'], ['owed', '5000'], ['debts', '15000']])
     await page.fill(`input[name="${k}"]`, val);
   const res = await page.locator('.zk-res').innerText();
@@ -283,6 +284,18 @@ test('T8: duas - the dua of the day, the reading of the hour, a section with Ara
   assert.ok((await first.locator('.du-src').innerText()).trim().length > 2);
   await shot(page, 'dua-morning');
   await page.goto(stack.url + '/dua/daily-dua#d-5'); await page.waitForSelector('#d-5.hl');
+  // save a dua (this device only): listed on /dua, opens it in its section, can be removed
+  await page.click('#d-5 .hd-mark'); await page.waitForSelector('#toasts .toast:has-text("बुकमार्क हो गया")');
+  assert.equal(await page.getAttribute('#d-5 .hd-mark', 'aria-pressed'), 'true');
+  await page.goto(stack.url + '/dua'); await page.waitForSelector('.du-marks .qr-markrow');
+  assert.match(await page.locator('.du-marks').innerText(), new RegExp(`मेरी सेव की हुई दुआएँ[\\s\\S]*${data.categories.find(c => c.slug === 'daily-dua').items[4].title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  await page.fill('.du-find input', 'sleeping'); assert.ok(await page.locator('.du-marks').isHidden(), 'saved duas step aside while searching');
+  await page.fill('.du-find input', ''); await page.click('.du-marks a'); await page.waitForSelector('#d-5.hl');
+  assert.equal(new URL(page.url()).pathname, '/dua/daily-dua');
+  await page.goto(stack.url + '/dua'); await page.click('.du-marks .qr-markrow button'); assert.equal(await page.locator('.du-marks').count(), 0);
+  // at night there is no reading of the hour: nothing else is shown in its place (no stray "null")
+  await page.clock.setFixedTime(new Date('2026-12-09T17:30:00Z')); await page.goto(stack.url + '/dua'); await page.waitForSelector('.hd-day .du-card');
+  assert.equal(await page.locator('.du-now').count(), 0); assert.doesNotMatch(await text(page), /\bnull\b/);
   await page.goto(stack.url + '/dua/nope'); await page.waitForSelector('text=यह हिस्सा नहीं मिला');
   const lic = await fetch(stack.url + '/data/dua/LICENSE.txt'); assert.equal(lic.status, 200); assert.match(await lic.text(), /MIT License/);
   await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
