@@ -38,8 +38,8 @@ export default async function ulama(view, ctx) {
       chip(t('ul.all'), !lang, () => { lang = ''; }), ...langs.map(l => chip(l, lang === l, () => { lang = lang === l ? '' : l; })),
       h('select.chip-sel', { 'aria-label': t('ul.sort'), onchange: e => { sort = e.target.value; render(); } },
         h('option', { value: 'rating', selected: sort === 'rating' }, t('ul.sort.rating')), h('option', { value: 'answers', selected: sort === 'answers' }, t('ul.sort.answers'))),
-      cityList.length ? h('select.chip-sel.ul-city', { 'aria-label': t('city.city'), onchange: e => { city = e.target.value; render(); } },
-        h('option', { value: '' }, t('city.all')), cityList.map(c => h('option', { value: c, selected: city === c }, c))) : null);
+      ...(cityList.length ? [h('select.chip-sel.ul-city', { 'aria-label': t('city.city'), onchange: e => { city = e.target.value; render(); } },
+        h('option', { value: '' }, t('city.all')), cityList.map(c => h('option', { value: c, selected: city === c }, c)))] : []));   // (append writes null as text)
   }
   function card(s) {
     // the whole card opens the profile (stretched name link); "Call now" is a separate button on top of it
