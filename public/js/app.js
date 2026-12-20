@@ -274,7 +274,8 @@ async function boot() {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); else marksPending(); });
     addEventListener('pagehide', marksPending);
     pollUnread();
-    if (S.user) { initCalls(); scholarRequests(); pushSync(); syncMarks(); }   // bookmarks: the same on every device (js/bookmarksync.js)   // in-app calls: only when the server reports LiveKit on (call.js)
+    // in-app calls: only when the server reports LiveKit on (call.js); bookmarks: the same on every device (js/bookmarksync.js)
+    if (S.user) { initCalls(); scholarRequests(); pushSync(); syncMarks(); }
   }
   // legacy "#/q/<id>" links created by database notifications
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
