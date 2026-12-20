@@ -118,7 +118,9 @@ export function createServer(cfg = loadConfig(), log = console) {
     // every page's first data call goes to Supabase: open that connection (DNS + TLS) while the JavaScript downloads;
     // home: its largest picture (the hero, a CSS background) starts loading with the page, not after the first data call
     const sbPre = sbOrigin ? `<link rel="preconnect" href="${sbOrigin}" crossorigin>` : '';
-    const headPre = sbPre + (pathname === '/' ? '<link rel="preload" as="image" href="/img/home3/hero.webp" type="image/webp" fetchpriority="high">' : '');
+    // Quran / hadith / dua / 99 names: the Arabic font (Amiri) starts with the page instead of after the JavaScript ran
+    const arPre = /^\/(?:quran|hadith|dua)(?:\/|$)|^\/asma-ul-husna\/?$/.test(pathname) ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&display=swap">' : '';
+    const headPre = sbPre + arPre + (pathname === '/' ? '<link rel="preload" as="image" href="/img/home3/hero.webp" type="image/webp" fetchpriority="high">' : '');
     html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${headPre}${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
     if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);
     if (cssV) html = html.replace('<link rel="stylesheet" href="/css/app.css">', () => `<link rel="stylesheet" href="/css/app.css?v=${cssV}">`);

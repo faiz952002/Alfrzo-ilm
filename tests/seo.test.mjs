@@ -212,6 +212,9 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   assert.match(home, /pages\/home\.js/); assert.ok(!/pages\/scholars\.js/.test(home));
   assert.match(home, /<link rel="preload" as="image" href="\/img\/home3\/hero\.webp" type="image\/webp" fetchpriority="high">/, 'home: the hero picture starts at once');
   assert.ok(!/rel="preload" as="image"/.test(html), 'other pages do not load the home picture');
+  const amiri = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Amiri&display=swap">/;
+  for (const p of ['/quran', '/quran/2', '/hadith/bukhari/1', '/dua', '/asma-ul-husna']) assert.match(await (await fetch(base + p)).text(), amiri, `${p}: the Arabic font starts with the page`);
+  assert.ok(!amiri.test(home) && !amiri.test(html), 'other pages do not load the Arabic font');
   assert.ok(!/rel="preconnect" href="https:\/\/[^"]*supabase/.test(home), 'no Supabase configured: no connection hint');
   const sbApp = createServer(loadConfig({ SITE_URL: ORIGIN, JS_BUNDLE: '0', SUPABASE_URL: 'https://demo-ref.supabase.co/', SUPABASE_ANON_KEY: 'sb_publishable_test' }), { log() {}, warn() {}, error() {} });
   await new Promise(r => sbApp.listen(0, '127.0.0.1', r));

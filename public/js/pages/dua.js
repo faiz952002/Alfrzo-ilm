@@ -55,7 +55,7 @@ function duaCard(cat, i, d) {
 }
 
 let fontAsked = false;
-const arabicFont = () => { if (!fontAsked) { fontAsked = true; document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Amiri&display=swap' })); } };
+const arabicFont = () => { if (!fontAsked) { fontAsked = true; if (!document.querySelector('link[href*="family=Amiri"]')) document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Amiri&display=swap' })); } };   // the server already adds it on these pages
 
 export default async function duaPage(view, ctx) {
   arabicFont();
