@@ -216,8 +216,10 @@ async function home(view, ctx) {
 }
 
 async function surah(view, ctx, n) {
-  let index, ayat, trs;
-  try { [index, ayat, trs] = await Promise.all([loadIndex(), loadSurah(n), loadTrIndex().catch(() => [])]); } catch { if (ctx.alive()) failed(view); return; }
+  // the Arabic text does not wait for the translation list: that is fetched alongside and joins the page when it arrives
+  let index, ayat, trs = [];
+  const trsP = loadTrIndex().catch(() => []);
+  try { [index, ayat] = await Promise.all([loadIndex(), loadSurah(n)]); } catch { if (ctx.alive()) failed(view); return; }
   if (!ctx.alive()) return;
   const x = index.surahs[n - 1];
   ctx.setTitle(`${x.name} (${x.en}) · ${t('qr.title')}`, `${x.ar} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`);
@@ -258,7 +260,7 @@ async function surah(view, ctx, n) {
     const tr = trs.find(x => x.id === id) || null;
     let list = null;
     if (tr) { try { list = await loadTr(tr.id, n); } catch { if (ctx.alive()) toast(t('qr.trError')); } }
-    if (!ctx.alive() || sel.value !== id) return;
+    if (!ctx.alive() || sel?.value !== id) return;
     cur.tr = list ? tr : null; cur.list = list;
     [...text.children].forEach((el, i) => {
       const box = el.querySelector('.qr-trbox'), x = list?.[i];
@@ -271,10 +273,18 @@ async function surah(view, ctx, n) {
     trCredit.replaceChildren(...(cur.tr ? [t('qr.trBy'), ' ', h('a', { href: tr.url, target: '_blank', rel: 'noopener' }, tr.title), ` · ${t('qr.trVer', { v: tr.version })} · `,
       h('a', { href: `/data/quran/tr/${tr.id}/INFO.txt`, target: '_blank' }, 'QuranEnc.com'), ` · ${t('qr.trNote')}`] : []));
   };
-  const sel = h('select.qr-trsel', { 'aria-label': t('qr.tr'), onchange: () => { store.set(TR, sel.value); showTr(sel.value); } },
-    h('option', { value: 'none' }, t('qr.trNone')), ...trs.map(x => h('option', { value: x.id, lang: x.lang }, TR_LANG[x.lang] || x.lang)));
-  sel.value = trChoice(trs);
-  const trBar = trs.length ? h('label.row.qr-trpick', h('span.small.muted', t('qr.tr')), sel) : null;
+  // the translation picker: filled in when the list arrives (see attachTr at the end)
+  let sel = null, trReady = null;
+  const trSlot = h('span.qr-trslot');
+  const attachTr = list => {
+    trs = list;
+    sel = h('select.qr-trsel', { 'aria-label': t('qr.tr'), onchange: () => { store.set(TR, sel.value); showTr(sel.value); } },
+      h('option', { value: 'none' }, t('qr.trNone')), ...trs.map(x => h('option', { value: x.id, lang: x.lang }, TR_LANG[x.lang] || x.lang)));
+    sel.value = trChoice(trs);
+    if (trs.length) trSlot.append(h('label.row.qr-trpick', h('span.small.muted', t('qr.tr')), sel));
+    trReady = sel.value !== 'none' ? showTr(sel.value) : null;
+    return trReady;
+  };
 
   const num = h('input', { type: 'number', min: 1, inputmode: 'numeric', placeholder: t('qr.ayaPh'), 'aria-label': t('qr.go') });
   const go = h('form.row.hd-go', { onsubmit: e => {
@@ -294,9 +304,7 @@ async function surah(view, ctx, n) {
   view.append(pageTitle(x.name),
     h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
       n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null),
-    h('div.row.qr-bar', go, trBar, sizer), text, nav, trCredit, credit());
-  // the translation loads in the background: the verse link and reading position do not wait for it
-  const trReady = sel.value !== 'none' ? showTr(sel.value) : null;
+    h('div.row.qr-bar', go, trSlot, sizer), text, nav, trCredit, credit());
 
   // remember the verse at the top of the screen (on this device, and with the account when signed in)
   // (not while leaving the page, and not right after a jump, which saves its own verse)
@@ -323,9 +331,13 @@ async function surah(view, ctx, n) {
     setLast({ s: n, v });
   }
   const want = +(location.hash.match(/^#v-(\d+)$/)?.[1] ?? NaN);
-  if (want >= 1 && want <= x.ayas) {
-    requestAnimationFrame(() => jump(want));
+  const wantJump = want >= 1 && want <= x.ayas;
+  if (wantJump) requestAnimationFrame(() => jump(want)); else setLast({ s: n, v: 1 });
+  // the translation loads in the background: the verse link and reading position do not wait for it
+  trsP.then(list => {
+    if (!ctx.alive()) return;
+    const ready = attachTr(list);
     // the translation pushes the verses down when it arrives: go back to the verse, unless the reader has moved on
-    trReady?.then(() => { if (ctx.alive() && !moved) requestAnimationFrame(() => jump(want)); });
-  } else setLast({ s: n, v: 1 });
+    if (wantJump) ready?.then(() => { if (ctx.alive() && !moved) requestAnimationFrame(() => jump(want)); });
+  });
 }
