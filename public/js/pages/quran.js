@@ -11,6 +11,7 @@ import { S } from '../store.js';
 import { today } from '../dailydata.js';
 import { foldTr, searchQuran } from '../quransearch.js';
 import { noteMark } from '../bookmarksync.js';
+import { noteProgress } from '../quransync.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
 const memo = new Map();
@@ -34,8 +35,12 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 const MARKS = 'alfrzo.quran.marks', MAX_MARKS = 300;
-// khatam: the juz marked as read in the current reading, and how many full readings were finished (this device only)
+// khatam: the juz marked as read in the current reading, and how many full readings were finished (this device, and
+// the account when signed in)
 const KHATAM = 'alfrzo.quran.khatam';
+// saving the last verse / the khatam progress also sends it to the account when signed in (js/quransync.js, 027)
+const setLast = x => { store.set(LAST, x); noteProgress('last'); };
+const setKhatam = x => { store.set(KHATAM, x); noteProgress('khatam'); };
 export const khatam = () => {
   const x = store.get(KHATAM) || {};
   const read = Array.isArray(x.read) ? [...new Set(x.read.filter(j => Number.isInteger(j) && j >= 1 && j <= 30))].sort((a, b) => a - b) : [];
@@ -143,7 +148,7 @@ async function home(view, ctx) {
   const kBar = h('i.qr-kfill'), kText = h('b.qr-ktext'), kDone = h('small.muted.qr-kdone');
   const kRestart = h('button.btn.ghost.sm.qr-krestart', { type: 'button', onclick: () => {
     if (!confirm(t('qr.kRestartQ'))) return;
-    store.set(KHATAM, { read: [], done: khatam().done }); paintK();
+    setKhatam({ read: [], done: khatam().done }); paintK();
   } }, t('qr.kRestart'));
   const kBox = h('div.card.qr-khatam', h('div.row.qr-khead', h('span.grow', kText, ' ', kDone), kRestart),
     h('div.qr-kbar', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 30, 'aria-label': t('qr.khatam') }, kBar), h('small.muted', t('qr.kNote')));
@@ -151,7 +156,7 @@ async function home(view, ctx) {
     const k = khatam(), on = !k.read.includes(j);
     let read = on ? [...k.read, j] : k.read.filter(x => x !== j), done = k.done;
     if (on && read.length === 30) { read = []; done++; toast(t('qr.kComplete', { n: done })); } else toast(t(on ? 'qr.jRead' : 'qr.jUnread', { n: j }));
-    store.set(KHATAM, { read, done }); paintK();
+    setKhatam({ read, done }); paintK();
   } }, icon('check'));
   const juzItems = index.juz.map(([js, jv], i) => h('div.qr-jitem',
     h('a.card', { href: `/quran/${js}#v-${jv}`, 'data-j': i + 1 }, h('b', t('qr.juz', { n: i + 1 })), h('small.muted', `${index.surahs[js - 1].name} ${js}:${jv}`)), jMark(i + 1)));
@@ -293,14 +298,14 @@ async function surah(view, ctx, n) {
   // the translation loads in the background: the verse link and reading position do not wait for it
   const trReady = sel.value !== 'none' ? showTr(sel.value) : null;
 
-  // remember the verse at the top of the screen (on this device only)
+  // remember the verse at the top of the screen (on this device, and with the account when signed in)
   // (not while leaving the page, and not right after a jump, which saves its own verse)
   let saveT = 0, quietUntil = 0, moved = false;
   const onScroll = () => {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       if (performance.now() < quietUntil || document.visibilityState !== 'visible' || !text.isConnected) return;
-      for (const el of text.children) { if (el.getBoundingClientRect().bottom > 90) { store.set(LAST, { s: n, v: +el.dataset.v }); break; } }
+      for (const el of text.children) { if (el.getBoundingClientRect().bottom > 90) { setLast({ s: n, v: +el.dataset.v }); break; } }
     }, 400);
   };
   const onHide = () => clearTimeout(saveT);
@@ -315,12 +320,12 @@ async function surah(view, ctx, n) {
     const el = document.getElementById(`v-${v}`); if (!el) return;
     text.querySelectorAll('.qr-aya.hl').forEach(e => e.classList.remove('hl'));
     el.classList.add('hl'); clearTimeout(saveT); quietUntil = performance.now() + 1000; el.scrollIntoView({ block: 'start' });
-    store.set(LAST, { s: n, v });
+    setLast({ s: n, v });
   }
   const want = +(location.hash.match(/^#v-(\d+)$/)?.[1] ?? NaN);
   if (want >= 1 && want <= x.ayas) {
     requestAnimationFrame(() => jump(want));
     // the translation pushes the verses down when it arrives: go back to the verse, unless the reader has moved on
     trReady?.then(() => { if (ctx.alive() && !moved) requestAnimationFrame(() => jump(want)); });
-  } else store.set(LAST, { s: n, v: 1 });
+  } else setLast({ s: n, v: 1 });
 }

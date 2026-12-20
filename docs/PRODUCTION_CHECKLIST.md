@@ -30,7 +30,8 @@ Owner = you. Claude = the coding assistant (repository, tests, read-only checks)
 | 16 | Daily features (`/daily`, `/prayer`, `/calendar`, `/tasbeeh`, `/qibla`, `/zakat`): deploy only, no SQL | owner | open |
 | 17 | Prayer reminders: migration **024** in the SQL Editor (before or after the deploy; without it the reminder card simply does not show and the server logs one warning), then the health check (35/35 with the old file, 35/36 with the new one until 025 runs). Reminders need the server awake (UptimeRobot every 5 minutes, or the paid Render plan) | owner | open |
 | 18 | Tasbeeh sync: migration **025** in the SQL Editor (after 024; without it the tasbeeh simply stays on the device), then the health check (36/37 with the new file until 026 runs) | owner | open |
-| 19 | Bookmarks sync: migration **026** in the SQL Editor (after 025; without it Quran / hadith / dua bookmarks simply stay on the device), then the health check **37/37** | owner | open |
+| 19 | Bookmarks sync: migration **026** in the SQL Editor (after 025; without it Quran / hadith / dua bookmarks simply stay on the device), then the health check (37/38 with the new file until 027 runs) | owner | open |
+| 20 | Quran progress sync: migration **027** in the SQL Editor (after 026; without it "continue reading" and the khatam progress simply stay on the device), then the health check **38/38** | owner | open |
 
 ## 3. Reels: the first audit's "broken reel" was a false alarm
 

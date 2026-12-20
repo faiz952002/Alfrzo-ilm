@@ -31,7 +31,8 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 024 | `024_prayer_reminders.sql` | Prayer reminders: a member's own reminder setting (place rounded to about 1 km, time zone, method, Asr rule, prayers, minutes before), written only through a checked function; the list for the server (service role) only, which sends the alerts through 022 | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 023 |
 | 025 | `025_tasbeeh_sync.sql` | Tasbeeh counts with the account: a member's own counts per day and phrase, written only through a checked function that keeps the higher count (never adds twice, never lowers); nobody else can read them | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 024 |
 | 026 | `026_bookmarks_sync.sql` | Quran, hadith and dua bookmarks with the account: a member's own bookmarks (checked references only), written only through a checked function that keeps the newest change per bookmark (a removal on one device is not undone by an older copy); at most 1000 per member; nobody else can read them | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 025 |
-| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 37 checks for a project with **001–026**; every row must be `true` | always safe |
+| 027 | `027_quran_progress_sync.sql` | Quran reading progress with the account: a member's own "continue reading" verse and khatam progress (checked values), written only through a checked function that keeps the newest change of each; nobody else can read it | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 026 |
+| – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 38 checks for a project with **001–027**; every row must be `true` | always safe |
 
 ## Relation to the old files
 
@@ -376,22 +377,23 @@ new forward migration, never by changing or deleting the old one.
 | 001–010 | **21 of 24** | 22, 23, 24 – the 011 / 012 / 013 items |
 | 001–011 | **22 of 24** | 23, 24 – the 012 / 013 items |
 | 001–012 | **23 of 24** | 24 – the 013 items |
-| 001–013 | **24 of 37** | 25 … 34, 35, 36, 37 – the 014 … 023 / 024 / 025 / 026 items |
-| 001–014 | **25 of 37** | 26 … 34, 35, 36, 37 – the 015 … 023 / 024 / 025 / 026 items |
-| 001–015 | **26 of 37** | 27 … 34, 35, 36, 37 – the 016 … 023 / 024 / 025 / 026 items |
-| 001–016 | **27 of 37** | 28 … 34, 35, 36, 37 – the 017 … 023 / 024 / 025 / 026 items |
-| 001–017 | **28 of 37** | 29 … 34, 35, 36, 37 – the 018 … 023 / 024 / 025 / 026 items |
-| 001–018 | **29 of 37** | 30 … 34, 35, 36, 37 – the 019 … 023 / 024 / 025 / 026 items |
-| 001–019 | **30 of 37** | 31 … 34, 35, 36, 37 – the 020 … 023 / 024 / 025 / 026 items |
-| 001–020 | **31 of 37** | 32, 33, 34, 35, 36, 37 – the 021 / 022 / 023 / 024 / 025 / 026 items |
-| 001–021 (32 of 32 with the 32-check file, production 2026-12-06) | **32 of 37** | 33, 34, 35, 36, 37 – the 022 / 023 / 024 / 025 / 026 items |
-| 001–022 (production since 2026-12-07; 33 of 33 with the 33-check file) | **33 of 37** | 34, 35, 36, 37 – the 023 / 024 / 025 / 026 items |
-| 001–023 (production since 2026-12-07) | **34 of 37** | 35, 36, 37 – the 024 / 025 / 026 items |
-| 001–024 | **35 of 37** | 36, 37 – the 025 / 026 items |
-| 001–025 | **36 of 37** | 37 – the 026 items |
-| 001–026 | **37 of 37** | none |
+| 001–013 | **24 of 38** | 25 … 34, 35, 36, 37, 38 – the 014 … 023 / 024 / 025 / 026 / 027 items |
+| 001–014 | **25 of 38** | 26 … 34, 35, 36, 37, 38 – the 015 … 023 / 024 / 025 / 026 / 027 items |
+| 001–015 | **26 of 38** | 27 … 34, 35, 36, 37, 38 – the 016 … 023 / 024 / 025 / 026 / 027 items |
+| 001–016 | **27 of 38** | 28 … 34, 35, 36, 37, 38 – the 017 … 023 / 024 / 025 / 026 / 027 items |
+| 001–017 | **28 of 38** | 29 … 34, 35, 36, 37, 38 – the 018 … 023 / 024 / 025 / 026 / 027 items |
+| 001–018 | **29 of 38** | 30 … 34, 35, 36, 37, 38 – the 019 … 023 / 024 / 025 / 026 / 027 items |
+| 001–019 | **30 of 38** | 31 … 34, 35, 36, 37, 38 – the 020 … 023 / 024 / 025 / 026 / 027 items |
+| 001–020 | **31 of 38** | 32, 33, 34, 35, 36, 37, 38 – the 021 / 022 / 023 / 024 / 025 / 026 / 027 items |
+| 001–021 (32 of 32 with the 32-check file, production 2026-12-06) | **32 of 38** | 33, 34, 35, 36, 37, 38 – the 022 / 023 / 024 / 025 / 026 / 027 items |
+| 001–022 (production since 2026-12-07; 33 of 33 with the 33-check file) | **33 of 38** | 34, 35, 36, 37, 38 – the 023 / 024 / 025 / 026 / 027 items |
+| 001–023 (production since 2026-12-07) | **34 of 38** | 35, 36, 37, 38 – the 024 / 025 / 026 / 027 items |
+| 001–024 | **35 of 38** | 36, 37, 38 – the 025 / 026 / 027 items |
+| 001–025 | **36 of 38** | 37, 38 – the 026 / 027 items |
+| 001–026 | **37 of 38** | 38 – the 027 items |
+| 001–027 | **38 of 38** | none |
 
-The counts for 001–013 … 001–026 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
+The counts for 001–013 … 001–027 were measured (rows above 001–013 were measured with the 24-check version) with the current health-check file (`tests/migrations.sh`) on local
 disposable test databases (PostgreSQL 16.15) and in CI on PostgreSQL 16 and 17. 001–021 = 32 of 32 was also measured on the
 production Supabase project on 2026-12-06.
 
