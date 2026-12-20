@@ -229,8 +229,9 @@ addEventListener('popstate', render);
 
 // Load the signed-in profile and the categories. Returns false (and remembers it) when the database is unreachable.
 let offline = false;
-// pages that need no database (their texts are static files; the service worker keeps a copy for reading offline)
-const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna)(\/|$)/;
+// pages that need no database (their texts are static files; the service worker keeps a copy for reading offline);
+// the daily tools are worked out on the phone (only a signed-in member's alerts and tasbeeh sync use the database)
+const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;
 async function connect() {
   try { await Promise.all([loadProfile(), loadCategories()]); offline = false; }
   catch (e) { console.error('Could not reach the database:', e?.message || e); offline = true; }

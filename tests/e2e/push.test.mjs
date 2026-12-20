@@ -216,7 +216,7 @@ test('A10: first visit at Home, then the Quran opened inside the app (no page lo
   assert.deepEqual(errors, []);
 });
 
-test('A9: a surah or hadith book read once can be read again without internet; other pages still show the offline page', async () => {
+test('A9: a surah or hadith book read once can be read again without internet, the daily tools open offline; other pages still show the offline page', async () => {
   const { readFileSync } = await import('node:fs'); const { gunzipSync } = await import('node:zlib');
   const s112 = JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/quran/112.json.gz', import.meta.url))));
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -236,6 +236,14 @@ test('A9: a surah or hadith book read once can be read again without internet; o
   await shot('a9-offline-hadith');
   // a surah not read yet: the page says it could not be loaded (and offers to try again)
   await page.goto(stack.url + '/quran/113'); await page.waitForSelector('text=The Quran could not be loaded', { timeout: 8000 });
+  // the daily tools work on the phone alone: they open offline too (prayer times, calendar, tasbeeh, Qibla, zakat)
+  await page.evaluate(() => localStorage.setItem('az.daily.v1', JSON.stringify({ place: { name: 'Dhanbad', lat: 23.7957, lng: 86.4304, tz: 'Asia/Kolkata' } })));
+  for (const [p, sel] of [['/daily', '.dy-links a'], ['/prayer', '.dy-times li'], ['/calendar', '.dy-cal'], ['/tasbeeh', '.tb-num'], ['/qibla', '.qb-dial'], ['/zakat', '.zk-res']]) {
+    await page.goto(stack.url + p).catch(() => {}); await page.waitForSelector(sel, { timeout: 8000 });
+  }
+  assert.equal(await page.locator('text=You are offline').count(), 0);
+  await page.goto(stack.url + '/prayer'); await page.waitForSelector('.dy-times li'); assert.equal(await page.locator('.dy-times li').count() >= 5, true);
+  await shot('a9-offline-prayer');
   // any other page: the offline page, as before
   await page.goto(stack.url + '/scholars').catch(() => {}); await page.waitForSelector('text=You are offline', { timeout: 8000 });
   await ctx.setOffline(false);

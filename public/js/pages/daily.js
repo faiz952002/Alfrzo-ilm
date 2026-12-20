@@ -165,7 +165,9 @@ function reminderCard(ctx) {
   };
   (async () => {
     if (S.user) {
-      const r = await S.sb.from('prayer_reminders').select('prayers,minutes_before,lat,lng,tz,method,asr').maybeSingle();
+      let r;
+      try { r = await S.sb.from('prayer_reminders').select('prayers,minutes_before,lat,lng,tz,method,asr').maybeSingle(); }
+      catch { return; }               // no internet: the prayer times still work; no reminder card
       if (!ctx.alive()) return;
       if (r.error) return;            // 024 not applied yet: no reminder card at all
       row = r.data || null;
