@@ -75,14 +75,21 @@ export function seo(cfg, sb) {
     return surahs[n - 1];
   };
   const hadithBooks = new Map();
-  const bookTitle = (c, n) => {
+  const booksOf = c => {
     if (!hadithBooks.has(c)) {
       let books = new Map();
       try { books = new Map(JSON.parse(readFileSync(path.join(cfg.publicDir || new URL('../public', import.meta.url).pathname, 'data', 'hadith', c, 'index.json'), 'utf8')).books.map(b => [b.n, b.title])); } catch { /* no data */ }
       hadithBooks.set(c, books);
     }
-    return hadithBooks.get(c).get(n);
+    return hadithBooks.get(c);
   };
+  const bookTitle = (c, n) => booksOf(c).get(n);
+  // every book page of the collections with more than one book (a one-book collection is its own collection page)
+  let bookPages;
+  const hadithBookPages = () => bookPages ??= Object.keys(HADITH).flatMap(c => {
+    const ns = [...booksOf(c).keys()].filter(n => Number.isInteger(n) && n >= 0 && n <= 999);
+    return ns.length > 1 ? ns.map(n => `/hadith/${c}/${n}`) : [];
+  });
   const cache = new TtlCache(1000, 5 * 60_000), mapCache = new TtlCache(1, 10 * 60_000);
   const ready = () => cfg.supabaseReady && sb;
 
@@ -235,7 +242,7 @@ export function seo(cfg, sb) {
       }
     }
     const u = (loc, last) => `<url><loc>${esc(origin + loc)}</loc>${last ? `<lastmod>${esc(String(last).slice(0, 10))}</lastmod>` : ''}</url>`;
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITEMAP_STATIC.map(p => u(p)).join('\n')}\n${dyn.map(([p, l]) => u(p, l)).join('\n')}\n</urlset>\n`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...SITEMAP_STATIC, ...hadithBookPages()].map(p => u(p)).join('\n')}\n${dyn.map(([p, l]) => u(p, l)).join('\n')}\n</urlset>\n`;
   }
 
   return { head, sitemap };
