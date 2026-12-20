@@ -183,7 +183,7 @@ jobs:
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2e 2>&1 | tee "$RUNNER_TEMP/e2e.txt"
-          grep -qx '# pass 37' "$RUNNER_TEMP/e2e.txt"
+          grep -qx '# pass 38' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2e.txt" || { echo "a browser test was SKIPPED (e.g. ffmpeg missing) - not accepted in CI"; exit 1; }
       - name: Browser call tests (LiveKit faked) - must be 20 passed, 0 failed, 0 skipped
@@ -197,7 +197,7 @@ jobs:
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2edash 2>&1 | tee "$RUNNER_TEMP/e2edash.txt"
-          grep -qx '# pass 9' "$RUNNER_TEMP/e2edash.txt"
+          grep -qx '# pass 10' "$RUNNER_TEMP/e2edash.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2edash.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2edash.txt"
       - name: Browser - global search (suggestions, tabs, filters, city, recent searches, Hindi / Urdu / Arabic)
