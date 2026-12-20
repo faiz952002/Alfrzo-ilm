@@ -4,11 +4,26 @@ import { h, icon, clear, timeAgo, toast } from '../ui.js';
 import { pageTitle, skeletons, empty, toggleSave, verifiedBadge } from '../components.js';
 import { scholarMap } from '../data.js';
 import { articlesReady, articleCard, FIELDS } from '../articles.js';
+import '../i18n.daily.js';
+import { marks as quranMarks } from './quran.js';
+import { marks as hadithMarks } from './hadith.js';
+import { marks as duaMarks } from './dua.js';
+
+// Quran verses, hadith and duas bookmarked on this device (kept in this browser only, never on the server):
+// a count for each, linking to its list (on /quran, /hadith and /dua)
+function deviceMarks() {
+  const rows = [['/quran', 'quran', 'saved.dev.quran', quranMarks().length], ['/hadith', 'book', 'saved.dev.hadith', hadithMarks().length],
+    ['/dua', 'lotus', 'saved.dev.dua', duaMarks().length]].filter(r => r[3] > 0);
+  if (!rows.length) return null;
+  return h('section.sv-device', h('div.section-h', h('h2', t('saved.device'))),
+    h('div.card.list', ...rows.map(([href, ic, key, n]) => h('a.li', { href, 'data-k': href.slice(1) }, icon(ic, 'l'), h('span.grow', t(key)), h('b.sv-n', String(n)), icon('chev')))),
+    h('p.small.muted', t('saved.dev.d')));
+}
 
 export default async function saved(view, ctx) {
   ctx.setTitle(t('saved.title'));
   if (!requireAuth(ctx)) return;
-  const arts = h('div'), list = h('div'); view.append(pageTitle(t('saved.title')), arts, list); list.append(...skeletons(2));
+  const arts = h('div'), list = h('div'); view.append(pageTitle(t('saved.title')), ...[deviceMarks()].filter(Boolean), arts, list); list.append(...skeletons(2));
   (async () => {   // saved articles (017); nothing before 017 or when none are saved
     if (!(await articlesReady())) return;
     const sv = await S.sb.from('article_saves').select('article_id,created_at').order('created_at', { ascending: false }).limit(50);

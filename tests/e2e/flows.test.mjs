@@ -407,6 +407,14 @@ test('asker is notified, sees the best answer, marks it helpful, saves it and fo
   assert.equal(sql(`select count(*) from scholar_followers`), '1');
   assert.match(await page.locator('.sp-stats').innerText(), /1\s*followers/i);
   await go(page, '/saved'); await page.waitForSelector('.card');
+  // bookmarks kept on this device (Quran, hadith, duas): a count for each, linking to its list; none -> no section
+  assert.equal(await page.locator('.sv-device').count(), 0);
+  await page.evaluate(() => { localStorage.setItem('alfrzo.quran.marks', '[[2,255],[1,1]]'); localStorage.setItem('alfrzo.hadith.marks', '[["bukhari",9,521]]'); });
+  await page.reload(); await page.waitForSelector('.sv-device');
+  assert.deepEqual(await page.locator('.sv-device a').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('.sv-n').textContent])), [['/quran', '2'], ['/hadith', '1']]);
+  assert.match(await page.locator('.sv-device').innerText(), /Saved on this device[\s\S]*Quran verses[\s\S]*Hadith[\s\S]*this browser only/);
+  await page.click('.sv-device a[href="/hadith"]'); await page.waitForSelector('.hd-marks .qr-markrow');
+  await page.evaluate(() => { localStorage.removeItem('alfrzo.quran.marks'); localStorage.removeItem('alfrzo.hadith.marks'); });
   // the home search finds the answered question
   await go(page, '/'); await page.waitForSelector('form.h4-search input'); await shot(page, '02-home');
   await page.fill('form.h4-search input', 'zakat'); await page.click('form.h4-search button.go');
