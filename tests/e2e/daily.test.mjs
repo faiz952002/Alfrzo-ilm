@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { startStack } from './harness.mjs';
+import { NULL_PARTS, nullProblems } from './nullparts.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 let stack, browser; const errors = [];
@@ -648,4 +649,23 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   await nc.close();
   await ctx.close();
   assert.deepEqual(errors, []);
+});
+
+test('T16: no stray "null" on any public page, in Hindi and English, at midday and at night (nothing empty is written as text)', async () => {
+  const PAGES = ['/', '/explore', '/qa', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact',
+    '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/learn', '/hadith', '/hadith/bukhari', '/hadith/nawawi/1',
+    '/dua', '/dua/evening-dhikr', '/quran', '/quran/1', '/asma-ul-husna', '/search', '/search?q=zakat', '/login', '/signup', '/nope'];
+  const found = [];
+  for (const lang of ['hi', 'en']) for (const when of ['2026-12-09T08:00:00Z', '2026-12-09T17:30:00Z']) {   // 13:30 and 23:00 in India
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata', serviceWorkers: 'block' });
+    await ctx.addInitScript(l => { try { localStorage.setItem('askdeen.lang', l); } catch {} }, lang);
+    await ctx.addInitScript(NULL_PARTS);
+    const page = await ctx.newPage(); await page.clock.setFixedTime(new Date(when));
+    for (const p of PAGES) {
+      await page.goto(stack.url + p); await page.waitForSelector('h1, .empty'); await page.waitForTimeout(600);
+      for (const x of await nullProblems(page)) found.push(`${lang} ${when} ${p}: ${x}`);
+    }
+    await ctx.close();
+  }
+  assert.deepEqual(found, []);
 });
