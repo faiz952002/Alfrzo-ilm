@@ -9,6 +9,7 @@ import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
 import { syncMarks, syncPending as marksPending } from './bookmarksync.js';
+import { syncProgress, syncPending as progressPending } from './quransync.js';
 
 const routes = [
   ['/', 'home'], ['/explore', 'explore'], ['/qa', 'feed'], ['/ask', 'ask'], ['/q/:id', 'detail'], ['/scholars', 'scholars'], ['/scholar/:id', 'scholar'],
@@ -229,6 +230,8 @@ document.addEventListener('click', e => {
 addEventListener('popstate', render);
 // bookmarks changed by another device of this account (js/bookmarksync.js): the open list shows them
 addEventListener('alfrzo:marks', () => { if (/^\/(quran|hadith|dua|saved)$/.test(location.pathname)) render(); });
+// the Quran reading progress changed on another device (js/quransync.js): /quran shows the new verse and khatam
+addEventListener('alfrzo:quran', () => { if (location.pathname === '/quran') render(); });
 
 // Load the signed-in profile and the categories. Returns false (and remembers it) when the database is unreachable.
 let offline = false;
@@ -266,16 +269,16 @@ async function boot() {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }
       pollUnread();
-      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); pushSignedIn(); syncMarks(); }
+      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); pushSignedIn(); syncMarks(); syncProgress(); }
       if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult|calls)/.test(location.pathname)) navigate('/login', true); }
     });
     if (r?.type === 'recovery') history.replaceState(null, '', '/reset');
     setInterval(pollUnread, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); else marksPending(); });
-    addEventListener('pagehide', marksPending);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); else { marksPending(); progressPending(); } });
+    addEventListener('pagehide', () => { marksPending(); progressPending(); });
     pollUnread();
     // in-app calls: only when the server reports LiveKit on (call.js); bookmarks: the same on every device (js/bookmarksync.js)
-    if (S.user) { initCalls(); scholarRequests(); pushSync(); syncMarks(); }
+    if (S.user) { initCalls(); scholarRequests(); pushSync(); syncMarks(); syncProgress(); }
   }
   // legacy "#/q/<id>" links created by database notifications
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));

@@ -124,6 +124,8 @@ jobs:
         run: bash tests/run-db-tests.sh db25
       - name: Bookmarks sync - own bookmarks only, the newest change wins, checked data (migration 026)
         run: bash tests/run-db-tests.sh db26
+      - name: Quran progress sync - own row only, the newest change wins, checked data (migration 027)
+        run: bash tests/run-db-tests.sh db27
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
@@ -275,6 +277,13 @@ jobs:
           grep -qx '# pass 5' "$RUNNER_TEMP/e2emarks.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2emarks.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2emarks.txt"
+      - name: Quran reading progress with the account (first sign-in, second device, other account, before 027) - must be 5 passed
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2eqprogress 2>&1 | tee "$RUNNER_TEMP/e2eqprogress.txt"
+          grep -qx '# pass 5' "$RUNNER_TEMP/e2eqprogress.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2eqprogress.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2eqprogress.txt"
       - name: One-file JavaScript bundle - same exports per module, two JS requests per page - must be 2 passed
         run: |
           set -o pipefail
