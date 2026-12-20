@@ -616,6 +616,8 @@ test('ulama: a scholar fills languages and goes "available now"; visitors filter
   await vp.waitForURL('**/ulama'); await vp.waitForSelector('.ul-card');
   const card = vp.locator(`.ul-card[data-id="${SCH}"]`);
   assert.match(await card.innerText(), /Available now[\s\S]*No reviews yet[\s\S]*Urdu, Hindi, English[\s\S]*12 years of experience/);
+  assert.equal(await vp.locator('select.ul-city').count(), 0, 'no scholar has a city yet: no city filter');
+  assert.doesNotMatch(await vp.locator('main').innerText(), /\bnull\b/, 'and no stray "null" in its place');
   await vp.click('button.chip.avail'); assert.equal(await vp.locator('.ul-card').count(), 1, 'available now: only this scholar');
   await vp.click('button.chip:has-text("Urdu")'); assert.equal(await vp.locator('.ul-card').count(), 1);
   assert.equal(await vp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'no sideways scroll');
