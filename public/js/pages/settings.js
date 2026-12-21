@@ -76,8 +76,11 @@ export default async function settings(view, ctx) {
     const dn = name.value.replace(/\s+/g, ' ').trim(), bad = nameProblem(dn);
     if (bad) { perr.textContent = t(bad); name.focus(); return; }
     busy(pbtn, true);
-    const dbLang = ['hi', 'en'].includes(lang.value) ? { language: lang.value } : {};   // ur / ar stay on this device (see app.js)
-    let r; try { r = await S.sb.from('profiles').update({ display_name: dn, ...dbLang }).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { r = { error: x }; }
+    // the language goes with the name; if the database does not accept it yet (Urdu / Arabic), the name is still saved
+    // and the language stays on this device (see app.js)
+    const save = payload => { try { return S.sb.from('profiles').update(payload).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { return Promise.resolve({ error: x }); } };
+    let r = await save({ display_name: dn, language: lang.value });
+    if (r.error && ['ur', 'ar'].includes(lang.value)) r = await save({ display_name: dn });
     busy(pbtn, false);
     if (r.error) { perr.textContent = errMsg(r.error); dirty(); return; }
     if (!r.data) { perr.textContent = t('err.forbidden'); return; }   // nothing was updated (not the owner / signed out)
