@@ -5,7 +5,7 @@ import { t, addStrings } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.articles.js';
 import { h, icon } from '../ui.js';
-import { pageTitle } from '../components.js';
+import { S } from '../store.js';
 import { today } from '../dailydata.js';
 import { COLLECTIONS, loadIndex, loadBook, dailyIndex } from '../hadith.js';
 import { loadDuas } from './dua.js';
@@ -31,7 +31,8 @@ export default async function learnPage(view, ctx) {
   const ayaBox = h('a.card.ln-today.ln-aya', { href: '/quran' }, h('div.skeleton'));
   const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
 
-  view.append(pageTitle(t('ln.title')),
+  // the back button stays; the "Learn" heading is not shown (the page name is in the title and the menu)
+  view.append(h('div.page-title', h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/')) }, icon('arrowL'))),
     // header as in the mockup: book badge, title and line, and a "View all" pill to the topics list
     h('div.ln-head', h('span.ln-hic', icon('book')), h('div.ln-htxt', h('h2', t('ln.read')), h('p.ln-sub', t('ln.readSub'))),
       h('a.ln-viewall', { href: '/categories' }, t('viewall'), icon('chev'))),
