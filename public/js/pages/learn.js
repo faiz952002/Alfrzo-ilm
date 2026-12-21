@@ -1,7 +1,7 @@
 // /learn - one place to read and learn: today's hadith and dua, the hadith books, duas and adhkar, the newest
 // articles, questions and answers, categories, and the daily tools. Everything shown comes from the existing pages'
 // data (public/data/hadith, public/data/dua, article_feed); nothing new is written here.
-import { t } from '../i18n.js';
+import { t, addStrings } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.articles.js';
 import { h, icon } from '../ui.js';
@@ -13,7 +13,13 @@ import { loadNames, nameOfDay } from './names.js';
 import { articlesSection } from '../articles.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
-const tile = (href, ic, title, sub, data) => h('a.card.ln-tile', { href, ...(data ? { 'data-k': data } : {}) }, h('span.ln-ic', icon(ic)), h('b', title), sub ? h('small.muted', sub) : null);
+addStrings({ 'ln.readSub': 'दीन का इल्म, दिल और रूह को रोशन करे' }, { 'ln.readSub': 'Gain knowledge, grow your mind and soul', 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
+// the big colour cards of "Read and learn" (design: the approved mockup, 5 Dec 2026 - pastel card, icon badge, arrow)
+const mini = (href, ic, title, sub, data, tone) => big(href, ic, title, sub, data, tone);   // same card as the four big ones, colour per card
+const big = (href, ic, title, sub, data, tone) => h('a.ln-big.' + tone, { href, ...(data ? { 'data-k': data } : {}) },
+  h('span.ln-bic', icon(ic)), h('b', title), sub ? h('small', sub) : null, h('span.ln-go', icon('chev')));
+// a row of "Daily tools": coloured circle, title, arrow
+const row = (href, ic, title, tone) => h('a.ln-row.' + tone, { href }, h('span.ln-rc', icon(ic)), h('b', title), h('span.ln-go', icon('chev')));
 
 export default async function learnPage(view, ctx) {
   ctx.setTitle(t('ln.title'), t('ln.intro'));
@@ -24,21 +30,23 @@ export default async function learnPage(view, ctx) {
   const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
 
   view.append(pageTitle(t('ln.title')), h('p.muted', t('ln.intro')),
-    h('h2.ln-h', icon('star'), t('ln.today')), h('div.ln-two', ayaBox, hadithBox, duaBox, nameBox),
-    h('h2.ln-h', icon('book'), t('ln.read')),
-    h('div.ln-grid',
-      tile('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran'),
-      tile('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith'),
-      tile(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua'),
-      tile('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names'),
-      tile('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa'),
-      tile('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats'),
-      tile('/ulama', 'scholar', t('ln.ask'), t('ln.askSub'), 'ask')),
-    articlesSection(ctx, null, { limit: 5 }),
+    h('h2.ln-h', icon('book'), t('ln.read')), h('p.ln-sub', t('ln.readSub')),
+    h('div.ln-bigs',
+      big('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran', 'ln-mint'),
+      big('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith', 'ln-peach'),
+      big(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua', 'ln-lilac'),
+      big('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa', 'ln-sky')),
+    h('div.ln-bigs',
+      mini('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names', 'ln-cream'),
+      mini('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats', 'ln-mint2'),
+      mini('/ulama', 'scholar', t('ln.ask'), t('ln.askSub'), 'ask', 'ln-sky2')),
+    articlesSection(ctx, null, { limit: 5, emptyArt: true }),
     h('h2.ln-h', icon('clock'), t('ln.daily')),
-    h('div.ln-grid.ln-small',
-      tile('/prayer', 'clock', t('pt.title')), tile('/calendar', 'calendar', t('hc.title')), tile('/tasbeeh', 'lotus', t('tb.title')),
-      tile('/qibla', 'compass', t('qb.title')), tile('/zakat', 'scales', t('zk.title')), tile('/wallpapers', 'image', t('wp.title'))));
+    h('div.ln-rows',
+      row('/prayer', 'clock', t('pt.title'), 'ln-t-green'), row('/calendar', 'calendar', t('hc.title'), 'ln-t-violet'),
+      row('/tasbeeh', 'lotus', t('tb.title'), 'ln-t-orange'), row('/qibla', 'compass', t('qb.title'), 'ln-t-teal'),
+      row('/zakat', 'scales', t('zk.title'), 'ln-t-blue'), row('/wallpapers', 'image', t('wp.title'), 'ln-t-purple')),
+    h('h2.ln-h', icon('star'), t('ln.today')), h('p.ln-sub', t('ln.todaySub')), h('div.ln-two', ayaBox, hadithBox, duaBox, nameBox));
 
   const { y, m, d } = today();
   // today's hadith: the same one as on /hadith (an-Nawawi's Forty in turn); only its reference and the start of the text

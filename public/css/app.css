@@ -990,6 +990,36 @@ p.hd-coll-ar{margin:0 0 6px}
 .ln-small .ln-tile{flex-direction:row;align-items:center;gap:10px;padding:12px}
 .ln-small .ln-ic{margin:0;width:32px;height:32px;flex:none}
 .ln-grid+.art-sec{margin-top:16px}
+/* Learn page, as the approved mockup: pastel colour cards, circle icons, arrow rows */
+.ln-bigs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ln-big{position:relative;display:flex;flex-direction:column;gap:4px;min-height:150px;padding:14px 14px 50px;border-radius:20px;text-decoration:none;color:var(--ink,#0b1f4b);box-shadow:0 2px 10px rgba(20,60,140,.08)}
+.ln-big small{color:#4a5a78;font-size:.82rem;line-height:1.35}
+.ln-big b{font-size:1.05rem;line-height:1.25}
+.ln-bic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.75);margin-bottom:6px}
+.ln-go{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.85);color:#1e5bd6}
+.ln-go .icon{width:18px;height:18px}
+.ln-peach{background:linear-gradient(160deg,#fdeccf,#fbd9a6)}
+.ln-mint{background:linear-gradient(160deg,#dcf7e6,#bfeccf)}
+.ln-lilac{background:linear-gradient(160deg,#ece4ff,#d8c8fb)}
+.ln-sky{background:linear-gradient(160deg,#e0eeff,#bcd6fb)}
+.ln-sub{margin:-6px 0 10px;color:#4a5a78;font-size:.9rem}
+.ln-bigs+.ln-bigs{margin-top:12px}
+.ln-bigs .ln-big{min-height:130px}
+.ln-cream{background:linear-gradient(160deg,#fbf1dc,#f3e2b8)}
+.ln-mint2{background:linear-gradient(160deg,#e3f7e8,#c9efd5)}
+.ln-sky2{background:linear-gradient(160deg,#e4f0ff,#c6dcfb)}
+.ln-rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ln-row{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px;border-radius:18px;background:#fff;text-decoration:none;color:var(--ink,#0b1f4b);box-shadow:0 2px 10px rgba(20,60,140,.07)}
+.ln-row b{flex:1;font-size:.98rem;line-height:1.25}
+.ln-row .ln-go{position:static;width:auto;height:auto;background:none;color:#1e5bd6}
+.ln-rc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ln-t-green .ln-rc{background:#dcf7e6;color:#1a8a4a}
+.ln-t-violet .ln-rc{background:#eee6ff;color:#7a3fd1}
+.ln-t-orange .ln-rc{background:#ffe9dc;color:#e0662a}
+.ln-t-teal .ln-rc{background:#dcf6ef;color:#14866a}
+.ln-t-blue .ln-rc{background:#dde9ff;color:#1e5bd6}
+.ln-t-purple .ln-rc{background:#f1e4ff;color:#8a3fc9}
+@media (max-width:360px){.ln-rows,.ln-bigs{grid-template-columns:1fr}}
 /* 99 names (pages/names.js) */
 .an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
 .an-card{margin:0;padding:0}
@@ -1062,3 +1092,25 @@ p.hd-coll-ar{margin:0 0 6px}
 .qr-mark[aria-pressed=true],.hd-mark[aria-pressed=true]{color:var(--gold)}
 .qr-mark[aria-pressed=true] svg,.hd-mark[aria-pressed=true] svg{fill:currentColor}
 .qr-juzmark{margin:0 0 6px;text-align:center;font-size:.8rem;font-weight:700;color:var(--gold);letter-spacing:.3px}
+
+/* Learn page: the latest-articles empty state shows the mosque picture (public/img/learn) */
+.art-empty{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(20,60,140,.08);margin:0}
+.art-empty img{width:96px;height:74px;border-radius:14px;object-fit:cover;flex:none}
+.art-empty p{margin:0;flex:1}
+.art-go{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e4edff;color:#1e5bd6;flex:none}
+.art-go .icon{width:18px;height:18px}
+/* colourful icon badges */
+.ln-bic{box-shadow:0 4px 12px rgba(20,60,140,.14)}
+.ln-mint .ln-bic{background:#23b26d;color:#fff}
+.ln-peach .ln-bic{background:#f29a2e;color:#fff}
+.ln-lilac .ln-bic{background:#8b5cf6;color:#fff}
+.ln-sky .ln-bic{background:#2f7df6;color:#fff}
+.ln-cream .ln-bic{background:#e0a526;color:#fff}
+.ln-mint2 .ln-bic{background:#23b26d;color:#fff}
+.ln-sky2 .ln-bic{background:#2f7df6;color:#fff}
+.ln-t-green .ln-rc{background:#22b25f;color:#fff}
+.ln-t-violet .ln-rc{background:#a855f7;color:#fff}
+.ln-t-orange .ln-rc{background:#f97316;color:#fff}
+.ln-t-teal .ln-rc{background:#14b8a6;color:#fff}
+.ln-t-blue .ln-rc{background:#3b82f6;color:#fff}
+.ln-t-purple .ln-rc{background:#c026d3;color:#fff}
