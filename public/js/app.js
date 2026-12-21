@@ -1,5 +1,6 @@
 import { S, isConfigured, initClient, loadProfile, loadCategories, isAdmin, isScholarRole } from './store.js';
 import { t, getLang, setLang, initLang } from './i18n.js';
+import { applyTextSize } from './textsize.js';
 import './i18n.v2.js';
 import './i18n.ui3.js';
 import './i18n.home5.js';
@@ -262,6 +263,7 @@ function prefetchPage() {
 
 async function boot() {
   initLang();
+  applyTextSize();
   prefetchPage();
   watchInstall();
   const root = document.getElementById('root');
