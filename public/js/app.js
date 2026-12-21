@@ -215,12 +215,13 @@ S.pollUnread = pollUnread;
 // "call now" requests (migration 019) reach scholars only: loaded for them alone
 function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m => m.initCallRequests()).catch(() => {}); }
 
-// the database accepts only 'hi' and 'en' in profiles.language (migration 001). Urdu and Arabic are kept on this device
-// until that check allows them; the page language always changes at once.
-const DB_LANGS = ['hi', 'en'];
+// the language is saved on the account too (profiles.language). If the database does not accept a language yet
+// (Urdu / Arabic need the constraint change), it stays on this device only; the page language always changes at once.
 async function setAppLang(code) {
   setLang(code);
-  if (S.user && S.profile && DB_LANGS.includes(code)) S.sb.from('profiles').update({ language: code }).eq('id', S.user.id).then(() => {});
+  if (S.user && S.profile) {
+    S.sb.from('profiles').update({ language: code }).eq('id', S.user.id).then(r => { if (!r.error && S.profile) S.profile.language = code; }, () => {});
+  }
   closeDrawer(); buildShell(document.getElementById('root')); S.refreshShell(); render();
 }
 // the drawer / profile button switches between Hindi and English (as before); Urdu and Arabic are picked in Settings
