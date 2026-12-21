@@ -292,22 +292,23 @@ const ar = {
 
 const DICT = { hi, en, ur, ar };
 const RTL = { ur: true, ar: true };
-let lang = 'hi';
+let lang = 'en';
 // the page direction follows the language (Urdu and Arabic are right-to-left)
 const setDir = l => safe(() => { document.documentElement.dir = RTL[l] ? 'rtl' : 'ltr'; });
 
 export const getLang = () => lang;
 export const isRtl = () => !!RTL[lang];
 export function setLang(l) {
-  lang = DICT[l] ? l : 'hi';
+  lang = DICT[l] ? l : 'en';
   safe(() => localStorage.setItem(KEY, lang));
   safe(() => { document.documentElement.lang = lang; });
   setDir(lang);
 }
-// First visit: Hindi (the app is Hindi-first; many phones in India run in English). Not persisted until the person chooses.
+// First visit: English. A visitor who has not chosen a language yet sees English; Hindi, Urdu and Arabic are one tap away.
+// Not persisted until the person chooses.
 export function initLang() {
   const saved = safe(() => localStorage.getItem(KEY));
-  lang = DICT[saved] ? saved : 'hi';
+  lang = DICT[saved] ? saved : 'en';
   safe(() => { document.documentElement.lang = lang; });
   setDir(lang);
 }
