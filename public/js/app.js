@@ -214,12 +214,22 @@ S.pollUnread = pollUnread;
 // "call now" requests (migration 019) reach scholars only: loaded for them alone
 function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m => m.initCallRequests()).catch(() => {}); }
 
-async function switchLang() {
-  setLang(getLang() === 'hi' ? 'en' : 'hi');
-  if (S.user && S.profile) S.sb.from('profiles').update({ language: getLang() }).eq('id', S.user.id).then(() => {});
+// the database accepts only 'hi' and 'en' in profiles.language (migration 001). Urdu and Arabic are kept on this device
+// until that check allows them; the page language always changes at once.
+const DB_LANGS = ['hi', 'en'];
+const LANG_ORDER = ['hi', 'en', 'ur', 'ar'];
+async function setAppLang(code) {
+  setLang(code);
+  if (S.user && S.profile && DB_LANGS.includes(code)) S.sb.from('profiles').update({ language: code }).eq('id', S.user.id).then(() => {});
   closeDrawer(); buildShell(document.getElementById('root')); S.refreshShell(); render();
 }
+// the drawer / profile button steps through the languages in turn
+async function switchLang() {
+  const i = LANG_ORDER.indexOf(getLang());
+  return setAppLang(LANG_ORDER[(i + 1) % LANG_ORDER.length]);
+}
 S.switchLang = switchLang;
+S.setAppLang = setAppLang;
 
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]');

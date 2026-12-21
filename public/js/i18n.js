@@ -245,20 +245,71 @@ const en = {
   'set.title': 'Settings', 'dash.title': 'Scholar dashboard', 'admin.title': 'Admin panel', 'bs.title': 'Join as a scholar',
 };
 
-const DICT = { hi, en };
+// Urdu and Arabic: only the most visible texts are translated here. Every other key falls back to English (see t()),
+// so nothing shows as a blank or a raw key. Both languages are written right-to-left (see setDir()).
+const ur = {
+  'lang.title': 'زبان / Language', 'lang.cur': 'اردو', 'lang.switch': 'زبان بدلیں',
+  tagline: 'سوال پوچھیں، علم پائیں', skip: 'اصل مواد پر جائیں', back: 'واپس', retry: 'دوبارہ کوشش کریں', cancel: 'منسوخ کریں',
+  delete: 'حذف کریں', edit: 'تبدیل کریں', filter: 'فلٹر', email: 'ای میل', password: 'پاس ورڈ', login: 'لاگ ان', signup: 'سائن اپ',
+  logout: 'لاگ آؤٹ', search: 'تلاش', loadmore: 'مزید دکھائیں', viewall: 'سب دیکھیں', like: 'پسند', save: 'محفوظ کریں', share: 'شیئر',
+  report: 'رپورٹ', helpful: 'مددگار', follow: 'فالو', followers: 'فالوورز', answers: 'جوابات', scholar: 'عالم', verified: 'تصدیق شدہ عالم',
+  notfound: 'یہ صفحہ نہیں ملا۔',
+  'nav.home': 'ہوم', 'nav.qa': 'سوال و جواب', 'nav.ask': 'پوچھیں', 'nav.scholars': 'علماء', 'nav.profile': 'پروفائل', 'nav.notifications': 'اطلاعات',
+  'home.h1a': 'اپنے دینی سوال پوچھیں،', 'home.h1b': 'عالم سے جواب پائیں۔', 'home.sub': 'آپ کی شناخت پوشیدہ رہتی ہے۔ جوابات تصدیق شدہ علماء سے۔',
+  'home.search': 'اپنا سوال یہاں لکھیں…', 'home.ask': 'سوال پوچھیں', 'home.cats': 'زمرے', 'home.latest': 'تازہ سوال و جواب',
+  'home.popular': 'مقبول موضوعات', 'home.scholars': 'خاص تصدیق شدہ علماء', 'home.trust': 'رازداری اور اعتماد',
+  'cat.all': 'سب', 'cat.title': 'زمرے', 'tab.latest': 'تازہ', 'tab.popular': 'مقبول', 'tab.following': 'فالوئنگ',
+  'ask.title': 'سوال پوچھیں', 'ask.q': 'آپ کا سوال', 'ask.submit': 'سوال بھیجیں', 'ask.sending': 'بھیجا جا رہا ہے…',
+  'ask.anon': 'گمنام رہیں', 'ask.cat': 'زمرہ', 'ask.pickcat': 'زمرہ چنیں',
+  'my.q': 'میرے سوال', 'my.empty': 'آپ نے ابھی کوئی سوال نہیں پوچھا۔',
+  'sch.title': 'عالم / مفتی', 'sch.search': 'عالم تلاش کریں…', 'sch.profile': 'عالم کی پروفائل', 'sch.bio': 'تعارف',
+  'search.hint': 'کوئی بھی لفظ لکھ کر تلاش کریں، جیسے: روزہ، زکوٰۃ، نکاح۔', 'search.none': 'کوئی سوال نہیں ملا۔ آپ نیا سوال پوچھ سکتے ہیں۔',
+  'saved.title': 'محفوظ کیے گئے جوابات', 'saved.empty': 'آپ نے ابھی کوئی جواب محفوظ نہیں کیا۔',
+  'set.title': 'ترتیبات', 'prem.title': 'Alfrzo Ilm پریمیم', 'privacy.title': 'رازداری اور حفاظت',
+  'following.title': 'فالو کیے گئے علماء', 'following.empty': 'آپ نے ابھی کسی عالم کو فالو نہیں کیا۔',
+};
+const ar = {
+  'lang.title': 'اللغة / Language', 'lang.cur': 'العربية', 'lang.switch': 'تغيير اللغة',
+  tagline: 'اسأل، وتعلّم', skip: 'انتقل إلى المحتوى الرئيسي', back: 'رجوع', retry: 'حاول مرة أخرى', cancel: 'إلغاء',
+  delete: 'حذف', edit: 'تعديل', filter: 'تصفية', email: 'البريد الإلكتروني', password: 'كلمة المرور', login: 'تسجيل الدخول',
+  signup: 'إنشاء حساب', logout: 'تسجيل الخروج', search: 'بحث', loadmore: 'عرض المزيد', viewall: 'عرض الكل', like: 'إعجاب',
+  save: 'حفظ', share: 'مشاركة', report: 'إبلاغ', helpful: 'مفيد', follow: 'متابعة', followers: 'المتابعون', answers: 'الإجابات',
+  scholar: 'عالم', verified: 'عالم موثّق', notfound: 'لم يتم العثور على هذه الصفحة.',
+  'nav.home': 'الرئيسية', 'nav.qa': 'أسئلة وأجوبة', 'nav.ask': 'اسأل', 'nav.scholars': 'العلماء', 'nav.profile': 'الملف الشخصي', 'nav.notifications': 'الإشعارات',
+  'home.h1a': 'اطرح أسئلتك الدينية،', 'home.h1b': 'واحصل على الجواب من عالم.', 'home.sub': 'هويتك محفوظة. الأجوبة من علماء موثّقين.',
+  'home.search': 'اكتب سؤالك هنا…', 'home.ask': 'اطرح سؤالاً', 'home.cats': 'التصنيفات', 'home.latest': 'أحدث الأسئلة والأجوبة',
+  'home.popular': 'المواضيع الشائعة', 'home.scholars': 'علماء موثّقون مميزون', 'home.trust': 'الخصوصية والثقة',
+  'cat.all': 'الكل', 'cat.title': 'التصنيفات', 'tab.latest': 'الأحدث', 'tab.popular': 'الأكثر شيوعاً', 'tab.following': 'المتابَعون',
+  'ask.title': 'اطرح سؤالاً', 'ask.q': 'سؤالك', 'ask.submit': 'إرسال السؤال', 'ask.sending': 'جارٍ الإرسال…',
+  'ask.anon': 'ابقَ مجهولاً', 'ask.cat': 'التصنيف', 'ask.pickcat': 'اختر التصنيف',
+  'my.q': 'أسئلتي', 'my.empty': 'لم تطرح أي سؤال بعد.',
+  'sch.title': 'العلماء / المفتون', 'sch.search': 'ابحث عن عالم…', 'sch.profile': 'ملف العالم', 'sch.bio': 'نبذة',
+  'search.hint': 'اكتب أي كلمة للبحث، مثل: الصيام، الزكاة، النكاح.', 'search.none': 'لم يتم العثور على أسئلة. يمكنك طرح سؤال جديد.',
+  'saved.title': 'الإجابات المحفوظة', 'saved.empty': 'لم تحفظ أي إجابة بعد.',
+  'set.title': 'الإعدادات', 'prem.title': 'Alfrzo Ilm بريميوم', 'privacy.title': 'الخصوصية والأمان',
+  'following.title': 'العلماء المتابَعون', 'following.empty': 'لم تتابع أي عالم بعد.',
+};
+
+const DICT = { hi, en, ur, ar };
+const RTL = { ur: true, ar: true };
 let lang = 'hi';
+// the page direction follows the language (Urdu and Arabic are right-to-left)
+const setDir = l => safe(() => { document.documentElement.dir = RTL[l] ? 'rtl' : 'ltr'; });
 
 export const getLang = () => lang;
+export const isRtl = () => !!RTL[lang];
 export function setLang(l) {
   lang = DICT[l] ? l : 'hi';
   safe(() => localStorage.setItem(KEY, lang));
   safe(() => { document.documentElement.lang = lang; });
+  setDir(lang);
 }
 // First visit: Hindi (the app is Hindi-first; many phones in India run in English). Not persisted until the person chooses.
 export function initLang() {
   const saved = safe(() => localStorage.getItem(KEY));
   lang = DICT[saved] ? saved : 'hi';
   safe(() => { document.documentElement.lang = lang; });
+  setDir(lang);
 }
 export function t(key, params) {
   let s = DICT[lang][key] ?? DICT.en[key] ?? key;

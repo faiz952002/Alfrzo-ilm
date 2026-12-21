@@ -17,6 +17,12 @@ a{color:var(--em-700)} button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [dir=rtl],.ur{font-family:var(--font-ur);line-height:2}
+/* Urdu and Arabic pages: the body font changes too (the default Hindi font has no Urdu or Arabic letters) */
+html[lang=ur] body{font-family:var(--font-ur);line-height:1.9}
+/* the hidden skip link sits off-screen on the start side: right-to-left pages need it on the right */
+html[dir=rtl] .skip{left:auto;right:-999px}
+html[dir=rtl] .skip:focus{left:auto;right:8px}
+html[lang=ar] body{font-family:'Noto Naskh Arabic',Amiri,'Segoe UI',Tahoma,serif;line-height:1.9}
 .skip{position:absolute;left:-999px;top:0;background:var(--em-700);color:#fff;padding:10px 14px;z-index:100}.skip:focus{left:8px;top:8px}
 
 /* ---------- shell ---------- */

@@ -64,7 +64,7 @@ export default async function settings(view, ctx) {
   paintPhoto();
 
   const name = h('input', { id: 'dn', maxlength: 60, value: p.display_name, required: true, autocomplete: 'nickname', dir: 'auto', 'aria-describedby': 'dn-hint' });
-  const lang = h('select', { id: 'lg' }, [['hi', 'हिन्दी'], ['en', 'English']].map(([v, l]) => h('option', { value: v }, l)));
+  const lang = h('select', { id: 'lg' }, [['hi', 'हिन्दी'], ['en', 'English'], ['ur', 'اردو'], ['ar', 'العربية']].map(([v, l]) => h('option', { value: v }, l)));
   lang.value = getLang();
   const perr = h('div.err', { role: 'alert' });
   const pbtn = h('button.btn.block', { type: 'submit', disabled: true }, t('set.save'));
@@ -75,13 +75,14 @@ export default async function settings(view, ctx) {
     const dn = name.value.replace(/\s+/g, ' ').trim(), bad = nameProblem(dn);
     if (bad) { perr.textContent = t(bad); name.focus(); return; }
     busy(pbtn, true);
-    let r; try { r = await S.sb.from('profiles').update({ display_name: dn, language: lang.value }).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { r = { error: x }; }
+    const dbLang = ['hi', 'en'].includes(lang.value) ? { language: lang.value } : {};   // ur / ar stay on this device (see app.js)
+    let r; try { r = await S.sb.from('profiles').update({ display_name: dn, ...dbLang }).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { r = { error: x }; }
     busy(pbtn, false);
     if (r.error) { perr.textContent = errMsg(r.error); dirty(); return; }
     if (!r.data) { perr.textContent = t('err.forbidden'); return; }   // nothing was updated (not the owner / signed out)
     try { await loadProfile(); } catch { /* keep going: the change is saved */ }
     toast(t('set.saved'));
-    if (lang.value !== getLang()) { await S.switchLang(); return; }
+    if (lang.value !== getLang()) { await S.setAppLang(lang.value); return; }
     name.value = S.profile.display_name; dirty();
   } },
     h('label.f', { for: 'dn' }, t('set.name')), name, h('div.hint', { id: 'dn-hint' }, t('set.name.hint')),
