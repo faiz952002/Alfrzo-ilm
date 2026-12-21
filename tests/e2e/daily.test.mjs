@@ -318,10 +318,10 @@ test('T9: learn - today\'s hadith and dua (the same as on their pages), reading 
   const i = days % daily.length;
   assert.equal(await page.locator('.ln-dua').locator('b').innerText(), daily[i].title);
   assert.equal(await page.locator('.ln-dua').getAttribute('href'), `/dua/daily-dua#d-${i + 1}`);
-  assert.equal(await page.locator('.ln-tile[data-k="dua"]').getAttribute('href'), '/dua/morning-dhikr', '10:00: the morning adhkar');
-  assert.equal(await page.locator('.ln-small .ln-tile').count(), 6);
+  assert.equal(await page.locator('.ln-big[data-k="dua"]').getAttribute('href'), '/dua/morning-dhikr', '10:00: the morning adhkar');
+  assert.equal(await page.locator('.ln-rows .ln-row').count(), 6, 'daily tools: six rows');
   await shot(page, 'learn');
-  await page.click('.ln-tile[data-k="hadith"]'); await page.waitForSelector('h1:has-text("Hadith")');
+  await page.click('.ln-big[data-k="hadith"]'); await page.waitForSelector('h1:has-text("Hadith")');
   const r = await fetch(stack.url + '/learn'); assert.equal(r.status, 200); assert.match(await r.text(), /<title>सीखें · Learn/);
   await ctx.close();
 });
@@ -356,7 +356,7 @@ test('T10: the 99 Names - name of the day (also on Learn), all 99 in order, find
   await page.goto(stack.url + '/asma-ul-husna#n-67'); await page.waitForSelector('#n-67.hl[open]');
   await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-name .an-ar');
   assert.equal(await page.locator('.ln-name').getAttribute('href'), `/asma-ul-husna#n-${day.n}`);
-  assert.equal(await page.locator('.ln-tile[data-k="names"]').count(), 1);
+  assert.equal(await page.locator('.ln-big[data-k="names"]').count(), 1);
   await ctx.close();
 });
 
@@ -432,17 +432,17 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   assert.equal(await page.locator('.ln-aya').getAttribute('href'), `/quran/${ds}#v-${dv}`);
   assert.equal(await page.locator('.ln-aya .hd-ar').innerText(), surah(ds)[dv - 1]);
   await page.goto(stack.url + '/quran/115'); await page.waitForSelector('text=This surah was not found.');
-  await page.goto(stack.url + '/learn'); await page.click('.ln-tile[data-k="quran"]'); await page.waitForSelector('.qr-row');
+  await page.goto(stack.url + '/learn'); await page.click('.ln-big[data-k="quran"]'); await page.waitForSelector('.qr-row');
   await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a'); assert.equal(await page.locator('.dy-links a[href="/quran"]').count(), 1);
   // the bottom bar: Home, Quran, Reels, Learn, Profile; the daily tools count as Learn, a surah as Quran
   const current = () => page.locator('nav.bottomnav a[aria-current="page"]').getAttribute('href');
   assert.equal(await current(), '/learn');
   await page.click('nav.bottomnav a[href="/quran"]'); await page.waitForSelector('.qr-row'); assert.equal(await current(), '/quran');
   await page.click('.qr-row[data-n="1"]'); await page.waitForSelector('.qr-aya'); assert.equal(await current(), '/quran');
-  await page.click('nav.bottomnav a[href="/learn"]'); await page.waitForSelector('.ln-tile'); assert.equal(await current(), '/learn');
+  await page.click('nav.bottomnav a[href="/learn"]'); await page.waitForSelector('.ln-big'); assert.equal(await current(), '/learn');
   // a question or a category page counts as Learn too
   for (const p of ['/c/fiqh', '/q/70e00000-0000-4000-8000-00000000a001']) { await page.goto(stack.url + p); await page.waitForSelector('nav.bottomnav'); await page.waitForTimeout(300); assert.equal(await current(), '/learn', p); }
-  await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-tile');
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-big');
   await page.click('button.menu'); assert.equal(await page.locator('.drawer a[href="/search"]').count(), 1); assert.equal(await page.locator('.drawer a[href="/saved"]').count(), 1);
   await page.keyboard.press('Escape');
   await shot(page, 'bottomnav');
