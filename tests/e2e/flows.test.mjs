@@ -91,8 +91,18 @@ test('voice search: one listening session at a time (no stacked messages), a sec
   await ctx.close();
 });
 
-test('home opens in Hindi for a new visitor: brand, category tiles, voice search, scholars, reels, six-item bottom bar with Reels', async () => {
-  const { ctx, page } = await mk(null, 'hindi');
+// a visitor who has never chosen a language (no saved choice) sees English first
+test('a first visit with no saved language opens in English', async () => {
+  const { ctx, page } = await mk(null, 'firstvisit');
+  await go(page, '/'); await page.waitForSelector('.h4-cats .h6-cat');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+  assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
+  assert.match(await page.locator('.h4-cats').innerText(), /Quran/);
+  await ctx.close();
+});
+
+test('home opens in Hindi for a visitor who chose Hindi: brand, category tiles, voice search, scholars, reels, six-item bottom bar with Reels', async () => {
+  const { ctx, page } = await mk('hi', 'hindi');
   await go(page, '/'); await page.waitForSelector('.h4-cats .h6-cat');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
   assert.match(await page.locator('.h4-hero h1').innerText(), /Alfrzo Ilm/);
