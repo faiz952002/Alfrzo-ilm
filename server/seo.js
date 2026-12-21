@@ -129,9 +129,10 @@ export function seo(cfg, sb) {
   async function describe(p, origin, known) {
     if (!known || PRIVATE_RE.test(p)) return { noindex: true };
     const url = origin + p;
-    const org = { '@type': 'Organization', name: SITE, url: origin + '/', logo: origin + '/icons/icon-512.png' };
+    const org = { '@type': 'Organization', name: SITE, alternateName: ['Alfrzo', 'Alfrzo Ilm App'], url: origin + '/', logo: origin + '/icons/icon-512.png',
+      description: 'Ask your Islamic questions and get answers from verified scholars. Private and anonymous.' };
     if (p === '/') {
-      return { data: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, url: origin + '/', inLanguage: ['hi', 'en'],
+      return { data: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: 'Alfrzo', url: origin + '/', inLanguage: ['hi', 'en'],
         potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: origin + '/search?q={search_term_string}' }, 'query-input': 'required name=search_term_string' } },
       { '@context': 'https://schema.org', ...org }] };
     }

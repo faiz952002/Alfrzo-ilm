@@ -157,6 +157,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--em-500);
 @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
 .notif{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit}.notif.unread{background:var(--em-50);border-color:var(--em-200)}.notif.unread .notif-text{font-weight:700}
 .notif .ic{width:42px;height:42px;border-radius:50%;background:var(--em-100);color:var(--em-700);display:grid;place-items:center;flex:none}.notif .ic svg{width:21px;height:21px}
+.notif-row{display:flex;gap:8px;align-items:stretch}.notif-row .notif{flex:1;min-width:0}.notif-del{flex:none;align-self:center;padding:8px}.notif-del .icon{width:18px;height:18px}
 table.t{width:100%;border-collapse:collapse;font-size:calc(13.5px*var(--fs,1))}table.t th,table.t td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.t th{color:var(--muted);font-size:calc(12px*var(--fs,1));text-transform:uppercase;letter-spacing:.4px}
 .scroll-x{overflow-x:auto}
 .premium{background:linear-gradient(160deg,#fff8e1,#fffdf8);border:1.5px solid #ecd68d}
