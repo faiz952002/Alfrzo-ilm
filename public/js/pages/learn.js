@@ -15,11 +15,13 @@ import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './q
 
 addStrings({ 'ln.readSub': 'दीन का इल्म, दिल और रूह को रोशन करे' }, { 'ln.readSub': 'Gain knowledge, grow your mind and soul', 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
 // the colour cards of "Read and learn" (design: the owner's Learn mockup - pastel card, colour icon badge, arrow)
-const mini = (href, ic, title, sub, data, tone) => big(href, ic, title, sub, data, tone);   // same card as the four big ones, colour per card
-const big = (href, ic, title, sub, data, tone) => h('a.ln-big.' + tone, { href, ...(data ? { 'data-k': data } : {}) },
-  h('span.ln-bic', icon(ic)), h('b', title), sub ? h('small', sub) : null, h('span.ln-go', icon('chev')));
+// a card of "Read and learn": the illustration on the left (as in the mockup), the title and text on the right
+const big = (href, ic, title, sub, data, tone, pic) => h('a.ln-big.' + tone + (pic ? '.ln-has-pic' : ''), { href, ...(data ? { 'data-k': data } : {}) },
+  pic ? h('img.ln-pic', { src: pic, alt: '', width: 120, height: 120, loading: 'lazy', decoding: 'async' }) : h('span.ln-bic', icon(ic)),
+  h('span.ln-txt', h('b', title), sub ? h('small', sub) : null), h('span.ln-go', icon('chev')));
+const mini = (href, ic, title, sub, data, tone, pic) => big(href, ic, title, sub, data, tone, pic);
 // a row of "Daily tools": coloured circle, title, arrow
-const row = (href, ic, title, tone) => h('a.ln-row.' + tone, { href }, h('span.ln-rc', icon(ic)), h('b', title), h('span.ln-go', icon('chev')));
+const row = (href, ic, title, tone, pic) => h('a.ln-row.' + tone, { href }, h('span.ln-rc', pic ? h('img', { src: pic, alt: '', width: 46, height: 46, loading: 'lazy', decoding: 'async' }) : icon(ic)), h('b', title), h('span.ln-go', icon('chev')));
 
 export default async function learnPage(view, ctx) {
   ctx.setTitle(t('ln.title'), t('ln.intro'));
@@ -32,20 +34,20 @@ export default async function learnPage(view, ctx) {
   view.append(pageTitle(t('ln.title')), h('p.muted', t('ln.intro')),
     h('h2.ln-h', icon('book'), t('ln.read')), h('p.ln-sub', t('ln.readSub')),
     h('div.ln-bigs',
-      big('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran', 'ln-mint'),
-      big('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith', 'ln-peach'),
-      big(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua', 'ln-lilac'),
-      big('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa', 'ln-sky')),
+      big('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran', 'ln-mint', '/img/learn/quran-stand.webp'),
+      big('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith', 'ln-peach', '/img/learn/hadith-books.webp'),
+      big(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua', 'ln-lilac', '/img/learn/duas-hands.webp'),
+      big('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa', 'ln-sky', '/img/learn/qa-bubbles.webp')),
     h('div.ln-bigs',
-      mini('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names', 'ln-cream'),
-      mini('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats', 'ln-mint2'),
+      mini('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names', 'ln-cream', '/img/learn/asma-scroll.webp'),
+      mini('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats', 'ln-mint2', '/img/learn/categories.webp'),
       mini('/ulama', 'scholar', t('ln.ask'), t('ln.askSub'), 'ask', 'ln-sky2')),
     articlesSection(ctx, null, { limit: 5, emptyArt: true }),
     h('h2.ln-h', icon('clock'), t('ln.daily')),
     h('div.ln-rows',
-      row('/prayer', 'clock', t('pt.title'), 'ln-t-green'), row('/calendar', 'calendar', t('hc.title'), 'ln-t-violet'),
-      row('/tasbeeh', 'lotus', t('tb.title'), 'ln-t-orange'), row('/qibla', 'compass', t('qb.title'), 'ln-t-teal'),
-      row('/zakat', 'scales', t('zk.title'), 'ln-t-blue'), row('/wallpapers', 'image', t('wp.title'), 'ln-t-purple')),
+      row('/prayer', 'clock', t('pt.title'), 'ln-t-green', '/img/learn/prayer.webp'), row('/calendar', 'calendar', t('hc.title'), 'ln-t-violet', '/img/learn/hijri.webp'),
+      row('/tasbeeh', 'lotus', t('tb.title'), 'ln-t-orange', '/img/learn/tasbeeh.webp'), row('/qibla', 'compass', t('qb.title'), 'ln-t-teal', '/img/learn/qibla.webp'),
+      row('/zakat', 'scales', t('zk.title'), 'ln-t-blue', '/img/learn/zakat.webp'), row('/wallpapers', 'image', t('wp.title'), 'ln-t-purple', '/img/learn/wallpapers.webp')),
     h('h2.ln-h', icon('star'), t('ln.today')), h('p.ln-sub', t('ln.todaySub')), h('div.ln-two', ayaBox, hadithBox, duaBox, nameBox));
 
   const { y, m, d } = today();

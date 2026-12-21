@@ -1047,6 +1047,18 @@ p.hd-coll-ar{margin:0 0 6px}
 .ln-t-teal .ln-rc{background:linear-gradient(135deg,#2dd4bf,#0f766e)}
 .ln-t-blue .ln-rc{background:linear-gradient(135deg,#60a5fa,#1d4ed8)}
 .ln-t-purple .ln-rc{background:linear-gradient(135deg,#e879f9,#a21caf)}
+
+/* Learn page: mockup layout with the illustrations */
+.ln-big.ln-has-pic{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:center;gap:2px;padding:12px 10px 12px 4px;min-height:150px}
+.ln-pic{width:100%;height:auto;max-height:150px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.12))}
+.ln-big .ln-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ln-has-pic .ln-txt{padding-bottom:30px}
+.ln-has-pic .ln-txt b{font-size:.98rem;line-height:1.2}
+.ln-has-pic .ln-txt small{font-size:.78rem;line-height:1.3}
+.ln-has-pic .ln-go{top:auto;bottom:10px;right:10px}
+.ln-bigs .ln-big.ln-has-pic{min-height:132px}
+.ln-rc img{width:46px;height:46px;object-fit:contain;display:block}
+.ln-t-green .ln-rc:has(img),.ln-t-violet .ln-rc:has(img),.ln-t-orange .ln-rc:has(img),.ln-t-teal .ln-rc:has(img),.ln-t-blue .ln-rc:has(img),.ln-t-purple .ln-rc:has(img){background:none;box-shadow:none}
 @media (max-width:360px){.ln-rows,.ln-bigs{grid-template-columns:1fr}}
 /* 99 names (pages/names.js) */
 .an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
