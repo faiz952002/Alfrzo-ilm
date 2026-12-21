@@ -1,9 +1,11 @@
 import { S, requireAuth } from '../store.js';
 import { t, getLang } from '../i18n.js';
-import { h, icon, clear, timeAgo, toast, busy } from '../ui.js';
+import { h, icon, clear, timeAgo, toast, busy, confirmBox } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox } from '../components.js';
 import '../i18n.callnow.js';
 import '../i18n.onboard.js';
+import { addStrings } from '../i18n.js';
+addStrings({ 'n.delete': 'हटाएँ', 'n.clearall': 'सब हटाएँ', 'n.clearall.ask': 'आपकी सारी सूचनाएँ हट जाएँगी। क्या आप पक्का हटाना चाहते हैं?', 'n.cleared': 'सूचनाएँ हटा दी गईं।' }, { 'n.delete': 'Remove', 'n.clearall': 'Clear all', 'n.clearall.ask': 'All your notifications will be removed. Are you sure?', 'n.cleared': 'Notifications removed.' });
 
 const ICON = { answer: 'check', followed: 'scholars', status: 'info', system: 'bell', message: 'chat', consult: 'calendar', call: 'phone' };
 // calls (009) and "call now" requests (019): missed calls, requests missed / accepted / declined / expired
@@ -43,10 +45,36 @@ export default async function notifications(view, ctx) {
     const link = (n.link || '').replace(/^#/, '') || '/notifications';
     const el = h('a.card.notif' + (n.read ? '' : '.unread'), { href: link.startsWith('/') ? link : '/notifications', onclick: () => { if (!n.read) { n.read = true; S.sb.from('notifications').update({ read: true }).eq('id', n.id).then(() => S.pollUnread()); } } },
       h('span.ic', icon(ICON[n.type] || 'bell')), h('div.grow', h('div.notif-text', text(n)), h('div.small.muted', timeAgo(n.created_at, getLang()))));
-    list.append(el);
+    // remove one notification (the database allows a person to delete their own rows)
+    const del = h('button.btn.ghost.sm.notif-del', { type: 'button', 'aria-label': t('n.delete') }, icon('x'));
+    del.onclick = async () => {
+      if (del.disabled) return;
+      busy(del, true);
+      const x = await S.sb.from('notifications').delete().eq('id', n.id);
+      busy(del, false);
+      if (!ctx.alive()) return;
+      if (x.error) return toast(t('err.generic'), true);
+      if (!n.read) { S.unread = Math.max(0, (S.unread || 0) - 1); S.refreshShell(); }
+      row.remove(); showMark(); if (!list.querySelector('.notif-row')) list.replaceChildren(empty('bell', t('n.empty')));
+    };
+    const row = h('div.notif-row', el, del);
+    list.append(row);
   });
   // one request per tap: the button is disabled while it runs and disappears once nothing is unread
-  const showMark = () => { mark.hidden = !list.querySelector('.unread'); };
+  const showMark = () => { mark.hidden = !list.querySelector('.unread'); clearAll.hidden = !list.querySelector('.notif-row'); };
+  // remove everything in this list (after a confirmation); only the person's own notifications are affected
+  const clearAll = h('button.btn.ghost.sm', { type: 'button' }, t('n.clearall'));
+  clearAll.onclick = async () => {
+    const ok = await confirmBox(t('n.clearall'), t('n.clearall.ask'), t('n.clearall'), t('cancel'), true);
+    if (!ok || !ctx.alive()) return;
+    busy(clearAll, true);
+    const x = await S.sb.from('notifications').delete().eq('user_id', S.user.id);
+    busy(clearAll, false);
+    if (!ctx.alive()) return;
+    if (x.error) return toast(t('err.generic'), true);
+    S.unread = 0; S.refreshShell(); list.replaceChildren(empty('bell', t('n.empty'))); mark.remove(); clearAll.remove(); toast(t('n.cleared'));
+  };
+  view.querySelector('.page-title')?.append(clearAll);
   showMark();
   mark.onclick = async () => {
     if (mark.disabled) return;
