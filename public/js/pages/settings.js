@@ -10,6 +10,7 @@ import { pageTitle } from '../components.js';
 import { containsContactInfo } from '../rules.js';
 import { avatarEl, photosSupported, squareImage, forgetAvatar, PHOTO_TYPES } from '../avatar.js';
 import { emailConfirmed } from './profile.js';
+import { TEXT_SIZES, getTextSize, setTextSize } from '../textsize.js';
 
 // Same rules as the database (migration 008) - checked here first so mistakes are explained before saving.
 export function nameProblem(raw) {
@@ -64,7 +65,7 @@ export default async function settings(view, ctx) {
   paintPhoto();
 
   const name = h('input', { id: 'dn', maxlength: 60, value: p.display_name, required: true, autocomplete: 'nickname', dir: 'auto', 'aria-describedby': 'dn-hint' });
-  const lang = h('select', { id: 'lg' }, [['hi', 'हिन्दी'], ['en', 'English']].map(([v, l]) => h('option', { value: v }, l)));
+  const lang = h('select', { id: 'lg' }, [['hi', 'हिन्दी'], ['en', 'English'], ['ur', 'اردو'], ['ar', 'العربية']].map(([v, l]) => h('option', { value: v }, l)));
   lang.value = getLang();
   const perr = h('div.err', { role: 'alert' });
   const pbtn = h('button.btn.block', { type: 'submit', disabled: true }, t('set.save'));
@@ -75,17 +76,22 @@ export default async function settings(view, ctx) {
     const dn = name.value.replace(/\s+/g, ' ').trim(), bad = nameProblem(dn);
     if (bad) { perr.textContent = t(bad); name.focus(); return; }
     busy(pbtn, true);
-    let r; try { r = await S.sb.from('profiles').update({ display_name: dn, language: lang.value }).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { r = { error: x }; }
+    const dbLang = ['hi', 'en'].includes(lang.value) ? { language: lang.value } : {};   // ur / ar stay on this device (see app.js)
+    let r; try { r = await S.sb.from('profiles').update({ display_name: dn, ...dbLang }).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { r = { error: x }; }
     busy(pbtn, false);
     if (r.error) { perr.textContent = errMsg(r.error); dirty(); return; }
     if (!r.data) { perr.textContent = t('err.forbidden'); return; }   // nothing was updated (not the owner / signed out)
     try { await loadProfile(); } catch { /* keep going: the change is saved */ }
     toast(t('set.saved'));
-    if (lang.value !== getLang()) { await S.switchLang(); return; }
+    if (lang.value !== getLang()) { await S.setAppLang(lang.value); return; }
     name.value = S.profile.display_name; dirty();
   } },
     h('label.f', { for: 'dn' }, t('set.name')), name, h('div.hint', { id: 'dn-hint' }, t('set.name.hint')),
     h('label.f', { for: 'lg' }, t('set.lang')), lang, perr, h('div', { style: 'margin-top:12px' }, pbtn));
+  // text size: saved on this device and applied at once (see textsize.js)
+  const fsSel = h('select', { id: 'fs', 'aria-describedby': 'fs-hint', onchange: () => setTextSize(fsSel.value) },
+    TEXT_SIZES.map(v => h('option', { value: v, selected: v === getTextSize() }, t('fs.' + v))));
+  const fsCard = h('div', { style: 'margin-top:14px' }, h('label.f', { for: 'fs' }, t('set.fs')), fsSel, h('div.hint', { id: 'fs-hint' }, t('set.fs.hint')));
 
   // ---- switches (saved the moment they are flipped; reverted if saving fails) ----
   const sw = (field, title, desc) => {
@@ -249,6 +255,6 @@ export default async function settings(view, ctx) {
   const nav = h('nav.set-nav', { 'aria-label': t('set.title') }, [['profile', 'set.profile'], ['privacy', 'set.privacy'], ['notifications', 'set.notif'], ['security', 'set.security']]
     .map(([id, key]) => h('button.chip', { type: 'button', onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t(key))));
   view.append(pageTitle(t('set.title')), nav, h('div.stack',
-    section('profile', 'user', t('set.profile'), photoBox, profileForm), privacy, notif, appSec, security, mfaSec,
+    section('profile', 'user', t('set.profile'), photoBox, profileForm, fsCard), privacy, notif, appSec, security, mfaSec,
     callsOn() ? h('a.btn.ghost.block.ct-link', { href: '/call-test' }, icon('sound'), t('ct.link')) : null, danger));
 }
