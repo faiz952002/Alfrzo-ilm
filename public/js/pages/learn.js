@@ -14,7 +14,7 @@ import { articlesSection } from '../articles.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
 addStrings({ 'ln.readSub': 'दीन का इल्म, दिल और रूह को रोशन करे' }, { 'ln.readSub': 'Gain knowledge, grow your mind and soul', 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
-// the big colour cards of "Read and learn" (design: the approved mockup, 5 Dec 2026 - pastel card, icon badge, arrow)
+// the colour cards of "Read and learn" (design: the owner's Learn mockup - pastel card, colour icon badge, arrow)
 const mini = (href, ic, title, sub, data, tone) => big(href, ic, title, sub, data, tone);   // same card as the four big ones, colour per card
 const big = (href, ic, title, sub, data, tone) => h('a.ln-big.' + tone, { href, ...(data ? { 'data-k': data } : {}) },
   h('span.ln-bic', icon(ic)), h('b', title), sub ? h('small', sub) : null, h('span.ln-go', icon('chev')));
