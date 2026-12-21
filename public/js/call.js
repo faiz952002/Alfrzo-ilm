@@ -156,6 +156,7 @@ async function flipCam(c) {
     if (!tr?.restartTrack) throw new Error('no camera track');
     await tr.restartTrack({ facingMode: next });
     c.facing = next;
+    c.ui?.media?.querySelectorAll('[data-self]').forEach(el => { el.style.transform = next === 'environment' ? 'none' : 'scaleX(-1)'; });
   } catch { toast(t('call.err.flip'), true); }
   c.flipBusy = false;
   if (cur === c) syncMedia();
@@ -230,8 +231,18 @@ async function openRoom(c, LK, tok) {
     if (!mine()) return;
     if (participant === room.localParticipant) { c.micPaused = false; syncMedia(); } else remoteMuted(c, participant);
   });
-  room.on(E.LocalTrackPublished, () => { if (mine()) syncMedia(); });
-  room.on(E.LocalTrackUnpublished, () => { if (mine()) syncMedia(); });
+  // our OWN camera: without this the person never sees their own picture (only the other side's was shown)
+  const camSrc = LK.Track?.Source?.Camera;
+  room.on(E.LocalTrackPublished, pub => {
+    if (!mine()) return;
+    if (pub?.source === camSrc && pub.track) showSelf(c, pub.track);
+    syncMedia();
+  });
+  room.on(E.LocalTrackUnpublished, pub => {
+    if (!mine()) return;
+    if (pub?.source === camSrc) hideSelf(c);
+    syncMedia();
+  });
   // a browser that blocks sound until the person taps (autoplay rule, mostly phones): one button turns the sound on
   room.on(E.AudioPlaybackStatusChanged, () => {
     if (!mine()) return;
@@ -253,6 +264,20 @@ async function openRoom(c, LK, tok) {
   c.ready = true;
   unlockAudio(c);   // still close to the tap that started or accepted the call
   syncMedia();
+}
+// own camera preview: a muted <video> in the same grid as the other side; mirrored for the front camera
+function showSelf(c, track) {
+  if (!c?.ui) return;
+  hideSelf(c);
+  const el = track.attach();
+  el.dataset.self = '1';
+  el.muted = true; el.playsInline = true; el.autoplay = true;
+  el.style.width = '100%';
+  el.style.transform = c.facing === 'environment' ? 'none' : 'scaleX(-1)';
+  c.ui.media.prepend(el);
+}
+function hideSelf(c) {
+  c?.ui?.media?.querySelectorAll('[data-self]').forEach(el => { try { el.srcObject = null; } catch { /* ignore */ } el.remove(); });
 }
 function remoteMuted(c, participant) {
   if (!c?.ui || !participant) return;
