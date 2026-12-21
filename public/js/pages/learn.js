@@ -32,7 +32,9 @@ export default async function learnPage(view, ctx) {
   const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
 
   view.append(pageTitle(t('ln.title')), h('p.muted', t('ln.intro')),
-    h('h2.ln-h', icon('book'), t('ln.read')), h('p.ln-sub', t('ln.readSub')),
+    // header as in the mockup: book badge, title and line, and a "View all" pill to the topics list
+    h('div.ln-head', h('span.ln-hic', icon('book')), h('div.ln-htxt', h('h2', t('ln.read')), h('p.ln-sub', t('ln.readSub'))),
+      h('a.ln-viewall', { href: '/categories' }, t('viewall'), icon('chev'))),
     h('div.ln-bigs',
       big('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran', 'ln-mint', '/img/learn/quran-stand.webp'),
       big('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith', 'ln-peach', '/img/learn/hadith-books.webp'),
