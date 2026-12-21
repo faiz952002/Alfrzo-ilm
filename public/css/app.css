@@ -531,6 +531,12 @@ main.snap::before{background:var(--em-600)}
   .is-home main{max-width:960px}
   .h4-scholar,.h5-reel{flex-basis:calc((100% - 50px) / 6)}
 }
+/* Full HD and wider screens: the content uses the screen instead of a narrow centre column; text is a little larger.
+   A size chosen in Settings (html[data-fs]) still wins. Phones and tablets are not changed. */
+@media(min-width:1600px){
+  main,.is-home main{max-width:1500px}
+  :root:not([data-fs]){--fs:1.12}
+}
 /* ================= v6.1: 3D look (raised, glossy, presses in) – as in mockup v3 ================= */
 :root{--edge:0 4px 0 #0b2c86;--lift:0 10px 20px rgba(20,60,140,.22);--gloss:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%)}
 /* buttons: glossy top, darker bottom edge, press in */
