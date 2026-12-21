@@ -218,16 +218,14 @@ function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m 
 // the database accepts only 'hi' and 'en' in profiles.language (migration 001). Urdu and Arabic are kept on this device
 // until that check allows them; the page language always changes at once.
 const DB_LANGS = ['hi', 'en'];
-const LANG_ORDER = ['hi', 'en', 'ur', 'ar'];
 async function setAppLang(code) {
   setLang(code);
   if (S.user && S.profile && DB_LANGS.includes(code)) S.sb.from('profiles').update({ language: code }).eq('id', S.user.id).then(() => {});
   closeDrawer(); buildShell(document.getElementById('root')); S.refreshShell(); render();
 }
-// the drawer / profile button steps through the languages in turn
+// the drawer / profile button switches between Hindi and English (as before); Urdu and Arabic are picked in Settings
 async function switchLang() {
-  const i = LANG_ORDER.indexOf(getLang());
-  return setAppLang(LANG_ORDER[(i + 1) % LANG_ORDER.length]);
+  return setAppLang(getLang() === 'en' ? 'hi' : 'en');
 }
 S.switchLang = switchLang;
 S.setAppLang = setAppLang;
