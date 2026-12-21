@@ -163,6 +163,8 @@ test('B7: admin scholars list - filters, search, suspend with confirm, unsuspend
   await ADM.waitForSelector('.sheet');
   await ADM.click('.sheet button.danger');
   await ADM.waitForSelector('text=Suspended');
+  // the page shows "Suspended" as the RPC returns; the row may be read a moment before the database shows it: wait for it (up to 5 s)
+  for (let i = 0; i < 20 && sql(`select suspended from profiles where id='${aId}'`) !== 't'; i++) await ADM.waitForTimeout(250);
   assert.equal(sql(`select suspended from profiles where id='${aId}'`), 't');
   await ADM.click('.adm-filter .chip[data-filter="suspended"]');
   await ADM.waitForSelector('.adm-sch .tag.red');
