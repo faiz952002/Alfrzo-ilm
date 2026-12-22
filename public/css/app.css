@@ -1177,3 +1177,50 @@ p.hd-coll-ar{margin:0 0 6px}
 .ln-t-teal .ln-rc{background:#14b8a6;color:#fff}
 .ln-t-blue .ln-rc{background:#3b82f6;color:#fff}
 .ln-t-purple .ln-rc{background:#c026d3;color:#fff}
+
+/* ---------- /rulings: farz, wajib, sunnat ... in pictures. One colour per ruling (--rc), used by its tab, heading and cards ---------- */
+.rl-farz{--rc:#1d4ed8;--rb:#e6eefb} .rl-wajib{--rc:#6d28d9;--rb:#efe9fd} .rl-sunnat{--rc:#15803d;--rb:#e3f6ea}
+.rl-mustahab{--rc:#8a5a00;--rb:#fdf2d3} .rl-makruh{--rc:#c2410c;--rb:#ffeadd} .rl-haram{--rc:#b91c1c;--rb:#fde4e4}
+.rl-intro{margin:-4px 0 12px}
+.rl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.rl-tab{--rc:#1a45c0;--rb:#e6eefb;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--rc);background:var(--rb);color:var(--rc);font-weight:700;font-size:calc(14px*var(--fs,1));text-decoration:none}
+.rl-tab.rl-farz{--rc:#1d4ed8;--rb:#e6eefb} .rl-tab.rl-wajib{--rc:#6d28d9;--rb:#efe9fd} .rl-tab.rl-sunnat{--rc:#15803d;--rb:#e3f6ea}
+.rl-tab.rl-mustahab{--rc:#8a5a00;--rb:#fdf2d3} .rl-tab.rl-makruh{--rc:#c2410c;--rb:#ffeadd} .rl-tab.rl-haram{--rc:#b91c1c;--rb:#fde4e4}
+.rl-tab small{min-width:22px;padding:1px 6px;border-radius:999px;background:#fff;color:var(--rc);text-align:center;font-size:calc(12px*var(--fs,1));line-height:1.6;font-family:var(--font)}
+.rl-tab[aria-current]{background:var(--rc);color:#fff}
+.rl-sec{margin:0 0 30px}
+.rl-head{border-inline-start:6px solid var(--rc);background:var(--rb);border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.rl-head h2{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;color:var(--rc);font-size:calc(22px*var(--fs,1))}
+.rl-mean{display:grid;gap:2px 22px;margin-top:4px}
+.rl-mean p{margin:0;font-size:calc(14px*var(--fs,1));color:var(--ink)}
+.rl-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.rl-card{padding:0;margin:0;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--rc);background:#fff;scroll-margin-top:84px}
+.rl-pic{position:relative;background:var(--rb);line-height:0}
+.rl-pic img{width:100%;height:auto;aspect-ratio:4/3;display:block}
+.rl-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px} .rl-refs{display:grid;min-width:0}
+.rl-mark{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#e3f6ea;color:#15803d;font-weight:700;font-size:calc(12.5px*var(--fs,1));line-height:1.6}
+.rl-mark.no{background:#fde4e4;color:#b91c1c} .rl-mark svg{width:15px;height:15px;stroke-width:3}
+.rl-badge{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 18px;padding:5px 12px;background:var(--rc);color:#fff;font-size:calc(19px*var(--fs,1));line-height:1.5}
+.rl-badge b{font-weight:800}
+.rl-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.rl-names{display:grid;gap:2px;font-size:calc(17px*var(--fs,1));color:var(--ink)}
+.rl-names span[lang=en]{font-size:calc(15.5px*var(--fs,1));color:var(--rc)}
+/* each script keeps its own font whatever the page language is */
+.rl-sec [lang=hi],.rl-sec [lang=en]{font-family:var(--font);line-height:1.45}
+.rl-sec [lang=ur]{font-family:var(--font-ur);line-height:2}
+.rl-names span[lang=ur]{text-align:right} .rl-mean p[lang=ur]{text-align:right}
+.rl-names span[lang=hi],.rl-names span[lang=en],.rl-mean p[lang=hi],.rl-mean p[lang=en]{text-align:left}
+.rl-subs{margin:0;line-height:1}
+.rl-subs span{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--rb);color:var(--rc);font-weight:700;font-size:calc(12.5px*var(--fs,1))}
+.rl-text{margin:0;font-size:calc(14.5px*var(--fs,1));color:#33415c}
+.rl-ref{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:calc(13px*var(--fs,1));font-weight:700;color:var(--rc);text-decoration:none}
+.rl-ref:hover span{text-decoration:underline} .rl-ref svg{width:17px;height:17px;flex:none}
+.rl-note{display:flex;flex-wrap:wrap;align-items:center;gap:12px} .rl-note>svg{width:24px;height:24px;color:#1a45c0;flex:none}
+.rl-note>div{flex:1 1 240px} .rl-note p{margin:2px 0}
+@media(min-width:900px){.rl-grid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr))} .rl-mean{grid-template-columns:1fr 1fr 1fr;align-items:start} .rl-mean p[lang=en]{order:-1} .rl-mean p[lang=hi]{order:-2}}
+/* Learn page: the drawing is a full picture, so it gets round corners instead of a cut-out look */
+.ln-big[data-k=rulings] .ln-pic{border-radius:14px;margin-inline-start:8px;width:calc(100% - 12px)}
+/* page headings are cut off sideways when too long; the extra room (taken back by the margin, so nothing moves) keeps
+   Hindi signs above the line and Urdu / Arabic tails below it from being cut too */
+.page-title h1{padding-block:.4em;margin-block:-.4em}
+html[lang=ur] .page-title h1{line-height:1.9}

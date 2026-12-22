@@ -219,3 +219,15 @@ addStrings({
   'tb.p.istighfar': 'Astaghfirullah', 'tb.m.istighfar': 'I seek forgiveness from Allah',
   'tb.p.salawat': "Allahumma salli 'ala Muhammad", 'tb.m.salawat': 'O Allah, send blessings upon Muhammad ﷺ',
 });
+
+// /rulings (pages/rulings.js): farz, wajib, sunnat ... in pictures. Hindi, English, Urdu
+addStrings({
+  'rl.title': 'फ़र्ज़, वाजिब, सुन्नत', 'rl.sub': 'कौन सा काम क्या है, तस्वीर से समझें', 'rl.all': 'सभी', 'rl.do': 'करें', 'rl.avoid': 'बचें', 'rl.src': 'हवाला', 'rl.kinds': 'हुक्म के दर्जे',
+  'rl.note': 'मसाइल फ़िक़्ह हनफ़ी के मुताबिक़ हैं। अपने ख़ास हालात के लिए आलिम से पूछें।', 'rl.pending': 'इन कार्डों की आलिम से जाँच अभी बाक़ी है।', 'rl.ask': 'आलिम से पूछें', 'rl.art': 'तस्वीरें सिर्फ़ समझाने के लिए बनाई गई हैं: इनमें आम लोग हैं और चेहरे नहीं बनाए गए।',
+}, {
+  'rl.title': 'Farz, Wajib, Sunnat', 'rl.sub': 'See in pictures what each act is', 'rl.all': 'All', 'rl.do': 'Do', 'rl.avoid': 'Avoid', 'rl.src': 'Source', 'rl.kinds': 'Kinds of ruling',
+  'rl.note': 'The rulings follow Hanafi fiqh. For your own situation, ask a scholar.', 'rl.pending': 'These cards have not yet been checked by a scholar.', 'rl.ask': 'Ask a scholar', 'rl.art': 'The pictures are drawn only to explain: they show ordinary people, without faces.',
+}, {
+  'rl.title': 'فرض، واجب، سنت', 'rl.sub': 'کون سا کام کیا ہے، تصویر سے سمجھیں', 'rl.all': 'سب', 'rl.do': 'کریں', 'rl.avoid': 'بچیں', 'rl.src': 'حوالہ', 'rl.kinds': 'حکم کے درجے',
+  'rl.note': 'مسائل فقہِ حنفی کے مطابق ہیں۔ اپنے خاص حالات کے لیے عالم سے پوچھیں۔', 'rl.pending': 'ان کارڈوں کی عالم سے جانچ ابھی باقی ہے۔', 'rl.ask': 'عالم سے پوچھیں', 'rl.art': 'تصویریں صرف سمجھانے کے لیے بنائی گئی ہیں: ان میں عام لوگ ہیں اور چہرے نہیں بنائے گئے۔',
+});
