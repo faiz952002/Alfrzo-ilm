@@ -652,23 +652,33 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
 });
 
 test('T17: farz, wajib, sunnat in pictures: each ruling in its colours, named in Hindi, Urdu and English, search, tabs, every picture loads, the page of one act shows its source', async () => {
-  const { KINDS, ACTS, actsOf } = await import('../../public/js/rulingsdata.js');
+  const { readFileSync } = await import('node:fs'), { KINDS } = await import('../../public/js/rulingsdata.js');
+  const byKind = Object.fromEntries(KINDS.map(({ k }) => [k, JSON.parse(readFileSync(new URL(`../../data/rulings/${k}.json`, import.meta.url), 'utf8'))])), actsOf = k => byKind[k], ACTS = Object.values(byKind).flat();
   const { ctx, page } = await open('hi', '/learn');
   await page.waitForSelector('.ln-big[data-k=rulings]'); await shot(page, 't17-learn', false);
   await page.click('.ln-big[data-k=rulings]'); await page.waitForSelector('.rl-card');
-  assert.equal(await page.locator('.rl-card').count(), ACTS.length); assert.equal(await page.locator('.rl-sec').count(), 6);
+  assert.equal(await page.locator('.rl-sec').count(), 7);
+  for (const { k } of KINDS) {      // each ruling with its first cards and a way to all of them
+    const n = actsOf(k).length, sec = page.locator(`.rl-sec[data-k=${k}]`);
+    assert.equal(await sec.locator('.rl-card').count(), n > 8 ? 8 : Math.min(n, 5), k);
+    if (n > 8) assert.match(await sec.locator('a.rl-grow').innerText(), new RegExp(`\\(${n}\\)`), k);
+  }
   const theme = () => page.evaluate(() => document.body.className.match(/rl-on-\w+/)?.[0] || '');
   assert.equal(await theme(), 'rl-on-all');
   for (const k of KINDS) {
     await page.click(`.rl-tab[href="/rulings/${k.k}"]`); await page.waitForSelector(`.rl-tab[href="/rulings/${k.k}"][aria-current=page]`);
-    const acts = actsOf(k.k);
+    const acts = actsOf(k.k); await page.waitForSelector('.rl-list .rl-card');
+    if (acts.length > 24) {      // a long list: 24 cards, then more with each tap
+      assert.equal(await page.locator('.rl-card').count(), 24); assert.equal(await page.locator('.rl-chips .rl-chip').first().locator('i').innerText(), String(acts.length));
+      while (await page.locator('.rl-list .rl-grow').isVisible()) await page.click('.rl-list .rl-grow');
+    } else assert.equal(await page.locator('.rl-chips').count(), 0);
     assert.equal(await theme(), 'rl-on-' + k.k);
     assert.deepEqual(await page.locator('.rl-card').evaluateAll(l => l.map(e => e.id)), acts.map(a => 'r-' + a.id));
     assert.deepEqual(await page.locator('.rl-num').allInnerTexts(), acts.map((_, i) => String(i + 1)));
     const h1 = await page.locator('h1').innerText(); assert.ok(h1.includes(k.name[2]) && h1.includes(k.name[1]), h1);
     assert.deepEqual(await page.locator('.rl-mean p').allInnerTexts(), k.mean);
     const first = page.locator('.rl-card').first(); assert.equal(await first.locator('.rl-names b').innerText(), acts[0].ro); assert.deepEqual(await first.locator('.rl-names span').allInnerTexts(), acts[0].name);
-    assert.equal(await page.locator('.rl-sign').count(), k.do ? 0 : 1);
+    assert.equal(await page.locator('.rl-sign').count(), k.do && k.k !== 'halal' ? 0 : 1);
     await page.waitForSelector('.rl-verse .rl-ar');
     const broken = await page.evaluate(async () => {
       const l = [...document.querySelectorAll('.rl-pic img')]; l.forEach(i => { i.loading = 'eager'; }); await Promise.all(l.map(i => i.decode().catch(() => {})));
@@ -677,16 +687,26 @@ test('T17: farz, wajib, sunnat in pictures: each ruling in its colours, named in
     });
     assert.deepEqual(broken, []);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), k.k + ': nothing sticks out at the side');
-    if (k.k === 'haram' || k.k === 'sunnat') await shot(page, 't17-' + k.k);
+    if (k.k === 'haram' || k.k === 'sunnat') await shot(page, 't17-' + k.k, false);
   }
   assert.match(await text(page), /आलिम से जाँच अभी बाक़ी/, 'says that a scholar has not checked it yet');
   // the search looks through all rulings, in any of the four spellings
-  for (const [q, id] of [['witr', 'witr'], ['शराब', 'sharab'], ['مسواک', 'miswak'], ['right shoe', 'dahina-joota']]) {
+  for (const [q, id] of [['witr', 'witr'], ['शराब', 'sharab'], ['مسواک', 'miswak'], ['right shoe', 'dahina-joota'], ['shahad', 'shahad'], ['हज', 'hajj']]) {
     await page.fill('.rl-search input', q); await page.waitForSelector(`.rl-results #r-${id}`);
     assert.ok(await page.locator('.rl-main').isHidden(), q);
   }
   await page.fill('.rl-search input', 'zzzz'); await page.waitForSelector('.rl-results .empty');
   await page.fill('.rl-search input', ''); await page.waitForSelector('.rl-main .rl-card'); assert.ok(await page.locator('.rl-results').isHidden());
+  // the parts of a ruling, and "back" from an act returns to the same part, the same number of cards and the same card
+  await page.click('.rl-tab[href="/rulings/halal"]'); await page.waitForSelector('.rl-tab[href="/rulings/halal"][aria-current=page]'); await page.waitForSelector('.rl-list .rl-card');
+  const food = actsOf('halal').filter(a => a.g === 'khana'); assert.ok(food.length > 24);
+  await page.click('.rl-chip[data-g=khana]'); assert.deepEqual(await page.locator('.rl-card').evaluateAll(l => l.map(e => e.dataset.id)), food.slice(0, 24).map(a => a.id));
+  await page.click('.rl-list .rl-grow'); assert.equal(await page.locator('.rl-card').count(), food.length);
+  const late = food[food.length - 2]; await page.click(`#r-${late.id} .rl-more`); await page.waitForURL(`${stack.url}/rulings/halal/${late.id}`); await page.waitForSelector('.rl-source .rl-ar');
+  assert.equal(await page.locator('.rl-credit a').first().getAttribute('href'), late.ph[1]); assert.match(await page.locator('.rl-credit').innerText(), /CC BY 2\.0/);
+  await page.goBack(); await page.waitForSelector(`#r-${late.id}`); assert.equal(await page.locator('.rl-card').count(), food.length);
+  assert.equal(await page.locator('.rl-chip[data-g=khana]').getAttribute('aria-pressed'), 'true');
+  await page.waitForFunction(id => { const b = document.getElementById('r-' + id).getBoundingClientRect(); return b.top >= 0 && b.top < innerHeight; }, late.id);
   // one act: "Read more" opens its page with the picture, the explanation and the Arabic text it is based on
   await page.click('.rl-tab[href="/rulings/sunnat"]'); await page.click('#r-dahini-karwat .rl-more'); await page.waitForURL(stack.url + '/rulings/sunnat/dahini-karwat');
   const act = ACTS.find(a => a.id === 'dahini-karwat'), bare = s => s.normalize('NFC').replace(/[\u064b-\u0652]/g, '');
@@ -712,7 +732,7 @@ test('T17: farz, wajib, sunnat in pictures: each ruling in its colours, named in
 test('T16: no stray "null" on any public page, in Hindi and English, at midday and at night (nothing empty is written as text)', async () => {
   const PAGES = ['/', '/explore', '/qa', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact',
     '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/learn', '/hadith', '/hadith/bukhari', '/hadith/nawawi/1',
-    '/dua', '/dua/evening-dhikr', '/quran', '/quran/1', '/asma-ul-husna', '/rulings', '/rulings/sunnat', '/rulings/haram/jua', '/search', '/search?q=zakat', '/login', '/signup', '/nope'];
+    '/dua', '/dua/evening-dhikr', '/quran', '/quran/1', '/asma-ul-husna', '/rulings', '/rulings/sunnat', '/rulings/halal', '/rulings/haram/jua', '/search', '/search?q=zakat', '/login', '/signup', '/nope'];
   const found = [];
   for (const lang of ['hi', 'en']) for (const when of ['2026-12-09T08:00:00Z', '2026-12-09T17:30:00Z']) {   // 13:30 and 23:00 in India
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata', serviceWorkers: 'block' });

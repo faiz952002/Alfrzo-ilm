@@ -8,7 +8,8 @@
 // article_feed, scholar_directory, active categories). Never who asked a question.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { KINDS, ACTS } from '../public/js/rulingsdata.js';
+import { gunzipSync } from 'node:zlib';
+import { KINDS } from '../public/js/rulingsdata.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,60}$/;
@@ -60,9 +61,10 @@ STATIC['/asma-ul-husna'] = ['अस्मा-उल-हुस्ना · 99 Nam
 STATIC['/learn'] = ['सीखें · Learn', 'हदीस, दुआएँ, लेख, सवाल-जवाब और रोज़ के काम एक जगह। Hadith, duas, articles, questions and answers and daily tools in one place.'];
 STATIC['/dua'] = ['दुआ और अज़कार · Duas and adhkar', 'सुबह-शाम के अज़कार, नमाज़ के बाद के ज़िक्र और रोज़ की दुआएँ - अरबी, उच्चारण, मतलब और हवाले के साथ। Morning and evening adhkar and everyday duas with Arabic, transliteration, meaning and reference.'];
 for (const [k, [hi, en]] of Object.entries(DUA)) STATIC['/dua/' + k] = [`${hi} · ${en}`, `${hi} (${en}) - अरबी, रोमन उच्चारण, अंग्रेज़ी मतलब और हवाले के साथ। ${en} in Arabic with transliteration, English meaning and reference.`];
-// farz, wajib, sunnat ... shown in pictures (public/js/rulingsdata.js): one page per kind of ruling
-const RULINGS = { farz: ['फ़र्ज़', 'Farz'], wajib: ['वाजिब', 'Wajib'], sunnat: ['सुन्नत', 'Sunnat'], mustahab: ['मुस्तहब और नफ़्ल', 'Mustahab and nafl'], makruh: ['मकरूह', 'Makruh'], haram: ['हराम', 'Haram'] };
-STATIC['/rulings'] = ['फ़र्ज़, वाजिब, सुन्नत तस्वीरों में · Farz, Wajib, Sunnat', 'कौन सा काम फ़र्ज़, वाजिब, सुन्नत, मुस्तहब, मकरूह या हराम है - तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ। Which act is farz, wajib, sunnat, makruh or haram, in pictures with references (Hanafi fiqh).'];
+// farz, wajib, sunnat ... shown in pictures (public/js/rulingsdata.js, public/data/rulings): one page per kind of ruling
+const ACTS = KINDS.flatMap(({ k }) => JSON.parse(gunzipSync(readFileSync(new URL(`../public/data/rulings/${k}.json.gz`, import.meta.url)))).map(a => ({ ...a, k })));
+const RULINGS = { farz: ['फ़र्ज़', 'Farz'], wajib: ['वाजिब', 'Wajib'], sunnat: ['सुन्नत', 'Sunnat'], mustahab: ['मुस्तहब और नफ़्ल', 'Mustahab and nafl'], halal: ['हलाल और जायज़', 'Halal'], makruh: ['मकरूह', 'Makruh'], haram: ['हराम', 'Haram'] };
+STATIC['/rulings'] = ['फ़र्ज़, वाजिब, सुन्नत, हलाल, हराम · Farz, Wajib, Sunnat, Halal, Haram', 'कौन सा काम फ़र्ज़, वाजिब, सुन्नत, मुस्तहब, हलाल, मकरूह या हराम है - तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ। Which act is farz, wajib, sunnat, halal, makruh or haram, in pictures with references (Hanafi fiqh).'];
 for (const [k, [hi, en]] of Object.entries(RULINGS)) STATIC['/rulings/' + k] = [`${hi} काम तस्वीरों में · ${en} acts in pictures`, `${hi} काम तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ, फ़िक़्ह हनफ़ी के मुताबिक़। ${en} acts in pictures, named in Hindi, Urdu and English, with references (Hanafi fiqh).`];
 const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), ...ACTS.map(a => `/rulings/${a.k}/${a.id}`), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
@@ -144,7 +146,7 @@ export function seo(cfg, sb) {
     if (STATIC[p]) return { title: STATIC[p][0], desc: STATIC[p][1] };
 
     let m;
-    // one act with its ruling (/rulings/sunnat/miswak), named from public/js/rulingsdata.js
+    // one act with its ruling (/rulings/sunnat/miswak), named from public/data/rulings
     if ((m = /^\/rulings\/([^/]+)\/([^/]+)$/.exec(p))) {
       const a = ACTS.find(x => x.id === m[2] && x.k === m[1]), k = a && KINDS.find(x => x.k === a.k);
       if (!a) return { noindex: true };

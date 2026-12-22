@@ -225,15 +225,15 @@ addStrings({
   'rl.title': 'फ़र्ज़, वाजिब, सुन्नत', 'rl.sub': 'कौन सा काम क्या है, तस्वीर से समझें', 'rl.fiqh': 'मसाइल फ़िक़्ह हनफ़ी के मुताबिक़, क़ुरआन और हदीस के हवाले के साथ', 'rl.kinds': 'हुक्म के दर्जे',
   'rl.more': 'और पढ़ें', 'rl.src': 'हवाला', 'rl.search': 'कोई भी काम खोजें… जैसे वित्र, ईद, शराब', 'rl.found': '{n} नतीजे मिले', 'rl.none': 'यहाँ कुछ नहीं मिला।', 'rl.searchQa': 'सवाल-जवाब में खोजें',
   'rl.important': 'ज़रूरी बात:', 'rl.note': 'अपने ख़ास हालात के लिए आलिम से पूछें।', 'rl.pending': 'इन कार्डों की आलिम से जाँच अभी बाक़ी है।', 'rl.refs': 'हवाला: क़ुरआन और हदीस', 'rl.ask': 'आलिम से पूछें', 'rl.explore': 'और विषय देखें',
-  'rl.prev': 'पिछला', 'rl.next': 'अगला', 'rl.others': 'इसी हुक्म के और काम', 'rl.copied': 'लिंक कॉपी हो गया',
+  'rl.prev': 'पिछला', 'rl.next': 'अगला', 'rl.others': 'इसी हुक्म के और काम', 'rl.copied': 'लिंक कॉपी हो गया', 'rl.showMore': 'और दिखाएँ ({n})', 'rl.seeAll': 'सब देखें ({n})', 'rl.allParts': 'सब', 'rl.photo': 'फ़ोटो', 'rl.edited': 'काटी और रंगी गई',
 }, {
   'rl.title': 'Farz, Wajib, Sunnat', 'rl.sub': 'See in pictures what each act is', 'rl.fiqh': 'Rulings of Hanafi fiqh, with references from the Quran and hadith', 'rl.kinds': 'Kinds of ruling',
   'rl.more': 'Read more', 'rl.src': 'Source', 'rl.search': 'Search any topic… e.g. Witr, Eid, Sharab', 'rl.found': '{n} found', 'rl.none': 'Nothing found here.', 'rl.searchQa': 'Search questions and answers',
   'rl.important': 'Important:', 'rl.note': 'For your own situation, ask a scholar.', 'rl.pending': 'These cards have not yet been checked by a scholar.', 'rl.refs': 'Reference: Quran and hadith', 'rl.ask': 'Ask a scholar', 'rl.explore': 'Explore more topics',
-  'rl.prev': 'Previous', 'rl.next': 'Next', 'rl.others': 'More acts with this ruling', 'rl.copied': 'Link copied',
+  'rl.prev': 'Previous', 'rl.next': 'Next', 'rl.others': 'More acts with this ruling', 'rl.copied': 'Link copied', 'rl.showMore': 'Show more ({n})', 'rl.seeAll': 'See all ({n})', 'rl.allParts': 'All', 'rl.photo': 'Photo', 'rl.edited': 'cropped, colours changed',
 }, {
   'rl.title': 'فرض، واجب، سنت', 'rl.sub': 'کون سا کام کیا ہے، تصویر سے سمجھیں', 'rl.fiqh': 'مسائل فقہِ حنفی کے مطابق، قرآن اور حدیث کے حوالے کے ساتھ', 'rl.kinds': 'حکم کے درجے',
   'rl.more': 'مزید پڑھیں', 'rl.src': 'حوالہ', 'rl.search': 'کوئی بھی کام تلاش کریں… جیسے وتر، عید، شراب', 'rl.found': '{n} نتائج ملے', 'rl.none': 'یہاں کچھ نہیں ملا۔', 'rl.searchQa': 'سوال جواب میں تلاش کریں',
   'rl.important': 'اہم بات:', 'rl.note': 'اپنے خاص حالات کے لیے عالم سے پوچھیں۔', 'rl.pending': 'ان کارڈوں کی عالم سے جانچ ابھی باقی ہے۔', 'rl.refs': 'حوالہ: قرآن اور حدیث', 'rl.ask': 'عالم سے پوچھیں', 'rl.explore': 'مزید موضوعات دیکھیں',
-  'rl.prev': 'پچھلا', 'rl.next': 'اگلا', 'rl.others': 'اسی حکم کے مزید کام', 'rl.copied': 'لنک کاپی ہو گیا',
+  'rl.prev': 'پچھلا', 'rl.next': 'اگلا', 'rl.others': 'اسی حکم کے مزید کام', 'rl.copied': 'لنک کاپی ہو گیا', 'rl.showMore': 'مزید دکھائیں ({n})', 'rl.seeAll': 'سب دیکھیں ({n})', 'rl.allParts': 'سب', 'rl.photo': 'تصویر', 'rl.edited': 'کاٹی اور رنگ بدلے گئے',
 });

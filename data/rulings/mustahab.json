@@ -1,0 +1,6 @@
+[
+{"id": "tahajjud", "ro": "Tahajjud", "name": ["तहज्जुद की नमाज़", "تہجد کی نماز", "Tahajjud prayer"], "text": ["रात में सोकर उठने के बाद की नफ़्ल नमाज़।", "رات میں سو کر اٹھنے کے بعد کی نفل نماز۔", "A voluntary prayer at night after waking from sleep."], "ref": ["q", 17, 79]},
+{"id": "chasht", "ro": "Chasht ki Namaz", "name": ["चाश्त की नमाज़", "چاشت کی نماز", "Chasht (Duha) prayer"], "text": ["सूरज अच्छी तरह निकलने के बाद से ज़वाल से पहले तक की नफ़्ल नमाज़।", "سورج اچھی طرح نکلنے کے بعد سے زوال سے پہلے تک کی نفل نماز۔", "A voluntary prayer after the sun is well up and before midday."], "ref": ["bukhari", 19, 1178]},
+{"id": "peer-jumerat", "ro": "Peer aur Jumerat ka Roza", "name": ["पीर और जुमेरात का रोज़ा", "پیر اور جمعرات کا روزہ", "Fasting on Mondays and Thursdays"], "text": ["नबी ﷺ इन दो दिनों के रोज़े का ख़ास ख़याल रखते थे।", "نبی ﷺ ان دو دنوں کے روزے کا خاص خیال رکھتے تھے۔", "The Prophet ﷺ took care to fast on these two days."], "ref": ["tirmidhi", 8, 745]},
+{"id": "shawwal", "ro": "Shawwal ke 6 Roze", "name": ["शव्वाल के छह रोज़े", "شوال کے چھ روزے", "Six fasts of Shawwal"], "text": ["रमज़ान के बाद शव्वाल के महीने में छह नफ़्ल रोज़े रखना मुस्तहब है।", "رمضان کے بعد شوال کے مہینے میں چھ نفل روزے رکھنا مستحب ہے۔", "Fasting six days of Shawwal after Ramadan is recommended."], "ref": ["tirmidhi", 8, 759]}
+]
