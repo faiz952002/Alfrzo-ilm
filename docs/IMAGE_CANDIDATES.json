@@ -1,0 +1,1407 @@
+{
+  "note": "Suggestions from Wikimedia Commons category lists, matched by title and description only. Nobody has looked at these photos yet, so none is verified and none is used by the website.",
+  "suggested": 80,
+  "no_suggestion": 40,
+  "topics": [
+    {
+      "no": 1,
+      "topic": "What is Farz?",
+      "candidate": {
+        "title": "Muhammad Ali Mosque, Citadel, Cairo, Egypt3.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Muhammad_Ali_Mosque,_Citadel,_Cairo,_Egypt3.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Muhammad_Ali_Mosque%2C_Citadel%2C_Cairo%2C_Egypt3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Diego Delso",
+        "width": 3592,
+        "height": 1997,
+        "found_in": "Quality images of mosques"
+      }
+    },
+    {
+      "no": 2,
+      "topic": "What is Wajib?",
+      "candidate": {
+        "title": "Great Mosque of Sousse.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Sousse.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Great_Mosque_of_Sousse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Bernard Gagnon",
+        "width": 2288,
+        "height": 1558,
+        "found_in": "Quality images of mosques"
+      }
+    },
+    {
+      "no": 3,
+      "topic": "What is Sunnat?",
+      "candidate": {
+        "title": "Misbaha 00 (3).JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Misbaha_00_(3).JPG",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Misbaha_00_%283%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "لا روسا",
+        "width": 3208,
+        "height": 2685,
+        "found_in": "Misbaha"
+      }
+    },
+    {
+      "no": 4,
+      "topic": "Sunnat-e-Muakkadah",
+      "candidate": {
+        "title": "Mosque courtyard, Jama Masjid, Jaunpur.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Mosque_courtyard,_Jama_Masjid,_Jaunpur.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Mosque_courtyard%2C_Jama_Masjid%2C_Jaunpur.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "Varun Shiv Kapur from Berkeley, United States",
+        "width": 2048,
+        "height": 1536,
+        "found_in": "Mosque courtyards"
+      }
+    },
+    {
+      "no": 5,
+      "topic": "Sunnat-e-Ghair Muakkadah",
+      "candidate": {
+        "title": "An islamic lantern hanging in Muhammad ibn Qalaun's Mosque.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:An_islamic_lantern_hanging_in_Muhammad_ibn_Qalaun%27s_Mosque.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/An_islamic_lantern_hanging_in_Muhammad_ibn_Qalaun%27s_Mosque.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Mahmoudmousa",
+        "width": 4243,
+        "height": 3072,
+        "found_in": "Mosque lamps"
+      }
+    },
+    {
+      "no": 6,
+      "topic": "Nafl and Mustahab",
+      "candidate": {
+        "title": "Prayer at night.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Prayer_at_night.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Prayer_at_night.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "author": "Muhammad Rehan",
+        "width": 1600,
+        "height": 1063,
+        "found_in": "Du'a"
+      }
+    },
+    {
+      "no": 7,
+      "topic": "Haram and Makruh",
+      "candidate": {
+        "title": "Hassan Mosque, Rabat - central zellij fountain.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Hassan_Mosque,_Rabat_-_central_zellij_fountain.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Hassan_Mosque%2C_Rabat_-_central_zellij_fountain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Aemazy",
+        "width": 3646,
+        "height": 2754,
+        "found_in": "Zellij"
+      }
+    },
+    {
+      "no": 8,
+      "topic": "Makruh-e-Tahrimi and Tanzihi",
+      "candidate": {
+        "title": "Baby Taj-09.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Baby_Taj-09.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Baby_Taj-09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "Public domain",
+        "licence_url": "",
+        "author": "This image was produced by me, David Castor ( user:dcastor ). The pictures I submit to the Wikipedia Project are release",
+        "width": 1280,
+        "height": 853,
+        "found_in": "Islamic geometric patterns"
+      }
+    },
+    {
+      "no": 9,
+      "topic": "Fard-e-Ayn and Fard-e-Kifayah",
+      "candidate": {
+        "title": "Eid ul azha salah 2014 3.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Eid_ul_azha_salah_2014_3.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Eid_ul_azha_salah_2014_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Owais Khursheed",
+        "width": 3264,
+        "height": 2448,
+        "found_in": "Sujud"
+      }
+    },
+    {
+      "no": 10,
+      "topic": "Hanafi classification of Islamic rulings",
+      "candidate": {
+        "title": "Fath al-rahmânî 1813 Constant Hamès Collection.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Fath_al-rahm%C3%A2n%C3%AE_1813_Constant_Ham%C3%A8s_Collection.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Fath_al-rahm%C3%A2n%C3%AE_1813_Constant_Ham%C3%A8s_Collection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "Public domain",
+        "licence_url": "",
+        "author": "Marie-Lan Nguyen",
+        "width": 6023,
+        "height": 4517,
+        "found_in": "Islamic manuscripts"
+      }
+    },
+    {
+      "no": 11,
+      "topic": "Importance of Salah",
+      "candidate": {
+        "title": "Evening service at Yateem mosque, Manama, Bahrain.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Evening_service_at_Yateem_mosque,_Manama,_Bahrain.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Evening_service_at_Yateem_mosque%2C_Manama%2C_Bahrain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "Omar Chatriwala from Doha, Qatar",
+        "width": 3888,
+        "height": 2592,
+        "found_in": "Salat"
+      }
+    },
+    {
+      "no": 12,
+      "topic": "Five Daily Prayers",
+      "candidate": {
+        "title": "Minaret in the mist, Zagora, Morocco (23898484631).jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Minaret_in_the_mist,_Zagora,_Morocco_(23898484631).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Minaret_in_the_mist%2C_Zagora%2C_Morocco_%2823898484631%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "aliivibrio",
+        "width": 5312,
+        "height": 2988,
+        "found_in": "Minarets"
+      }
+    },
+    {
+      "no": 13,
+      "topic": "Conditions of Salah",
+      "candidate": {
+        "title": "Huxi Mosque - Prayer Hall.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Huxi_Mosque_-_Prayer_Hall.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Huxi_Mosque_-_Prayer_Hall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Chongkian",
+        "width": 2816,
+        "height": 2112,
+        "found_in": "Mihrabs"
+      }
+    },
+    {
+      "no": 14,
+      "topic": "Fard of Salah",
+      "candidate": {
+        "title": "Men praying at jama masjid.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Men_praying_at_jama_masjid.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Men_praying_at_jama_masjid.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "Matthew Logelin (mattlogelin) from Minnetonka, MN",
+        "width": 2048,
+        "height": 1536,
+        "found_in": "Salat"
+      }
+    },
+    {
+      "no": 15,
+      "topic": "Wajib of Salah",
+      "candidate": {
+        "title": "Baitul Mokarram Mosque 34.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Baitul_Mokarram_Mosque_34.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Baitul_Mokarram_Mosque_34.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Frameofashik",
+        "width": 3264,
+        "height": 2448,
+        "found_in": "Mosque interiors"
+      }
+    },
+    {
+      "no": 16,
+      "topic": "Sunnah of Salah",
+      "candidate": {
+        "title": "Inside the mosque, May 2023.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Inside_the_mosque,_May_2023.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Inside_the_mosque%2C_May_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Almuwali",
+        "width": 2000,
+        "height": 1500,
+        "found_in": "Mosque interiors"
+      }
+    },
+    {
+      "no": 17,
+      "topic": "Niyyah for Salah",
+      "candidate": {
+        "title": "Interior masjid jami inuman.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Interior_masjid_jami_inuman.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Interior_masjid_jami_inuman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Fernanda Effendi",
+        "width": 4160,
+        "height": 2352,
+        "found_in": "Mosque interiors"
+      }
+    },
+    {
+      "no": 18,
+      "topic": "Takbeer-e-Tahreema",
+      "candidate": {
+        "title": "Grand Mosque of Bursa Mihrab in 2014 7648.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Grand_Mosque_of_Bursa_Mihrab_in_2014_7648.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Grand_Mosque_of_Bursa_Mihrab_in_2014_7648.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Dosseman",
+        "width": 4928,
+        "height": 3280,
+        "found_in": "Mihrabs"
+      }
+    },
+    {
+      "no": 19,
+      "topic": "Ruku and Sajdah",
+      "candidate": {
+        "title": "Jemaah bersujud tampak belakang.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Jemaah_bersujud_tampak_belakang.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Jemaah_bersujud_tampak_belakang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Muhamad Izzul Fiqih",
+        "width": 3840,
+        "height": 2160,
+        "found_in": "Sujud"
+      }
+    },
+    {
+      "no": 20,
+      "topic": "Qa'dah and Salaam",
+      "candidate": null
+    },
+    {
+      "no": 21,
+      "topic": "Meaning of Taharat",
+      "candidate": {
+        "title": "A drop of water.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_drop_of_water.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/A_drop_of_water.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Motiur Rahman Oni",
+        "width": 2592,
+        "height": 1456,
+        "found_in": "Water droplets"
+      }
+    },
+    {
+      "no": 22,
+      "topic": "Fard of Wudu",
+      "candidate": {
+        "title": "Ablution (Wudu) Süleymaniye Mosque, Istanbul (6328282594).jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Ablution_(Wudu)_S%C3%BCleymaniye_Mosque,_Istanbul_(6328282594).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Ablution_%28Wudu%29_S%C3%BCleymaniye_Mosque%2C_Istanbul_%286328282594%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "np&djjewell",
+        "width": 2896,
+        "height": 1944,
+        "found_in": "Ablution in Islam"
+      }
+    },
+    {
+      "no": 23,
+      "topic": "Sunnah Method of Wudu",
+      "candidate": {
+        "title": "Ablutions avant la prière de tisbar dans une mosquée à Thiès.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Ablutions_avant_la_pri%C3%A8re_de_tisbar_dans_une_mosqu%C3%A9e_%C3%A0_Thi%C3%A8s.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Ablutions_avant_la_pri%C3%A8re_de_tisbar_dans_une_mosqu%C3%A9e_%C3%A0_Thi%C3%A8s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "M.GADJ!",
+        "width": 4032,
+        "height": 3024,
+        "found_in": "Ablution in Islam"
+      }
+    },
+    {
+      "no": 24,
+      "topic": "Wudu Etiquette",
+      "candidate": {
+        "title": "Ablution area of Al-Taqua Mosque 01.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Ablution_area_of_Al-Taqua_Mosque_01.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Ablution_area_of_Al-Taqua_Mosque_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "author": "M. Adrian Jurhami",
+        "width": 4096,
+        "height": 2304,
+        "found_in": "Ablution in Islam"
+      }
+    },
+    {
+      "no": 25,
+      "topic": "Things That Break Wudu",
+      "candidate": {
+        "title": "Ablution Place at the Amburiq Mosque.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Ablution_Place_at_the_Amburiq_Mosque.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Ablution_Place_at_the_Amburiq_Mosque.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Omer Awan",
+        "width": 6016,
+        "height": 4016,
+        "found_in": "Ablution in Islam"
+      }
+    },
+    {
+      "no": 26,
+      "topic": "Fard of Ghusl",
+      "candidate": {
+        "title": "A water droplet splash.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_water_droplet_splash.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/96/A_water_droplet_splash.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "Luke Peterson from Sydney, Australia",
+        "width": 3000,
+        "height": 2000,
+        "found_in": "Water droplets"
+      }
+    },
+    {
+      "no": 27,
+      "topic": "Sunnah Method of Ghusl",
+      "candidate": {
+        "title": "A water droplet collision on a water surface.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_water_droplet_collision_on_a_water_surface.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/A_water_droplet_collision_on_a_water_surface.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Subhrajyoti07",
+        "width": 1637,
+        "height": 910,
+        "found_in": "Water droplets"
+      }
+    },
+    {
+      "no": 28,
+      "topic": "Method of Tayammum",
+      "candidate": null
+    },
+    {
+      "no": 29,
+      "topic": "Purification of Body and Clothes",
+      "candidate": {
+        "title": "A child is carefully washing their hands under a running faucet in a well-lit bathroom.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_child_is_carefully_washing_their_hands_under_a_running_faucet_in_a_well-lit_bathroom.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/A_child_is_carefully_washing_their_hands_under_a_running_faucet_in_a_well-lit_bathroom.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "Shixart1985",
+        "width": 6016,
+        "height": 4016,
+        "found_in": "Hand washing"
+      }
+    },
+    {
+      "no": 30,
+      "topic": "Understanding and Removing Najasat",
+      "candidate": {
+        "title": "A touchless handwashing tap and solid bar soap dispenser kit.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_touchless_handwashing_tap_and_solid_bar_soap_dispenser_kit.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/A_touchless_handwashing_tap_and_solid_bar_soap_dispenser_kit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Wabyona Bingi",
+        "width": 3840,
+        "height": 2160,
+        "found_in": "Hand washing"
+      }
+    },
+    {
+      "no": 31,
+      "topic": "Virtues of Fasting",
+      "candidate": {
+        "title": "2023 Ramadan crescent moon1.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:2023_Ramadan_crescent_moon1.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/75/2023_Ramadan_crescent_moon1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Bibiire1",
+        "width": 4000,
+        "height": 2252,
+        "found_in": "Crescent moon"
+      }
+    },
+    {
+      "no": 32,
+      "topic": "Niyyah for Fasting",
+      "candidate": {
+        "title": "The Ramadan Crescent Shining in the Sky with a Lantern.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:The_Ramadan_Crescent_Shining_in_the_Sky_with_a_Lantern.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/The_Ramadan_Crescent_Shining_in_the_Sky_with_a_Lantern.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Montzr 1",
+        "width": 3904,
+        "height": 2928,
+        "found_in": "Fanous"
+      }
+    },
+    {
+      "no": 33,
+      "topic": "Fard of Fasting",
+      "candidate": {
+        "title": "First Moon of Ramadan.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:First_Moon_of_Ramadan.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/First_Moon_of_Ramadan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC0",
+        "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "Mashrafi Ashikin 911",
+        "width": 3463,
+        "height": 2770,
+        "found_in": "Ramadan"
+      }
+    },
+    {
+      "no": 34,
+      "topic": "Things That Break the Fast",
+      "candidate": {
+        "title": "Date fruits.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Date_fruits.JPG",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Date_fruits.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Bhaskaranaidu",
+        "width": 2592,
+        "height": 1944,
+        "found_in": "Dates as food"
+      }
+    },
+    {
+      "no": 35,
+      "topic": "Things That Do Not Break the Fast",
+      "candidate": null
+    },
+    {
+      "no": 36,
+      "topic": "Sunnah of Sehri",
+      "candidate": {
+        "title": "Sahur-bareng.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Sahur-bareng.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Sahur-bareng.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "JV089Yayu",
+        "width": 3688,
+        "height": 2624,
+        "found_in": "Suhur"
+      }
+    },
+    {
+      "no": 37,
+      "topic": "Etiquette and Dua of Iftar",
+      "candidate": {
+        "title": "Common Iftar Dish.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Common_Iftar_Dish.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Common_Iftar_Dish.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "raasiel",
+        "width": 1280,
+        "height": 851,
+        "found_in": "Iftar"
+      }
+    },
+    {
+      "no": 38,
+      "topic": "Qaza and Kaffarah",
+      "candidate": null
+    },
+    {
+      "no": 39,
+      "topic": "Fasting Rules for Travellers",
+      "candidate": {
+        "title": "Mali, Ramadan, Pause prière entre Gao et Tombouctou (8440884270).jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Mali,_Ramadan,_Pause_pri%C3%A8re_entre_Gao_et_Tombouctou_(8440884270).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Mali%2C_Ramadan%2C_Pause_pri%C3%A8re_entre_Gao_et_Tombouctou_%288440884270%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "Jeanne Menjoulet from Paris, France",
+        "width": 6981,
+        "height": 4747,
+        "found_in": "Salat"
+      }
+    },
+    {
+      "no": 40,
+      "topic": "Rules of Itikaf",
+      "candidate": {
+        "title": "Itikaf-masjid-nabavi1.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Itikaf-masjid-nabavi1.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Itikaf-masjid-nabavi1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "AbdurRahman299",
+        "width": 1280,
+        "height": 949,
+        "found_in": "Itikaf"
+      }
+    },
+    {
+      "no": 41,
+      "topic": "What is Zakat?",
+      "candidate": null
+    },
+    {
+      "no": 42,
+      "topic": "Conditions for Zakat",
+      "candidate": null
+    },
+    {
+      "no": 43,
+      "topic": "Understanding Nisab",
+      "candidate": null
+    },
+    {
+      "no": 44,
+      "topic": "Zakat on Gold and Silver",
+      "candidate": null
+    },
+    {
+      "no": 45,
+      "topic": "Zakat on Cash and Savings",
+      "candidate": null
+    },
+    {
+      "no": 46,
+      "topic": "Zakat on Business Assets",
+      "candidate": null
+    },
+    {
+      "no": 47,
+      "topic": "Eligible Recipients of Zakat",
+      "candidate": null
+    },
+    {
+      "no": 48,
+      "topic": "Who Cannot Receive Zakat?",
+      "candidate": null
+    },
+    {
+      "no": 49,
+      "topic": "Sadqa and Sadaqah Jariyah",
+      "candidate": null
+    },
+    {
+      "no": 50,
+      "topic": "Rules of Fitrana",
+      "candidate": null
+    },
+    {
+      "no": 51,
+      "topic": "Importance of Hajj",
+      "candidate": {
+        "title": "The Kaaba in Mecca, Saudi Arabia.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:The_Kaaba_in_Mecca,_Saudi_Arabia.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/The_Kaaba_in_Mecca%2C_Saudi_Arabia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "AishaAbdel",
+        "width": 3200,
+        "height": 2400,
+        "found_in": "Kaaba"
+      }
+    },
+    {
+      "no": 52,
+      "topic": "Conditions That Make Hajj Obligatory",
+      "candidate": {
+        "title": "Edited Great Mosque of Mecca1 5-2019-ccsa4.0.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Edited_Great_Mosque_of_Mecca1_5-2019-ccsa4.0.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Edited_Great_Mosque_of_Mecca1_5-2019-ccsa4.0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Saudipics.com archived url: https://web.archive.org/web/20190924111115/http://saudipics.com/images/preview/54",
+        "width": 3000,
+        "height": 2159,
+        "found_in": "Hajj"
+      }
+    },
+    {
+      "no": 53,
+      "topic": "Fard of Hajj",
+      "candidate": {
+        "title": "Arafat pilgrims.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Arafat_pilgrims.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Arafat_pilgrims.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Karim Manji",
+        "width": 1408,
+        "height": 907,
+        "found_in": "Mount Arafat"
+      }
+    },
+    {
+      "no": 54,
+      "topic": "Wajib of Hajj",
+      "candidate": {
+        "title": "Jamarat Bridge 1.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Jamarat_Bridge_1.JPG",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Jamarat_Bridge_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Aiman titi",
+        "width": 3072,
+        "height": 2304,
+        "found_in": "Jamarat Bridge"
+      }
+    },
+    {
+      "no": 55,
+      "topic": "Sunnah of Hajj",
+      "candidate": {
+        "title": "Haji pilgrimage mina tent city.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Haji_pilgrimage_mina_tent_city.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Haji_pilgrimage_mina_tent_city.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Seeley International",
+        "width": 2717,
+        "height": 1772,
+        "found_in": "Mina"
+      }
+    },
+    {
+      "no": 56,
+      "topic": "Rules of Ihram",
+      "candidate": {
+        "title": "Manasik haji anak MI.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Manasik_haji_anak_MI.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Manasik_haji_anak_MI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Dan ik",
+        "width": 2592,
+        "height": 1944,
+        "found_in": "Hajj"
+      }
+    },
+    {
+      "no": 57,
+      "topic": "Method of Tawaf",
+      "candidate": {
+        "title": "جموع من المعتمرين حول الكعبة خلال إحدى الصلوات في المسجد الحرام بمكة المكرمة غرب السعودية (2026).jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:%D8%AC%D9%85%D9%88%D8%B9_%D9%85%D9%86_%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%85%D8%B1%D9%8A%D9%86_%D8%AD%D9%88%D9%84_%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D8%A9_%D8%AE%D9%84%D8%A7%D9%84_%D8%A5%D8%AD%D8%AF%D9%89_%D8%A7%D9%84%D8%B5%D9%84%D9%88%D8%A7%D8%AA_%D9%81%D9%8A_%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%AD%D8%B1%D8%A7%D9%85_%D8%A8%D9%85%D9%83%D8%A9_%D8%A7%D9%84%D9%85%D9%83%D8%B1%D9%85%D8%A9_%D8%BA%D8%B1%D8%A8_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9_(2026).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/%D8%AC%D9%85%D9%88%D8%B9_%D9%85%D9%86_%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%85%D8%B1%D9%8A%D9%86_%D8%AD%D9%88%D9%84_%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D8%A9_%D8%AE%D9%84%D8%A7%D9%84_%D8%A5%D8%AD%D8%AF%D9%89_%D8%A7%D9%84%D8%B5%D9%84%D9%88%D8%A7%D8%AA_%D9%81%D9%8A_%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%AD%D8%B1%D8%A7%D9%85_%D8%A8%D9%85%D9%83%D8%A9_%D8%A7%D9%84%D9%85%D9%83%D8%B1%D9%85%D8%A9_%D8%BA%D8%B1%D8%A8_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Unknown author Unknown author",
+        "width": 3992,
+        "height": 2242,
+        "found_in": "Umrah"
+      }
+    },
+    {
+      "no": 58,
+      "topic": "Sa'i between Safa and Marwah",
+      "candidate": null
+    },
+    {
+      "no": 59,
+      "topic": "Arafat and Muzdalifah",
+      "candidate": {
+        "title": "Mabit in Muzdalifah.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Mabit_in_Muzdalifah.JPG",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Mabit_in_Muzdalifah.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Arisdp",
+        "width": 1800,
+        "height": 1200,
+        "found_in": "Mina"
+      }
+    },
+    {
+      "no": 60,
+      "topic": "Complete Method of Umrah",
+      "candidate": {
+        "title": "Mecca during Ramadan.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Mecca_during_Ramadan.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Mecca_during_Ramadan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Rawan Rayef",
+        "width": 1600,
+        "height": 900,
+        "found_in": "Ramadan"
+      }
+    },
+    {
+      "no": 61,
+      "topic": "Sunnah of Eating",
+      "candidate": {
+        "title": "Iftar at Home.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Iftar_at_Home.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Iftar_at_Home.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "author": "raasiel",
+        "width": 2896,
+        "height": 1284,
+        "found_in": "Iftar"
+      }
+    },
+    {
+      "no": 62,
+      "topic": "Etiquette of Drinking Water",
+      "candidate": null
+    },
+    {
+      "no": 63,
+      "topic": "Sunnah of Sleeping and Waking",
+      "candidate": {
+        "title": "Crescent Moon at Sunset. University of Connecticut.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Crescent_Moon_at_Sunset._University_of_Connecticut.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Crescent_Moon_at_Sunset._University_of_Connecticut.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Paul Danese",
+        "width": 7200,
+        "height": 4806,
+        "found_in": "Crescent moon"
+      }
+    },
+    {
+      "no": 64,
+      "topic": "Etiquette of Entering a Mosque",
+      "candidate": {
+        "title": "Abuja Central Mosque entrance.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Abuja_Central_Mosque_entrance.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Abuja_Central_Mosque_entrance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "author": "Mark Fischer",
+        "width": 4288,
+        "height": 2848,
+        "found_in": "Mosque doors"
+      }
+    },
+    {
+      "no": 65,
+      "topic": "Sunnah of Greeting with Salaam",
+      "candidate": null
+    },
+    {
+      "no": 66,
+      "topic": "Etiquette of Musafaha",
+      "candidate": {
+        "title": "Business agreement handshake at coffee shop.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Business_agreement_handshake_at_coffee_shop.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Business_agreement_handshake_at_coffee_shop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC0",
+        "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "rawpixel.com",
+        "width": 6000,
+        "height": 4015,
+        "found_in": "Handshakes"
+      }
+    },
+    {
+      "no": 67,
+      "topic": "Sunnah of Wearing Clothes",
+      "candidate": null
+    },
+    {
+      "no": 68,
+      "topic": "Cleanliness and Miswak",
+      "candidate": {
+        "title": "Miswak001.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Miswak001.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Miswak001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Middayexpress",
+        "width": 1600,
+        "height": 1200,
+        "found_in": "Miswak"
+      }
+    },
+    {
+      "no": 69,
+      "topic": "Sunnah of Travelling",
+      "candidate": {
+        "title": "A nomad's mosque in the eastern desert of Jordan.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_nomad%27s_mosque_in_the_eastern_desert_of_Jordan.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/A_nomad%27s_mosque_in_the_eastern_desert_of_Jordan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Sima shimony",
+        "width": 5312,
+        "height": 2988,
+        "found_in": "Salat"
+      }
+    },
+    {
+      "no": 70,
+      "topic": "Etiquette of Speaking and Meeting People",
+      "candidate": null
+    },
+    {
+      "no": 71,
+      "topic": "Introduction to the Quran",
+      "candidate": {
+        "title": "Koran stand, Yakovali Hassan mosque.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Koran_stand,_Yakovali_Hassan_mosque.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Koran_stand%2C_Yakovali_Hassan_mosque.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "Public domain",
+        "licence_url": "",
+        "author": "Alensha",
+        "width": 2288,
+        "height": 1712,
+        "found_in": "Qur'an stands"
+      }
+    },
+    {
+      "no": 72,
+      "topic": "Etiquette of Reading the Quran",
+      "candidate": {
+        "title": "Reading a holy Quran.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Reading_a_holy_Quran.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Reading_a_holy_Quran.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Rezasfllh",
+        "width": 3456,
+        "height": 2304,
+        "found_in": "Reading Qur'an"
+      }
+    },
+    {
+      "no": 73,
+      "topic": "Basics of Tajweed",
+      "candidate": {
+        "title": "Quran page.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Quran_page.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Quran_page.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Cemallamec",
+        "width": 5184,
+        "height": 3456,
+        "found_in": "Qur'an stands"
+      }
+    },
+    {
+      "no": 74,
+      "topic": "How to Understand the Quran",
+      "candidate": {
+        "title": "Qur’anic Lesson Between Teacher and Student During Ramadan.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Qur%E2%80%99anic_Lesson_Between_Teacher_and_Student_During_Ramadan.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Qur%E2%80%99anic_Lesson_Between_Teacher_and_Student_During_Ramadan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Pharouqenr",
+        "width": 5582,
+        "height": 3682,
+        "found_in": "Reading Qur'an"
+      }
+    },
+    {
+      "no": 75,
+      "topic": "Relationship Between Quran and Sunnah",
+      "candidate": {
+        "title": "Hand written Quran in Saudi Arabia.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Hand_written_Quran_in_Saudi_Arabia.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Hand_written_Quran_in_Saudi_Arabia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "author": "Homoludens at Korean Wikipedia",
+        "width": 1600,
+        "height": 1200,
+        "found_in": "Qur'an manuscripts"
+      }
+    },
+    {
+      "no": 76,
+      "topic": "What is Hadith?",
+      "candidate": {
+        "title": "A Hadith in its original Arabic.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_Hadith_in_its_original_Arabic.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/86/A_Hadith_in_its_original_Arabic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC0",
+        "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "Thilsebatti",
+        "width": 1600,
+        "height": 1068,
+        "found_in": "Hadith"
+      }
+    },
+    {
+      "no": 77,
+      "topic": "Sahih, Hasan and Daif Hadith",
+      "candidate": {
+        "title": "Fathul Bari bisyarhi Shahih al-Bukhari Imam Khairul Annas.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Fathul_Bari_bisyarhi_Shahih_al-Bukhari_Imam_Khairul_Annas.JPG",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Fathul_Bari_bisyarhi_Shahih_al-Bukhari_Imam_Khairul_Annas.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Imam Khairul Annas",
+        "width": 3456,
+        "height": 2304,
+        "found_in": "Sahih al-Bukhari"
+      }
+    },
+    {
+      "no": 78,
+      "topic": "Famous Hadith Collections",
+      "candidate": {
+        "title": "Hadith Books.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Hadith_Books.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Hadith_Books.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "Public domain",
+        "licence_url": "",
+        "author": "Bakkouz at Arabic Wikipedia",
+        "width": 1231,
+        "height": 923,
+        "found_in": "Sahih al-Bukhari"
+      }
+    },
+    {
+      "no": 79,
+      "topic": "Message of Ayatul Kursi",
+      "candidate": null
+    },
+    {
+      "no": 80,
+      "topic": "Introduction to Short Surahs",
+      "candidate": {
+        "title": "Murajaah Alquran.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Murajaah_Alquran.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Murajaah_Alquran.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Muhamad Izzul Fiqih",
+        "width": 5472,
+        "height": 3648,
+        "found_in": "Reading Qur'an"
+      }
+    },
+    {
+      "no": 81,
+      "topic": "Morning Adhkar",
+      "candidate": {
+        "title": "Masjid-e-Nabawi During Sunrise May 2016.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Masjid-e-Nabawi_During_Sunrise_May_2016.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Masjid-e-Nabawi_During_Sunrise_May_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Ibuz4u",
+        "width": 6742,
+        "height": 4740,
+        "found_in": "Al-Masjid an-Nabawi"
+      }
+    },
+    {
+      "no": 82,
+      "topic": "Evening Adhkar",
+      "candidate": {
+        "title": "Sunsets of Umm al-Fahm6.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Sunsets_of_Umm_al-Fahm6.JPG",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Sunsets_of_Umm_al-Fahm6.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "author": "Moataz Egbaria",
+        "width": 5184,
+        "height": 3456,
+        "found_in": "Quality images of mosques"
+      }
+    },
+    {
+      "no": 83,
+      "topic": "Dua Before Sleeping",
+      "candidate": {
+        "title": "Baikal Milky way.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Baikal_Milky_way.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Baikal_Milky_way.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "author": "Olga Sorokina",
+        "width": 1920,
+        "height": 1280,
+        "found_in": "Milky Way Galaxy"
+      }
+    },
+    {
+      "no": 84,
+      "topic": "Dua After Waking Up",
+      "candidate": {
+        "title": "Dawn of Ramadan.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Dawn_of_Ramadan.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Dawn_of_Ramadan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "author": "khamenei.ir",
+        "width": 3504,
+        "height": 2842,
+        "found_in": "Ramadan"
+      }
+    },
+    {
+      "no": 85,
+      "topic": "Dua Before Eating",
+      "candidate": {
+        "title": "Breaking fast.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Breaking_fast.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Breaking_fast.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Masumbukujamaldin",
+        "width": 6000,
+        "height": 4000,
+        "found_in": "Ramadan"
+      }
+    },
+    {
+      "no": 86,
+      "topic": "Dua After Eating",
+      "candidate": {
+        "title": "Dates-nuts-arrangement-flat-lay.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Dates-nuts-arrangement-flat-lay.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Dates-nuts-arrangement-flat-lay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Badaru444169",
+        "width": 6000,
+        "height": 4000,
+        "found_in": "Dates as food"
+      }
+    },
+    {
+      "no": 87,
+      "topic": "Dua When Leaving Home",
+      "candidate": null
+    },
+    {
+      "no": 88,
+      "topic": "Dua When Entering a Mosque",
+      "candidate": {
+        "title": "One of the Gates of the Prophet’s Mosque, Saudi Arabia (2025).jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:One_of_the_Gates_of_the_Prophet%E2%80%99s_Mosque,_Saudi_Arabia_(2025).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/One_of_the_Gates_of_the_Prophet%E2%80%99s_Mosque%2C_Saudi_Arabia_%282025%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Saudi press Agency (SPA)",
+        "width": 6720,
+        "height": 4480,
+        "found_in": "Al-Masjid an-Nabawi"
+      }
+    },
+    {
+      "no": 89,
+      "topic": "Istighfar and Repentance",
+      "candidate": null
+    },
+    {
+      "no": 90,
+      "topic": "Virtues of Durood Shareef",
+      "candidate": {
+        "title": "Green Dome of Madinah.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Green_Dome_of_Madinah.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Green_Dome_of_Madinah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "King Eliot",
+        "width": 3264,
+        "height": 2448,
+        "found_in": "Green Dome"
+      }
+    },
+    {
+      "no": 91,
+      "topic": "Importance of Speaking the Truth",
+      "candidate": null
+    },
+    {
+      "no": 92,
+      "topic": "Rights of Parents",
+      "candidate": null
+    },
+    {
+      "no": 93,
+      "topic": "Rights of Neighbours",
+      "candidate": null
+    },
+    {
+      "no": 94,
+      "topic": "Rights of Relatives",
+      "candidate": null
+    },
+    {
+      "no": 95,
+      "topic": "Kindness Towards Orphans",
+      "candidate": null
+    },
+    {
+      "no": 96,
+      "topic": "Controlling Anger",
+      "candidate": null
+    },
+    {
+      "no": 97,
+      "topic": "Gheebat and Chughli",
+      "candidate": null
+    },
+    {
+      "no": 98,
+      "topic": "Hasad and Takabbur",
+      "candidate": null
+    },
+    {
+      "no": 99,
+      "topic": "Forgiveness and Pardon",
+      "candidate": {
+        "title": "After A Rain (39795116).jpeg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:After_A_Rain_(39795116).jpeg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/After_A_Rain_%2839795116%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by/3.0",
+        "author": "Artem Kavalerov",
+        "width": 2048,
+        "height": 1365,
+        "found_in": "Water droplets"
+      }
+    },
+    {
+      "no": 100,
+      "topic": "Trustworthiness and Keeping Promises",
+      "candidate": null
+    },
+    {
+      "no": 101,
+      "topic": "Importance of Nikah",
+      "candidate": {
+        "title": "Celebration of Nikah.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Celebration_of_Nikah.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Celebration_of_Nikah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "author": "Lee Jordan",
+        "width": 1280,
+        "height": 960,
+        "found_in": "Muslim weddings"
+      }
+    },
+    {
+      "no": 102,
+      "topic": "Conditions of Nikah",
+      "candidate": {
+        "title": "നിക്കാഹ്.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:%E0%B4%A8%E0%B4%BF%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B4%BE%E0%B4%B9%E0%B5%8D.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/%E0%B4%A8%E0%B4%BF%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B4%BE%E0%B4%B9%E0%B5%8D.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 2.5",
+        "licence_url": "https://creativecommons.org/licenses/by/2.5",
+        "author": "The original uploader was Bluemangoa2z at Malayalam Wikipedia ..",
+        "width": 2024,
+        "height": 1612,
+        "found_in": "Muslim weddings"
+      }
+    },
+    {
+      "no": 103,
+      "topic": "Rules of Mahr",
+      "candidate": {
+        "title": "Gold wedding ring.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Gold_wedding_ring.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Gold_wedding_ring.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC0",
+        "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "A Minty Penguin",
+        "width": 4032,
+        "height": 3024,
+        "found_in": "Wedding rings"
+      }
+    },
+    {
+      "no": 104,
+      "topic": "Rights of Husband and Wife",
+      "candidate": {
+        "title": "A pair of wedding rings.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_pair_of_wedding_rings.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/A_pair_of_wedding_rings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Mauro Cateb",
+        "width": 2659,
+        "height": 2075,
+        "found_in": "Wedding rings"
+      }
+    },
+    {
+      "no": 105,
+      "topic": "Rights of Parents and Children",
+      "candidate": null
+    },
+    {
+      "no": 106,
+      "topic": "Islamic Parenting",
+      "candidate": {
+        "title": "Anak kecil membaca Alquran.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Anak_kecil_membaca_Alquran.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Anak_kecil_membaca_Alquran.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Muhamad Izzul Fiqih",
+        "width": 3840,
+        "height": 2160,
+        "found_in": "Ramadan"
+      }
+    },
+    {
+      "no": 107,
+      "topic": "Basic Rules of Talaq",
+      "candidate": null
+    },
+    {
+      "no": 108,
+      "topic": "Rules of Iddat",
+      "candidate": null
+    },
+    {
+      "no": 109,
+      "topic": "Introduction to Khula",
+      "candidate": null
+    },
+    {
+      "no": 110,
+      "topic": "Basic Rules of Islamic Inheritance",
+      "candidate": null
+    },
+    {
+      "no": 111,
+      "topic": "Five Pillars of Islam",
+      "candidate": {
+        "title": "Juma Mosque (Shaki) 02.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Juma_Mosque_(Shaki)_02.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Juma_Mosque_%28Shaki%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "author": "Bernard Gagnon",
+        "width": 3943,
+        "height": 2629,
+        "found_in": "Mosque interiors"
+      }
+    },
+    {
+      "no": 112,
+      "topic": "Six Articles of Faith",
+      "candidate": {
+        "title": "Baby Taj-05.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Baby_Taj-05.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Baby_Taj-05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "Public domain",
+        "licence_url": "",
+        "author": "David Castor ( dcastor )",
+        "width": 1280,
+        "height": 853,
+        "found_in": "Islamic geometric patterns"
+      }
+    },
+    {
+      "no": 113,
+      "topic": "What is Tawheed?",
+      "candidate": {
+        "title": "Kaaba Al-Musharrafah.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Kaaba_Al-Musharrafah.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Kaaba_Al-Musharrafah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC0",
+        "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "LaachirDeeper",
+        "width": 4096,
+        "height": 2510,
+        "found_in": "Kaaba"
+      }
+    },
+    {
+      "no": 114,
+      "topic": "Meaning of Risalat",
+      "candidate": {
+        "title": "Hira Cave.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Hira_Cave.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Hira_Cave.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "saudipics",
+        "width": 3200,
+        "height": 2136,
+        "found_in": "Jabal al-Nour"
+      }
+    },
+    {
+      "no": 115,
+      "topic": "Belief in Angels",
+      "candidate": null
+    },
+    {
+      "no": 116,
+      "topic": "Belief in Revealed Books",
+      "candidate": {
+        "title": "Copies of the Quran - Arakkal Museum.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Copies_of_the_Quran_-_Arakkal_Museum.JPG",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Copies_of_the_Quran_-_Arakkal_Museum.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "CC BY-SA 3.0",
+        "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "author": "Shijaz at English Wikipedia",
+        "width": 1280,
+        "height": 960,
+        "found_in": "Qur'an manuscripts"
+      }
+    },
+    {
+      "no": 117,
+      "topic": "Hereafter and Day of Judgement",
+      "candidate": null
+    },
+    {
+      "no": 118,
+      "topic": "Jannah and Jahannam",
+      "candidate": null
+    },
+    {
+      "no": 119,
+      "topic": "Belief in Qadr",
+      "candidate": {
+        "title": "A reddish airglow blankets Earth beneath the Milky Way (iss073e0982696).jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:A_reddish_airglow_blankets_Earth_beneath_the_Milky_Way_(iss073e0982696).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/A_reddish_airglow_blankets_Earth_beneath_the_Milky_Way_%28iss073e0982696%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "licence": "Public domain",
+        "licence_url": "",
+        "author": "NASA Johnson Space Center",
+        "width": 8256,
+        "height": 5504,
+        "found_in": "Milky Way Galaxy"
+      }
+    },
+    {
+      "no": 120,
+      "topic": "Repentance and Allah's Mercy",
+      "candidate": null
+    }
+  ]
+}
