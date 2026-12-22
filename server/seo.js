@@ -8,6 +8,7 @@
 // article_feed, scholar_directory, active categories). Never who asked a question.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { KINDS, ACTS } from '../public/js/rulingsdata.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,60}$/;
@@ -63,7 +64,7 @@ for (const [k, [hi, en]] of Object.entries(DUA)) STATIC['/dua/' + k] = [`${hi} �
 const RULINGS = { farz: ['फ़र्ज़', 'Farz'], wajib: ['वाजिब', 'Wajib'], sunnat: ['सुन्नत', 'Sunnat'], mustahab: ['मुस्तहब और नफ़्ल', 'Mustahab and nafl'], makruh: ['मकरूह', 'Makruh'], haram: ['हराम', 'Haram'] };
 STATIC['/rulings'] = ['फ़र्ज़, वाजिब, सुन्नत तस्वीरों में · Farz, Wajib, Sunnat', 'कौन सा काम फ़र्ज़, वाजिब, सुन्नत, मुस्तहब, मकरूह या हराम है - तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ। Which act is farz, wajib, sunnat, makruh or haram, in pictures with references (Hanafi fiqh).'];
 for (const [k, [hi, en]] of Object.entries(RULINGS)) STATIC['/rulings/' + k] = [`${hi} काम तस्वीरों में · ${en} acts in pictures`, `${hi} काम तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ, फ़िक़्ह हनफ़ी के मुताबिक़। ${en} acts in pictures, named in Hindi, Urdu and English, with references (Hanafi fiqh).`];
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), ...ACTS.map(a => `/rulings/${a.k}/${a.id}`), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }
@@ -143,6 +144,12 @@ export function seo(cfg, sb) {
     if (STATIC[p]) return { title: STATIC[p][0], desc: STATIC[p][1] };
 
     let m;
+    // one act with its ruling (/rulings/sunnat/miswak), named from public/js/rulingsdata.js
+    if ((m = /^\/rulings\/([^/]+)\/([^/]+)$/.exec(p))) {
+      const a = ACTS.find(x => x.id === m[2] && x.k === m[1]), k = a && KINDS.find(x => x.k === a.k);
+      if (!a) return { noindex: true };
+      return { title: `${a.name[0]} - ${k.name[0]} · ${a.name[2]}`, desc: clip(`${a.text[0]} ${a.name[1]} (${k.name[1]})। ${a.ro}: ${a.text[2]}`, 300) };
+    }
     if (/^\/(dua|rulings)\/[^/]+\/?$/.test(p)) return { noindex: true };   // not one of the dua or ruling sections (those are in STATIC)
     // hadith: a known collection and a book number; anything else under /hadith is not indexed
     if ((m = /^\/hadith\/([^/]+)(?:\/([^/]+))?\/?$/.exec(p))) {
