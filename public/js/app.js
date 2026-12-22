@@ -21,7 +21,7 @@ const routes = [
   ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'], ['/call-test', 'calltest'],
   ['/articles/:id', 'article'], ['/write', 'write'], ['/write/:id', 'write'], ['/my-articles', 'myarticles'], ['/ulama', 'ulama'], ['/hub', 'hub'],
   ['/daily', 'daily'], ['/prayer', 'daily'], ['/calendar', 'daily'], ['/tasbeeh', 'tasbeeh'], ['/qibla', 'tools'], ['/zakat', 'tools'], ['/wallpapers', 'wallpapers'],
-  ['/hadith', 'hadith'], ['/hadith/:c', 'hadith'], ['/hadith/:c/:b', 'hadith'], ['/dua', 'dua'], ['/dua/:cat', 'dua'], ['/learn', 'learn'], ['/asma-ul-husna', 'names'], ['/quran', 'quran'], ['/quran/:s', 'quran'],
+  ['/hadith', 'hadith'], ['/hadith/:c', 'hadith'], ['/hadith/:c/:b', 'hadith'], ['/dua', 'dua'], ['/dua/:cat', 'dua'], ['/learn', 'learn'], ['/rulings', 'rulings'], ['/rulings/:kind', 'rulings'], ['/rulings/:kind/:id', 'rulings'], ['/asma-ul-husna', 'names'], ['/quran', 'quran'], ['/quran/:s', 'quran'],
 ].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
 
 let token = 0, cleanups = [], view, topbarEl, navEl, bellEl, msgEl;
@@ -139,7 +139,7 @@ function activeFor(p) {
   if (p === '/') return '/';
   if (/^\/quran(\/|$)/.test(p)) return '/quran';
   if (p === '/reels') return '/reels';
-  if (/^\/(?:(learn|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat|wallpapers|articles|categories|qa)(\/|$)|c\/|q\/)/.test(p)) return '/learn';
+  if (/^\/(?:(learn|rulings|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat|wallpapers|articles|categories|qa)(\/|$)|c\/|q\/)/.test(p)) return '/learn';
   if (/^\/(profile|settings|my-questions|saved|consultations|consult\/|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
   return null;
 }
@@ -160,7 +160,7 @@ function openDrawer() {
     h('div.dhead', logo(40), h('b', 'Alfrzo Ilm'), h('div.spacer', { style: 'flex:1' }), h('button.iconbtn', { type: 'button', 'aria-label': t('cancel'), onclick: closeDrawer }, icon('x'))),
     link('/', 'home', t('nav.home')), link('/search', 'search', t('nav.search')), link('/ask', 'plus', t('home.ask')), link('/qa', 'qa', t('menu.browse')),
     S.user ? h('a', { href: '/messages' }, icon('chat'), t('menu.messages'), S.unreadMsgs > 0 ? h('span.tag.red', { style: 'margin-left:auto' }, String(S.unreadMsgs)) : null) : null,
-    link('/learn', 'grid', t('ln.title')), link('/reels', 'video', t('menu.reels')), link('/daily', 'clock', t('dy.menu')), link('/quran', 'book', t('qr.menu')), link('/hadith', 'book', t('hd.menu')), link('/dua', 'lotus', t('du.title')),
+    link('/learn', 'grid', t('ln.title')), link('/reels', 'video', t('menu.reels')), link('/daily', 'clock', t('dy.menu')), link('/quran', 'book', t('qr.menu')), link('/hadith', 'book', t('hd.menu')), link('/dua', 'lotus', t('du.title')), link('/rulings', 'scales', t('rl.title')),
     link('/scholars', 'scholars', t('menu.book')), S.user ? link('/consultations', 'calendar', t('menu.consults')) : null, link('/saved', 'bookmark', t('nav.saved')),
     S.user && callsOn() ? link('/calls', 'phone', t('calls.title')) : null,
     isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,
@@ -247,7 +247,7 @@ addEventListener('alfrzo:quran', () => { if (location.pathname === '/quran') ren
 let offline = false;
 // pages that need no database (their texts are static files; the service worker keeps a copy for reading offline);
 // the daily tools are worked out on the phone (only a signed-in member's alerts and tasbeeh sync use the database)
-const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;
+const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;
 async function connect() {
   try { await Promise.all([loadProfile(), loadCategories()]); offline = false; }
   catch (e) { console.error('Could not reach the database:', e?.message || e); offline = true; }

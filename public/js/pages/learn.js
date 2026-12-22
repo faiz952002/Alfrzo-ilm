@@ -42,6 +42,7 @@ export default async function learnPage(view, ctx) {
       big(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua', 'ln-lilac', '/img/learn/duas-hands.webp'),
       big('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa', 'ln-sky', '/img/learn/qa-bubbles.webp')),
     h('div.ln-bigs',
+      mini('/rulings', 'scales', t('rl.title'), t('rl.sub'), 'rulings', 'ln-sky', '/img/rulings/dahini-karwat.webp'),
       mini('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names', 'ln-cream', '/img/learn/asma-scroll.webp'),
       mini('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats', 'ln-mint2', '/img/learn/categories.webp'),
       mini('/ulama', 'scholar', t('ln.ask'), t('ln.askSub'), 'ask', 'ln-sky2')),
