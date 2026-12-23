@@ -544,8 +544,7 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
 test('T11c: the night look of the design on every page - no light surface left, no page wider than the screen, the switch in the side menu is kept, no open Quran behind the HARAM sign', async () => {
   const { ctx, page } = await open('en', '/'); await page.setViewportSize({ width: 390, height: 844 });
   // the big picture is asked for with the page, only the one this screen shows (phones: the small one), and not the old one
-  const heroes = () => page.evaluate(() => performance.getEntriesByType('resource').map(e => new URL(e.name).pathname).filter(p => /\/hero[^/]*\.webp$/.test(p)));
-  assert.deepEqual([...new Set(await heroes())], ['/img/quran/hero-s.webp']);
+  const heroes = new Set(); page.on('request', r => { const p = new URL(r.url()).pathname; if (/\/hero[^/]*\.webp$/.test(p)) heroes.add(p); });
   // surfaces of the page that are light (the small frames of the Learn drawings are meant to be)
   const look = () => page.evaluate(() => {
     const rgb = s => [...s.matchAll(/rgba?\(([^)]+)\)|color\(srgb ([^)]+)\)/g)].map(m => { const v = (m[1] || m[2]).split(/[ ,/]+/).map(Number); return m[2] ? [...v.slice(0, 3).map(x => x * 255), v[3] ?? 1] : [...v.slice(0, 3), v[3] ?? 1]; }).filter(c => c[3] > 0.5);
@@ -563,6 +562,7 @@ test('T11c: the night look of the design on every page - no light surface left, 
   for (const [path, sel] of Object.entries(seen)) {
     await page.goto(stack.url + path); await page.waitForSelector(sel);
     assert.deepEqual(await look(), { light: [], wider: false, mode: 'qn-night' }, path);
+    if (path === '/') assert.deepEqual([...heroes], ['/img/quran/hero-s.webp'], 'the big picture of the home page');
     if (path === '/rulings/haram') assert.doesNotMatch(await page.evaluate(() => getComputedStyle(document.querySelector('.rl-hero'), '::after').backgroundImage), /quran\/hero/, 'an open Quran is not shown behind the sign');
   }
   // the switch of the side menu: the light look, kept on the next page and after loading again; and back
