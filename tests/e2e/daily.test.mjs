@@ -565,6 +565,18 @@ test('T11c: the night look of the design on every page - no light surface left, 
     if (path === '/') assert.deepEqual([...heroes], ['/img/quran/hero-s.webp'], 'the big picture of the home page');
     if (path === '/rulings/haram') assert.doesNotMatch(await page.evaluate(() => getComputedStyle(document.querySelector('.rl-hero'), '::after').backgroundImage), /quran\/hero/, 'an open Quran is not shown behind the sign');
   }
+  // phones: a long page title is shown whole, and a switch that is off is still seen
+  for (const w of [320, 360, 390]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    for (const path of ['/refund', '/call-test']) {
+      await page.goto(stack.url + path); await page.waitForSelector('.page-title h1');
+      assert.deepEqual(await page.locator('.page-title h1').evaluate(h => [h.scrollHeight - h.clientHeight > 2, h.scrollWidth - h.clientWidth > 2]), [false, false], `${path} title at ${w}`);
+    }
+  }
+  await page.goto(stack.url + '/signup'); const sw = page.locator('.switch input').first(); await sw.waitFor();
+  const ground = () => sw.evaluate(e => getComputedStyle(e).backgroundColor); assert.equal(await sw.isChecked(), false);
+  const off = await ground(); assert.match(off, /^rgb\(/, 'the track of a switch that is off is drawn'); await sw.check(); await page.waitForFunction(o => getComputedStyle(document.querySelector('.switch input')).backgroundColor !== o, off);
+  await page.setViewportSize({ width: 390, height: 844 });
   // the switch of the side menu: the light look, kept on the next page and after loading again; and back
   await page.goto(stack.url + '/'); await page.waitForSelector('.hm-hero h1'); assert.equal(await page.locator('.h4-hero').isVisible(), false);
   await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal(await page.locator('.drawer .dl.night').getAttribute('aria-pressed'), 'false');
