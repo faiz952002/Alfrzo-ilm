@@ -61,7 +61,7 @@ const WORDS = JSON.parse(readFileSync(new URL('./rulings-words.json', import.met
 test('RL3: every source exists in the site data, is about the act, and its link opens an app page', () => {
   for (const a of ACTS) {
     assert.ok(WORD[a.id] || WORDS[a.id]?.length, a.id + ' has a word to look for');
-    const word = { [a.ref.join()]: WORD[a.id] ? [WORD[a.id]] : WORDS[a.id].map(x => new RegExp(x)), 'tirmidhi,26,1879': [/قائما/] };
+    const word = { [a.ref.join()]: WORD[a.id] ? [WORD[a.id]] : WORDS[a.id].map(x => new RegExp(x)), 'tirmidhi,26,1879': [/قائما/], ...(WORDS[a.id + '+also'] && { [a.also.join()]: WORDS[a.id + '+also'].map(x => new RegExp(x)) }) };
     for (const ref of [a.ref, a.also].filter(Boolean)) {
       const [c, b, n] = ref;
       const text = c === 'q' ? gz(`data/quran/${b}.json.gz`)[n - 1] : gz(`data/hadith/${c}/${b}.json.gz`).find(r => r[0] === n)?.[1];
