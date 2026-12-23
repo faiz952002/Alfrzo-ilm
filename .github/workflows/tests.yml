@@ -137,7 +137,7 @@ jobs:
     name: Browser (Chromium + verified PostgREST + disposable PostgreSQL)
     if: ${{ !inputs.backup }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30   # about 18 minutes; a slow package download was cut off at 20
     services:
       postgres:
         image: postgres:16
@@ -253,7 +253,7 @@ jobs:
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2edaily 2>&1 | tee "$RUNNER_TEMP/e2edaily.txt"
-          grep -qx '# pass 18' "$RUNNER_TEMP/e2edaily.txt"
+          grep -qx '# pass 19' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2edaily.txt"
       - name: Prayer reminders (card, saved setting, server sends the alert) - must be 4 passed

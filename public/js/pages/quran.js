@@ -3,8 +3,7 @@
 // is verse 1). Translations of the meanings (Hindi, Urdu, English) come from QuranEnc.com, unchanged, each shown with
 // its title, version and a link to its source (public/data/quran/tr, built by tools/translation-import.mjs). Last
 // place read, the text size and the chosen translation are kept on this device only.
-// The look is the owner's design (night sky, gold, a neon line around each surah); "Night Mode" switches it to the light
-// one. Recitation: quranaudio.js. Tafsir: qurantafsir.js. Saving for offline: quranoffline.js.
+// The look is the owner's design (night sky, gold, a neon line around each surah; night.js). Recitation: quranaudio.js. Tafsir: qurantafsir.js. Saving for offline: quranoffline.js.
 import { t, getLang } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.quran.js';
@@ -18,6 +17,7 @@ import { noteProgress } from '../quransync.js';
 import { audioSheet, now, onAudio, playFrom, toggle } from '../quranaudio.js';
 import { tafsirSheet } from '../qurantafsir.js';
 import { offlineSheet } from '../quranoffline.js';
+import { isNight, pills, setNight } from '../night.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
 const memo = new Map();
@@ -95,33 +95,11 @@ export async function trOfAyah(s, v) {
 const failed = view => view.append(h('div.empty', icon('alert'), h('p', t('qr.error')), h('button.btn.ghost.sm', { type: 'button', onclick: () => S.go(location.pathname + location.hash, true) }, t('retry'))));
 const juzOf = (index, s, v) => { let j = 1; index.juz.forEach(([js, jv], i) => { if (s > js || (s === js && v >= jv)) j = i + 1; }); return j; };
 
-// night (the design's own look, and the default) or the light look; kept on this device
-const NIGHT = 'alfrzo.quran.night';
-const isNight = () => store.get(NIGHT) !== false;
-function theme(on) { const c = document.body.classList; c.toggle('qn-night', on); c.toggle('qn-day', !on); }
-function setNight(on) { store.set(NIGHT, on); theme(on); toast(t(on ? 'qn.nightOn' : 'qn.nightOff')); }
-// the menu of the design: Home, Quran, Hadith, Dua, More. In the header on wide screens, above the page on phones
-const MORE = [['/learn', 'grid', 'ln.title'], ['/rulings', 'scales', 'rl.title'], ['/asma-ul-husna', 'star', 'an.title'], ['/tasbeeh', 'lotus', 'tb.title'], ['/prayer', 'clock', 'pt.title'], ['/calendar', 'calendar', 'hc.title'], ['/qibla', 'compass', 'qb.title'], ['/scholars', 'scholars', 'nav.scholars']];
-function pills(cls) {
-  const link = (href, ic, label) => h('a', { href, 'aria-current': href === '/quran' ? 'page' : null }, icon(ic), h('span', label));
-  const more = h('details.qn-more', h('summary', icon('grid'), h('span', t('qn.more')), icon('chev', 'qn-chev')),
-    h('div.qn-menu', ...MORE.map(([href, ic, key]) => link(href, ic, t(key)))));
-  return h('nav.qn-nav' + cls, { 'aria-label': t('qn.nav') }, link('/', 'home', t('nav.home')), link('/quran', 'quran', t('qr.menu')), link('/hadith', 'book', t('qn.hadith')), link('/dua', 'lotus', t('qn.dua')), more);
-}
-function skin(ctx) {
-  document.body.classList.add('qn-on'); theme(isNight());
-  const bar = document.querySelector('.topbar'), right = bar?.querySelector('.top-r');
-  const nav = pills('.in-top'), find = h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search'));
-  right?.before(nav); right?.prepend(find);
-  const shut = e => { if (e.type === 'keydown' && e.key !== 'Escape') return; for (const d of document.querySelectorAll('.qn-more[open]')) if (e.type === 'keydown' || !d.contains(e.target)) d.open = false; };
-  document.addEventListener('click', shut); document.addEventListener('keydown', shut);
-  ctx.cleanup(() => { document.body.classList.remove('qn-on', 'qn-night', 'qn-day', 'qn-home'); nav.remove(); find.remove(); document.removeEventListener('click', shut); document.removeEventListener('keydown', shut); });
-}
 // a sheet (tafsir, recitation, offline) closes when the page is left
 function sheets(ctx) { let close = null; ctx.cleanup(() => close?.()); return f => { close = f; }; }
 
 export default async function quranPage(view, ctx) {
-  arabicFont(); skin(ctx);
+  arabicFont();
   const s = ctx.params.s;
   if (s === undefined) return home(view, ctx);
   if (!/^\d{1,3}$/.test(s) || +s < 1 || +s > 114) return notFound(view, ctx);
@@ -142,7 +120,7 @@ function surahRow(x) {
 
 async function home(view, ctx) {
   ctx.setTitle(t('qr.title'), t('qr.intro'));
-  document.body.classList.add('qn-home');
+  document.body.classList.add('qn-home'); ctx.cleanup(() => document.body.classList.remove('qn-home'));
   const sheet = sheets(ctx), wait = h('div.skeleton');
   const explore = h('button.btn.gold.qn-explore', { type: 'button' }, icon('quran'), t('qn.explore'), icon('chev'));
   view.append(h('header.qn-hero',

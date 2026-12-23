@@ -500,7 +500,7 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   heard.length = 0; await page.selectOption('.qa-bar .qa-rec', 'ar.husary'); await page.click('#v-2 .qr-play'); await page.waitForFunction(() => document.querySelector('.qa-where').textContent.endsWith('112:3'));
   assert.equal(heard[0], '/quran/audio/128/ar.husary/6223.mp3');
   await page.click('nav.bottomnav a[href="/learn"]'); await page.waitForSelector('.ln-big'); assert.equal(await page.locator('.qa-bar').count(), 1);
-  assert.equal(await page.evaluate(() => document.body.classList.contains('qn-on')), false, 'the night look stays on the Quran pages');
+  assert.equal(await page.evaluate(() => document.body.classList.contains('qn-night')), true, 'the night look is on every page');
   await page.click('.qa-close'); assert.equal(await page.locator('.qa-bar').count(), 0);
   // a recording that is missing: the other size is tried, then a message
   broken = true; heard.length = 0; await page.goto(stack.url + '/quran'); await page.waitForSelector('.qn-tile');
@@ -539,6 +539,42 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   // Urdu page: Urdu words and right to left; the tafsir opens in Urdu
   const ur = await open('ur', '/quran'); await ur.page.waitForSelector('.qn-tile'); assert.equal(await ur.page.locator('h1').textContent(), 'قرآن مجید');
   await ur.page.click('[data-f="tafsir"]'); await ur.page.waitForSelector('.qt-text[lang="ur"]'); assert.equal(await ur.page.locator('.qt-noen').count(), 0); await ur.ctx.close();
+});
+
+test('T11c: the night look of the design on every page - no light surface left, no page wider than the screen, the switch in the side menu is kept, no open Quran behind the HARAM sign', async () => {
+  const { ctx, page } = await open('en', '/'); await page.setViewportSize({ width: 390, height: 844 });
+  // the big picture is asked for with the page, only the one this screen shows (phones: the small one), and not the old one
+  const heroes = new Set(); page.on('request', r => { const p = new URL(r.url()).pathname; if (/\/hero[^/]*\.webp$/.test(p)) heroes.add(p); });
+  // surfaces of the page that are light (the small frames of the Learn drawings are meant to be)
+  const look = () => page.evaluate(() => {
+    const rgb = s => [...s.matchAll(/rgba?\(([^)]+)\)|color\(srgb ([^)]+)\)/g)].map(m => { const v = (m[1] || m[2]).split(/[ ,/]+/).map(Number); return m[2] ? [...v.slice(0, 3).map(x => x * 255), v[3] ?? 1] : [...v.slice(0, 3), v[3] ?? 1]; }).filter(c => c[3] > 0.5);
+    const lum = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+    const light = new Set();
+    for (const e of document.querySelectorAll('body *')) {
+      const b = e.getBoundingClientRect(); if (b.width * b.height < 2500 || e.closest('svg,.sr-only,.skip,.ln-pic,.ln-rc')) continue;
+      const s = getComputedStyle(e); if (s.visibility === 'hidden') continue;
+      const c = s.backgroundImage.includes('gradient') ? rgb(s.backgroundImage) : s.backgroundImage === 'none' ? rgb(s.backgroundColor) : [];
+      if (c.length && c.reduce((t, x) => t + lum(x), 0) / c.length > 0.62) light.add(e.className || e.tagName);
+    }
+    return { light: [...light], wider: document.documentElement.scrollWidth > document.documentElement.clientWidth, mode: ['qn-night', 'qn-day'].filter(c => document.body.classList.contains(c)).join() };
+  });
+  const seen = { '/': '.h6-cat', '/learn': '.ln-row', '/hadith': '.hd-coll', '/dua': '.du-cat', '/asma-ul-husna': '.an-grid .an-card', '/rulings': '.rl-card', '/rulings/haram': '.rl-card', '/daily': '.dy-card', '/tasbeeh': '.tb-btn', '/calendar': '.day.now', '/zakat': 'main input', '/categories': 'main h1', '/qa': 'main .chip', '/search': '.searchbar', '/login': 'form.card' };
+  for (const [path, sel] of Object.entries(seen)) {
+    await page.goto(stack.url + path); await page.waitForSelector(sel);
+    assert.deepEqual(await look(), { light: [], wider: false, mode: 'qn-night' }, path);
+    if (path === '/') assert.deepEqual([...heroes], ['/img/quran/hero-s.webp'], 'the big picture of the home page');
+    if (path === '/rulings/haram') assert.doesNotMatch(await page.evaluate(() => getComputedStyle(document.querySelector('.rl-hero'), '::after').backgroundImage), /quran\/hero/, 'an open Quran is not shown behind the sign');
+  }
+  // the switch of the side menu: the light look, kept on the next page and after loading again; and back
+  await page.goto(stack.url + '/'); await page.waitForSelector('.hm-hero h1'); assert.equal(await page.locator('.h4-hero').isVisible(), false);
+  await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal(await page.locator('.drawer .dl.night').getAttribute('aria-pressed'), 'false');
+  await page.goto(stack.url + '/'); await page.waitForSelector('.h4-hero h1'); assert.equal((await look()).mode, 'qn-day');
+  assert.equal(await page.locator('.h4-hero').isVisible(), true, 'the picture of the light look'); assert.equal(await page.locator('.hm-hero').isVisible(), false);
+  await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal((await look()).mode, 'qn-night');
+  // wide screens: the menu of the design stands in the header, with the entry of the page marked
+  await page.setViewportSize({ width: 1366, height: 860 }); await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-coll');
+  assert.equal(await page.locator('.qn-nav.in-top a[aria-current="page"]:visible').innerText(), 'Hadith');
+  await ctx.close();
 });
 
 test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language, exactly as in the data, footnotes, verse of the day, Urdu right to left, Arabic only, credit and version', async () => {

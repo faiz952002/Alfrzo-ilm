@@ -11,6 +11,7 @@ import '../i18n.daily.js';
 import { toHijri, hijriSupported } from '../hijri.js';
 import { nextPrayer } from '../prayer.js';
 import { settings, today, fmtTime } from '../dailydata.js';
+import { pills } from '../night.js';
 
 // Home (mockup v3, light blue: design/home-mockup-v3.png): banner, search (+ voice), popular categories, our scholars,
 // reels. Pictures come from tools/extract_home_v3_images.py. Every tile links to an existing page.
@@ -71,7 +72,12 @@ function carousel(cls, prevLabel, nextLabel) {
 export default async function home(view, ctx) {
   ctx.setTitle(null, t('meta.home'));
 
-  // ---- banner: the picture already shows "Learn Islam / Live Better" and the Explore button
+  // ---- banner of the night look (css: only one of the two banners is shown)
+  const night = h('header.qn-hero.hm-hero', pills('.in-page'),
+    h('div.qn-hero-txt', h('h1', h('span', t('home3.q1')), ' ', h('b', t('home3.q2'))), h('p.qn-tag', t('home3.tagline')), h('i.qn-orn', { 'aria-hidden': 'true' }), h('p.qn-rul', t('home4.k')),
+      h('a.btn.gold.qn-explore', { href: '/explore' }, icon('quran'), t('home4.explore'), icon('chev'))));
+
+  // ---- banner of the light look: the picture already shows "Learn Islam / Live Better" and the Explore button
   const hero = h('section.h4-hero', { style: `background-image:url("/img/home3/hero.webp")` },
     h('div.sr-only', h('h1', 'Alfrzo Ilm'), h('p', t('home3.q1') + ' – ' + t('home3.q2')), h('p', t('home4.k'))),
     h('a.h4-explore', { href: '/explore' }, h('span.sr-only', t('home4.explore'))));
@@ -117,7 +123,7 @@ export default async function home(view, ctx) {
       h('a.h5-pill', { href: '/reels' }, t('home5.more'), ' ', icon('arrowRs'))), rl.wrap);
   for (let i = 0; i < 4; i++) rl.row.append(h('div.h5-reel.skel'));
 
-  view.append(h('div.h4-body', hero, search, daily, cats, scholars, reels));
+  view.append(night, h('div.h4-body', hero, search, daily, cats, scholars, reels));
 
   const [r, rr] = await Promise.all([
     S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false }).limit(12),

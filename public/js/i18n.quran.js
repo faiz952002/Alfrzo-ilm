@@ -4,7 +4,7 @@ import { addStrings } from './i18n.js';
 
 addStrings({
   'qn.h1a': 'क़ुरआन', 'qn.h1b': 'मजीद', 'qn.tag': 'बेहतर ज़िंदगी की रहनुमाई', 'qn.rul': 'पढ़ें • समझें • अमल करें', 'qn.explore': 'क़ुरआन पढ़ें',
-  'qn.dua': 'दुआ', 'qn.hadith': 'हदीस', 'qn.more': 'और', 'qn.nav': 'क़ुरआन पेज का मेन्यू', 'qn.dayRead': 'पूरी आयत सूरह में पढ़ें', 'qn.listen': 'सुनें', 'qn.tafsir': 'तफ़सीर',
+  'qn.dua': 'दुआ', 'qn.hadith': 'हदीस', 'qn.more': 'और', 'qn.nav': 'ऊपर का मेन्यू', 'qn.dayRead': 'पूरी आयत सूरह में पढ़ें', 'qn.listen': 'सुनें', 'qn.tafsir': 'तफ़सीर',
   'qn.showAll': 'सभी 114 सूरह देखें', 'qn.showLess': 'कम दिखाएँ', 'qn.findGo': 'सूरह खोलें', 'qn.surah': 'सूरह',
   'qn.features': 'क़ुरआन की सुविधाएँ', 'qn.featuresSub': 'Alfrzo Ilm के साथ और बहुत कुछ', 'qn.f.tafsir': 'तफ़सीर (व्याख्या)', 'qn.f.audio': 'तिलावत सुनें', 'qn.f.marks': 'बुकमार्क',
   'qn.f.night': 'नाइट मोड', 'qn.f.download': 'डाउनलोड', 'qn.f.share': 'शेयर', 'qn.foot': 'क़ुरआन को अपनी ज़िंदगी की रोशनी बनाइए',
@@ -21,7 +21,7 @@ addStrings({
   'qo.no': 'यह ब्राउज़र ऑफ़लाइन सेव नहीं कर सकता (प्राइवेट मोड में ऐसा होता है)।', 'qo.saved': 'इस डिवाइस पर सेव है:', 'qo.remove': 'सेव की हुई कॉपी हटाएँ', 'qo.removed': 'सेव की हुई कॉपी हट गई', 'qo.audio': 'तिलावत इसमें शामिल नहीं है, उसके लिए इंटरनेट चाहिए।',
 }, {
   'qn.h1a': 'The Holy', 'qn.h1b': 'Quran', 'qn.tag': 'Guidance for a Better Life', 'qn.rul': 'Read • Understand • Follow', 'qn.explore': 'Explore Quran',
-  'qn.dua': 'Dua', 'qn.hadith': 'Hadith', 'qn.more': 'More', 'qn.nav': 'Quran page menu', 'qn.dayRead': 'Read the whole verse in its surah', 'qn.listen': 'Listen', 'qn.tafsir': 'Tafsir',
+  'qn.dua': 'Dua', 'qn.hadith': 'Hadith', 'qn.more': 'More', 'qn.nav': 'Top menu', 'qn.dayRead': 'Read the whole verse in its surah', 'qn.listen': 'Listen', 'qn.tafsir': 'Tafsir',
   'qn.showAll': 'Show all 114 surahs', 'qn.showLess': 'Show less', 'qn.findGo': 'Open the surah', 'qn.surah': 'Surah',
   'qn.features': 'Quran Features', 'qn.featuresSub': 'Explore more with Alfrzo Ilm', 'qn.f.tafsir': 'Tafsir (Explanation)', 'qn.f.audio': 'Audio Recitation', 'qn.f.marks': 'Bookmarks',
   'qn.f.night': 'Night Mode', 'qn.f.download': 'Download', 'qn.f.share': 'Share', 'qn.foot': 'Let the Quran be the light of your life',
@@ -38,7 +38,7 @@ addStrings({
   'qo.no': 'This browser cannot save for offline use (private windows cannot).', 'qo.saved': 'Saved on this device:', 'qo.remove': 'Remove the saved copy', 'qo.removed': 'The saved copy is removed', 'qo.audio': 'The recitation is not included; it needs internet.',
 }, {
   'qn.h1a': 'قرآن', 'qn.h1b': 'مجید', 'qn.tag': 'بہتر زندگی کی رہنمائی', 'qn.rul': 'پڑھیں • سمجھیں • عمل کریں', 'qn.explore': 'قرآن پڑھیں',
-  'qn.dua': 'دعا', 'qn.hadith': 'حدیث', 'qn.more': 'مزید', 'qn.nav': 'قرآن صفحے کا مینو', 'qn.dayRead': 'پوری آیت سورۃ میں پڑھیں', 'qn.listen': 'سنیں', 'qn.tafsir': 'تفسیر',
+  'qn.dua': 'دعا', 'qn.hadith': 'حدیث', 'qn.more': 'مزید', 'qn.nav': 'اوپر کا مینو', 'qn.dayRead': 'پوری آیت سورۃ میں پڑھیں', 'qn.listen': 'سنیں', 'qn.tafsir': 'تفسیر',
   'qn.showAll': 'تمام 114 سورتیں دیکھیں', 'qn.showLess': 'کم دکھائیں', 'qn.findGo': 'سورۃ کھولیں', 'qn.surah': 'سورۃ',
   'qn.features': 'قرآن کی سہولتیں', 'qn.featuresSub': 'Alfrzo Ilm کے ساتھ مزید', 'qn.f.tafsir': 'تفسیر (وضاحت)', 'qn.f.audio': 'تلاوت سنیں', 'qn.f.marks': 'بک مارک',
   'qn.f.night': 'نائٹ موڈ', 'qn.f.download': 'ڈاؤن لوڈ', 'qn.f.share': 'شیئر', 'qn.foot': 'قرآن کو اپنی زندگی کی روشنی بنائیے',
@@ -68,7 +68,7 @@ addStrings({
   'qr.day': 'آج کی آیت', 'qr.marks': 'میرے بک مارک', 'qr.mark': 'بک مارک', 'qr.unmark': 'بک مارک ہٹائیں', 'qr.marked': 'بک مارک ہو گیا (صرف اس فون پر)', 'qr.unmarked': 'بک مارک ہٹا دیا',
 }, {
   'qn.h1a': 'القرآن', 'qn.h1b': 'الكريم', 'qn.tag': 'هداية لحياة أفضل', 'qn.rul': 'اقرأ • افهم • اعمل', 'qn.explore': 'اقرأ القرآن',
-  'qn.dua': 'الدعاء', 'qn.hadith': 'الحديث', 'qn.more': 'المزيد', 'qn.nav': 'قائمة صفحة القرآن', 'qn.dayRead': 'اقرأ الآية كاملة في سورتها', 'qn.listen': 'استمع', 'qn.tafsir': 'التفسير',
+  'qn.dua': 'الدعاء', 'qn.hadith': 'الحديث', 'qn.more': 'المزيد', 'qn.nav': 'القائمة العلوية', 'qn.dayRead': 'اقرأ الآية كاملة في سورتها', 'qn.listen': 'استمع', 'qn.tafsir': 'التفسير',
   'qn.showAll': 'عرض كل السور (114)', 'qn.showLess': 'عرض أقل', 'qn.findGo': 'افتح السورة', 'qn.surah': 'السورة',
   'qn.features': 'مزايا القرآن', 'qn.featuresSub': 'المزيد مع Alfrzo Ilm', 'qn.f.tafsir': 'التفسير', 'qn.f.audio': 'التلاوة الصوتية', 'qn.f.marks': 'الإشارات المرجعية',
   'qn.f.night': 'الوضع الليلي', 'qn.f.download': 'تنزيل', 'qn.f.share': 'مشاركة', 'qn.foot': 'اجعل القرآن نور حياتك',

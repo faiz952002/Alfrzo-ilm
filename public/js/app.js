@@ -10,6 +10,7 @@ import './i18n.quran.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 import { freshLoad, watchVersion } from './fresh.js';
+import { applyNight, band, isNight, paintPills, pills, setNight } from './night.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
 import { syncMarks, syncPending as marksPending } from './bookmarksync.js';
 import { syncProgress, syncPending as progressPending } from './quransync.js';
@@ -26,7 +27,9 @@ const routes = [
   ['/hadith', 'hadith'], ['/hadith/:c', 'hadith'], ['/hadith/:c/:b', 'hadith'], ['/dua', 'dua'], ['/dua/:cat', 'dua'], ['/learn', 'learn'], ['/rulings', 'rulings'], ['/rulings/:kind', 'rulings'], ['/rulings/:kind/:id', 'rulings'], ['/asma-ul-husna', 'names'], ['/quran', 'quran'], ['/quran/:s', 'quran'],
 ].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
 
-let token = 0, cleanups = [], view, topbarEl, navEl, bellEl, msgEl;
+let token = 0, cleanups = [], view, topbarEl, navEl, bellEl, msgEl, footEl;
+// pages without the picture band at the end: /quran has its own; video, chat, tools and forms need the room
+const NO_BAND = /^\/(quran|reels|messages|admin|dashboard|login|signup|forgot|reset|call-test|write)(\/|$)/;
 
 function setMeta(title, desc, canonical) {
   const full = title ? `${title} · Alfrzo Ilm` : 'Alfrzo Ilm – ' + t('tagline');
@@ -90,6 +93,8 @@ async function render() {
   const params = route ? url.pathname.match(route.re).groups || {} : {};
   clear(view); view.className = 'fade-in'; window.scrollTo(0, 0);
   document.body.classList.toggle('is-home', url.pathname === '/');
+  document.body.dataset.page = route ? route.mod : 'notfound';
+  footEl.replaceChildren(...(NO_BAND.test(url.pathname) ? [] : [band()]));
   paintNav(url.pathname);
   shown = null;
   if (!isConfigured()) return renderSetup();
@@ -149,12 +154,19 @@ function activeFor(p) {
 function paintNav(path) {
   const a = activeFor(path);
   navEl.querySelectorAll('a').forEach(el => el.getAttribute('href') === a ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'));
+  paintPills(path);
 }
 
 // ---------------- side drawer ----------------
 let drawerEl = null, drawerPrev = null;
 function closeDrawer() { if (!drawerEl) return; drawerEl.remove(); drawerEl = null; document.removeEventListener('keydown', drawerKey); drawerPrev?.focus?.(); }
 const drawerKey = e => { if (e.key === 'Escape') closeDrawer(); };
+// "Night Mode" in the side menu: the menu stays open, so the change is seen at once
+function nightRow() {
+  const b = h('button.dl.night', { type: 'button', 'aria-pressed': String(isNight()), onclick: () => { const on = !isNight(); setNight(on); b.setAttribute('aria-pressed', String(on)); b.replaceChild(icon(on ? 'moon' : 'sun'), b.firstChild); } },
+    icon(isNight() ? 'moon' : 'sun'), t('qn.f.night'), h('i.sw', { 'aria-hidden': 'true' }));
+  return b;
+}
 function openDrawer() {
   if (drawerEl) return;
   drawerPrev = document.activeElement;
@@ -170,6 +182,7 @@ function openDrawer() {
     h('hr'), link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
     link('/terms', 'book', t('lg.terms')), link('/refund', 'crown', t('lg.refund')), link('/contact', 'mail', t('lg.contact')),
     h('button.dl', { type: 'button', onclick: () => switchLang() }, icon('globe'), t('lang.title'), h('span.muted.small', { style: 'margin-left:auto' }, t('lang.cur'))),
+    nightRow(),
     S.user ? link('/settings', 'settings', t('set.title')) : null,
     h('hr'),
     S.user ? h('button.dl.danger', { type: 'button', onclick: async () => { closeDrawer(); await S.sb.auth.signOut(); toast(t('logout.done')); navigate('/', true); } }, icon('logout'), t('logout'))
@@ -184,14 +197,15 @@ function buildShell(root) {
   bellEl = h('a.iconbtn', { href: '/notifications', 'aria-label': t('nav.notifications') }, icon('bell'));
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
     h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/home3/logo.webp', alt: '', width: 50, height: 41 }), h('span', 'Alfrzo ', h('em', 'Ilm'), h('small', t('home3.tagline')))),
-    h('div.top-r', bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/home3/premium.webp', alt: '', width: 52, height: 42 }))));
+    pills('.in-top'),
+    h('div.top-r', h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/home3/premium.webp', alt: '', width: 52, height: 42 }))));
   navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, ic, key]) =>
     href === '/ask'
       ? h('a.ask', { href }, h('span.fab', icon(ic)), h('em', t(key)))
       : h('a', { href, style: 'position:relative' }, icon(ic), h('span', t(key)))));
   msgEl = navEl.querySelector('a[href="/messages"]');
-  view = h('main#view', { tabindex: '-1' });
-  root.append(h('a.skip', { href: '#view' }, t('skip')), h('div.app', topbarEl, view, h('div.footwrap')), navEl, h('div#toasts.toasts', { 'aria-live': 'polite' }));
+  view = h('main#view', { tabindex: '-1' }); footEl = h('div.footwrap');
+  root.append(h('a.skip', { href: '#view' }, t('skip')), h('div.app', topbarEl, view, footEl), navEl, h('div#toasts.toasts', { 'aria-live': 'polite' }));
   addEventListener('scroll', () => topbarEl.classList.toggle('scrolled', scrollY > 6), { passive: true });
 }
 S.refreshShell = () => {
@@ -266,7 +280,7 @@ function prefetchPage() {
 
 async function boot() {
   initLang();
-  applyTextSize();
+  applyTextSize(); applyNight();
   prefetchPage();
   watchInstall();
   const root = document.getElementById('root');

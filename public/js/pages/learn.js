@@ -13,7 +13,7 @@ import { loadNames, nameOfDay } from './names.js';
 import { articlesSection } from '../articles.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
-addStrings({ 'ln.readSub': 'दीन का इल्म, दिल और रूह को रोशन करे' }, { 'ln.readSub': 'Gain knowledge, grow your mind and soul', 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
+addStrings({ 'ln.readSub': 'दीन का इल्म, दिल और रूह को रोशन करे', 'ln.todaySub': 'आज की आयत, हदीस, दुआ और अल्लाह का नाम' }, { 'ln.readSub': 'Gain knowledge, grow your mind and soul', 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
 // the colour cards of "Read and learn" (design: the owner's Learn mockup - pastel card, colour icon badge, arrow)
 // a card of "Read and learn": the illustration on the left (as in the mockup), the title and text on the right
 const big = (href, ic, title, sub, data, tone, pic) => h('a.ln-big.' + tone + (pic ? '.ln-has-pic' : ''), { href, ...(data ? { 'data-k': data } : {}) },

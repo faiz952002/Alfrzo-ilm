@@ -210,7 +210,10 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   assert.equal(again.status, 304);
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /pages\/home\.js/); assert.ok(!/pages\/scholars\.js/.test(home));
-  assert.match(home, /<link rel="preload" as="image" href="\/img\/home3\/hero\.webp" type="image\/webp" fetchpriority="high">/, 'home: the hero picture starts at once');
+  // the picture of .qn-hero (app.css): the small one for phones, the big one for wide screens, each only where it is shown
+  assert.deepEqual([...home.matchAll(/<link rel="preload" as="image" href="([^"]+)" type="image\/webp" media="([^"]+)" fetchpriority="high">/g)].map(m => [m[1], m[2]]),
+    [['/img/quran/hero-s.webp', '(max-width:899.98px)'], ['/img/quran/hero.webp', '(min-width:900px)']], 'home: the hero picture starts at once');
+  assert.doesNotMatch(home, /home3\/hero/, 'home: the old banner is not loaded first');
   assert.ok(!/rel="preload" as="image"/.test(html), 'other pages do not load the home picture');
   const amiri = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Amiri&display=swap">/;
   for (const p of ['/quran', '/quran/2', '/hadith/bukhari/1', '/dua', '/asma-ul-husna']) assert.match(await (await fetch(base + p)).text(), amiri, `${p}: the Arabic font starts with the page`);
