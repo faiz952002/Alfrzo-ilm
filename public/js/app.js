@@ -9,6 +9,7 @@ import './i18n.daily.js';
 import './i18n.quran.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
+import { freshLoad, watchVersion } from './fresh.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
 import { syncMarks, syncPending as marksPending } from './bookmarksync.js';
 import { syncProgress, syncPending as progressPending } from './quransync.js';
@@ -38,6 +39,7 @@ function setMeta(title, desc, canonical) {
 
 export function navigate(path, replace = false) {
   if (path === location.pathname + location.search && !replace) { render(); return; }
+  if (freshLoad(path, replace)) return;   // a new version is online: this change of page loads it
   history[replace ? 'replaceState' : 'pushState'](null, '', path); render();
 }
 S.go = navigate;
@@ -239,6 +241,7 @@ document.addEventListener('click', e => {
   if (href.startsWith('/') && !href.startsWith('//')) { e.preventDefault(); navigate(href); }
 });
 addEventListener('popstate', render);
+watchVersion();
 // bookmarks changed by another device of this account (js/bookmarksync.js): the open list shows them
 addEventListener('alfrzo:marks', () => { if (/^\/(quran|hadith|dua|saved)$/.test(location.pathname)) render(); });
 // the Quran reading progress changed on another device (js/quransync.js): /quran shows the new verse and khatam

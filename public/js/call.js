@@ -58,13 +58,11 @@ async function api(path, body) {
   return j;
 }
 // what went wrong with the microphone (names from getUserMedia; LiveKit passes them through)
-const micErrText = e => {
+const mediaErr = e => {
   const n = `${e?.name || ''} ${e?.message || ''}`;
-  if (/NotAllowed|Permission|SecurityError/i.test(n)) return t('call.err.mic.denied');
-  if (/NotFound|DevicesNotFound|OverconstrainedError/i.test(n)) return t('call.err.mic.none');
-  if (/NotReadable|TrackStart|AbortError|in use/i.test(n)) return t('call.err.mic.busy');
-  return null;
+  return /NotAllowed|Permission|SecurityError/i.test(n) ? 'denied' : /NotFound|DevicesNotFound|OverconstrainedError/i.test(n) ? 'none' : /NotReadable|TrackStart|AbortError|in use/i.test(n) ? 'busy' : '';
 };
+const micErrText = e => { const k = mediaErr(e); return k ? t('call.err.mic.' + k) : null; };
 const errText = e => (e?.status === 409 ? t('call.err.full') : e?.status === 503 ? t('call.err.off') : /BUSY/.test(e?.message || '') ? t('call.err.busy') : t('call.err.notallowed'));
 
 // ---------------------------------------------------------------- one active call ---------------------------
@@ -139,8 +137,8 @@ async function toggleCam(c) {
   if (c.camBusy) return;
   c.camBusy = true; unlockAudio(c);
   const want = !(c.ready ? camIsOn(c) : c.cam);
-  try { if (c.room?.localParticipant) await (want ? cameraOn(c, c.room) : c.room.localParticipant.setCameraEnabled(false)); else c.cam = want; c.wantCam = want; if (want) cameraReady(c); }
-  catch { toast(t('call.err.cam'), true); }   // only the camera failed: the microphone stays exactly as it was
+  try { if (c.room?.localParticipant) await (want ? cameraOn(c, c.room) : c.room.localParticipant.setCameraEnabled(false)); else c.cam = want; c.wantCam = want; c.camErr = ''; if (want) cameraReady(c); }
+  catch (e) { c.camErr = mediaErr(e) || 'other'; toast(t('call.err.cam'), true); }   // only the camera failed: the microphone stays exactly as it was
   c.camBusy = false;
   if (cur === c) syncMedia();
 }
@@ -158,13 +156,19 @@ async function listCams(c) {
   c.cams = d.filter(x => x.kind === 'videoinput'); c.multiCam = c.cams.length > 1;
 }
 async function cameraOn(c, room) {
-  const lp = room.localParticipant;
-  if (c.facing) return lp.setCameraEnabled(true, { facingMode: c.facing });
-  if (prefs.cam && !onPhone()) {
-    try { return await lp.setCameraEnabled(true, { deviceId: { exact: prefs.cam } }); }
-    catch (e) { if (/NotAllowed/.test(e?.name || '')) throw e; }   // unplugged or in use: the browser's own choice
+  const on = o => room.localParticipant.setCameraEnabled(true, o);
+  try { return await on(c.facing ? { facingMode: c.facing } : prefs.cam && !onPhone() ? { deviceId: { exact: prefs.cam } } : undefined); }
+  catch (e) {
+    if (mediaErr(e) === 'denied') throw e;
+    // a computer whose first camera cannot start (unplugged, in use, or the linked phone is away): the others, real ones first
+    await listCams(c);
+    const others = onPhone() ? [] : c.cams.filter(d => d.deviceId).sort((a, b) => VIRTUAL_CAM.test(a.label) - VIRTUAL_CAM.test(b.label));
+    for (const d of others) { if (cur !== c || c.room !== room) throw e; try { return await on({ deviceId: { exact: d.deviceId } }); } catch { /* the next one */ } }
+    // a camera that another page or app has only just closed needs a moment
+    await new Promise(r => setTimeout(r, 1200));
+    if (cur !== c || c.room !== room) throw e;
+    return on(undefined);
   }
-  return lp.setCameraEnabled(true, undefined);
 }
 // restarts only the camera track with one exact camera; if that one cannot start, the camera used before comes back
 async function useCam(c, id) {
@@ -182,16 +186,18 @@ async function cameraReady(c) {
   }
   if (cur === c) syncMedia();
 }
-// under the pictures: which camera is ours (computers), and that no picture comes from the other side
+// under the pictures: which camera is ours (computers); why ours is off (it stays there - a toast is gone before it is
+// read); and that no picture comes from the other side
 function camInfo(c) {
   const name = c.cam && !c.group && !onPhone() ? camNow(c).label : '';
   const other = [...(c.room?.remoteParticipants?.values?.() || [])][0];
   if (!other) c.otherAt = 0; else c.otherAt ||= Date.now();   // their camera gets a few seconds to start
   const pub = other?.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Camera);
-  const none = other && c.cameraAllowed && !c.group && c.cam && (!pub || pub.isMuted) && Date.now() - c.otherAt > 6000;
-  const lines = [name && t('call.cam.name', { name }), name && VIRTUAL_CAM.test(name) && t('call.cam.virtual'), none && t('call.other.nocam')].filter(Boolean);
+  const none = other && c.cameraAllowed && !c.group && (!pub || pub.isMuted) && Date.now() - c.otherAt > 6000;
+  const off = c.ready && c.cameraAllowed && !c.group && !c.cam && t(c.camErr ? 'call.cam.err.' + c.camErr : 'call.cam.isoff') + (c.camErr === 'busy' && onPhone() ? ' ' + t('call.cam.err.linked') : '');
+  const lines = [off, name && t('call.cam.name', { name }), name && VIRTUAL_CAM.test(name) && t('call.cam.virtual'), none && t('call.other.nocam')].filter(Boolean);
   const text = lines.join('\n');
-  if (c.ui.camState.dataset.text !== text) { c.ui.camState.dataset.text = text; c.ui.camState.replaceChildren(...lines.map(x => h('div', x))); }
+  if (c.ui.camState.dataset.text !== text) { c.ui.camState.dataset.text = text; c.ui.camState.replaceChildren(...lines.map(x => h('div', x === off ? { style: 'color:var(--ink);font-weight:600' } : {}, x))); }
 }
 async function flipCam(c) {
   if (c.flipBusy) return;
@@ -317,7 +323,7 @@ async function openRoom(c, LK, tok) {
   if (c.wantMic) await room.localParticipant.setMicrophoneEnabled(true, captureOptions());
   // the camera only for an allowed 1:1 video call, and never at the cost of the voice: if it fails the call goes on
   if (c.cam) {
-    try { await cameraOn(c, room); cameraReady(c); } catch { c.cam = c.wantCam = false; toast(t('call.err.cam'), true); }
+    try { await cameraOn(c, room); c.camErr = ''; cameraReady(c); } catch (e) { c.cam = c.wantCam = false; c.camErr = mediaErr(e) || 'other'; toast(t('call.err.cam'), true); }
   }
   c.ready = true;
   unlockAudio(c);   // still close to the tap that started or accepted the call

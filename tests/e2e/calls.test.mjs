@@ -67,7 +67,9 @@ const FAKE_LIB = `(() => {
         setCameraEnabled: async (v, o) => {
           rec.cam.push(v); rec.camOpts.push(o === undefined ? null : o);
           if (window.__lkCamError) { const e = new Error('camera failed'); e.name = window.__lkCamError; throw e; }
-          if (v && o?.deviceId?.exact) rec.camNow = o.deviceId.exact;
+          const id = o?.deviceId?.exact, dev = window.__lkCams && (id ? window.__lkCams.find(x => x.deviceId === id) : window.__lkCams[0]);
+          if (v && (id || !state.camPub) && dev?.busy) throw Object.assign(new Error('in use'), { name: 'NotReadableError' });
+          if (v && id) rec.camNow = id;
           if (v && !state.camPub) { state.camPub = true; pubs.set('cam', { track: { stop: () => { rec.stopped++; } } }); }
           state.camMuted = !v;
         } };
@@ -374,7 +376,20 @@ test('audio 6: the camera fails when a video call starts: the call goes on WITH 
   assert.deepEqual((await rec(page)).mic, [true]);
   assert.equal((await micUi(page)).lk, true, 'voice is sent');
   assert.equal(await page.locator('[role=dialog] button[data-cam="off"]').count(), 1, "shown as camera OFF - the real state");
-  await page.evaluate(() => { window.__lkCamError = ''; });
+  // the reason stays on the screen (the toast is gone after a moment), and is the right one
+  const line = re => page.waitForFunction(x => new RegExp(x).test(document.querySelector('[role=dialog] .call-cam').textContent), re);
+  await line('Your camera is off: another app or device is using it');
+  await page.evaluate(() => { window.__lkCamError = 'NotAllowedError'; });
+  await page.click('[role=dialog] button[data-cam="off"]'); await line('this site is not allowed to use it');
+  // a computer whose first camera (the linked phone) cannot start: the next real one is used
+  await page.evaluate(() => { window.__lkCamError = ''; window.__lkCams = [{ deviceId: 'phone', label: 'My phone (Windows Virtual Camera)', busy: true }, { deviceId: 'usb', label: 'USB Camera', busy: true }, { deviceId: 'web', label: 'HP Webcam' }];
+    navigator.mediaDevices.enumerateDevices = async () => window.__lkCams.map(c => ({ kind: 'videoinput', ...c })); });
+  await page.click('[role=dialog] button[data-cam="off"]'); await line('Your camera: HP Webcam');
+  assert.equal(await page.locator('[role=dialog] button[data-cam="on"]').count(), 1);
+  assert.doesNotMatch(await page.locator('[role=dialog] .call-cam').innerText(), /camera is off:/);
+  await page.click('[role=dialog] button[data-cam="on"]'); await line('Your camera is off. Tap "Camera on"');   // switched off by the person
+  assert.deepEqual((await rec(page)).mic, [true], 'the microphone was never touched');
+  await page.evaluate(() => { delete window.__lkCams; });
   await page.click('[role=dialog] button:has-text("Leave")'); await page.waitForFunction(() => !document.querySelector('[role=dialog]'));
 });
 
