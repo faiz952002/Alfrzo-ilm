@@ -506,6 +506,8 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   broken = true; heard.length = 0; await page.goto(stack.url + '/quran'); await page.waitForSelector('.qn-tile');
   await page.click('[data-f="audio"]'); assert.equal(await page.locator('.qn-form .qa-rec').inputValue(), 'ar.husary');
   await page.selectOption('.qn-form select[aria-label="Surah"]', '9'); await page.fill('.qn-form input', '500'); await page.click('.qn-form button[type="submit"]');
+  assert.equal(await page.locator('.qa-bar').count(), 0, 'surah 9 has no verse 500: the form is not sent');
+  await page.fill('.qn-form input', '129'); await page.click('.qn-form button[type="submit"]');
   await page.waitForSelector('text=The recitation could not be played.');
   assert.deepEqual(heard, ['/quran/audio/128/ar.husary/1364.mp3', '/quran/audio/64/ar.husary/1364.mp3'], '9:129, the last verse of the surah');
   await page.click('.qa-close');
