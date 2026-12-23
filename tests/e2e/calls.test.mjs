@@ -511,7 +511,7 @@ test('call now: a member asks an available scholar; the scholar accepts; the cal
   assert.match(await sp.locator('a.notif').first().innerText(), /Missed video call/);
 });
 
-test('call now: a declined request tells the member and offers a booked time instead', async () => {
+test('call now: a declined request tells the member to try later', async () => {
   const C = uid('callclient@example.org'), H = uid('callscholar@example.org');
   sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active');
        update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'`);
@@ -524,7 +524,7 @@ test('call now: a declined request tells the member and offers a booked time ins
   await sp.click('.cn-in [data-answer="decline"]');
   await cp.waitForSelector('.sheet [data-cn-state="declined"]', { timeout: 10000 });
   assert.match(await cp.locator('.sheet').innerText(), /cannot take a call right now/);
-  assert.equal(await cp.locator(`.sheet a[href="/consult/${H}"]`).count(), 1, 'book a time instead');
+  assert.equal(await cp.locator(`.sheet a[href="/consult/${H}"]`).count(), 0, 'no booked times any more');
   assert.equal(sql(`select status from call_requests where user_id='${C}' order by created_at desc limit 1`), 'declined');
   await go(cp, '/notifications'); await cp.waitForSelector('a.notif');
   assert.match(await cp.locator('a.notif').first().innerText(), /could not take your call now/);

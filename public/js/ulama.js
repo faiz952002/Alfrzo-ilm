@@ -1,4 +1,4 @@
-import { S, errMsg } from './store.js';
+import { S, errMsg, loadProfile } from './store.js';
 import { t } from './i18n.js';
 import './i18n.ulama.js';
 import { h, icon, toast, modal, busy } from './ui.js';
@@ -12,6 +12,17 @@ export function reviewsReady() {
   return ready;
 }
 export const has018 = s => s && 'available_now' in s;
+
+// "Available now" of the signed-in scholar. The database shows it for 12 hours after it was switched on.
+export const amAvailable = () => { const sc = S.scholar; return !!sc?.available_now && !!sc.available_since && Date.now() - new Date(sc.available_since) < 12 * 3600e3; };
+export async function setAvailable(on) {
+  const put = v => S.sb.from('scholars').update({ available_now: v }).eq('id', S.user.id);
+  // run out after 12 hours: the row still says true, and the 12 hours only start again on a change from false to true
+  if (on && !amAvailable()) { const off = await put(false); if (off.error) return off; }
+  const r = await put(on);
+  if (!r.error) await loadProfile();
+  return r;
+}
 
 // ★★★★☆ 4.5 (12)
 export function stars(avg, n) {

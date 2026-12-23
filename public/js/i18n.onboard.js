@@ -11,7 +11,7 @@ addStrings({
   'ob.err.exp': 'तजुर्बा 0 से 80 साल के बीच लिखें।',
   'ob.check.title': 'अपनी प्रोफ़ाइल पूरी करें', 'ob.check.d': 'पूरी प्रोफ़ाइल वाले आलिम को सदस्य ज़्यादा भरोसे से चुनते हैं।',
   'ob.check.photo': 'प्रोफ़ाइल फ़ोटो', 'ob.check.bio': 'परिचय (कम से कम 40 अक्षर)', 'ob.check.langs': 'भाषाएँ', 'ob.check.city': 'शहर',
-  'ob.check.services': 'मशविरा सेवा (कॉल/वीडियो)', 'ob.check.slots': 'उपलब्ध समय (स्लॉट)', 'ob.check.done': '{n} / {m} पूरा',
+  'ob.check.services': 'मशविरा सेवा (कॉल/वीडियो)', 'ob.check.done': '{n} / {m} पूरा',
   'ob.check.go': 'भरें',
   'n.scholar.app': 'नया आलिम आवेदन जाँच के लिए आया है।',
 }, {
@@ -24,7 +24,7 @@ addStrings({
   'ob.err.exp': 'Experience must be between 0 and 80 years.',
   'ob.check.title': 'Complete your profile', 'ob.check.d': 'Members choose scholars with a complete profile with more confidence.',
   'ob.check.photo': 'Profile photo', 'ob.check.bio': 'About you (at least 40 characters)', 'ob.check.langs': 'Languages', 'ob.check.city': 'City',
-  'ob.check.services': 'Consultation service (call / video)', 'ob.check.slots': 'Available times (slots)', 'ob.check.done': '{n} of {m} done',
+  'ob.check.services': 'Consultation service (call / video)', 'ob.check.done': '{n} of {m} done',
   'ob.check.go': 'Add',
   'n.scholar.app': 'A new scholar application is waiting for review.',
 });

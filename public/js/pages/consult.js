@@ -5,6 +5,8 @@ import { pageTitle, skeletons, empty, avatar, verifiedBadge } from '../component
 import { api, payOrder } from '../pay.js';
 import { payAgreement } from './legal.js';
 import { callsOn } from '../call.js';
+import { nameChoice } from '../namechoice.js';
+import '../i18n.ulama.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
 const loc = () => (getLang() === 'hi' ? 'hi-IN' : 'en-IN');
@@ -39,6 +41,15 @@ export default async function consult(view, ctx) {
   const services = ['audio', 'video', 'chat'].map(k => (sv.data || []).find(x => x.kind === k)).filter(Boolean);
   if (!services.length) { view.append(empty('calendar', t('consult.noservices'), h('a.btn.sm', { href: `/scholar/${sid}` }, t('sch.profile')))); return; }
   const slots = sl.data || [];
+  // Scholars no longer open times: they are available now (ask for a call) or not. Times opened earlier can still be booked below.
+  if (!slots.length) {
+    const { callNowReady, callNowButton } = await import('../callnow.js');   // (callnow.js imports this file)
+    const ready = await callNowReady(); if (!ctx.alive()) return;
+    if (!sc.available_now || !ready) { view.append(empty('clock', t('ul.a.later'), h('a.btn.sm', { href: '/ulama' }, t('consult.find')))); return; }
+    if (!services.some(x => x.kind !== 'chat')) { view.append(empty('calendar', t('consult.noservices'), h('a.btn.sm', { href: `/scholar/${sid}` }, t('sch.profile')))); return; }
+    view.append(h('div.card.consult-now', h('span.ul-live', t('ul.avail')), h('p', t('ul.a.now')), sid === S.user?.id ? null : callNowButton(sc)));
+    return;
+  }
   const payOn = !!S.cfg.PAYMENTS?.enabled;
   const dayKey = iso => new Date(iso).toLocaleDateString('en-CA');
   const days = [...new Set(slots.map(x => dayKey(x.starts_at)))];
@@ -80,11 +91,10 @@ export default async function consult(view, ctx) {
     S.go('/consultations', true);
   };
 
-  if (!slots.length) { view.append(h('div.section-h', h('h2', t('consult.type'))), svcBox, empty('calendar', t('consult.noslots'))); paint(); return; }
   view.append(h('div.section-h', h('h2', t('consult.type'))), svcBox, warn,
     h('div.section-h', h('h2', t('consult.date'))), dayBox,
     h('div.section-h', h('h2', t('consult.time'))), timeBox,
-    h('label.f', { for: 'ct' }, t('consult.topic')), topic,
+    h('label.f', { for: 'ct' }, t('consult.topic')), topic, S.user ? nameChoice() : '',
     h('div.total', h('span', t('consult.total')), total), err, btn, payAgreement(),
     hint);
   paint();

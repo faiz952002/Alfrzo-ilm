@@ -4,6 +4,7 @@ import './i18n.callnow.js';
 import { h, icon, toast, modal, busy, fmtMoney } from './ui.js';
 import { containsContactInfo } from './rules.js';
 import { callsOn, startCall } from './call.js';
+import { nameChoice } from './namechoice.js';
 import { payForConsultation } from './pages/consult.js';
 
 // "Call now" (migration 019): a member asks an available scholar for a call; the scholar accepts within 2 minutes;
@@ -58,7 +59,7 @@ export async function openCallNow(s) {
       if (r.error) { err.textContent = reqErr(r.error); return; }
       close(); waitFor(r.data, s);
     };
-    sheet.append(h('h2', t('cn.title', { name: s.display_name })), kinds, paidNote, topic, h('p.small.muted', t('cn.note')), err,
+    sheet.append(h('h2', t('cn.title', { name: s.display_name })), kinds, paidNote, topic, nameChoice(), h('p.small.muted', t('cn.note')), err,
       h('div.row', { style: 'justify-content:flex-end;gap:8px;margin-top:12px' }, h('button.btn.ghost.sm', { type: 'button', onclick: close }, t('cn.cancel')), send));
   });
 }
@@ -104,9 +105,8 @@ function waitFor(id, s) {
         } }, t('cn.pay'));
         return finish('pay', t('cn.accepted.pay', { name }), pay);
       }
-      const book = h('a.btn.sm', { href: `/consult/${s.id}`, onclick: shut }, t('cn.book'));
-      if (st.status === 'declined') return finish('declined', t('cn.declined', { name }), book);
-      if (st.status === 'expired') return finish('expired', t('cn.expired', { name }), book);
+      if (st.status === 'declined') return finish('declined', t('cn.declined', { name }));
+      if (st.status === 'expired') return finish('expired', t('cn.expired', { name }));
       finish('gone', t('cn.in.gone'));
     };
     sheet.append(h('h2', t('cn.title', { name })), ring, msg, left, acts);
