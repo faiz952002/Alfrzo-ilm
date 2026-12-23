@@ -1473,6 +1473,10 @@ html:has(body.qn-night){color-scheme:dark}
 .qn-night .page-title::before{content:"";position:absolute;z-index:-1;inset-block:0;inset-inline-end:0;height:100%;aspect-ratio:3.75;max-width:74%;background:url(/img/quran/banner.webp) 62% 50%/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent,rgba(0,0,0,.3) 40%,#000 85%);mask:linear-gradient(90deg,transparent,rgba(0,0,0,.3) 40%,#000 85%)} [dir=rtl] .qn-night .page-title::before{transform:scaleX(-1)}
 .qn-night .page-title h1{font-family:var(--font-serif);font-size:calc(25px*var(--fs,1));color:#ffd76a;text-align:start!important;text-shadow:0 0 6px #050b1c,0 2px 10px #050b1c,0 0 22px #050b1c}
 html:not([lang=en]) .qn-night .page-title h1{font-family:inherit}
+/* phones: a long title takes two lines instead of being cut */
+@media(max-width:699px){.qn-night .page-title h1:not(.sr-only){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;line-height:1.25} .qn-night .page-title:has(.btn) h1{font-size:calc(20px*var(--fs,1))} html[lang=ur] .qn-night .page-title h1{line-height:1.7}}
+@media(max-width:359px){.qn-night .page-title h1:not(.sr-only){font-size:calc(21px*var(--fs,1))}}
+@media(max-width:699px){.qn-night .page-title:has(.btn){flex-wrap:wrap} .qn-night .page-title:has(.btn) h1{flex:1 1 min-content}}   /* the button goes below when the longest word does not fit beside it */
 .qn-night .btn.callnow{color:#fff;box-shadow:0 0 0 1px #8ff0ad,0 4px 16px rgba(31,185,74,.35)} .qn-night .stars{color:#ffc93c}
 .qn-night .page-title .iconbtn,.qn-night main .back{background:rgba(6,13,34,.78);border:1px solid rgba(246,196,69,.55);color:#fff;box-shadow:none}
 
@@ -1560,7 +1564,7 @@ html:not([lang=en]) .qn-night .page-title h1{font-family:inherit}
 .qn-night .gs-tab{background:var(--night-card);border-color:#33487f;color:#dfe8ff} .qn-night :is(.gs-tab[aria-selected=true],.seg button[aria-pressed=true],.seg button.gold[aria-pressed=true]){background:linear-gradient(180deg,#ffe08a,#f0a91c);border-color:#ffe08a;color:#2b1a00} .qn-night .gs-tab[aria-selected=true] .gs-tn{background:#2b1a00;color:#ffe08a} .qn-night .seg button{background:#0b1531;border-color:#33487f;color:#c4d0ec}
 .qn-night .gs-sugg{background:#0a1430;border-color:#33487f} .qn-night mark{background:rgba(246,196,69,.28);color:#ffe9b0}
 .qn-night .disclaimer{background:#2c210b;color:#ffdf9c;border-color:#6d5217} .qn-night .chip-sel{background-color:#0b1531;border-color:#33487f;color:#f2f6ff}
-.qn-night .switch input:checked{background:#e2a83a} .qn-night input[type=checkbox],.qn-night input[type=radio],.qn-night input[type=range]{accent-color:#f0a91c}
+.qn-night .switch input{background:#33447a;box-shadow:inset 0 0 0 1.5px #7f95cc} .qn-night .switch input:checked{background:#e2a83a;box-shadow:none} .qn-night input[type=checkbox],.qn-night input[type=radio],.qn-night input[type=range]{accent-color:#f0a91c}
 .qn-night .dash-tile .small,.qn-night .stat-grid .stat span{color:#c4d0ec} .qn-night .dash-tile b{color:#fff} .qn-night .dash-tile[data-tone] b{color:#ffd76a} .qn-night .dash-tile[data-tone]{--c:#e2a83a}
 .qn-night .utabs button[aria-selected=true]{color:#ffd76a;border-color:#f6c445}
 .qn-night .sp-cover{background:url(/img/quran/banner.webp) 62% 50%/cover} .qn-night .sp-cover svg.dusk{display:none}
