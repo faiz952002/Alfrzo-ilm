@@ -38,6 +38,8 @@ addStrings({
   'cn.in.busy': 'आपकी इस समय दूसरी बुकिंग है',
   // switch camera
   'call.flip': 'कैमरा बदलें', 'call.err.flip': 'कैमरा नहीं बदल सका',
+  'call.cam.name': 'आपका कैमरा: {name}', 'call.cam.virtual': 'यह आपके फ़ोन या किसी ऐप का कैमरा है। तस्वीर काली रहे तो "कैमरा बदलें" दबाएँ।',
+  'call.other.nocam': 'दूसरे व्यक्ति की तस्वीर नहीं आ रही: उनका कैमरा बंद है या शुरू नहीं हो सका।',
   // notifications (type 'call')
   'n.call.missed': '{name} की मिस्ड {kind}',
   'n.call.missed.anon': 'मिस्ड {kind}',
@@ -84,6 +86,8 @@ addStrings({
   'cn.in.gone': 'This request is no longer open',
   'cn.in.busy': 'You have another booking at this time',
   'call.flip': 'Switch camera', 'call.err.flip': 'Could not switch the camera',
+  'call.cam.name': 'Your camera: {name}', 'call.cam.virtual': 'This camera is your phone or an app. If the picture stays dark, press "Switch camera".',
+  'call.other.nocam': 'No picture from the other person: their camera is off or could not start.',
   'n.call.missed': 'Missed {kind} from {name}',
   'n.call.missed.anon': 'Missed {kind}',
   'n.call.missed.group': 'Missed group call',
