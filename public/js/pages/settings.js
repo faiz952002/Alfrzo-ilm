@@ -11,6 +11,7 @@ import { containsContactInfo } from '../rules.js';
 import { avatarEl, photosSupported, squareImage, forgetAvatar, PHOTO_TYPES } from '../avatar.js';
 import { emailConfirmed } from './profile.js';
 import { TEXT_SIZES, getTextSize, setTextSize } from '../textsize.js';
+import { isNight, setNight } from '../night.js';
 
 // Same rules as the database (migration 008) - checked here first so mistakes are explained before saving.
 export function nameProblem(raw) {
@@ -95,6 +96,10 @@ export default async function settings(view, ctx) {
   const fsSel = h('select', { id: 'fs', 'aria-describedby': 'fs-hint', onchange: () => setTextSize(fsSel.value) },
     TEXT_SIZES.map(v => h('option', { value: v, selected: v === getTextSize() }, t('fs.' + v))));
   const fsCard = h('div', { style: 'margin-top:14px' }, h('label.f', { for: 'fs' }, t('set.fs')), fsSel, h('div.hint', { id: 'fs-hint' }, t('set.fs.hint')));
+
+  // the look of the site: also saved on this device only (see night.js)
+  const nightIn = h('input', { type: 'checkbox', checked: isNight(), onchange: () => setNight(nightIn.checked) });
+  const nightCard = h('div', { style: 'margin-top:14px' }, h('label.switch.set-night', nightIn, h('span', h('b', t('qn.f.night')))));
 
   // ---- switches (saved the moment they are flipped; reverted if saving fails) ----
   const sw = (field, title, desc) => {
@@ -258,6 +263,6 @@ export default async function settings(view, ctx) {
   const nav = h('nav.set-nav', { 'aria-label': t('set.title') }, [['profile', 'set.profile'], ['privacy', 'set.privacy'], ['notifications', 'set.notif'], ['security', 'set.security']]
     .map(([id, key]) => h('button.chip', { type: 'button', onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t(key))));
   view.append(pageTitle(t('set.title')), nav, h('div.stack',
-    section('profile', 'user', t('set.profile'), photoBox, profileForm, fsCard), privacy, notif, appSec, security, mfaSec,
+    section('profile', 'user', t('set.profile'), photoBox, profileForm, fsCard, nightCard), privacy, notif, appSec, security, mfaSec,
     callsOn() ? h('a.btn.ghost.block.ct-link', { href: '/call-test' }, icon('sound'), t('ct.link')) : null, danger));
 }

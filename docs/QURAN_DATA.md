@@ -121,8 +121,8 @@ needed. The reciters are listed in `public/js/quranaudio.js`; `media-src` in `se
 
 ## Pictures of the page
 
-`public/img/quran/` (hero, lantern, niche, skyline) is cut from the design picture the owner of the site supplied, and
-enlarged. The writing on the open book and in the niche was not real Qur'an text, so it was blurred out. All text on the
+`public/img/quran/` (hero, banner, lantern, niche, skyline) is cut from the design picture the owner of the site supplied,
+and enlarged. `banner.webp` is the sky and the mosque without the open Quran: it stands behind page titles and signs. The writing on the open book and in the niche was not real Qur'an text, so it was blurred out. All text on the
 page is real text from the data described above.
 
 ## Files
