@@ -88,9 +88,46 @@ For a newer version: put its file name, version and SHA-256 in `TRANSLATIONS`, r
 run the tests. `--check` downloads the pinned files again and compares them with the committed ones.
 `QURAN_TR_CACHE=<dir>` reuses downloaded CSV files.
 
+## Tafsir
+
+`public/data/quran/tafsir/` holds three explanations from [QuranEnc.com](https://quranenc.com), read through its API and
+kept without any change to the text:
+
+| Id | Language | Work | Rows |
+| --- | --- | --- | --- |
+| `hindi_mokhtasar` | Hindi | Al-Mukhtasar in Interpreting the Noble Quran (Tafsir Center for Quranic Studies) | one text per verse |
+| `urdu_saadi` | Urdu | Tafsir As-Saadi | `[from, to, kind, text]`, for a verse, a passage or the surah |
+| `arabic_saadi` | Arabic | Tafsir As-Saadi (the original) | the same |
+
+- QuranEnc has no English tafsir (checked 2026-12-23). The English page says so; nothing else is offered in its place.
+- As-Saadi explains some verses together with the one next to them (18 to 19 verses, for example 1:3). For those the page
+  shows that neighbour's explanation and says which verses it belongs to.
+- QuranEnc's terms are the ones listed under "Translations": no change, publisher, source and version shown, no ads
+  beside the text. Mistakes found in the text are reported to QuranEnc, not corrected here.
+- Rebuild: `node tools/tafsir-import.mjs` (`--check` only compares). The SHA-256 of each work is pinned in that file, so an
+  update at QuranEnc stops the import until the new version has been looked at and the pin is changed.
+
+## Recitation (audio)
+
+The recordings are not part of this repository. The page streams one file per verse from
+[Al Quran Cloud](https://alquran.cloud)'s CDN: `https://cdn.islamic.network/quran/audio/<kbps>/<reciter>/<1..6236>.mp3`. No key is
+needed. The reciters are listed in `public/js/quranaudio.js`; `media-src` in `server/security.js` allows this one host.
+
+- Terms (read 2026-12-23, last updated 13 November 2026): "You may stream, embed and download the recitations for
+  personal and educational use. If you put them in a commercial product, the reciters may ask you to remove them."
+- So: **recitation stays free for everybody and is never part of Premium**, the reciter is always named, and a reciter who asks
+  for it is taken off the list.
+- "Download" on the page saves the text, one translation and one tafsir. It does not save recordings.
+
+## Pictures of the page
+
+`public/img/quran/` (hero, lantern, niche, skyline) is cut from the design picture the owner of the site supplied, and
+enlarged. The writing on the open book and in the niche was not real Qur'an text, so it was blurred out. All text on the
+page is real text from the data described above.
+
 ## Files
 
-Total size: 896 KB for the Arabic, 4448 KB for the translations.
+Total size: 896 KB for the Arabic, 4448 KB for the translations, about 6 MB for the tafsirs.
 
 | File | Contents |
 |---|---|
@@ -101,6 +138,9 @@ Total size: 896 KB for the Arabic, 4448 KB for the translations.
 | `public/data/quran/tr/<id>/<n>.json.gz` | surah *n*: per verse, the text, or `[text, footnotes]` |
 | `public/data/quran/tr/<id>/text.json.gz` | the translation's text of every verse, all surahs in one file, without footnotes (for the verse search) |
 | `public/data/quran/tr/<id>/INFO.txt` | title, version, source, and QuranEnc's Translation Info block, unchanged |
+| `public/data/quran/tafsir/index.json` | the tafsirs: id, language, direction, title, author, version, link |
+| `public/data/quran/tafsir/<id>/<n>.json.gz` | surah *n* of a tafsir, as described under "Tafsir" |
+| `public/data/quran/tafsir/<id>/INFO.txt` | title, version and source of a tafsir |
 | `public/data/quran/LICENSE.txt` | Tanzil's copyright block (unchanged) and the quran-api licence |
 
 ## Rebuild

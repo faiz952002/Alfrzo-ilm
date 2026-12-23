@@ -12,7 +12,7 @@ const OFFLINE = 'alfrzo-offline-v1';
 const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png'];
 const READ = 'alfrzo-read-v1';
 const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;   // pages that work offline
-const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings)\/|img\/rulings\/|js\/|css\/)/;      // what they need (code, styles, texts)
+const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings)\/|img\/(rulings|quran)\/|js\/|css\/)/;      // what they need (code, styles, texts)
 const SHELL = '/__read-shell';                                              // the app page itself (the same for every route)
 
 self.addEventListener('install', event => {

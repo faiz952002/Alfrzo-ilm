@@ -67,6 +67,12 @@ const P = {
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>',
   lotus: '<path d="M12 4c2 2.4 2.8 5 2.8 7.4 0 2.6-1.3 4.6-2.8 5.6-1.5-1-2.8-3-2.8-5.6C9.2 9 10 6.4 12 4z"/><path d="M9.6 9.4C7 8.4 4.6 8.6 3 9.3c.6 3.3 2.6 6 5.6 7.2 1.2.5 2.3.6 3.4.5"/><path d="M14.4 9.4c2.6-1 5-.8 6.6-.1-.6 3.3-2.6 6-5.6 7.2-1.2.5-2.3.6-3.4.5"/><path d="M3 19.5c3-1.6 6-2 9-2s6 .4 9 2"/>',
   arrowRs: '<path d="M5 12h14M14 7l5 5-5 5"/>',
+  // Quran page and its player
+  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M17 3v4M15 5h4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  prevv: '<path d="M19 5l-10 7 10 7z"/><path d="M5 5v14"/>', nextv: '<path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/>',
 };
 export function icon(name, cls = '') {
   const s = document.createElementNS(SVG, 'svg');

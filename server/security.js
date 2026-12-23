@@ -39,7 +39,8 @@ export function securityHeaders(cfg, req) {
     "font-src 'self' https://fonts.gstatic.com",
     `img-src 'self' data: blob: https://cdn.razorpay.com${sb ? ' ' + sb : ''}`,
     `connect-src 'self'${sb ? ' ' + sb : ''}${sbWs}${lk} https://api.razorpay.com https://lumberjack.razorpay.com`,
-    `media-src 'self' blob:${sb ? ' ' + sb : ''}`,
+    // cdn.islamic.network: the Quran recitation (public/js/quranaudio.js), sound only
+    `media-src 'self' blob:${sb ? ' ' + sb : ''} https://cdn.islamic.network`,
     'frame-src https://api.razorpay.com https://checkout.razorpay.com',
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join('; ');

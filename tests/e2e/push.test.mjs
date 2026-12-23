@@ -207,7 +207,7 @@ test('A10: first visit at Home, then the Quran opened inside the app (no page lo
   p2.on('pageerror', e => errors.push('A10: ' + e.message));
   await p2.goto(stack.url + '/'); await p2.evaluate(() => navigator.serviceWorker.ready);
   await p2.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
-  await p2.click('nav.bottomnav a[href="/quran"]'); await p2.waitForSelector('.qr-row');
+  await p2.click('nav.bottomnav a[href="/quran"]'); await p2.waitForSelector('.qr-row'); await p2.click('.qn-all');
   await p2.click('.qr-row[data-n="112"]'); await p2.waitForSelector('.qr-aya');
   await c2.setOffline(true);
   await p2.reload(); await p2.waitForSelector('.qr-aya', { timeout: 8000 });
@@ -225,7 +225,7 @@ test('A9: a surah or hadith book read once can be read again without internet, t
   await go('/hadith/nawawi/1'); await page.waitForSelector('.hd-card');
   const kept = await page.evaluate(async () => (await (await caches.open('alfrzo-read-v1')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/__read-shell', '/data/quran/index.json', '/data/quran/112.json.gz', '/data/hadith/nawawi/1.json.gz']) assert.ok(kept.includes(f), f);
-  assert.ok(kept.every(p => /^\/(__read-shell|js\/|css\/|data\/(quran|hadith|dua|names)\/)/.test(p)), 'nothing else is kept: ' + kept.join(' '));
+  assert.ok(kept.every(p => /^\/(__read-shell|js\/|css\/|img\/quran\/|data\/(quran|hadith|dua|names)\/)/.test(p)), 'nothing else is kept: ' + kept.join(' '));
 
   await ctx.setOffline(true);
   await page.goto(stack.url + '/quran/112'); await page.waitForSelector('.qr-aya', { timeout: 8000 });
