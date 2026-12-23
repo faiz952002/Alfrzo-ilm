@@ -455,20 +455,34 @@ test('asker is notified, sees the best answer, marks it helpful, saves it and fo
 });
 
 // ============================== consultations + messages ==============================
-test('scholar sets services and opens times; a paid service cannot be booked while payments are off', async () => {
+test('scholar sets services and switches available on / off; a paid service cannot be booked while payments are off', async () => {
   const { page } = scholar;
   await go(page, '/dashboard?tab=consults'); await page.waitForSelector('label.switch:has-text("Chat")');
   await page.check('label.switch:has-text("Chat") input'); await page.check('label.switch:has-text("Video call") input');
   await page.fill('input[aria-label="Video call: Price (₹)"]', '299');
   await page.click('button:has-text("Save")'); assert.match(await toastText(page), /Saved/);
   assert.equal(sql(`select string_agg(kind || ':' || price_paise, ',' order by kind) from scholar_services where active`), 'chat:0,video:29900');
-  const d = new Date(Date.now() + 86400000), pad = n => String(n).padStart(2, '0'), day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  for (const hh of ['10:00', '11:00']) { await page.waitForSelector('#sl'); await page.fill('#sl', `${day}T${hh}`); await page.click('button:has-text("Add time")'); await page.waitForFunction(n => document.querySelectorAll('button[aria-label="Delete"]').length === n, hh === '10:00' ? 1 : 2); }
+  // one button instead of open times
+  assert.equal(await page.locator('#sl').count(), 0, 'times cannot be added any more');
+  const u = user.page, shown = () => sql(`select available_now from scholar_directory where id='${SCH}'`);
+  await page.waitForSelector('.toast', { state: 'detached', timeout: 9000 });
+  await page.waitForSelector('#avbtn:has-text("Go available")');
+  await go(u, '/consult/' + SCH); await u.waitForSelector('.empty'); assert.match(await u.locator('main').innerText(), /not available right now/);
+  await page.click('#avbtn'); await page.waitForSelector('#avbtn:has-text("Go unavailable")'); assert.equal(shown(), 't');
+  await go(u, '/consult/' + SCH); await u.waitForSelector('.consult-now [data-callnow]');
+  // run out after 12 hours: shown as unavailable, and one press starts a new 12 hours
+  sql(`alter table scholars disable trigger scholars_profile_check; update scholars set available_since = now() - interval '13 hours' where id='${SCH}'; alter table scholars enable trigger scholars_profile_check`);
+  assert.equal(shown(), 'f');
+  await go(page, '/dashboard?tab=consults'); await page.waitForSelector('#avbtn:has-text("Go available")');
+  await page.click('#avbtn'); await page.waitForSelector('#avbtn:has-text("Go unavailable")'); assert.equal(shown(), 't');
+  await page.click('#avbtn'); await page.waitForSelector('#avbtn:has-text("Go available")'); assert.equal(shown(), 'f');
+  // times opened before the button existed: still listed (to delete) and still bookable
+  sql(`insert into scholar_slots(scholar_id, starts_at) select '${SCH}', date_trunc('hour', now()) + interval '1 day' + n * interval '1 hour' from generate_series(1, 3) n`);
+  await go(page, '/dashboard?tab=consults'); await page.waitForFunction(() => document.querySelectorAll('button[aria-label="Delete"]').length === 3);
+  await page.click('button[aria-label="Delete"] >> nth=2'); await page.waitForFunction(() => document.querySelectorAll('button[aria-label="Delete"]').length === 2);
   assert.equal(sql(`select count(*) from scholar_slots where status='open'`), '2');
-  await page.waitForSelector('.toast', { state: 'detached', timeout: 9000 }); await page.evaluate(() => window.scrollTo(0, 0)); await shot(page, '09-scholar-consultations');
-  await page.fill('#sl', '2020-01-01T10:00'); await page.click('button:has-text("Add time")'); await page.waitForSelector('.err:not(:empty)');
+  await page.evaluate(() => window.scrollTo(0, 0)); await shot(page, '09-scholar-consultations');
 
-  const u = user.page;
   await go(u, '/consult/' + SCH); await u.waitForSelector('.svc button');
   assert.equal(await u.locator('.svc button').count(), 2);
   await u.click('.slots .chip'); await u.click('.svc button:has-text("Video call")');
@@ -491,7 +505,15 @@ test('user books a free chat consultation: confirmed at once, slot taken, privat
   assert.equal(sql(`select status || '/' || kind || '/' || price_paise from consultations`), 'confirmed/chat/0');
   assert.equal(sql(`select string_agg(status, ',' order by starts_at) from scholar_slots`), 'booked,open');
   convId = sql(`select id from conversations`); assert.ok(convId);
-  assert.match(await u.locator('main .card').first().innerText(), /Mufti Rashid[\s\S]*Confirmed|Confirmed[\s\S]*Mufti Rashid/);
+  assert.match(await u.locator('main .card:has(h3)').first().innerText(), /Mufti Rashid[\s\S]*Confirmed|Confirmed[\s\S]*Mufti Rashid/);
+  // one button: the member shows or hides their name; the scholar's booking list follows, hidden first
+  const seen = async () => { await go(scholar.page, '/dashboard?tab=consults'); await scholar.page.waitForSelector('main .card h3 >> text=/Anonymous user|Zaid/'); return scholar.page.locator('main').innerText(); };
+  const real = sql(`select display_name from profiles where id='${uid('zaid@example.com')}'`);
+  assert.match(await seen(), /Anonymous user/);
+  await u.click('[data-name-choice="show"]'); await u.waitForSelector('[data-name-choice="hide"]');
+  const now = await seen(); assert.ok(now.includes(real)); assert.doesNotMatch(now, /Anonymous user/);
+  await u.click('[data-name-choice="hide"]'); await u.waitForSelector('[data-name-choice="show"]');
+  assert.match(await seen(), /Anonymous user/);
 });
 
 test('messages: both sides talk privately, contact details are blocked in the page and in the database, strangers see nothing', async () => {

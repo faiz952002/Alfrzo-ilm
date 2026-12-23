@@ -5,6 +5,7 @@ import { pageTitle, skeletons, empty, errorBox } from '../components.js';
 import { priceText, whenText, payForConsultation } from './consult.js';
 import { callsOn, startCall } from '../call.js';
 import { reviewsReady, reviewModal } from '../ulama.js';
+import { nameChoice } from '../namechoice.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
 const ST_CLS = { pending_payment: '.warn', confirmed: '', completed: '.blue', cancelled: '.red' };
@@ -66,7 +67,7 @@ export function consultCard(k, reload, reviews = null) {
 export default async function consultations(view, ctx) {
   ctx.setTitle(t('consult.mine'));
   if (!requireAuth(ctx)) return;
-  const list = h('div'); view.append(pageTitle(t('consult.mine'), true, h('a.btn.sm', { href: '/scholars' }, icon('plus'), t('consult.title'))), list);
+  const list = h('div'); view.append(pageTitle(t('consult.mine'), true, h('a.btn.sm', { href: '/scholars' }, icon('plus'), t('consult.title'))), nameChoice(), list);
   async function load() {
     clear(list); list.append(...skeletons(2));
     await housekeeping();

@@ -750,6 +750,10 @@ main.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;ba
 .rate-stars button{font-size:calc(32px*var(--fs,1));line-height:1;background:none;border:0;color:#c9d2e3;cursor:pointer;padding:4px;min-width:44px;min-height:44px}
 .rate-stars button.on{color:#e0a100}
 .avail-switch{padding:12px 14px}
+.avail-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.avail-row h3{margin-bottom:6px}.avail-card p{margin:10px 0 0}.avail-card .notice{margin:10px 0 0}
+.name-choice svg{width:20px;height:20px;vertical-align:-4px}.name-choice p{margin:8px 0 0}.sheet .name-choice{margin:12px 0;padding:12px}
+.ul-live.off{background:#eceff3;color:#4a5566}.ul-live.off::before{background:#8a94a3;box-shadow:none}
+.btn.go-avail{background:linear-gradient(#1c8a3d,#157032);box-shadow:0 4px 0 #0d4f22,0 8px 16px rgba(21,112,50,.25)}
 /* Phase 6: "Call now" buttons are green with a matching 3D edge */
 .btn.callnow{background:linear-gradient(#2fcf5e,#1fb94a);border-color:#1fb94a;box-shadow:0 4px 0 #13792f,0 8px 16px rgba(31,185,74,.25)}
 /* Phase 7: dashboards (hub, scholar figures, admin analytics) */

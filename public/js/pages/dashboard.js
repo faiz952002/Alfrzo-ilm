@@ -8,7 +8,7 @@ import { pageTitle, skeletons, empty, errorBox, catTag, catSelect } from '../com
 import { specialtyPicker } from './becomescholar.js';
 import { consultCard, housekeeping } from './consultations.js';
 import { whenText } from './consult.js';
-import { has018, reviewsReady } from '../ulama.js';
+import { has018, reviewsReady, amAvailable, setAvailable } from '../ulama.js';
 import { cities } from '../gsearch.js';
 import { INDIA_STATES } from '../i18n.search.js';
 import { has020, overviewTab, reviewsTab, earningsTab, callsTab } from './dash7.js';
@@ -53,10 +53,7 @@ export default async function dashboard(view, ctx) {
   // ---- profile checklist (Phase 10) -------------------------------------------
   (async () => {
     if (!isVerifiedScholar()) return;
-    const [sv, sl] = await Promise.all([
-      S.sb.from('scholar_services').select('id', { count: 'exact' }).eq('scholar_id', S.user.id).eq('active', true).limit(1),
-      S.sb.from('scholar_slots').select('id', { count: 'exact' }).eq('scholar_id', S.user.id).gt('starts_at', new Date().toISOString()).limit(1),
-    ]);
+    const sv = await S.sb.from('scholar_services').select('id', { count: 'exact' }).eq('scholar_id', S.user.id).eq('active', true).limit(1);
     if (!ctx.alive()) return;
     const sc = S.scholar || {};
     const items = [
@@ -65,7 +62,6 @@ export default async function dashboard(view, ctx) {
       'languages' in sc ? ['ob.check.langs', (sc.languages || []).length > 0, '/dashboard?tab=profile'] : null,
       'city' in sc ? ['ob.check.city', !!sc.city, '/dashboard?tab=profile'] : null,
       sv.error ? null : ['ob.check.services', (sv.count || 0) > 0, '/dashboard?tab=consults'],
-      sl.error ? null : ['ob.check.slots', (sl.count || 0) > 0, '/dashboard?tab=consults'],
     ].filter(Boolean);
     const done = items.filter(x => x[1]).length;
     if (done === items.length) return;
@@ -163,13 +159,13 @@ export default async function dashboard(view, ctx) {
     const cityList = h('datalist', { id: 'dash-city-list' }), stateList = h('datalist', { id: 'dash-state-list' }, INDIA_STATES.map(s => h('option', { value: s })));
     if (x21) cities().then(cs => cityList.append(...cs.map(c => h('option', { value: c.city }))));
     const placeBad = v => v && (v.length < 2 || v.length > 60 || /[0-9@:/\\<>]/.test(v));
-    const avail = h('input', { type: 'checkbox', id: 'avnow', checked: !!sc.available_now && !!sc.available_since && Date.now() - new Date(sc.available_since) < 12 * 3600e3 });
+    const avail = h('input', { type: 'checkbox', id: 'avnow', checked: amAvailable() });
     avail.onchange = async () => {
       avail.disabled = true;
-      const r = await S.sb.from('scholars').update({ available_now: avail.checked }).eq('id', S.user.id);
+      const r = await setAvailable(avail.checked);
       avail.disabled = false;
       if (r.error) { avail.checked = !avail.checked; toast(errMsg(r.error), true); return; }
-      await loadProfile(); toast(t(avail.checked ? 'ul.p.on' : 'ul.p.off'));
+      toast(t(avail.checked ? 'ul.p.on' : 'ul.p.off'));
     };
     if (x18) body.append(h('label.switch.card.avail-switch', avail, h('span', h('b', t('ul.p.avail')), h('div.small.muted', t('ul.p.avail.d')))));
     const err = h('div.err', { role: 'alert' });
@@ -197,10 +193,10 @@ export default async function dashboard(view, ctx) {
       h('a.btn.ghost.block', { href: `/scholar/${S.user.id}`, style: 'margin-top:10px' }, t('dash.viewpublic')));
   }
 
-  // ---- consultations: my services, my open times, my bookings ------------------
+  // ---- consultations: my services, available / unavailable, my bookings ------------------
   async function consults() {
-    const svcCard = h('div.card'), slotCard = h('div.card'), bookings = h('div');
-    body.append(svcCard, slotCard, h('div.section-h', h('h2', t('dash.bookings'))), bookings);
+    const svcCard = h('div.card'), availCard = h('div.card.avail-card'), oldTimes = h('div'), bookings = h('div');
+    body.append(svcCard, availCard, oldTimes, h('div.section-h', h('h2', t('dash.bookings'))), bookings);
     const sv = await S.sb.from('scholar_services').select('*').eq('scholar_id', S.user.id);
     if (!ctx.alive() || tab !== 'consults') return;
     const rows = ['audio', 'video', 'chat'].map(kind => {
@@ -227,28 +223,38 @@ export default async function dashboard(view, ctx) {
       h('div.svcrow.head', h('span'), h('span', t('dash.price')), h('span', t('dash.duration'))),
       ...rows.map(r => h('div.svcrow', h('label.switch', { style: 'padding:0' }, r.on, h('b', t('consult.' + r.kind))), r.price, r.dur)), serr, h('div', { style: 'margin-top:10px' }, sbtn));
 
-    // open times
-    const when = h('input', { type: 'datetime-local', id: 'sl', 'aria-label': t('dash.addslot'), style: 'min-width:0;flex:1' }), slotList = h('div'), lerr = h('div.err', { role: 'alert' });
-    const addBtn = h('button.btn.sm', { type: 'button' }, icon('plus'), t('dash.addslot'));
+    // one button: available / unavailable (018). Members can ask for a call only while it is on (019).
+    const callable = (sv.data || []).some(x => x.active && x.kind !== 'chat');
+    const paintAvail = () => {
+      const on = amAvailable();
+      const btn = h('button.btn' + (on ? '.danger' : '.go-avail'), { type: 'button', id: 'avbtn' }, t(on ? 'ul.a.off' : 'ul.a.on'));
+      btn.onclick = async () => {
+        busy(btn, true);
+        const r = await setAvailable(!on);
+        if (!ctx.alive() || tab !== 'consults') return;
+        paintAvail();
+        if (r.error) return toast(errMsg(r.error), true);
+        toast(t(on ? 'ul.p.off' : 'ul.p.on'));
+      };
+      clear(availCard);
+      availCard.append(h('div.avail-row', h('div.grow', h('h3', t('ul.a.t')),
+        h('div', { role: 'status', id: 'avstate' }, h('span.ul-live' + (on ? '' : '.off'), t(on ? 'ul.a.is' : 'ul.a.not')))), btn),
+        h('p.small.muted', t(on ? 'ul.a.is.d' : 'ul.a.not.d')));
+      if (on && !callable) availCard.append(h('div.notice.warn', icon('info'), h('div', t('ul.a.nosvc'))));
+    };
+    if (has018(S.scholar)) paintAvail(); else availCard.remove();
+
+    // Times opened before the button replaced them: members can still book these, so the scholar can still remove them.
+    // Nothing is shown when there are none; new times cannot be added.
     async function loadSlots() {
       await housekeeping();
-      const r = await S.sb.from('scholar_slots').select('*').eq('scholar_id', S.user.id).gt('starts_at', new Date().toISOString()).order('starts_at').limit(100);
-      if (!ctx.alive() || tab !== 'consults') return; clear(slotList);
-      if (!(r.data || []).length) return slotList.append(h('p.small.muted', t('dash.noslots')));
-      r.data.forEach(x => slotList.append(h('div.row', { style: 'justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)' }, h('span', whenText(x.starts_at)),
-        x.status === 'open' ? h('button.act', { type: 'button', 'aria-label': t('delete'), onclick: async () => { const d = await S.sb.from('scholar_slots').delete().eq('id', x.id); if (d.error) return toast(errMsg(d.error), true); loadSlots(); } }, icon('trash'))
-          : h('span.tag' + (x.status === 'booked' ? '' : '.warn'), t(x.status === 'booked' ? 'consult.st.confirmed' : 'consult.st.pending_payment')))));
+      const r = await S.sb.from('scholar_slots').select('*').eq('scholar_id', S.user.id).eq('status', 'open').gt('starts_at', new Date().toISOString()).order('starts_at').limit(100);
+      if (!ctx.alive() || tab !== 'consults') return; clear(oldTimes);
+      if (!r.data?.length) return;
+      oldTimes.append(h('div.card', h('h3', t('dash.slots')), h('p.small.muted', { style: 'margin:4px 0' }, t('dash.slots.old')),
+        r.data.map(x => h('div.row', { style: 'justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)' }, h('span', whenText(x.starts_at)),
+          h('button.act', { type: 'button', 'aria-label': t('delete'), onclick: async () => { const d = await S.sb.from('scholar_slots').delete().eq('id', x.id); if (d.error) return toast(errMsg(d.error), true); loadSlots(); } }, icon('trash'))))));
     }
-    addBtn.onclick = async () => {
-      lerr.textContent = ''; const d = new Date(when.value);
-      if (!when.value || isNaN(d) || d.getTime() <= Date.now()) { lerr.textContent = t('dash.slot.err'); return; }
-      busy(addBtn, true);
-      const r = await S.sb.from('scholar_slots').insert({ scholar_id: S.user.id, starts_at: d.toISOString() });
-      busy(addBtn, false);
-      if (r.error) { lerr.textContent = errMsg(r.error); return; }
-      when.value = ''; toast(t('dash.slot.added')); loadSlots();
-    };
-    slotCard.append(h('h3', t('dash.slots')), h('div.row', { style: 'gap:8px;margin:8px 0' }, when, addBtn), lerr, slotList);
     loadSlots();
 
     async function loadBookings() {
