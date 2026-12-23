@@ -1,12 +1,14 @@
 // Microphone / speaker choices from the call test screen (/call-test), kept on this device only.
 // Nothing saved = the browser defaults, exactly as before this screen existed.
-const K = { mic: 'askdeen.call.mic', spk: 'askdeen.call.speaker', raw: 'askdeen.call.raw' };
+const K = { mic: 'askdeen.call.mic', spk: 'askdeen.call.speaker', raw: 'askdeen.call.raw', cam: 'askdeen.call.cam' };
 const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 const set = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* storage blocked */ } };
 
 export const prefs = {
   get mic() { return get(K.mic); }, set mic(v) { set(K.mic, v); },
   get speaker() { return get(K.spk); }, set speaker(v) { set(K.spk, v); },
+  // the camera chosen with "Switch camera" on a computer (phones use front / back instead)
+  get cam() { return get(K.cam); }, set cam(v) { set(K.cam, v); },
   // "phone audio fix": the phone's own noise suppression / voice processing switched off. Some Android phones
   // (reported on Vivo with Chrome) send near-silence while both sides speak; echo cancellation stays on.
   get raw() { return get(K.raw) === '1'; }, set raw(v) { set(K.raw, v ? '1' : ''); },

@@ -76,13 +76,14 @@ function overlay() {
   const remoteState = h('div.small.muted.call-remote', { 'aria-live': 'polite' });
   const people = h('ul.small', { style: 'list-style:none;padding:0;margin:8px 0' });
   const media = h('div', { style: 'display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))' });
+  const camState = h('div.small.muted.call-cam', { 'aria-live': 'polite', style: 'margin-top:4px' });
   const controls = h('div.row', { style: 'flex-wrap:wrap;gap:8px;justify-content:center' });
   const title = h('h3', { style: 'margin:0 0 4px' });
   const box = h('div.card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('call.active'),
     style: 'position:fixed;inset:auto 12px 12px 12px;max-width:520px;margin:0 auto;z-index:1000;box-shadow:0 8px 30px rgba(0,0,0,.4)' },
-    title, status, micState, remoteState, media, h('div.small', { style: 'margin-top:6px' }, t('call.people')), people, controls);
+    title, status, micState, remoteState, media, camState, h('div.small', { style: 'margin-top:6px' }, t('call.people')), people, controls);
   document.body.append(box);
-  return { box, title, status, micState, remoteState, people, media, controls };
+  return { box, title, status, micState, remoteState, people, media, camState, controls };
 }
 function setStatus(text) { if (cur?.ui) cur.ui.status.textContent = text; }
 function every(ms, fn) { const id = setInterval(fn, ms); cur.timers.push(id); }
@@ -116,6 +117,7 @@ function syncMedia() {
   if (c.ready && (st === undefined || st === 'connected')) { c.mic = micIsOn(c); c.cam = camIsOn(c); }
   c.ui.micState.textContent = c.mic ? t('call.mic.on') : c.micPaused ? t('call.mic.paused') : t('call.mic.off');
   c.ui.micState.dataset.mic = c.mic ? 'on' : 'off';
+  camInfo(c);
   renderControls();
 }
 // a tap anywhere in the call is a user gesture: use it to start sound that the browser blocked (autoplay rule)
@@ -137,26 +139,82 @@ async function toggleCam(c) {
   if (c.camBusy) return;
   c.camBusy = true; unlockAudio(c);
   const want = !(c.ready ? camIsOn(c) : c.cam);
-  try { if (c.room?.localParticipant) await c.room.localParticipant.setCameraEnabled(want, want && c.facing ? { facingMode: c.facing } : undefined); else c.cam = want; c.wantCam = want; if (want) countCams(c); }
+  try { if (c.room?.localParticipant) await (want ? cameraOn(c, c.room) : c.room.localParticipant.setCameraEnabled(false)); else c.cam = want; c.wantCam = want; if (want) cameraReady(c); }
   catch { toast(t('call.err.cam'), true); }   // only the camera failed: the microphone stays exactly as it was
   c.camBusy = false;
   if (cur === c) syncMedia();
 }
-// phones: switch between the front and back camera while our camera is on (one-to-one video only). Shown when the
-// device reports 2+ cameras. Only the camera track is restarted: the microphone is never touched.
-function countCams(c) {
-  navigator.mediaDevices?.enumerateDevices?.().then(d => { c.multiCam = d.filter(x => x.kind === 'videoinput').length > 1; if (cur === c) renderControls(); }).catch(() => {});
+// Which camera (one-to-one video only). A phone has a front and a back camera (facingMode). A computer's cameras have no
+// side - facingMode changes nothing there - so they are used one after the other by their EXACT id (a plain deviceId is
+// only a wish that the browser may ignore). Windows can offer the person's phone as a camera ("... (Windows Virtual
+// Camera)") and makes it the first one: until the phone sends a picture it shows a dark screen with a phone sign (seen
+// live, 2026-12-23). So on a computer a real camera is taken instead, unless the person chose the other with the button.
+const onPhone = () => !!navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const VIRTUAL_CAM = /virtual|phone link|connected camera/i;
+const camTrack = c => c.room?.localParticipant?.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Camera)?.videoTrack;
+const camNow = c => { const m = camTrack(c)?.mediaStreamTrack; return { id: m?.getSettings?.().deviceId || '', label: m?.label || '' }; };
+async function listCams(c) {
+  let d = []; try { d = await navigator.mediaDevices.enumerateDevices(); } catch { /* not available */ }
+  c.cams = d.filter(x => x.kind === 'videoinput'); c.multiCam = c.cams.length > 1;
+}
+async function cameraOn(c, room) {
+  const lp = room.localParticipant;
+  if (c.facing) return lp.setCameraEnabled(true, { facingMode: c.facing });
+  if (prefs.cam && !onPhone()) {
+    try { return await lp.setCameraEnabled(true, { deviceId: { exact: prefs.cam } }); }
+    catch (e) { if (/NotAllowed/.test(e?.name || '')) throw e; }   // unplugged or in use: the browser's own choice
+  }
+  return lp.setCameraEnabled(true, undefined);
+}
+// restarts only the camera track with one exact camera; if that one cannot start, the camera used before comes back
+async function useCam(c, id) {
+  const tr = camTrack(c), before = camNow(c).id, size = window.LivekitClient?.VideoPresets?.h720?.resolution;
+  if (!tr?.restartTrack) throw new Error('no camera track');
+  const go = x => tr.restartTrack({ deviceId: { exact: x }, ...(size ? { resolution: size } : {}) });
+  try { await go(id); } catch (e) { if (before) await go(before).catch(() => {}); throw e; }
+}
+async function cameraReady(c) {
+  await listCams(c);
+  if (cur !== c) return;
+  if (!onPhone() && !prefs.cam && VIRTUAL_CAM.test(camNow(c).label) && !c.flipBusy) {
+    const real = c.cams.find(d => d.deviceId && d.label && !VIRTUAL_CAM.test(d.label));
+    if (real) { c.flipBusy = true; try { await useCam(c, real.deviceId); } catch { /* in use: the first camera stays */ } c.flipBusy = false; }
+  }
+  if (cur === c) syncMedia();
+}
+// under the pictures: which camera is ours (computers), and that no picture comes from the other side
+function camInfo(c) {
+  const name = c.cam && !c.group && !onPhone() ? camNow(c).label : '';
+  const other = [...(c.room?.remoteParticipants?.values?.() || [])][0];
+  if (!other) c.otherAt = 0; else c.otherAt ||= Date.now();   // their camera gets a few seconds to start
+  const pub = other?.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Camera);
+  const none = other && c.cameraAllowed && !c.group && c.cam && (!pub || pub.isMuted) && Date.now() - c.otherAt > 6000;
+  const lines = [name && t('call.cam.name', { name }), name && VIRTUAL_CAM.test(name) && t('call.cam.virtual'), none && t('call.other.nocam')].filter(Boolean);
+  const text = lines.join('\n');
+  if (c.ui.camState.dataset.text !== text) { c.ui.camState.dataset.text = text; c.ui.camState.replaceChildren(...lines.map(x => h('div', x))); }
 }
 async function flipCam(c) {
   if (c.flipBusy) return;
   c.flipBusy = true; unlockAudio(c);
   const next = c.facing === 'environment' ? 'user' : 'environment';
   try {
-    const tr = c.room?.localParticipant?.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Camera)?.videoTrack;
+    const tr = camTrack(c);
     if (!tr?.restartTrack) throw new Error('no camera track');
-    await tr.restartTrack({ facingMode: next });
-    c.facing = next;
-    c.ui?.media?.querySelectorAll('[data-self]').forEach(el => { el.style.transform = next === 'environment' ? 'none' : 'scaleX(-1)'; });
+    if (!onPhone()) await listCams(c);   // one may have been plugged in during the call
+    const list = onPhone() ? [] : c.cams.filter(d => d.deviceId);
+    if (list.length > 1) {
+      const at = list.findIndex(d => d.deviceId === camNow(c).id);
+      let ok = false;
+      for (let k = 1; k <= list.length && !ok; k++) {
+        const d = list[(at + k) % list.length]; if (at >= 0 && k === list.length) break;
+        try { await useCam(c, d.deviceId); prefs.cam = d.deviceId; ok = true; } catch { /* in use by another app: the next one */ }
+      }
+      if (!ok) throw new Error('no other camera');
+    } else {
+      await tr.restartTrack({ facingMode: next });
+      c.facing = next;
+    }
+    c.ui?.media?.querySelectorAll('[data-self]').forEach(el => { el.style.transform = c.facing === 'environment' ? 'none' : 'scaleX(-1)'; });
   } catch { toast(t('call.err.flip'), true); }
   c.flipBusy = false;
   if (cur === c) syncMedia();
@@ -225,11 +283,11 @@ async function openRoom(c, LK, tok) {
   room.on(E.TrackMuted, (pub, participant) => {
     if (!mine()) return;
     if (participant === room.localParticipant) { if (pub.source === LK.Track?.Source?.Microphone && !c.micBusy) c.micPaused = true; syncMedia(); }
-    else remoteMuted(c, participant);
+    else { remoteMuted(c, participant); showOther(pub, false); syncMedia(); }
   });
   room.on(E.TrackUnmuted, (pub, participant) => {
     if (!mine()) return;
-    if (participant === room.localParticipant) { c.micPaused = false; syncMedia(); } else remoteMuted(c, participant);
+    if (participant === room.localParticipant) { c.micPaused = false; syncMedia(); } else { remoteMuted(c, participant); showOther(pub, true); syncMedia(); }
   });
   // our OWN camera: without this the person never sees their own picture (only the other side's was shown)
   const camSrc = LK.Track?.Source?.Camera;
@@ -259,7 +317,7 @@ async function openRoom(c, LK, tok) {
   if (c.wantMic) await room.localParticipant.setMicrophoneEnabled(true, captureOptions());
   // the camera only for an allowed 1:1 video call, and never at the cost of the voice: if it fails the call goes on
   if (c.cam) {
-    try { await room.localParticipant.setCameraEnabled(true, c.facing ? { facingMode: c.facing } : undefined); countCams(c); } catch { c.cam = c.wantCam = false; toast(t('call.err.cam'), true); }
+    try { await cameraOn(c, room); cameraReady(c); } catch { c.cam = c.wantCam = false; toast(t('call.err.cam'), true); }
   }
   c.ready = true;
   unlockAudio(c);   // still close to the tap that started or accepted the call
@@ -279,6 +337,8 @@ function showSelf(c, track) {
 function hideSelf(c) {
   c?.ui?.media?.querySelectorAll('[data-self]').forEach(el => { try { el.srcObject = null; } catch { /* ignore */ } el.remove(); });
 }
+// the other side switched the camera off: their last picture would stay as a frozen or black box
+const showOther = (pub, on) => { if (pub?.kind === 'video') pub.track?.attachedElements?.forEach?.(el => { el.style.display = on ? '' : 'none'; }); };
 function remoteMuted(c, participant) {
   if (!c?.ui || !participant) return;
   const pub = participant.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Microphone) ||

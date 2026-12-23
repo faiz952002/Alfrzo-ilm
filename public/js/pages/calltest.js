@@ -55,7 +55,8 @@ export default async function callTest(view, ctx) {
       return setStatus('bad', e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? t('ct.denied') : e?.name === 'NotFoundError' ? t('ct.nomic') : t('ct.failed'));
     }
     if (!ctx.alive()) return stop();
-    await listDevices();
+    const mine = stream; await listDevices();
+    if (stream !== mine) return;   // stopped or started again meanwhile: that start goes on
     const Ctx = window.AudioContext || window.webkitAudioContext;
     actx = new Ctx(); const an = actx.createAnalyser(); an.fftSize = 1024; actx.createMediaStreamSource(stream).connect(an);
     const data = new Float32Array(an.fftSize);

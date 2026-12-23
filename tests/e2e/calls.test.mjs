@@ -16,7 +16,7 @@ let browser, stack, lkServer, lkPort; const lkCalls = []; const errors = [];
 
 // stand-in for livekit-client: records what the app asks for; never touches a camera or microphone
 const FAKE_LIB = `(() => {
-  const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], flips: [], disconnects: 0, rooms: [], stopped: 0, detached: 0, startAudio: 0 };
+  const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], camOpts: [], camNow: null, flips: [], disconnects: 0, rooms: [], stopped: 0, detached: 0, startAudio: 0 };
   const Source = { Microphone: 'microphone', Camera: 'camera' };
   const RoomEvent = { TrackSubscribed: 'ts', TrackUnsubscribed: 'tu', Reconnecting: 'rc', Reconnected: 'rd', Disconnected: 'dc',
     TrackMuted: 'tm', TrackUnmuted: 'tum', LocalTrackPublished: 'ltp', LocalTrackUnpublished: 'ltu', AudioPlaybackStatusChanged: 'aps' };
@@ -51,7 +51,12 @@ const FAKE_LIB = `(() => {
         get isCameraEnabled() { return state.camPub && !state.camMuted; },
         // the camera track can be restarted with another camera (front / back switch)
         getTrackPublication: src => src === Source.Camera && state.camPub
-          ? { videoTrack: { restartTrack: async o => { if (window.__lkFlipError) throw new Error('flip failed'); rec.flips.push(o?.facingMode); } } } : undefined,
+          ? { videoTrack: {
+            // window.__lkCams = a computer's cameras: [{ deviceId, label, busy }]; the browser starts with the first one
+            get mediaStreamTrack() { const d = (window.__lkCams || []).find(x => x.deviceId === rec.camNow) || window.__lkCams?.[0]; return d && { label: d.label, getSettings: () => ({ deviceId: d.deviceId }) }; },
+            restartTrack: async o => { if (window.__lkFlipError) throw new Error('flip failed'); const id = o?.deviceId?.exact;
+              if (id && window.__lkCams?.find(x => x.deviceId === id)?.busy) throw Object.assign(new Error('in use'), { name: 'NotReadableError' });
+              if (id) rec.camNow = id; rec.flips.push(id || o?.facingMode); } } } : undefined,
         setMicrophoneEnabled: async (v, o) => {
           rec.mic.push(v); rec.micOpts.push(o === undefined ? null : o);
           if (window.__lkMicError) { const e = new Error('mic failed'); e.name = window.__lkMicError; throw e; }
@@ -59,9 +64,10 @@ const FAKE_LIB = `(() => {
           state.micMuted = !v;
           (this.h[v ? RoomEvent.TrackUnmuted : RoomEvent.TrackMuted] || []).slice().forEach(f => f({ source: Source.Microphone }, this.localParticipant));
         },
-        setCameraEnabled: async v => {
-          rec.cam.push(v);
+        setCameraEnabled: async (v, o) => {
+          rec.cam.push(v); rec.camOpts.push(o === undefined ? null : o);
           if (window.__lkCamError) { const e = new Error('camera failed'); e.name = window.__lkCamError; throw e; }
+          if (v && o?.deviceId?.exact) rec.camNow = o.deviceId.exact;
           if (v && !state.camPub) { state.camPub = true; pubs.set('cam', { track: { stop: () => { rec.stopped++; } } }); }
           state.camMuted = !v;
         } };
@@ -246,6 +252,37 @@ test('audio 5-7: video call has two-way audio; camera OFF / ON never touches the
   assert.equal((await micUi(a)).lk, true); assert.equal((await rec(a)).mic.length, micBefore);
   assert.equal(await a.locator('[role=dialog] button[data-cam="on"]').count(), 1, 'the screen shows the real camera state');
   await a.evaluate(() => { window.__lkCamError = ''; });
+});
+
+test('video on a computer: a real camera instead of the phone that Windows offers; the switch goes through the cameras and is kept; no picture from the other side is said', async () => {
+  // reported live on 2026-12-23: a laptop showed only a dark picture with a phone sign (Windows "connected camera")
+  const a = client.page, pc = [{ deviceId: 'phone', label: 'My phone (Windows Virtual Camera)' }, { deviceId: 'web', label: 'HP Webcam' }, { deviceId: 'usb', label: 'USB Camera' }];
+  await a.evaluate(cams => { window.__lkCams = cams; navigator.mediaDevices.enumerateDevices = async () => [...cams.map(c => ({ kind: 'videoinput', ...c })), { kind: 'audioinput' }]; }, pc);
+  const now = async () => (await rec(a)).camNow, line = () => a.locator('[role=dialog] .call-cam').innerText();
+  const camera = async want => { await a.click('[role=dialog] button[data-cam]'); await a.waitForSelector(`[role=dialog] button[data-cam="${want}"]`); };
+  const mics = (await rec(a)).mic.length;
+  await camera('off'); await camera('on');
+  await a.waitForFunction(() => window.__lk.camNow === 'web'); await a.waitForFunction(() => /Your camera: HP Webcam/.test(document.querySelector('[role=dialog] .call-cam').textContent));
+  // the button: the next camera by its exact id; one that another app uses is skipped
+  await a.evaluate(() => { window.__lkCams[2].busy = true; });
+  await a.click('[role=dialog] button[data-flip]'); await a.waitForFunction(() => window.__lk.camNow === 'phone');
+  await a.waitForFunction(() => /Windows Virtual Camera/.test(document.querySelector('[role=dialog] .call-cam').textContent));
+  assert.match(await line(), /This camera is your phone or an app\. If the picture stays dark, press "Switch camera"/);
+  // chosen by the person: it stays the choice, also after off / on
+  assert.equal(await a.evaluate(() => localStorage.getItem('askdeen.call.cam')), 'phone');
+  await camera('off'); await camera('on'); await a.waitForTimeout(300);
+  assert.equal(await now(), 'phone'); assert.deepEqual((await rec(a)).camOpts.at(-1), { deviceId: { exact: 'phone' } });
+  await a.click('[role=dialog] button[data-flip]'); await a.waitForFunction(() => window.__lk.camNow === 'web');
+  // the other side's camera goes off: no black box, and it is said
+  assert.equal(await a.locator('[role=dialog] video[data-fake="r-video"]:visible').count(), await a.locator('[role=dialog] video[data-fake="r-video"]').count());
+  await a.evaluate(() => window.__lk.remoteMute(true, 'r-video'));
+  assert.equal(await a.evaluate(() => document.querySelector('[role=dialog] video[data-fake="r-video"]').style.display), 'none');
+  await a.waitForFunction(() => /No picture from the other person/.test(document.querySelector('[role=dialog] .call-cam').textContent), null, { timeout: 12000 });
+  await a.evaluate(() => window.__lk.remoteMute(false, 'r-video'));
+  assert.equal(await a.evaluate(() => document.querySelector('[role=dialog] video[data-fake="r-video"]').style.display), '');
+  assert.doesNotMatch(await line(), /No picture/);
+  assert.equal((await rec(a)).mic.length, mics, 'the microphone was never touched');
+  await a.evaluate(() => { localStorage.removeItem('askdeen.call.cam'); delete window.__lkCams; });
 });
 
 test('audio: a failed mic switch shows the reason and the screen keeps the REAL state; a mic paused by the phone is shown', async () => {
