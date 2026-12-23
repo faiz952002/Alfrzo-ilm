@@ -317,4 +317,4 @@ export function t(key, params) {
   if (params) s = s.replace(/\{(\w+)\}/g, (_, k) => (params[k] ?? ''));
   return s;
 }
-export const addStrings = (h, e, u) => { Object.assign(hi, h); Object.assign(en, e); if (u) Object.assign(ur, u); };
+export const addStrings = (h, e, u, a) => { Object.assign(hi, h); Object.assign(en, e); if (u) Object.assign(ur, u); if (a) Object.assign(ar, a); };

@@ -366,16 +366,20 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   const index = JSON.parse(readFileSync(new URL('index.json', dir))), surah = n => JSON.parse(gunzipSync(readFileSync(new URL(`${n}.json.gz`, dir))));
   const first = (page, v) => page.$eval(`#v-${v} .qr-ar`, e => e.childNodes[0].nodeValue);
   const { ctx, page } = await open('en', '/quran');
-  assert.equal(await page.locator('h1').innerText(), 'The Holy Quran');
+  assert.equal(await page.locator('h1').textContent(), 'The Holy Quran');
   await page.waitForSelector('.qr-list .qr-row');
   assert.equal(await page.locator('.qr-list .qr-row').count(), 114);
   assert.equal(await page.locator('.qr-cont').count(), 0, 'nothing read yet');
   assert.equal(await page.locator('.qr-row[data-n="36"] .qr-ar').innerText(), index.surahs[35].ar);
   const visible = () => page.locator('.qr-list .qr-row:visible').count();
+  // the first eight surahs, then all of them; the search looks through all 114 either way
+  assert.equal(await visible(), 8);
   await page.fill('.an-find input', '36'); assert.equal(await visible(), 1);
   await page.fill('.an-find input', index.surahs[17].en.toLowerCase()); assert.ok(await page.locator('.qr-row[data-n="18"]').isVisible());
   await page.fill('.an-find input', 'zzzz'); assert.equal(await visible(), 0); assert.ok(await page.locator('text=No surah found.').isVisible());
-  await page.fill('.an-find input', '');
+  await page.fill('.an-find input', ''); assert.equal(await visible(), 8);
+  await page.click('.qn-all'); assert.equal(await visible(), 114); await page.reload(); await page.waitForSelector('.qr-row'); assert.equal(await visible(), 114, 'stays open in this tab');
+  await page.click('.qn-all'); assert.equal(await visible(), 8); await page.click('.qn-all');
   await shot(page, 'quran');
   await page.click('button[data-tab="juzs"]'); assert.equal(await page.locator('.qr-juz .card:visible').count(), 30); assert.ok(await page.locator('.qr-list').isHidden());
   assert.equal(await page.locator('.qr-juz .card[data-j="2"]').getAttribute('href'), '/quran/2#v-142');
@@ -447,10 +451,92 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.keyboard.press('Escape');
   await shot(page, 'bottomnav');
   await ctx.close();
-  const hi = await open('hi', '/quran'); assert.equal(await hi.page.locator('h1').innerText(), 'क़ुरआन मजीद');
+  const hi = await open('hi', '/quran'); assert.equal(await hi.page.locator('h1').textContent(), 'क़ुरआन मजीद');
   const r = await fetch(stack.url + '/quran/36'); assert.equal(r.status, 200); assert.match(await r.text(), new RegExp(`<title>सूरह ${index.surahs[35].name}`));
   await hi.ctx.close();
   assert.deepEqual(errors, []);
+});
+
+test('T11b: the Quran page of the design - verse of the day in three languages, menu, tafsir, recitation, night mode, offline copy, share', async () => {
+  const { readFileSync } = await import('node:fs'); const { gunzipSync } = await import('node:zlib');
+  const data = f => JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/quran/' + f, import.meta.url))));
+  const { ctx, page } = await open('en', '/quran');
+  // the recordings are on another site: a short silent sound stands in for them here
+  const wav = Buffer.alloc(44 + 1600); wav.write('RIFF', 0); wav.writeUInt32LE(36 + 1600, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28); wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write('data', 36); wav.writeUInt32LE(1600, 40); wav.fill(128, 44);
+  const heard = []; let broken = false;
+  await page.route('https://cdn.islamic.network/**', r => { heard.push(new URL(r.request().url()).pathname); return broken ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ status: 200, contentType: 'audio/wav', body: wav }); });
+  await page.waitForSelector('.qn-tr');
+  const [ds, dv] = (await page.locator('.qr-day').getAttribute('href')).match(/^\/quran\/(\d+)#v-(\d+)$/).slice(1).map(Number);
+  const tr = id => { const x = data(`tr/${id}/${ds}.json.gz`)[dv - 1]; return Array.isArray(x) ? x[0] : x; };
+  assert.deepEqual(await page.locator('.qn-tr p').evaluateAll(a => a.map(x => [x.lang, x.textContent])), [['hi', tr('hindi_omari')], ['ur', tr('urdu_junagarhi')], ['en', tr('english_rwwad')]]);
+  assert.match(await page.locator('.qn-trsrc').innerText(), /Azizul Haq Al-Omari \(1\.1\.5\).*Muhammad Junagarhi \(1\.1\.3\).*Rowwad Translation Center \(1\.0\.22\) · QuranEnc\.com/);
+  // the menu of the design leads to real pages
+  assert.deepEqual(await page.locator('.in-page > a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/', '/quran', '/hadith', '/dua']);
+  await page.click('.in-page summary'); assert.equal(await page.locator('.in-page .qn-menu a:visible').count(), 8);
+  await page.keyboard.press('Escape'); assert.equal(await page.locator('.in-page .qn-menu a:visible').count(), 0);
+  assert.equal(await page.locator('.qn-tile').count(), 6);
+
+  // tafsir: starts at the verse of the day, as in the data, with its source; Urdu and Arabic; next verse; open in the surah
+  await page.click('[data-f="tafsir"]'); await page.waitForSelector('.qt-text');
+  assert.equal(await page.locator('.qt-text').textContent(), data(`tafsir/hindi_mokhtasar/${ds}.json.gz`)[dv - 1]);
+  assert.equal(await page.locator('.qt-ar').textContent(), data(`${ds}.json.gz`)[dv - 1]);
+  assert.match(await page.locator('.qt-src').innerText(), /Al-Mukhtasar in Interpreting the Noble Quran · Tafsir Center for Quranic Studies · version 1\.0\.0 · QuranEnc\.com · unchanged/);
+  assert.ok(!/null|undefined/.test(await page.locator('.qn-sheet').innerText()));
+  await page.selectOption('.qt-sheet select >> nth=0', '112'); await page.click('[data-tafsir="urdu_saadi"]');
+  await page.waitForFunction(() => document.querySelector('.qt-text')?.lang === 'ur');
+  const row = v => data('tafsir/urdu_saadi/112.json.gz').find(r => r[2] === 'a' && r[0] === v)[3];
+  assert.equal(await page.locator('.qt-text').first().textContent(), row(1));
+  await page.click('.qt-nav button >> nth=2'); await page.waitForFunction(x => document.querySelector('.qt-text')?.textContent === x, row(2));
+  await page.click('.qt-nav .gold'); await page.waitForSelector('#v-2.hl'); assert.equal(await page.locator('.qn-sheet').count(), 0);
+  await page.click('#v-3 .qr-tafsir'); await page.waitForFunction(x => document.querySelector('.qt-text')?.textContent === x, row(3));   // the choice is kept
+  await page.keyboard.press('Escape');
+
+  // recitation: the Bismillah first, then the verses one after the other to the end of the surah, each marked while heard
+  await page.click('.qn-listen'); await page.waitForSelector('.qa-bar');
+  await page.waitForSelector('text=The surah is finished', { timeout: 15000 });
+  assert.deepEqual([...new Set(heard)], [1, 6222, 6223, 6224, 6225].map(n => `/quran/audio/128/ar.alafasy/${n}.mp3`));
+  assert.equal(await page.locator('.qa-where').innerText(), 'Al-Ikhlaas 112:4'); assert.equal(await page.locator('#v-4.sung').count(), 1);
+  // another reciter, from one verse, is kept; the bar stays on other pages and can be closed
+  heard.length = 0; await page.selectOption('.qa-bar .qa-rec', 'ar.husary'); await page.click('#v-2 .qr-play'); await page.waitForFunction(() => document.querySelector('.qa-where').textContent.endsWith('112:3'));
+  assert.equal(heard[0], '/quran/audio/128/ar.husary/6223.mp3');
+  await page.click('nav.bottomnav a[href="/learn"]'); await page.waitForSelector('.ln-big'); assert.equal(await page.locator('.qa-bar').count(), 1);
+  assert.equal(await page.evaluate(() => document.body.classList.contains('qn-on')), false, 'the night look stays on the Quran pages');
+  await page.click('.qa-close'); assert.equal(await page.locator('.qa-bar').count(), 0);
+  // a recording that is missing: the other size is tried, then a message
+  broken = true; heard.length = 0; await page.goto(stack.url + '/quran'); await page.waitForSelector('.qn-tile');
+  await page.click('[data-f="audio"]'); assert.equal(await page.locator('.qn-form .qa-rec').inputValue(), 'ar.husary');
+  await page.selectOption('.qn-form select[aria-label="Surah"]', '9'); await page.fill('.qn-form input', '500'); await page.click('.qn-form button[type="submit"]');
+  await page.waitForSelector('text=The recitation could not be played.');
+  assert.deepEqual(heard, ['/quran/audio/128/ar.husary/1364.mp3', '/quran/audio/64/ar.husary/1364.mp3'], '9:129, the last verse of the surah');
+  await page.click('.qa-close');
+
+  // night mode: on at first, kept, also on the surah page
+  const looks = () => page.evaluate(() => ['qn-night', 'qn-day'].filter(c => document.body.classList.contains(c)).join());
+  assert.equal(await looks(), 'qn-night');
+  await page.click('[data-f="night"]'); assert.equal(await looks(), 'qn-day'); assert.equal(await page.locator('[data-f="night"]').getAttribute('aria-pressed'), 'false');
+  await page.goto(stack.url + '/quran/1'); await page.waitForSelector('.qr-aya'); assert.equal(await looks(), 'qn-day');
+  await page.click('.qn-nightbtn'); assert.equal(await looks(), 'qn-night');
+
+  // share: the address of the page; bookmarks: a hint while there are none
+  await page.goto(stack.url + '/quran'); await page.waitForSelector('.qn-tile');
+  await page.evaluate(() => { navigator.share = async x => { window.shared = x; }; });
+  await page.click('[data-f="share"]'); assert.equal((await page.evaluate(() => window.shared)).url, stack.url + '/quran');
+  await page.click('[data-f="marks"]'); await page.waitForSelector('text=No bookmarks yet.');
+
+  // offline copy: every file of the chosen parts is really in the cache the service worker reads; removable
+  await page.click('[data-f="download"]'); await page.waitForSelector('.qo-size'); await page.waitForFunction(() => document.querySelectorAll('[data-pick="tf"] option').length === 4);
+  await page.selectOption('[data-pick="tr"]', 'hindi_omari'); await page.selectOption('[data-pick="tf"]', 'hindi_mokhtasar');
+  assert.match(await page.locator('.qo-size').innerText(), /^about 2\.6 MB$/);
+  await page.click('.qn-form button[type="submit"]'); await page.waitForSelector('[data-saved="hindi_mokhtasar"]', { timeout: 60000 });
+  assert.deepEqual(await page.locator('[data-saved]').evaluateAll(a => a.map(x => x.dataset.saved)), ['arabic', 'hindi_omari', 'hindi_mokhtasar']);
+  const kept = () => page.evaluate(async () => (await (await caches.open('alfrzo-read-v1')).keys()).map(r => new URL(r.url).pathname));
+  const files = await kept(); for (let n = 1; n <= 114; n++) for (const f of [`${n}`, `tr/hindi_omari/${n}`, `tafsir/hindi_mokhtasar/${n}`]) assert.ok(files.includes(`/data/quran/${f}.json.gz`), f);
+  await page.click('.qo-remove'); await page.waitForSelector('text=The saved copy is removed'); assert.equal((await kept()).filter(f => /^\/(data|img)\/quran\//.test(f)).length, 0);
+  await shot(page, 'quran-design');
+  await ctx.close();
+  // Urdu page: Urdu words and right to left; the tafsir opens in Urdu
+  const ur = await open('ur', '/quran'); await ur.page.waitForSelector('.qn-tile'); assert.equal(await ur.page.locator('h1').textContent(), 'قرآن مجید');
+  await ur.page.click('[data-f="tafsir"]'); await ur.page.waitForSelector('.qt-text[lang="ur"]'); assert.equal(await ur.page.locator('.qt-noen').count(), 0); await ur.ctx.close();
 });
 
 test('T12: Quran translations (QuranEnc.com) - by default in the app\'s language, exactly as in the data, footnotes, verse of the day, Urdu right to left, Arabic only, credit and version', async () => {

@@ -3,8 +3,11 @@
 // is verse 1). Translations of the meanings (Hindi, Urdu, English) come from QuranEnc.com, unchanged, each shown with
 // its title, version and a link to its source (public/data/quran/tr, built by tools/translation-import.mjs). Last
 // place read, the text size and the chosen translation are kept on this device only.
+// The look is the owner's design (night sky, gold, a neon line around each surah); "Night Mode" switches it to the light
+// one. Recitation: quranaudio.js. Tafsir: qurantafsir.js. Saving for offline: quranoffline.js.
 import { t, getLang } from '../i18n.js';
 import '../i18n.daily.js';
+import '../i18n.quran.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
@@ -12,6 +15,9 @@ import { today } from '../dailydata.js';
 import { foldTr, searchQuran } from '../quransearch.js';
 import { noteMark } from '../bookmarksync.js';
 import { noteProgress } from '../quransync.js';
+import { audioSheet, now, onAudio, playFrom, toggle } from '../quranaudio.js';
+import { tafsirSheet } from '../qurantafsir.js';
+import { offlineSheet } from '../quranoffline.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
 const memo = new Map();
@@ -89,8 +95,33 @@ export async function trOfAyah(s, v) {
 const failed = view => view.append(h('div.empty', icon('alert'), h('p', t('qr.error')), h('button.btn.ghost.sm', { type: 'button', onclick: () => S.go(location.pathname + location.hash, true) }, t('retry'))));
 const juzOf = (index, s, v) => { let j = 1; index.juz.forEach(([js, jv], i) => { if (s > js || (s === js && v >= jv)) j = i + 1; }); return j; };
 
+// night (the design's own look, and the default) or the light look; kept on this device
+const NIGHT = 'alfrzo.quran.night';
+const isNight = () => store.get(NIGHT) !== false;
+function theme(on) { const c = document.body.classList; c.toggle('qn-night', on); c.toggle('qn-day', !on); }
+function setNight(on) { store.set(NIGHT, on); theme(on); toast(t(on ? 'qn.nightOn' : 'qn.nightOff')); }
+// the menu of the design: Home, Quran, Hadith, Dua, More. In the header on wide screens, above the page on phones
+const MORE = [['/learn', 'grid', 'ln.title'], ['/rulings', 'scales', 'rl.title'], ['/asma-ul-husna', 'star', 'an.title'], ['/tasbeeh', 'lotus', 'tb.title'], ['/prayer', 'clock', 'pt.title'], ['/calendar', 'calendar', 'hc.title'], ['/qibla', 'compass', 'qb.title'], ['/scholars', 'scholars', 'nav.scholars']];
+function pills(cls) {
+  const link = (href, ic, label) => h('a', { href, 'aria-current': href === '/quran' ? 'page' : null }, icon(ic), h('span', label));
+  const more = h('details.qn-more', h('summary', icon('grid'), h('span', t('qn.more')), icon('chev', 'qn-chev')),
+    h('div.qn-menu', ...MORE.map(([href, ic, key]) => link(href, ic, t(key)))));
+  return h('nav.qn-nav' + cls, { 'aria-label': t('qn.nav') }, link('/', 'home', t('nav.home')), link('/quran', 'quran', t('qr.menu')), link('/hadith', 'book', t('qn.hadith')), link('/dua', 'lotus', t('qn.dua')), more);
+}
+function skin(ctx) {
+  document.body.classList.add('qn-on'); theme(isNight());
+  const bar = document.querySelector('.topbar'), right = bar?.querySelector('.top-r');
+  const nav = pills('.in-top'), find = h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search'));
+  right?.before(nav); right?.prepend(find);
+  const shut = e => { if (e.type === 'keydown' && e.key !== 'Escape') return; for (const d of document.querySelectorAll('.qn-more[open]')) if (e.type === 'keydown' || !d.contains(e.target)) d.open = false; };
+  document.addEventListener('click', shut); document.addEventListener('keydown', shut);
+  ctx.cleanup(() => { document.body.classList.remove('qn-on', 'qn-night', 'qn-day', 'qn-home'); nav.remove(); find.remove(); document.removeEventListener('click', shut); document.removeEventListener('keydown', shut); });
+}
+// a sheet (tafsir, recitation, offline) closes when the page is left
+function sheets(ctx) { let close = null; ctx.cleanup(() => close?.()); return f => { close = f; }; }
+
 export default async function quranPage(view, ctx) {
-  arabicFont();
+  arabicFont(); skin(ctx);
   const s = ctx.params.s;
   if (s === undefined) return home(view, ctx);
   if (!/^\d{1,3}$/.test(s) || +s < 1 || +s > 114) return notFound(view, ctx);
@@ -106,13 +137,17 @@ function surahRow(x) {
   return h('a.card.qr-row', { href: `/quran/${x.n}`, 'data-n': x.n },
     h('span.qr-no', String(x.n)),
     h('span.grow.qr-names', h('b', x.name), h('small.muted', { lang: 'en' }, `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`)),
-    ar(x.ar, 'span.qr-ar'));
+    ar(x.ar, 'span.qr-ar'), icon('chev', 'qr-go'));
 }
 
 async function home(view, ctx) {
   ctx.setTitle(t('qr.title'), t('qr.intro'));
-  const wait = h('div.skeleton');
-  view.append(pageTitle(t('qr.title')), h('p.muted', t('qr.intro')), wait);
+  document.body.classList.add('qn-home');
+  const sheet = sheets(ctx), wait = h('div.skeleton');
+  const explore = h('button.btn.gold.qn-explore', { type: 'button' }, icon('quran'), t('qn.explore'), icon('chev'));
+  view.append(h('header.qn-hero',
+    h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/')) }, icon('arrowL')), pills('.in-page'),
+    h('div.qn-hero-txt', h('h1', h('span', t('qn.h1a')), ' ', h('b', t('qn.h1b'))), h('p.qn-tag', t('qn.tag')), h('i.qn-orn', { 'aria-hidden': 'true' }), h('p.qn-rul', t('qn.rul')), explore, h('p.sr-only', t('qr.intro')))), wait);
   let index;
   try { index = await loadIndex(); } catch { if (ctx.alive()) { wait.remove(); failed(view); } return; }
   if (!ctx.alive()) return;
@@ -122,9 +157,23 @@ async function home(view, ctx) {
     : null;
 
   const dayRef = ayahOfDay(index, today()), dayS = index.surahs[dayRef.s - 1];
-  const dayBox = h('a.card.qr-day', { href: `/quran/${dayRef.s}#v-${dayRef.v}` }, h('small.muted', t('qr.day')), h('div.skeleton'));
-  Promise.all([loadSurah(dayRef.s), trOfAyah(dayRef.s, dayRef.v)]).then(([a, tx]) => { if (ctx.alive()) dayBox.replaceChildren(h('small.muted', t('qr.day')), ar(a[dayRef.v - 1], 'p.qr-ar.qr-dayar'), ...tx, h('small.ln-ref', `${dayS.name} ${dayRef.s}:${dayRef.v}`)); })
-    .catch(() => { if (ctx.alive()) dayBox.replaceChildren(h('small.muted', t('qr.day')), h('b', `${dayS.name} ${dayRef.s}:${dayRef.v}`)); });
+  // the verse of the day: Arabic with the chosen translation, and beside it the Hindi, Urdu and English translations
+  const pill = () => h('small.ln-ref', { title: t('qn.dayRead') }, icon('quran'), h('bdi', `${dayS.name} ${dayRef.s}:${dayRef.v}`));
+  const dayLink = h('a.qr-day', { href: `/quran/${dayRef.s}#v-${dayRef.v}` }, h('div.skeleton')), dayTrs = h('div.qn-trs');
+  Promise.all([loadSurah(dayRef.s), trOfAyah(dayRef.s, dayRef.v)]).then(([a, tx]) => { if (ctx.alive()) dayLink.replaceChildren(ar(a[dayRef.v - 1], 'p.qr-ar.qr-dayar'), ...tx, pill()); })
+    .catch(() => { if (ctx.alive()) dayLink.replaceChildren(pill()); });
+  loadTrIndex().then(async l => {
+    const rows = await Promise.all(l.map(tr => loadTr(tr.id, dayRef.s).then(x => [tr, trText(x[dayRef.v - 1])]).catch(() => null)));
+    if (!ctx.alive()) return;
+    const got = rows.filter(Boolean), chosen = trChoice(l);   // on phones the chosen one is not shown twice
+    dayTrs.replaceChildren(...got.map(([tr, x]) => h('div.qn-tr' + (tr.id === chosen ? '.cur' : ''), { 'data-l': tr.lang }, h('b', { lang: tr.lang }, TR_LANG[tr.lang] || tr.lang), h('p', { lang: tr.lang, dir: tr.dir }, x))),
+      ...(got.length ? [h('p.small.muted.qn-trsrc', { lang: 'en', dir: 'ltr' }, got.map(([tr]) => `${tr.title} (${tr.version})`).join(' · ') + ' · QuranEnc.com')] : []));
+  }).catch(() => {});
+  const dayBox = h('section.qn-verse', h('h2.qn-daytab', icon('star'), t('qr.day')),
+    h('div.qn-dayl', dayLink, h('div.row.qn-dayacts',
+      h('button.chip', { type: 'button', onclick: () => playFrom(index, dayRef.s, dayRef.v) }, icon('play'), t('qn.listen')),
+      h('button.chip', { type: 'button', onclick: () => sheet(tafsirSheet(index, loadSurah, dayRef.s, dayRef.v)) }, icon('quran'), t('qn.tafsir')))),
+    dayTrs, h('img.qn-niche', { src: '/img/quran/niche.webp', alt: '', width: 336, height: 404, loading: 'lazy' }));
   const saved = marks().filter(([s, v]) => s >= 1 && s <= 114 && v >= 1 && v <= index.surahs[s - 1].ayas);
   const markBox = saved.length ? h('section.qr-marks', h('h2.dy-h', icon('bookmark'), t('qr.marks')),
     h('div.qr-marklist', ...saved.map(([s, v]) => {
@@ -133,9 +182,17 @@ async function home(view, ctx) {
       return row;
     }))) : null;
 
-  const list = h('div.qr-list', ...index.surahs.map(surahRow));
+  // the first surahs, as in the design; "show all" opens the whole list and stays open in this tab
+  const ALL = 'alfrzo.quran.all', list = h('div.qr-list', ...index.surahs.map(surahRow));
   const none = h('p.muted.center', { hidden: true }, t('qr.none'));
+  const moreBtn = h('button.btn.gold.qn-all', { type: 'button', onclick: () => showAll(list.classList.contains('short'), true) });
+  function showAll(on, byTap = false) {
+    list.classList.toggle('short', !on); moreBtn.setAttribute('aria-expanded', String(on)); moreBtn.replaceChildren(t(on ? 'qn.showLess' : 'qn.showAll'), icon('chev', on ? 'up' : 'down'));
+    try { sessionStorage.setItem(ALL, on ? '1' : ''); } catch { /* private mode */ }
+    if (byTap && !on) bar.scrollIntoView({ block: 'start' });
+  }
   const find = h('input', { type: 'search', placeholder: t('qr.find'), 'aria-label': t('qr.find'), oninput: () => {
+    list.classList.toggle('finding', !!find.value.trim()); moreBtn.hidden = !!find.value.trim();
     const raw = find.value.trim(), q = norm(raw); let shown = 0;
     for (const el of list.children) {
       const x = index.surahs[+el.dataset.n - 1];
@@ -174,7 +231,11 @@ async function home(view, ctx) {
   const juzList = h('div', { hidden: true }, kBox, h('div.qr-juz', ...juzItems));
   paintK();
   const startQ = (new URLSearchParams(location.search).get('q') || '').slice(0, 100);
-  const surahBox = h('div', h('div.an-find', icon('search'), find), list, none);
+  // the gold button (or Enter) opens the first surah found
+  const findBox = h('form.an-find.qn-find', { role: 'search', hidden: !!startQ, onsubmit: e => {
+    e.preventDefault(); const hit = find.value.trim() && [...list.children].find(el => !el.hidden); if (hit) S.go(hit.getAttribute('href')); else find.focus();
+  } }, icon('search'), find, h('button.qn-findgo', { type: 'submit', 'aria-label': t('qn.findGo'), title: t('qn.findGo') }, icon('search')));
+  const surahBox = h('div', list, none, moreBtn);
 
   // search in all verses (Arabic, and the translation chosen on this device); ?q= keeps the search in the address
   const sq = h('input', { type: 'search', name: 'q', placeholder: t('qr.vsearchPh'), 'aria-label': t('qr.vsearch') });
@@ -206,13 +267,35 @@ async function home(view, ctx) {
       runSearch(sq.value);
     } }, icon('search'), sq, h('button.btn.sm', { type: 'submit' }, t('qr.vgo'))),
     h('p.small.muted', t('qr.vhelp')), out);
-  const tab = (key, show) => h('button.chip', { type: 'button', 'data-tab': key, 'aria-pressed': String(show), onclick: e => {
-    for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-    surahBox.hidden = key !== 'surahs'; juzList.hidden = key !== 'juzs'; searchBox.hidden = key !== 'search';
-    if (key === 'search') sq.focus();
-  } }, t('qr.' + key));
-  if (startQ) { surahBox.hidden = true; searchBox.hidden = false; sq.value = startQ; runSearch(startQ); }
-  wait.replaceWith(...[cont, dayBox, markBox, h('div.row.qr-tabs', { role: 'group' }, tab('surahs', !startQ), tab('juzs', false), tab('search', !!startQ)), surahBox, juzList, searchBox, credit()].filter(Boolean));
+  const show = key => {
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.tab === key));
+    surahBox.hidden = findBox.hidden = key !== 'surahs'; juzList.hidden = key !== 'juzs'; searchBox.hidden = key !== 'search';
+  };
+  const tab = (key, ic) => h('button.chip', { type: 'button', 'data-tab': key, onclick: () => { show(key); if (key === 'search') sq.focus(); } }, icon(ic), t('qr.' + key));
+  const tabs = h('div.row.qr-tabs', { role: 'group' }, tab('surahs', 'quran'), tab('juzs', 'grid'), tab('search', 'search')), bar = h('div.qn-bar', tabs, findBox);
+  show(startQ ? 'search' : 'surahs');
+  if (startQ) { sq.value = startQ; runSearch(startQ); }
+  let open = false; try { open = sessionStorage.getItem(ALL) === '1'; } catch { /* private mode */ }
+  showAll(open);
+  explore.addEventListener('click', () => { show('surahs'); showAll(true); bar.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+
+  // the six features of the design
+  const at = () => now() || (cont ? { s: last.s, v: last.v } : null);
+  const from = d => { const a = at() || d; return { s: a.s, v: Math.max(1, a.v) }; };
+  const tile = (key, ic, onclick, more = {}) => h('button.qn-tile', { type: 'button', 'data-f': key, onclick, ...more }, icon(ic), h('span', t('qn.f.' + key)));
+  const features = h('section.qn-features', { 'aria-label': t('qn.features') }, h('div.qn-fhead', h('h2', t('qn.features')), h('p.small.muted', t('qn.featuresSub'))),
+    h('div.qn-tiles',
+      tile('tafsir', 'quran', () => { const a = from(dayRef); sheet(tafsirSheet(index, loadSurah, a.s, a.v)); }),
+      tile('audio', 'headphones', () => sheet(audioSheet(index, from({ s: 1, v: 1 })))),
+      tile('marks', 'bookmark', () => { const m = view.querySelector('.qr-marks'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); else toast(t('qn.noMarks')); }),
+      tile('night', isNight() ? 'moon' : 'sun', e => { const on = !isNight(), b = e.currentTarget; setNight(on); b.setAttribute('aria-pressed', String(on)); b.querySelector('svg').replaceWith(icon(on ? 'moon' : 'sun')); }, { 'aria-pressed': String(isNight()) }),
+      tile('download', 'download', async () => { const l = await loadTrIndex().catch(() => []); if (ctx.alive()) sheet(offlineSheet(l, trChoice(l))); }),
+      tile('share', 'share', async () => {
+        const url = `${location.origin}/quran`;
+        try { if (navigator.share) await navigator.share({ title: t('qr.title'), text: t('qn.shareText'), url }); else { await navigator.clipboard.writeText(url); toast(t('qn.linkCopied')); } } catch (e) { if (e?.name !== 'AbortError') toast(t('hd.copyNo')); }
+      })));
+  const foot = h('div.qn-foot', h('img', { src: '/img/quran/foot-l.webp', alt: '', width: 500, height: 176, loading: 'lazy' }), h('p', h('span', t('qn.foot'))), h('img', { src: '/img/quran/foot-r.webp', alt: '', width: 500, height: 177, loading: 'lazy' }));
+  wait.replaceWith(h('div.qn-wrap', ...[dayBox, cont, bar, surahBox, juzList, searchBox, features, markBox, foot, credit()].filter(Boolean)));
 }
 
 async function surah(view, ctx, n) {
@@ -224,6 +307,7 @@ async function surah(view, ctx, n) {
   const x = index.surahs[n - 1];
   ctx.setTitle(`${x.name} (${x.en}) · ${t('qr.title')}`, `${x.ar} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`);
 
+  const sheet = sheets(ctx);
   let size = store.get(SIZE); if (!Number.isInteger(size) || size < 0 || size >= SIZES.length) size = 1;
   const text = h('div.qr-text', { style: `--qr-size:${SIZES[size]}rem` });
   const setSize = d => { size = Math.max(0, Math.min(SIZES.length - 1, size + d)); text.style.setProperty('--qr-size', SIZES[size] + 'rem'); store.set(SIZE, size); };
@@ -245,6 +329,8 @@ async function surah(view, ctx, n) {
       h('div.qr-trbox'),
       h('div.row.qr-tools',
         h('span.small.muted.grow', `${n}:${v}`, sajda.has(v) ? h('span.qr-sajda', t(sajda.get(v) ? 'qr.sajdaW' : 'qr.sajda')) : null),
+        h('button.iconbtn.sm.qr-play', { type: 'button', 'aria-label': t('qa.playV'), title: t('qa.playV'), onclick: () => { const a = now(); if (a && a.s === n && a.v === v) toggle(); else playFrom(index, n, v); } }, icon('play')),
+        h('button.iconbtn.sm.qr-tafsir', { type: 'button', 'aria-label': t('qt.title'), title: t('qt.title'), onclick: () => sheet(tafsirSheet(index, loadSurah, n, v)) }, icon('quran')),
         h('button.iconbtn.sm.qr-mark', { type: 'button', 'aria-label': t('qr.mark'), title: t('qr.mark'), 'aria-pressed': String(isMarked(n, v)), onclick: e => {
           const on = toggleMark(n, v); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(t(on ? 'qr.marked' : 'qr.unmarked'));
         } }, icon('bookmark')),
@@ -296,6 +382,8 @@ async function surah(view, ctx, n) {
   const sizer = h('div.row.qr-size', h('span.small.muted', t('qr.size')),
     h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qr.size') + ' −', onclick: () => setSize(-1) }, 'A−'),
     h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qr.size') + ' +', onclick: () => setSize(1) }, 'A+'));
+  const listen = h('button.btn.gold.sm.qn-listen', { type: 'button', onclick: () => { const a = now(); if (a && a.s === n) toggle(); else playFrom(index, n, 1); } }, icon('play'), t('qa.playS'));
+  const nightBtn = h('button.btn.ghost.sm.qn-nightbtn', { type: 'button', 'aria-pressed': String(isNight()), onclick: () => { const on = !isNight(); setNight(on); nightBtn.setAttribute('aria-pressed', String(on)); nightBtn.querySelector('svg').replaceWith(icon(on ? 'moon' : 'sun')); } }, icon(isNight() ? 'moon' : 'sun'), t('qn.f.night'));
   const nav = h('nav.row.hd-nav',
     n > 1 ? h('a.btn.ghost.sm', { href: `/quran/${n - 1}` }, '‹ ', t('qr.prev')) : h('span'),
     h('a.btn.ghost.sm', { href: '/quran' }, icon('book'), t('qr.all')),
@@ -303,12 +391,13 @@ async function surah(view, ctx, n) {
 
   view.append(pageTitle(x.name),
     h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
-      n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null),
+      n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null,
+      h('div.row.qn-headacts', listen, h('button.btn.ghost.sm', { type: 'button', onclick: () => sheet(tafsirSheet(index, loadSurah, n, 1)) }, icon('quran'), t('qt.title')), nightBtn)),
     h('div.row.qr-bar', go, trSlot, sizer), text, nav, trCredit, credit());
 
   // remember the verse at the top of the screen (on this device, and with the account when signed in)
   // (not while leaving the page, and not right after a jump, which saves its own verse)
-  let saveT = 0, quietUntil = 0, moved = false;
+  let saveT = 0, quietUntil = 0, moved = false, movedAt = -1e9;
   const onScroll = () => {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
@@ -318,11 +407,26 @@ async function surah(view, ctx, n) {
   };
   const onHide = () => clearTimeout(saveT);
   // the reader moved on by themselves (touch, wheel, keys) - not a scroll caused by the page growing
-  const onMove = () => { moved = true; }, MOVES = ['wheel', 'touchmove', 'keydown'];
+  const onMove = () => { moved = true; movedAt = performance.now(); }, MOVES = ['wheel', 'touchmove', 'keydown'];
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('pagehide', onHide);
   MOVES.forEach(ev => addEventListener(ev, onMove, { passive: true }));
   ctx.cleanup(() => { removeEventListener('scroll', onScroll); removeEventListener('pagehide', onHide); MOVES.forEach(ev => removeEventListener(ev, onMove)); clearTimeout(saveT); });
+
+  // the verse being recited is marked, and followed down the page unless the reader has just scrolled themselves
+  let sung = null, sungV = -1;
+  const onSound = a => {
+    const mine = a && a.s === n ? a : null, el = !mine ? null : mine.v ? document.getElementById(`v-${mine.v}`) : view.querySelector('.qr-bism');
+    listen.replaceChildren(icon(mine?.playing ? 'pause' : 'play'), t(mine?.playing ? 'qa.pause' : 'qa.playS'));
+    if (sung !== el) { sung?.classList.remove('sung'); sung?.querySelector('.qr-play')?.replaceChildren(icon('play')); }
+    sung = el; if (!el) { sungV = -1; return; }
+    el.classList.add('sung'); el.querySelector('.qr-play')?.replaceChildren(icon(mine.playing ? 'pause' : 'play'));
+    if (mine.playing && mine.v !== sungV) {
+      sungV = mine.v; const r = el.getBoundingClientRect();
+      if (performance.now() - movedAt > 5000 && (r.top < 80 || r.bottom > innerHeight - 150)) el.scrollIntoView({ block: r.height > innerHeight - 260 ? 'start' : 'center', behavior: 'smooth' });
+    }
+  };
+  ctx.cleanup(onAudio(onSound)); onSound(now());
 
   function jump(v) {
     const el = document.getElementById(`v-${v}`); if (!el) return;

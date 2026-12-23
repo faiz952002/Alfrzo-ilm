@@ -6,6 +6,7 @@ import './i18n.ui3.js';
 import './i18n.home5.js';
 import './i18n.legal.js';
 import './i18n.daily.js';
+import './i18n.quran.js';
 import { h, icon, logo, clear, toast } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
