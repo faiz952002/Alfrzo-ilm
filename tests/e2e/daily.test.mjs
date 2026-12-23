@@ -577,6 +577,13 @@ test('T11c: the night look of the design on every page - no light surface left, 
   const ground = () => sw.evaluate(e => getComputedStyle(e).backgroundColor); assert.equal(await sw.isChecked(), false);
   const off = await ground(); assert.match(off, /^rgb\(/, 'the track of a switch that is off is drawn'); await sw.check(); await page.waitForFunction(o => getComputedStyle(document.querySelector('.switch input')).backgroundColor !== o, off);
   await page.setViewportSize({ width: 390, height: 844 });
+  // the band at the end is not shown before the page is there (it would stand high up and then jump down)
+  await page.goto(stack.url + '/zakat'); await page.waitForSelector('main input'); await page.waitForFunction(() => !document.querySelector('main .skeleton'));
+  assert.deepEqual(await page.evaluate(() => {
+    const main = document.querySelector('main'), seen = () => getComputedStyle(document.querySelector('.footwrap > .qn-foot')).visibility;
+    const there = seen(), ph = document.createElement('div'); ph.className = 'skeleton'; main.append(ph); const waiting = seen(); ph.remove();
+    const kept = [...main.childNodes]; main.replaceChildren(); const empty = seen(); main.append(...kept); return [there, waiting, empty, seen()];
+  }), ['visible', 'hidden', 'hidden', 'visible']);
   // the switch of the side menu: the light look, kept on the next page and after loading again; and back
   await page.goto(stack.url + '/'); await page.waitForSelector('.hm-hero h1'); assert.equal(await page.locator('.h4-hero').isVisible(), false);
   await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal(await page.locator('.drawer .dl.night').getAttribute('aria-pressed'), 'false');
