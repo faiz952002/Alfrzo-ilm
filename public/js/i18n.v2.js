@@ -10,9 +10,13 @@ addStrings({
   'ask.private.d': 'निजी सवाल सिर्फ़ आप, सत्यापित आलिम (ताकि कोई जवाब दे सके) और एडमिन देख सकते हैं। आलिमों को आपका नाम या ईमेल नहीं दिखता। यह सबके सामने नहीं आता।',
   'ask.priority.on': 'आपका Premium चालू है: आपके सवाल आलिमों की कतार में ऊपर रहते हैं।', 'ask.priority.off': 'प्राथमिकता Premium के साथ मिलती है।', 'qd.private': 'निजी',
 
+  'nm.show': 'मेरा नाम दिखाएँ', 'nm.hide': 'मेरा नाम छुपाएँ', 'nm.is.hidden': 'आपका नाम छुपा है', 'nm.is.shown': 'आपका नाम दिख रहा है: {name}',
+  'nm.hidden.d': 'बुकिंग, कॉल और चैट में आलिम को "गुमनाम" दिखेगा।',
+  'nm.shown.d': 'बुकिंग, कॉल और चैट में आलिम को आपका नाम दिखेगा। नया सवाल पूछते समय भी नाम दिखाना पहले से चुना रहेगा; वहाँ आप बदल सकते हैं।',
+  'nm.done.hidden': 'आपका नाम छुपा दिया गया', 'nm.done.shown': 'आपका नाम अब दिखेगा',
   'consult.title': 'मशविरा बुक करें', 'consult.type': 'मशविरे का तरीक़ा चुनें', 'consult.audio': 'ऑडियो कॉल', 'consult.video': 'वीडियो कॉल', 'consult.chat': 'चैट',
   'consult.free': 'मुफ़्त', 'consult.min': '{n} मिनट', 'consult.date': 'तारीख़ चुनें', 'consult.time': 'समय चुनें',
-  'consult.noslots': 'इस आलिम ने अभी कोई समय नहीं खोला है।', 'consult.noservices': 'यह आलिम अभी मशविरा नहीं दे रहे।',
+  'consult.noslots': 'यह समय अब उपलब्ध नहीं है।', 'consult.noservices': 'यह आलिम अभी मशविरा नहीं दे रहे।',
   'consult.topic': 'किस बारे में बात करनी है (ज़रूरी नहीं)', 'consult.topic.ph': 'थोड़े शब्दों में लिखें। फ़ोन नंबर या लिंक न लिखें।',
   'consult.total': 'कुल रक़म', 'consult.book': 'बुक करें', 'consult.pay': 'भुगतान करें', 'consult.booked': 'बुकिंग पक्की हो गई।',
   'consult.payoff': 'ऑनलाइन भुगतान अभी चालू नहीं है, इसलिए अभी सिर्फ़ मुफ़्त मशविरा बुक हो सकता है।',
@@ -31,8 +35,8 @@ addStrings({
   'reel.uploading': 'अपलोड हो रहा है…', 'reel.uploaded': 'रील छप गई।', 'reel.sent': 'रील मिल गई। एडमिन की जाँच के बाद छपेगी।', 'reel.pending': 'जाँच बाक़ी', 'reel.rejected': 'नामंज़ूर', 'reel.note': 'एडमिन की टिप्पणी:', 'reel.deleted': 'रील हटा दी गई।', 'reel.mine': 'मेरी रील्स', 'reel.none': 'आपने अभी कोई रील नहीं डाली।', 'reel.err.caption': 'कैप्शन कम से कम 3 अक्षर का लिखें।',
 
   'dash.consults': 'मशविरे', 'dash.reels': 'रील्स', 'dash.svc': 'मेरी सेवाएँ', 'dash.svc.d': 'जो तरीक़ा चालू करेंगे वही लोगों को बुकिंग के लिए दिखेगा। क़ीमत 0 रखने पर मशविरा मुफ़्त होगा।',
-  'dash.price': 'क़ीमत (₹)', 'dash.duration': 'अवधि', 'dash.slots': 'खुले समय', 'dash.addslot': 'समय जोड़ें', 'dash.slot.added': 'समय जुड़ गया।', 'dash.slot.err': 'आगे की कोई तारीख़ और समय चुनें।',
-  'dash.noslots': 'आपने अभी कोई समय नहीं खोला।', 'dash.bookings': 'बुकिंग', 'dash.nobookings': 'अभी कोई बुकिंग नहीं है।', 'dash.complete': 'पूरी हुई', 'dash.completed': 'बुकिंग पूरी दर्ज हो गई।',
+  'dash.price': 'क़ीमत (₹)', 'dash.duration': 'अवधि', 'dash.slots': 'खुले समय', 'dash.slots.old': 'ये समय पहले खोले गए थे और अब भी बुक हो सकते हैं। नहीं चाहिए तो हटा दें।',
+  'dash.bookings': 'बुकिंग', 'dash.nobookings': 'अभी कोई बुकिंग नहीं है।', 'dash.complete': 'पूरी हुई', 'dash.completed': 'बुकिंग पूरी दर्ज हो गई।',
 
   'n.message': 'आपके लिए नया संदेश आया है।', 'n.consult.confirmed': 'आपकी मशविरा बुकिंग पक्की हो गई।', 'n.consult.booked': 'आपके साथ एक नया मशविरा बुक हुआ है।', 'n.consult.cancelled': 'एक मशविरा बुकिंग रद्द हो गई।',
   'prof.consults': 'मशविरे',
@@ -47,9 +51,13 @@ addStrings({
   'ask.private.d': 'Only you, verified scholars (so that one of them can answer) and admins can see a private question. Scholars never see your name or email. It never appears publicly.',
   'ask.priority.on': 'Your Premium is active: your questions stay higher in the scholars\' queue.', 'ask.priority.off': 'Priority comes with Premium.', 'qd.private': 'Private',
 
+  'nm.show': 'Show my name', 'nm.hide': 'Hide my name', 'nm.is.hidden': 'Your name is hidden', 'nm.is.shown': 'Your name is shown: {name}',
+  'nm.hidden.d': 'Scholars see "Anonymous user" in your bookings, calls and chats.',
+  'nm.shown.d': 'Scholars see your name in your bookings, calls and chats. New questions also start with your name shown; you can change that each time you ask.',
+  'nm.done.hidden': 'Your name is now hidden', 'nm.done.shown': 'Your name is now shown',
   'consult.title': 'Book consultation', 'consult.type': 'Select consultation type', 'consult.audio': 'Audio call', 'consult.video': 'Video call', 'consult.chat': 'Chat',
   'consult.free': 'Free', 'consult.min': '{n} minutes', 'consult.date': 'Select date', 'consult.time': 'Select time',
-  'consult.noslots': 'This scholar has not opened any times yet.', 'consult.noservices': 'This scholar is not offering consultations right now.',
+  'consult.noslots': 'This time is no longer available.', 'consult.noservices': 'This scholar is not offering consultations right now.',
   'consult.topic': 'What would you like to discuss (optional)', 'consult.topic.ph': 'A few words. Do not write phone numbers or links.',
   'consult.total': 'Total amount', 'consult.book': 'Book now', 'consult.pay': 'Proceed to payment', 'consult.booked': 'Booking confirmed.',
   'consult.payoff': 'Online payments are not switched on yet, so only free consultations can be booked for now.',
@@ -68,8 +76,8 @@ addStrings({
   'reel.uploading': 'Uploading…', 'reel.uploaded': 'Reel published.', 'reel.sent': 'Reel received. It will appear after an admin review.', 'reel.pending': 'Waiting for review', 'reel.rejected': 'Not approved', 'reel.note': 'Admin note:', 'reel.deleted': 'Reel deleted.', 'reel.mine': 'My reels', 'reel.none': 'You have not posted any reels yet.', 'reel.err.caption': 'Write a caption of at least 3 characters.',
 
   'dash.consults': 'Consultations', 'dash.reels': 'Reels', 'dash.svc': 'My services', 'dash.svc.d': 'Only the types you switch on are shown for booking. A price of 0 makes the consultation free.',
-  'dash.price': 'Price (₹)', 'dash.duration': 'Duration', 'dash.slots': 'Open times', 'dash.addslot': 'Add time', 'dash.slot.added': 'Time added.', 'dash.slot.err': 'Choose a date and time in the future.',
-  'dash.noslots': 'You have not opened any times yet.', 'dash.bookings': 'Bookings', 'dash.nobookings': 'No bookings yet.', 'dash.complete': 'Mark completed', 'dash.completed': 'Booking marked completed.',
+  'dash.price': 'Price (₹)', 'dash.duration': 'Duration', 'dash.slots': 'Open times', 'dash.slots.old': 'You opened these times earlier and members can still book them. Delete any you do not want.',
+  'dash.bookings': 'Bookings', 'dash.nobookings': 'No bookings yet.', 'dash.complete': 'Mark completed', 'dash.completed': 'Booking marked completed.',
 
   'n.message': 'You have a new message.', 'n.consult.confirmed': 'Your consultation booking is confirmed.', 'n.consult.booked': 'A new consultation was booked with you.', 'n.consult.cancelled': 'A consultation booking was cancelled.',
   'prof.consults': 'Consultations',

@@ -143,8 +143,8 @@ test('B6: the scholar dashboard shows what is left to complete', async () => {
   const box = await A.locator('.ob-check').innerText();
   assert.match(box, /Complete your profile/);
   assert.equal(await A.locator('.ob-check li.fin').count(), 3, 'bio, languages and city are done');
-  assert.equal(await A.locator('.ob-check li.todo').count(), 3, 'photo, service and slots are left');
-  assert.match(box, /3 of 6 done/);
+  assert.equal(await A.locator('.ob-check li.todo').count(), 2, 'photo and service are left');
+  assert.match(box, /3 of 5 done/);
   assert.equal(await A.getAttribute('.ob-check [role=progressbar]', 'aria-valuenow'), '3');
   await shot(A, 'onboard-checklist');
 });

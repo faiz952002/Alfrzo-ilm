@@ -22,7 +22,7 @@ addStrings({
   'set.data.go': 'मेरा डेटा डाउनलोड करें', 'set.data.done': 'आपकी डेटा फ़ाइल तैयार है।', 'set.del.pw': 'पुष्टि के लिए अपना पासवर्ड लिखें',
   // settings
   'set.save': 'सहेजें', 'set.saved': 'सहेज लिया गया।', 'set.profile': 'प्रोफ़ाइल', 'set.name': 'दिखने वाला नाम', 'set.lang': 'भाषा',
-  'set.privacy': 'निजता', 'set.anon': 'नए सवाल पहले से गुमनाम रखें', 'set.anon.d': 'सवाल पूछते समय आप इसे हर बार बदल सकते हैं।',
+  'set.privacy': 'निजता', 'set.anon': 'मेरा नाम छुपाएँ', 'set.anon.d': 'आलिम के साथ बुकिंग, कॉल और चैट में, और नए सवालों में पहले से (सवाल पूछते समय आप इसे हर बार बदल सकते हैं)।',
   'set.notif': 'सूचनाएँ', 'set.n.answers': 'मेरे सवाल का जवाब आने पर', 'set.n.followed': 'फ़ॉलो किए आलिम के नए जवाब पर',
   'set.account': 'खाता', 'set.pw': 'पासवर्ड बदलें', 'set.pw.new': 'नया पासवर्ड', 'set.pw.done': 'पासवर्ड बदल गया।',
   // call test screen (/call-test)
@@ -121,7 +121,7 @@ addStrings({
   'set.data': 'Your data', 'set.data.d': 'Download a copy of your profile, questions, bookings, messages and settings (JSON file).',
   'set.data.go': 'Download my data', 'set.data.done': 'Your data file is ready.', 'set.del.pw': 'Enter your password to confirm',
   'set.save': 'Save', 'set.saved': 'Saved.', 'set.profile': 'Profile', 'set.name': 'Display name', 'set.lang': 'Language',
-  'set.privacy': 'Privacy', 'set.anon': 'Keep new questions anonymous by default', 'set.anon.d': 'You can still change this each time you ask.',
+  'set.privacy': 'Privacy', 'set.anon': 'Hide my name', 'set.anon.d': 'In bookings, calls and chats with scholars, and by default for new questions (you can change that each time you ask).',
   'set.notif': 'Notifications', 'set.n.answers': 'When my question is answered', 'set.n.followed': 'New answers from scholars I follow',
   'set.account': 'Account', 'set.pw': 'Change password', 'set.pw.new': 'New password', 'set.pw.done': 'Password changed.',
   // call test screen (/call-test)
