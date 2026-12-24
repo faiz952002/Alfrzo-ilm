@@ -584,6 +584,10 @@ test('T11c: the night look of the design on every page - no light surface left, 
     const there = seen(), ph = document.createElement('div'); ph.className = 'skeleton'; main.append(ph); const waiting = seen(); ph.remove();
     const kept = [...main.childNodes]; main.replaceChildren(); const empty = seen(); main.append(...kept); return [there, waiting, empty, seen()];
   }), ['visible', 'hidden', 'hidden', 'visible']);
+  // the list of all questions: its picture is there and leads to asking; a list of one topic goes without it
+  await page.goto(stack.url + '/qa'); await page.waitForFunction(() => document.querySelector('.qa-hero img')?.naturalWidth > 0);
+  assert.deepEqual(await page.locator('.qa-hero').evaluate(e => [e.querySelector('h2').textContent, e.querySelector('a.btn').getAttribute('href')]), ['Questions & answers', '/ask']);
+  await page.goto(stack.url + '/qa?cat=quran'); await page.waitForSelector('main .chip[aria-pressed="true"]'); assert.equal(await page.locator('main h1').innerText(), 'Quran'); assert.equal(await page.locator('.qa-hero').count(), 0);
   // the switch of the side menu: the light look, kept on the next page and after loading again; and back
   await page.goto(stack.url + '/'); await page.waitForSelector('.hm-hero h1'); assert.equal(await page.locator('.h4-hero').isVisible(), false);
   await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal(await page.locator('.drawer .dl.night').getAttribute('aria-pressed'), 'false');
