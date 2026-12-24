@@ -89,6 +89,19 @@ test('T3: "use my location" works and stays on the device; the Hijri calendar sh
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('az.daily.v1')).place);
   assert.deepEqual([saved.lat, saved.lng], [23.8, 86.43]); assert.match(saved.tz, /^Asia\/(Kolkata|Calcutta)$/);
 
+  // it does not work: a second try with the GPS itself when the phone is slow or gives none, and the reason stays on the page
+  const tap = async answers => {
+    await page.goto(stack.url + '/prayer'); await page.waitForSelector('.dy-place');
+    await page.evaluate(list => { window.asked = []; navigator.geolocation.getCurrentPosition = (ok, no, o) => { window.asked.push(o.enableHighAccuracy); const a = list.shift(); setTimeout(() => (a ? no({ code: a }) : ok({ coords: { latitude: 12.97, longitude: 77.59 } })), 20); }; }, answers);
+    await page.click('button:has-text("Use my location")');
+  };
+  for (const [answers, tries, said] of [[[1], [false], /not allowed[\s\S]*Permissions/], [[2, 2], [false, true], /Turn on Location \(GPS\)/], [[3, 3], [false, true], /taking too long/]]) {
+    await tap(answers); await page.waitForSelector('.dy-gpsnote .notice'); assert.match(await page.locator('.dy-gpsnote').innerText(), said);
+    assert.deepEqual(await page.evaluate(() => window.asked), tries); assert.equal(await page.locator('button:has-text("Use my location")').isEnabled(), true);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('az.daily.v1')).place.lat), 23.8, 'the place chosen before is kept');
+  }
+  await tap([3, 0]); await page.waitForFunction(() => JSON.parse(localStorage.getItem('az.daily.v1')).place.lat === 12.97); assert.equal(await page.locator('.dy-gpsnote .notice').count(), 0);
+
   await page.goto(stack.url + '/calendar'); await page.waitForSelector('.dy-cal');
   assert.match(await page.locator('.dy-month').innerText(), /Jumada al-Akhirah 1448/);
   assert.equal(await page.locator('.dy-cal .day.now b').innerText(), '29');
