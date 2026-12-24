@@ -237,3 +237,24 @@ addStrings({
   'rl.important': 'اہم بات:', 'rl.note': 'اپنے خاص حالات کے لیے عالم سے پوچھیں۔', 'rl.pending': 'ان کارڈوں کی عالم سے جانچ ابھی باقی ہے۔', 'rl.refs': 'حوالہ: قرآن اور حدیث', 'rl.ask': 'عالم سے پوچھیں', 'rl.explore': 'مزید موضوعات دیکھیں',
   'rl.prev': 'پچھلا', 'rl.next': 'اگلا', 'rl.others': 'اسی حکم کے مزید کام', 'rl.copied': 'لنک کاپی ہو گیا', 'rl.showMore': 'مزید دکھائیں ({n})', 'rl.seeAll': 'سب دیکھیں ({n})', 'rl.allParts': 'سب', 'rl.photo': 'تصویر', 'rl.edited': 'کاٹی اور رنگ بدلے گئے',
 });
+
+// "Use my location": why it did not work and what to do
+addStrings({
+  'pt.gpsDenied': 'लोकेशन की इजाज़त बंद है। फ़ोन की Settings → Apps → Alfrzo Ilm (या Chrome) → Permissions → Location में Allow करें, फिर दोबारा दबाएँ। या ऊपर से शहर चुन लें।',
+  'pt.gpsOff': 'फ़ोन से लोकेशन नहीं मिली। फ़ोन की Location (GPS) चालू करें, फिर दोबारा दबाएँ। या ऊपर से शहर चुन लें।',
+  'pt.gpsSlow': 'लोकेशन मिलने में बहुत देर लग रही है। खिड़की के पास या खुली जगह में दोबारा कोशिश करें। या ऊपर से शहर चुन लें।',
+}, {
+  'pt.gpsDenied': 'Location is not allowed. In your phone\'s Settings → Apps → Alfrzo Ilm (or Chrome) → Permissions → Location, choose Allow, then tap again. Or choose a city above.',
+  'pt.gpsOff': 'Your phone did not give a location. Turn on Location (GPS) on the phone, then tap again. Or choose a city above.',
+  'pt.gpsSlow': 'Finding your location is taking too long. Try again near a window or outdoors. Or choose a city above.',
+}, {
+  'pt.gps': 'میری لوکیشن استعمال کریں', 'pt.mine': 'میری لوکیشن', 'pt.gpsBusy': 'لوکیشن تلاش کی جا رہی ہے…', 'pt.gpsNo': 'لوکیشن نہیں ملی۔ شہر چن لیں۔',
+  'pt.gpsDenied': 'لوکیشن کی اجازت بند ہے۔ فون کی Settings ← Apps ← Alfrzo Ilm (یا Chrome) ← Permissions ← Location میں Allow کریں، پھر دوبارہ دبائیں۔ یا اوپر سے شہر چن لیں۔',
+  'pt.gpsOff': 'فون سے لوکیشن نہیں ملی۔ فون کی Location (GPS) آن کریں، پھر دوبارہ دبائیں۔ یا اوپر سے شہر چن لیں۔',
+  'pt.gpsSlow': 'لوکیشن ملنے میں بہت دیر لگ رہی ہے۔ کھڑکی کے پاس یا کھلی جگہ میں دوبارہ کوشش کریں۔ یا اوپر سے شہر چن لیں۔',
+}, {
+  'pt.gps': 'استخدم موقعي', 'pt.mine': 'موقعي', 'pt.gpsBusy': 'جارٍ تحديد موقعك…', 'pt.gpsNo': 'تعذّر تحديد موقعك. اختر مدينة.',
+  'pt.gpsDenied': 'الموقع غير مسموح به. من إعدادات الهاتف: Apps ← Alfrzo Ilm (أو Chrome) ← Permissions ← Location اختر Allow ثم اضغط مرة أخرى. أو اختر مدينة من الأعلى.',
+  'pt.gpsOff': 'لم يعطِ الهاتف موقعًا. شغّل خدمة الموقع (GPS) ثم اضغط مرة أخرى. أو اختر مدينة من الأعلى.',
+  'pt.gpsSlow': 'يستغرق تحديد الموقع وقتًا طويلًا. حاول مرة أخرى قرب نافذة أو في مكان مفتوح. أو اختر مدينة من الأعلى.',
+});

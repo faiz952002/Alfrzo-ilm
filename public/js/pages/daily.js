@@ -24,16 +24,22 @@ export function placePicker(done) {
     const c = CITIES.find(x => x.name === sel.value); if (c) { saveSettings({ place: c }); done(); }
   } }, h('option', { value: '' }, t('pt.pick')), ...CITIES.map(c => h('option', { value: c.name, selected: s.place?.name === c.name }, c.name)));
   if (s.place && !CITIES.some(c => c.name === s.place.name)) sel.prepend(h('option', { value: '', selected: true }, t('pt.mine')));
-  const gps = h('button.btn.ghost.sm', { type: 'button', onclick: () => {
-    if (!navigator.geolocation) return toast(t('pt.gpsNo'));
-    gps.disabled = true; gps.textContent = t('pt.gpsBusy');
-    navigator.geolocation.getCurrentPosition(p => {
+  // first the quick answer (mobile network, Wi-Fi), and when none comes the GPS itself, which takes longer indoors
+  const ask = precise => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: precise, timeout: precise ? 25000 : 12000, maximumAge: 6 * 3600e3 }));
+  // why it did not work stays on the page (not a passing toast): 1 = not allowed, 2 = the phone gives none, 3 = took too long
+  const note = h('div.dy-gpsnote', { role: 'status' });
+  const why = code => note.replaceChildren(h('div.notice', icon('info'), h('div', t({ 1: 'pt.gpsDenied', 2: 'pt.gpsOff', 3: 'pt.gpsSlow' }[code] || 'pt.gpsNo'))));
+  const gps = h('button.btn.ghost.sm', { type: 'button', onclick: async () => {
+    if (!navigator.geolocation) return why(0);
+    gps.disabled = true; gps.textContent = t('pt.gpsBusy'); note.replaceChildren();
+    try {
+      const p = await ask(false).catch(e => { if (e.code === 1) throw e; return ask(true); });
       // two decimals (~1 km) is plenty for prayer times and keeps less detail on the device
       saveSettings({ place: { name: t('pt.mine'), lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2), tz: deviceTz(), gps: true } });
-      done();
-    }, () => { gps.disabled = false; gps.replaceChildren(icon('pin'), t('pt.gps')); toast(t('pt.gpsNo')); }, { timeout: 15000, maximumAge: 6 * 3600e3 });
+      if (gps.isConnected) done();
+    } catch (e) { gps.disabled = false; gps.replaceChildren(icon('pin'), t('pt.gps')); why(e.code); }
   } }, icon('pin'), t('pt.gps'));
-  return h('div.dy-place', sel, gps);
+  return h('div.dy-place', sel, gps, note);
 }
 
 // Today's list of times with the next one marked. `day` is { y, m, d } at the place.
