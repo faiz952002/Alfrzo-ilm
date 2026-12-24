@@ -73,13 +73,13 @@ test('A1: manifest, PNG icons and the offline page are served; the page links th
   assert.deepEqual(sizes, ['192x192:any', '192x192:maskable', '512x512:any', '512x512:maskable']);
   for (const ic of [...man.icons, { src: '/icons/apple-touch-icon.png' }, { src: '/icons/badge-96.png' }]) {
     const r = await fetch(stack.url + ic.src); assert.equal(r.status, 200, ic.src);
-    if (ic.src.endsWith('.png')) {
+    if (ic.src.split('?')[0].endsWith('.png')) {
       const b = Buffer.from(await r.arrayBuffer()); assert.equal(b.subarray(1, 4).toString(), 'PNG');
       if (ic.sizes) assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, ic.sizes, ic.src);
     }
   }
   assert.equal((await fetch(stack.url + '/offline.html')).status, 200);
-  assert.equal(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'), '/icons/apple-touch-icon.png');
+  assert.equal(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'), '/icons/apple-touch-icon.png?v=2');
   assert.ok(man.shortcuts.some(s => s.url === '/ask'));
 });
 
@@ -190,10 +190,10 @@ test('A7: Install - button when the browser offers it; otherwise how-to text', a
 test('A8: without internet a page load shows the offline page (only app code is kept besides it - no API answers, no personal data)', async () => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   const cached = await page.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(k + ' ' + new URL(r.url).pathname); return out.sort(); });
-  assert.deepEqual(cached.filter(x => x.startsWith('alfrzo-offline-v1 ')), ['alfrzo-offline-v1 /icons/icon-192.png', 'alfrzo-offline-v1 /offline.html']);
+  assert.deepEqual(cached.filter(x => x.startsWith('alfrzo-offline-v2 ')), ['alfrzo-offline-v2 /icons/icon-192.png', 'alfrzo-offline-v2 /offline.html']);
   // no reading page opened yet: the reading copy holds only the app page itself, its code and styles, and the pictures of the
   // design (the same public files for everyone, on every page: js/night.js)
-  assert.deepEqual(cached.filter(x => !x.startsWith('alfrzo-offline-v1 ') && !/^alfrzo-read-v1 \/(js|css)\//.test(x) && !/^alfrzo-read-v1 \/img\/quran\/[a-z-]+\.webp$/.test(x) && x !== 'alfrzo-read-v1 /__read-shell'), []);
+  assert.deepEqual(cached.filter(x => !x.startsWith('alfrzo-offline-v2 ') && !/^alfrzo-read-v1 \/(js|css)\//.test(x) && !/^alfrzo-read-v1 \/img\/quran\/[a-z-]+\.webp$/.test(x) && x !== 'alfrzo-read-v1 /__read-shell'), []);
   await ctx.setOffline(true);
   await page.goto(stack.url + '/scholars').catch(() => {});
   await page.waitForSelector('text=You are offline', { timeout: 8000 });

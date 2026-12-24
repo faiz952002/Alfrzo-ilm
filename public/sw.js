@@ -8,8 +8,8 @@
 //     too: they need only the app page and its code, kept the same way;
 //   * other pages show the small offline page when there is no internet;
 //   * phone / desktop alerts (Web Push, migration 022): show the alert; a tap opens the right page.
-const OFFLINE = 'alfrzo-offline-v1';
-const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png'];
+const OFFLINE = 'alfrzo-offline-v2';
+const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=2'];
 const READ = 'alfrzo-read-v1';
 const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;   // pages that work offline
 const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings)\/|img\/(rulings|quran)\/|js\/|css\/)/;      // what they need (code, styles, texts)

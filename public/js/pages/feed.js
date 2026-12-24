@@ -37,7 +37,11 @@ export default async function feed(view, ctx) {
     else if (catGroups().length) catGroups().forEach(c => cats.append(h('a.chip', { href: catHref(c), style: 'text-decoration:none' }, c.icon + ' ' + catName(c))));
     else S.cats.forEach(c => cats.append(h('button.chip', { type: 'button', 'aria-pressed': String(cat === c.slug), onclick: () => { cat = c.slug; paintCats(); load(true); } }, catName(c))));
   };
-  view.append(pageTitle(cobj ? catName(cobj) : t('feed.all'), true, h('a.iconbtn', { href: '/explore', 'aria-label': t('search') }, icon('search'))), tabs, cats, list, more);
+  // the picture of the page (someone asks, a scholar answers; the owner's own picture, made with ChatGPT, its ring recoloured
+  // blue and gold): on the list of all questions, not on one topic
+  const hero = cobj ? null : h('section.qa-hero', h('img', { src: '/img/qa/scholar.webp', alt: '', width: 480, height: 470, decoding: 'async', fetchpriority: 'high' }),
+    h('div', h('h2', t('ln.qa')), h('p', t('ln.qaSub')), h('a.btn', { href: '/ask' }, icon('plus'), t('home.ask'))));
+  view.append(pageTitle(cobj ? catName(cobj) : t('feed.all'), true, h('a.iconbtn', { href: '/explore', 'aria-label': t('search') }, icon('search'))), ...(hero ? [hero] : []), tabs, cats, list, more);
   paintTabs(); paintCats();
 
   let seq = 0;   // a newer tab / topic choice wins: an older answer that arrives later is dropped (not mixed in)
