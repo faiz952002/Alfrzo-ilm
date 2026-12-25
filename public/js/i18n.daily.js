@@ -26,7 +26,7 @@ addStrings({
   'pr.privacy': 'अलर्ट भेजने के लिए आपकी जगह (लगभग 1 किमी तक) और ये सेटिंग आपके खाते में सेव होती है। बंद करने पर मिट जाती है।',
   'qb.title': 'क़िब्ला', 'qb.intro': 'काबा की दिशा, आपकी जगह से।', 'qb.noPlace': 'क़िब्ला की दिशा के लिए अपना शहर चुनें या लोकेशन दें।',
   'qb.here': 'आप मस्जिदे हराम में हैं – काबा सामने है।', 'qb.from': '{place} से', 'qb.km': 'मक्का {n} किमी',
-  'qb.aria': 'क़िब्ला उत्तर से {deg}° ({dir})', 'qb.start': 'कम्पास चालू करें', 'qb.static': 'फ़ोन को सपाट रखें। ऊपर “उ” उत्तर है, सुनहरी सुई क़िब्ला की ओर है।',
+  'qb.aria': 'क़िब्ला उत्तर से {deg}° ({dir})', 'qb.start': 'कम्पास चालू करें', 'qb.static': 'फ़ोन को सपाट रखें। “उ” उत्तर है; हरा तीर और सुनहरा निशान क़िब्ला की ओर हैं।',
   'qb.calib': 'फ़ोन को सपाट रखकर धीरे घुमाएँ…', 'qb.facing': 'आप क़िब्ला की ओर हैं ✓', 'qb.turnR': '{n}° दाएँ घूमें', 'qb.turnL': '{n}° बाएँ घूमें',
   'qb.noSensor': 'इस डिवाइस में कम्पास नहीं मिला। ऊपर लिखी डिग्री किसी कम्पास से मिलाएँ।', 'qb.denied': 'कम्पास की इजाज़त नहीं मिली।',
   'qb.note': 'फ़ोन के कम्पास पर लोहे, चुम्बक या बिजली के सामान का असर पड़ता है। शक हो तो पास की मस्जिद की दिशा देख लें।',
@@ -132,7 +132,7 @@ addStrings({
   'pr.privacy': 'To send alerts, your place (to about 1 km) and these settings are saved on your account. Turning off deletes them.',
   'qb.title': 'Qibla', 'qb.intro': 'The direction of the Kaaba from where you are.', 'qb.noPlace': 'Choose your city or share your location to see the Qibla direction.',
   'qb.here': 'You are at Masjid al-Haram – the Kaaba is in front of you.', 'qb.from': 'From {place}', 'qb.km': 'Makkah {n} km',
-  'qb.aria': 'Qibla {deg}° from north ({dir})', 'qb.start': 'Start compass', 'qb.static': 'Hold the phone flat. N on top is north; the gold needle points to the Qibla.',
+  'qb.aria': 'Qibla {deg}° from north ({dir})', 'qb.start': 'Start compass', 'qb.static': 'Hold the phone flat. N is north; the green arrow and the gold mark point to the Qibla.',
   'qb.calib': 'Hold the phone flat and turn slowly…', 'qb.facing': 'You are facing the Qibla ✓', 'qb.turnR': 'Turn {n}° right', 'qb.turnL': 'Turn {n}° left',
   'qb.noSensor': 'No compass found on this device. Match the degrees above with a compass.', 'qb.denied': 'Compass permission was not given.',
   'qb.note': 'Iron, magnets and electrical things affect a phone compass. If in doubt, check the direction of a nearby mosque.',
@@ -257,4 +257,31 @@ addStrings({
   'pt.gpsDenied': 'الموقع غير مسموح به. من إعدادات الهاتف: Apps ← Alfrzo Ilm (أو Chrome) ← Permissions ← Location اختر Allow ثم اضغط مرة أخرى. أو اختر مدينة من الأعلى.',
   'pt.gpsOff': 'لم يعطِ الهاتف موقعًا. شغّل خدمة الموقع (GPS) ثم اضغط مرة أخرى. أو اختر مدينة من الأعلى.',
   'pt.gpsSlow': 'يستغرق تحديد الموقع وقتًا طويلًا. حاول مرة أخرى قرب نافذة أو في مكان مفتوح. أو اختر مدينة من الأعلى.',
+});
+
+// Qibla: the round map, and the whole page in Urdu and Arabic
+addStrings({
+  'qb.makkah': 'मक्का', 'qb.map': 'नक़्शा: NASA Blue Marble'
+}, {
+  'qb.makkah': 'Makkah', 'qb.map': 'Map: NASA Blue Marble'
+}, {
+  'pt.place': 'جگہ', 'pt.pick': 'شہر چنیں', 'pt.privacy': 'آپ کی لوکیشن اسی فون میں رہتی ہے، سرور پر نہیں بھیجی جاتی۔',
+  'qb.title': 'قبلہ', 'qb.intro': 'آپ کی جگہ سے کعبہ کی سمت۔', 'qb.noPlace': 'قبلہ کی سمت دیکھنے کے لیے اپنا شہر چنیں یا لوکیشن دیں۔',
+  'qb.here': 'آپ مسجد الحرام میں ہیں – کعبہ آپ کے سامنے ہے۔', 'qb.from': '{place} سے', 'qb.km': 'مکہ {n} کلومیٹر', 'qb.makkah': 'مکہ', 'qb.map': 'نقشہ: NASA Blue Marble',
+  'qb.aria': 'قبلہ شمال سے {deg}° ({dir})', 'qb.start': 'کمپاس چلائیں', 'qb.static': 'فون کو سیدھا (ہموار) رکھیں۔ “ش” شمال ہے؛ سبز تیر اور سنہرا نشان قبلہ کی طرف ہیں۔',
+  'qb.calib': 'فون کو ہموار رکھ کر آہستہ گھمائیں…', 'qb.facing': 'آپ قبلہ رخ ہیں ✓', 'qb.turnR': '{n}° دائیں گھومیں', 'qb.turnL': '{n}° بائیں گھومیں',
+  'qb.noSensor': 'اس ڈیوائس میں کمپاس نہیں ملا۔ اوپر لکھی ڈگری کسی کمپاس سے ملائیں۔', 'qb.denied': 'کمپاس کی اجازت نہیں ملی۔',
+  'qb.note': 'لوہے، مقناطیس یا بجلی کے سامان کا فون کے کمپاس پر اثر پڑتا ہے۔ شک ہو تو قریبی مسجد کی سمت دیکھ لیں۔',
+  'qb.c.N': 'ش', 'qb.c.E': 'مش', 'qb.c.S': 'ج', 'qb.c.W': 'مغ',
+  'qb.d.n': 'شمال', 'qb.d.ne': 'شمال مشرق', 'qb.d.e': 'مشرق', 'qb.d.se': 'جنوب مشرق', 'qb.d.s': 'جنوب', 'qb.d.sw': 'جنوب مغرب', 'qb.d.w': 'مغرب', 'qb.d.nw': 'شمال مغرب'
+}, {
+  'pt.place': 'المكان', 'pt.pick': 'اختر مدينة', 'pt.privacy': 'يبقى موقعك على هذا الهاتف ولا يُرسل إلى الخادم.',
+  'qb.title': 'القبلة', 'qb.intro': 'اتجاه الكعبة من مكانك.', 'qb.noPlace': 'اختر مدينتك أو شارك موقعك لمعرفة اتجاه القبلة.',
+  'qb.here': 'أنت في المسجد الحرام – الكعبة أمامك.', 'qb.from': 'من {place}', 'qb.km': 'مكة {n} كم', 'qb.makkah': 'مكة', 'qb.map': 'الخريطة: NASA Blue Marble',
+  'qb.aria': 'القبلة {deg}° من الشمال ({dir})', 'qb.start': 'تشغيل البوصلة', 'qb.static': 'أمسك الهاتف بشكل مستوٍ. «ش» هو الشمال؛ السهم الأخضر والعلامة الذهبية يشيران إلى القبلة.',
+  'qb.calib': 'أمسك الهاتف بشكل مستوٍ وأدره ببطء…', 'qb.facing': 'أنت متجه إلى القبلة ✓', 'qb.turnR': 'استدر {n}° يمينًا', 'qb.turnL': 'استدر {n}° يسارًا',
+  'qb.noSensor': 'لم يُعثر على بوصلة في هذا الجهاز. طابق الدرجات أعلاه مع بوصلة.', 'qb.denied': 'لم يُسمح باستخدام البوصلة.',
+  'qb.note': 'يؤثر الحديد والمغناطيس والأجهزة الكهربائية في بوصلة الهاتف. عند الشك، راجع اتجاه مسجد قريب.',
+  'qb.c.N': 'ش', 'qb.c.E': 'ق', 'qb.c.S': 'ج', 'qb.c.W': 'غ',
+  'qb.d.n': 'شمال', 'qb.d.ne': 'شمال شرقي', 'qb.d.e': 'شرق', 'qb.d.se': 'جنوب شرقي', 'qb.d.s': 'جنوب', 'qb.d.sw': 'جنوب غربي', 'qb.d.w': 'غرب', 'qb.d.nw': 'شمال غربي'
 });

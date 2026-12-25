@@ -136,7 +136,14 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
   assert.match(await text(page), /Choose your city or share your location to see the Qibla/);
   await page.selectOption('.dy-place select', 'Dhanbad');
   await page.waitForSelector('.qb-dial');
-  assert.match(await page.locator('.qb-deg').innerText(), /276°\s+west/);
+  assert.match(await page.locator('.qb-deg').innerText(), /276°\s+west/i);
+  // the map is drawn, and the line from the reader's sign to Makkah's has the angle of the Qibla
+  await page.waitForSelector('.qb-map.on', { timeout: 15000 });
+  const seen = () => page.evaluate(() => { const at = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y]; }; const [a, b] = at('.qb-me'), [x, y] = at('.qb-mk'); return (Math.atan2(x - a, b - y) * 180 / Math.PI + 360) % 360; });
+  assert.ok(Math.abs(await seen() - 276.4) < 1, 'Makkah on the map: ' + await seen());
+  assert.deepEqual(await page.locator('.qb-at .qb-name').allInnerTexts(), ['Dhanbad', 'Makkah']);
+  assert.ok(await page.evaluate(() => { const c = document.querySelector('.qb-map'), p = (x, y) => [...c.getContext('2d').getImageData(c.width * x, c.height * y, 1, 1).data]; const land = p(.7, .47), sea = p(.5, .62); return land[0] > land[2] && sea[2] > sea[0] + 40; }), 'land around Dhanbad, the Arabian Sea south-west of it');
+  await shot(page, 'qibla-phone');
   assert.match(await text(page), /From Dhanbad · Makkah 4,770 km/);
   await page.click('button:has-text("Start compass")');
   // the phone points north-west (heading 300°): the Qibla (276°) is 24° to the left; then it turns to face it
@@ -150,6 +157,10 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
   await turn(360 - 276.4);
   await page.waitForSelector('text=You are facing the Qibla ✓');
   assert.equal(await page.locator('.qb-dial.aligned').count(), 1);
+  await page.waitForTimeout(400); const up = await seen(); assert.ok(up < 1.5 || up > 358.5, 'Makkah is straight ahead: ' + up);
+  // over the north the dial takes the short way (1° -> 359° is a step of 2°, not a full turn)
+  const r = () => page.locator('.qb-dial').evaluate(d => parseFloat(d.style.getPropertyValue('--r')));
+  await turn(359); const r1 = await r(); await turn(1); assert.ok(Math.abs(Math.abs(await r() - r1) - 2) < .1, 'short way over the north');
 
   await page.goto(stack.url + '/zakat');
   await page.waitForSelector('h1:has-text("Zakat calculator")');

@@ -5,12 +5,34 @@ import '../i18n.daily.js';
 import { h, icon } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { qibla, kaabaKm } from '../prayer.js';
+import { layout, drawMap } from '../qiblamap.js';
 import { zakat, NISAB_G, RATE } from '../zakat.js';
 import { settings } from '../dailydata.js';
 import { placePicker } from './daily.js';
 
 const DIRS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 export const dirName = deg => t('qb.d.' + DIRS[Math.round(deg / 45) % 8]);
+
+// The drawings on the dial, in its own units: the middle is 0,0, the gold ring begins at 490, the round map ends at 405.
+const NS = 'http://www.w3.org/2000/svg', R_MAP = 405;
+const g = (tag, attrs, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
+function ticks() {
+  const line = (a, r0, r1) => { const x = Math.sin(a * Math.PI / 180), y = -Math.cos(a * Math.PI / 180); return `M${(x * r0).toFixed(1)} ${(y * r0).toFixed(1)}L${(x * r1).toFixed(1)} ${(y * r1).toFixed(1)}`; };
+  let thin = '', bold = '';
+  for (let a = 0; a < 360; a += 5) { if (Math.min(a % 90, 90 - a % 90) < 10) continue; if (a % 15) thin += line(a, 424, 464); else bold += line(a, 420, 472); }
+  return [g('path', { d: thin, class: 'qb-t' }), g('path', { d: bold, class: 'qb-t b' })];
+}
+// the green line from the reader to Makkah and the gold mark at the edge: both at the angle of the Qibla
+function pointer(bearing, half) {
+  const from = half * R_MAP - 6, to = -half * R_MAP + 66;
+  return g('g', { transform: `rotate(${bearing.toFixed(2)})` },
+    g('path', { d: `M0 ${from.toFixed(1)}V${(to + 26).toFixed(1)}`, class: 'qb-ray glow' }), g('path', { d: `M0 ${from.toFixed(1)}V${(to + 26).toFixed(1)}`, class: 'qb-ray' }),
+    g('path', { d: `M0 ${to.toFixed(1)}l17 40l-17 -9l-17 9z`, class: 'qb-tip' }),
+    g('path', { d: 'M0 -403L-46 -318L0 -338z', class: 'qb-gold a' }), g('path', { d: 'M0 -403L46 -318L0 -338z', class: 'qb-gold b' }));
+}
+const pin = () => g('svg', { viewBox: '-50 -100 100 130', class: 'qb-pin', 'aria-hidden': 'true' },
+  g('ellipse', { cx: 0, cy: 0, rx: 46, ry: 17, class: 'w' }), g('ellipse', { cx: 0, cy: 0, rx: 28, ry: 10, class: 'w' }),
+  g('path', { d: 'M0 2C-9 -20 -34 -36 -34 -61A34 34 0 0 1 34 -61C34 -36 9 -20 0 2z', class: 'p' }), g('circle', { cx: 0, cy: -61, r: 12.5, class: 'd' }));
 
 function qiblaPage(view, ctx) {
   ctx.setTitle(t('qb.title'), t('qb.intro'));
@@ -25,11 +47,31 @@ function qiblaPage(view, ctx) {
     if (!pl) { body.replaceChildren(h('div.notice', icon('info'), h('div', t('qb.noPlace'))), picker); return; }
     const km = kaabaKm(pl.lat, pl.lng);
     if (km < 1) { body.replaceChildren(h('section.card.center', h('p.dy-big', t('qb.here'))), picker); return; }
-    const bearing = qibla(pl.lat, pl.lng);
-    const needle = h('div.qb-needle', { style: `transform:rotate(${bearing}deg)` }, h('span.qb-kaaba', { 'aria-hidden': 'true' }));
+    const bearing = qibla(pl.lat, pl.lng), name = pl.gps ? t('pt.mine') : pl.name;
+    const map = layout(km, bearing), canvas = h('canvas.qb-map', { width: 8, height: 8, 'aria-hidden': 'true' });
+    const at = ([x, y]) => `left:${(50 + x * R_MAP / 9.8).toFixed(2)}%;top:${(50 + y * R_MAP / 9.8).toFixed(2)}%`;
+    // names and letters stay upright while the dial turns
+    const me = h('div.qb-at.qb-me', { style: at(map.me) }, pin(), h('span.qb-name', name));
+    const makkah = h('div.qb-at.qb-mk', { style: at(map.makkah) }, h('i'), h('span.qb-name', t('qb.makkah')));
     const dial = h('div.qb-dial', { role: 'img', 'aria-label': t('qb.aria', { deg: Math.round(bearing), dir: dirName(bearing) }) },
-      ...['N', 'E', 'S', 'W'].map((x, i) => h('b.qb-c', { class: 'c' + i }, t('qb.c.' + x))), needle);
-    const status = h('p.small.muted.center', t('qb.static'));
+      canvas, g('svg', { viewBox: '-490 -490 980 980', class: 'qb-lines', 'aria-hidden': 'true' }, ...ticks(), g('circle', { r: R_MAP, class: 'qb-rim' }), pointer(bearing, Math.hypot(...map.me))),
+      ...['N', 'E', 'S', 'W'].map((x, i) => h('b.qb-c', { class: 'c' + i }, t('qb.c.' + x))), me, makkah);
+    // turns the dial the short way round (359° -> 1° is a small step); the names stand on the free side of their signs
+    let turned = 0;
+    const turnTo = head => {
+      turned += ((-head - turned) % 360 + 540) % 360 - 180;
+      dial.style.setProperty('--r', `${turned.toFixed(2)}deg`);
+      const up = Math.cos((bearing + turned) * Math.PI / 180);
+      makkah.classList.toggle('up', up > .45); me.classList.toggle('up', up < -.45);
+    };
+    turnTo(0);
+    const dir = dirName(bearing);
+    const scene = h('div.qb-scene', dial, h('div.qb-badge', h('p.qb-deg', { class: dir.length > 7 ? 'long' : '' }, h('b', `${Math.round(bearing)}°`), ' ', h('span', dir))));
+    requestAnimationFrame(() => {
+      const n = Math.max(240, Math.min(800, Math.round((canvas.clientWidth || 260) * (window.devicePixelRatio || 1)))); canvas.width = canvas.height = n;
+      drawMap(canvas, pl.lat, pl.lng, map).then(() => canvas.classList.add('on')).catch(() => {});   // without internet on the first visit the plain sea stays
+    });
+    const status = h('p.qb-status', { role: 'status' }, t('qb.static'));
     const start = h('button.btn.sm', { type: 'button' }, icon('compass'), t('qb.start'));
 
     start.onclick = async () => {
@@ -42,9 +84,9 @@ function qiblaPage(view, ctx) {
         if (head == null) return;
         head = (head + (screen.orientation?.angle || 0) + 360) % 360;
         got = true;
-        dial.style.transform = `rotate(${-head}deg)`;
+        turnTo(head);
         const off = ((bearing - head + 540) % 360) - 180;
-        dial.classList.toggle('aligned', Math.abs(off) <= 5);
+        for (const x of [dial, scene, status]) x.classList.toggle('aligned', Math.abs(off) <= 5);
         status.textContent = Math.abs(off) <= 5 ? t('qb.facing') : t(off > 0 ? 'qb.turnR' : 'qb.turnL', { n: Math.round(Math.abs(off)) });
       };
       const ev = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
@@ -54,10 +96,9 @@ function qiblaPage(view, ctx) {
       start.hidden = true; status.textContent = t('qb.calib');
     };
 
-    body.replaceChildren(h('section.card.qb-card',
-      h('p.qb-deg', h('b', `${Math.round(bearing)}°`), ' ', dirName(bearing)),
-      h('p.small.muted.center', t('qb.from', { place: pl.name }), ' · ', t('qb.km', { n: Math.round(km).toLocaleString('en-IN') })),
-      h('div.qb-wrap', dial), status, h('div.center', start)), picker);
+    body.replaceChildren(h('section.card.qb-card', scene, status, h('div.center', start),
+      h('p.small.muted.center', t('qb.from', { place: name }), ' · ', t('qb.km', { n: Math.round(km).toLocaleString('en-IN') })),
+      h('p.qb-credit', t('qb.map'))), picker);
   };
   draw();
   view.append(pageTitle(t('qb.title')), body, h('div.notice', icon('info'), h('div', t('qb.note'))));

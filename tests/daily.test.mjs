@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { prayerTimes, nextPrayer, dayAt, METHODS, CITIES, qibla, kaabaKm } from '../public/js/prayer.js';
+import { layout } from '../public/js/qiblamap.js';
 import { zakat } from '../public/js/zakat.js';
 import { toHijri, upcoming, hijriMonth, hijriSupported } from '../public/js/hijri.js';
 
@@ -79,6 +80,11 @@ test('D5: Qibla direction matches the adhan library (to 0.01°) and the distance
   const dh = CITIES.find(x => x.name === 'Dhanbad');
   assert.equal(Math.round(kaabaKm(dh.lat, dh.lng)), 4770);
   assert.ok(kaabaKm(21.4225, 39.8262) < 1);
+  // the round map: from the reader's sign to Makkah's is the angle of the Qibla, and both signs stay well inside the ring
+  for (const c of [...CITIES.filter(x => x.name !== 'Makkah'), { name: 'New York', lat: 40.71, lng: -74.01 }, { name: 'Jeddah', lat: 21.54, lng: 39.17 }, { name: 'Honolulu', lat: 21.31, lng: -157.86 }]) {
+    const b = qibla(c.lat, c.lng), { me, makkah, zoom } = layout(kaabaKm(c.lat, c.lng), b), a = (Math.atan2(makkah[0] - me[0], me[1] - makkah[1]) * 180 / Math.PI + 360) % 360;
+    assert.ok(Math.abs(a - b) < 1e-6, c.name); assert.ok(Math.hypot(...me) <= .56 && Math.hypot(...me) >= .24 && zoom > 0, c.name + ' ' + Math.hypot(...me));
+  }
 });
 
 test('D6: zakat: 2.5% of net wealth at or above the nisab; nothing below it; no answer without a price', () => {
