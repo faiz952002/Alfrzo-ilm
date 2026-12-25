@@ -172,8 +172,12 @@ test('P1: each page lists every JavaScript file it needs, once, dependencies fir
 test('I1: the pictures the app shows exist as WebP and are smaller than the originals', () => {
   const app = fs.readFileSync(path.join(PUB, 'js/app.js'), 'utf8') + fs.readFileSync(path.join(PUB, 'js/pages/home.js'), 'utf8');
   const refs = [...app.matchAll(/\/img\/[a-z0-9/-]+\.webp/g)].map(m => m[0]);
-  assert.ok(refs.length >= 11, 'logo, premium, hero and the home tiles');
-  for (const r of refs) assert.ok(fs.existsSync(path.join(PUB, r)), r);
+  assert.ok(refs.length >= 10, 'logo, premium and the home tiles');
+  // the pictures of the design (banner, page headings) are named in the stylesheet
+  const css = [...fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8').matchAll(/url\(["']?(\/img\/[^"')]+)/g)].map(m => m[1]);
+  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp']) assert.ok(css.includes(r), r);
+  assert.deepEqual(css.filter(r => !r.endsWith('.webp')), [], 'only WebP in the stylesheet');
+  for (const r of [...refs, ...css]) assert.ok(fs.existsSync(path.join(PUB, r)), r);
   for (const f of fs.readdirSync(path.join(PUB, 'img/cats')).filter(f => f.endsWith('.png'))) {
     const w = path.join(PUB, 'img/cats', f.replace(/\.png$/, '.webp'));
     assert.ok(fs.existsSync(w), w);   // store.js catImg asks for the .webp of every category picture

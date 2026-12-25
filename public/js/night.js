@@ -1,5 +1,5 @@
-// The look of the whole site is the owner's design (night sky, gold, neon lines; css/app.css "qn-" and "the night look on
-// every page"). "Night Mode" - on /quran, in the side menu and in Settings - switches this device to the light look.
+// The look of the whole site is the owner's design (mosque pictures, gold, neon lines; css/app.css "qn-" and "the owner's
+// design on every page"). "Night Mode" - on /quran, in the side menu and in Settings - only changes its colours: dark or light blue ground.
 // Also here: the menu of the design (Home, Quran, Hadith, Dua, More), in the header on wide screens and above the picture
 // of /, /quran on phones, and the band at the end of a page.
 import { t } from './i18n.js';

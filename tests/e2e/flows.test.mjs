@@ -82,7 +82,7 @@ test('voice search: one listening session at a time (no stacked messages), a sec
   // leaving the home page while listening stops the microphone; words heard later never open a search
   await go(page, '/'); await page.waitForSelector('form.h4-search button.mic');
   await page.click('form.h4-search button.mic');
-  await page.evaluate(() => { window.__heard = window.__sr.last.onresult; document.querySelector('a.h4-explore').click(); });
+  await page.evaluate(() => { window.__heard = window.__sr.last.onresult; document.querySelector('a.qn-explore').click(); });
   await page.waitForFunction(() => location.pathname === '/explore');
   assert.equal(await page.evaluate(() => window.__sr.aborts), 1);
   await page.evaluate(() => { const r = window.__sr.last; (r.onresult || window.__heard)?.({ results: [[{ transcript: 'namaz' }]] }); });
@@ -105,7 +105,7 @@ test('home opens in Hindi for a visitor who chose Hindi: brand, category tiles, 
   const { ctx, page } = await mk('hi', 'hindi');
   await go(page, '/'); await page.waitForSelector('.h4-cats .h6-cat');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
-  assert.match(await page.locator('.h4-hero h1').innerText(), /Alfrzo Ilm/);
+  assert.match(await page.locator('.hm-hero h1').innerText(), /इस्लाम सीखें/);
   assert.equal(await page.locator('.h4-cats .h6-cat').count(), 10, '10 popular categories');
   assert.match(await page.locator('.h4-cats').innerText(), /क़ुरआन[\s\S]*हदीस[\s\S]*फ़िक़्ह[\s\S]*परिवार[\s\S]*वीडियो कॉल/);
   const hrefs = await page.locator('.h4-cats .h6-cat').evaluateAll(a => a.map(x => [x.dataset.k, x.getAttribute('href')]));
@@ -120,7 +120,7 @@ test('home opens in Hindi for a visitor who chose Hindi: brand, category tiles, 
   await page.goBack(); await page.waitForSelector('.h4-cats .h6-cat');
   await page.waitForFunction(() => document.querySelectorAll('form.h4-search').length === 1);   // a cached copy is replaced by the fresh page
   assert.equal(await page.locator('form.h4-search input').count(), 1);
-  assert.equal(await page.locator('a.h4-explore[href="/explore"]').count(), 1);
+  assert.equal(await page.locator('a.qn-explore[href="/explore"]').count(), 1);
   assert.equal(await page.locator('form.h4-search button.mic').count(), 1, 'voice search button');
   assert.equal(await page.locator('.h5-reels a.h5-pill[href="/reels"]').count(), 1, 'reels section with Watch More');
   assert.equal(await page.locator('header.topbar a.premium-btn[href="/premium"]').count(), 1, 'Premium button in the header');
