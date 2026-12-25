@@ -9,7 +9,7 @@
 //   * other pages show the small offline page when there is no internet;
 //   * phone / desktop alerts (Web Push, migration 022): show the alert; a tap opens the right page.
 const OFFLINE = 'alfrzo-offline-v2';
-const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=2'];
+const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=3'];
 const READ = 'alfrzo-read-v1';
 const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;   // pages that work offline
 const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings)\/|img\/(rulings|quran)\/|js\/|css\/)/;      // what they need (code, styles, texts)
@@ -76,7 +76,7 @@ self.addEventListener('push', event => {
   const title = typeof d.title === 'string' && d.title ? d.title.slice(0, 80) : 'Alfrzo Ilm';
   event.waitUntil(self.registration.showNotification(title, {
     body: typeof d.body === 'string' ? d.body.slice(0, 240) : '',
-    icon: '/icons/icon-192.png', badge: '/icons/badge-96.png',
+    icon: '/icons/icon-192.png?v=3', badge: '/icons/badge-96.png',
     tag: typeof d.tag === 'string' ? d.tag.slice(0, 64) : undefined,
     data: { url: safeUrl(d.url) },
   }));
