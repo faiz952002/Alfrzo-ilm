@@ -142,7 +142,7 @@ function renderSetup() {
 
 // ---------------- bottom navigation ----------------
 // Home, Quran, Reels, Learn, Profile. Search, Saved and Bookings are in the side menu (and Search on Home).
-const NAV = [['/', 'home', 'nav.home'], ['/quran', 'book', 'qr.menu'], ['/reels', 'video', 'menu.reels'], ['/learn', 'grid', 'ln.title'], ['/profile', 'user', 'nav.profile']];
+const NAV = [['/', '/img/look/nav-home.webp', 'nav.home'], ['/quran', '/img/look/nav-quran.webp', 'qr.menu'], ['/reels', '/img/look/nav-reels.webp', 'menu.reels'], ['/learn', '/img/look/nav-learn.webp', 'ln.title'], ['/profile', '/img/look/nav-profile.webp', 'nav.profile']];
 function activeFor(p) {
   if (p === '/') return '/';
   if (/^\/quran(\/|$)/.test(p)) return '/quran';
@@ -196,13 +196,11 @@ function buildShell(root) {
   clear(root);
   bellEl = h('a.iconbtn', { href: '/notifications', 'aria-label': t('nav.notifications') }, icon('bell'));
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
-    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/home3/logo.webp', alt: '', width: 50, height: 41 }), h('span', 'Alfrzo ', h('em', 'Ilm'), h('small', t('home3.tagline')))),
+    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/look/logo.webp', alt: '', width: 62, height: 56 }), h('span', 'Alfrzo ', h('em', h('i', 'I'), h('i', 'l'), h('i', 'm')), h('small', t('home3.tagline')))),
     pills('.in-top'),
-    h('div.top-r', h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/home3/premium.webp', alt: '', width: 52, height: 42 }))));
-  navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, ic, key]) =>
-    href === '/ask'
-      ? h('a.ask', { href }, h('span.fab', icon(ic)), h('em', t(key)))
-      : h('a', { href, style: 'position:relative' }, icon(ic), h('span', t(key)))));
+    h('div.top-r', h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/look/premium.webp', alt: '', width: 49, height: 44 }))));
+  navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, pic, key]) =>
+    h('a', { href, style: 'position:relative' }, h('img', { src: pic, alt: '', width: 30, height: 30, decoding: 'async' }), h('span', t(key)))));
   msgEl = navEl.querySelector('a[href="/messages"]');
   view = h('main#view', { tabindex: '-1' }); footEl = h('div.footwrap');
   root.append(h('a.skip', { href: '#view' }, t('skip')), h('div.app', topbarEl, view, footEl), navEl, h('div#toasts.toasts', { 'aria-live': 'polite' }));

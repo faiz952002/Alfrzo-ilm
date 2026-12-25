@@ -12,6 +12,7 @@ import { toHijri, hijriSupported } from '../hijri.js';
 import { nextPrayer } from '../prayer.js';
 import { settings, today, fmtTime } from '../dailydata.js';
 import { pills } from '../night.js';
+import { lookCards } from '../look.js';
 
 // Home (mockup v3, light blue: design/home-mockup-v3.png): banner, search (+ voice), popular categories, our scholars,
 // reels. Pictures come from tools/extract_home_v3_images.py. Every tile links to an existing page.
@@ -118,7 +119,7 @@ export default async function home(view, ctx) {
       h('a.h5-pill', { href: '/reels' }, t('home5.more'), ' ', icon('arrowRs'))), rl.wrap);
   for (let i = 0; i < 4; i++) rl.row.append(h('div.h5-reel.skel'));
 
-  view.append(hero, h('div.h4-body', search, daily, cats, scholars, reels));
+  view.append(hero, h('div.h4-body', search, lookCards(), daily, cats, scholars, reels));
 
   const [r, rr] = await Promise.all([
     S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false }).limit(12),
