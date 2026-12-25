@@ -332,6 +332,12 @@ test('T9: learn - today\'s hadith and dua (the same as on their pages), reading 
   assert.equal(await page.locator('.ln-dua').locator('b').innerText(), daily[i].title);
   assert.equal(await page.locator('.ln-dua').getAttribute('href'), `/dua/daily-dua#d-${i + 1}`);
   assert.equal(await page.locator('.ln-big[data-k="dua"]').getAttribute('href'), '/dua/morning-dhikr', '10:00: the morning adhkar');
+  // the owner's picture: banner, eight picture cards in this order, coloured pictures in the bottom bar - and every one of them loads
+  assert.deepEqual(await page.locator('.ln-big').evaluateAll(l => l.map(e => e.dataset.k)), ['dua', 'qa', 'rulings', 'names', 'cats', 'ask', 'quran', 'hadith']);
+  assert.match(await page.locator('.lk-hero').innerText(), /Seek Knowledge…\s+Build a Better Life/);
+  assert.equal(await page.locator('.brand').evaluate(e => e.querySelector('span').firstChild.data + e.querySelector('em').textContent), 'Alfrzo Ilm');
+  const broken = await page.locator('.ln-pic, .bottomnav img, .brand img, .premium-btn img').evaluateAll(async l => { for (const i of l) i.loading = 'eager'; await Promise.all(l.map(i => i.decode().catch(() => {}))); return [l.length, ...l.filter(i => !i.naturalWidth || Math.abs(i.naturalWidth / i.naturalHeight - i.getAttribute('width') / i.getAttribute('height')) > .03).map(i => i.src)]; });
+  assert.deepEqual(broken, [15]);
   assert.equal(await page.locator('.ln-rows .ln-row').count(), 6, 'daily tools: six rows');
   await shot(page, 'learn');
   await page.click('.ln-big[data-k="hadith"]'); await page.waitForSelector('h1:has-text("Hadith")');

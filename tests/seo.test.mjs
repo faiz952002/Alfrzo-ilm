@@ -175,9 +175,11 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
   assert.ok(refs.length >= 10, 'logo, premium and the home tiles');
   // the pictures of the design (banner, page headings) are named in the stylesheet
   const css = [...fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8').matchAll(/url\(["']?(\/img\/[^"')]+)/g)].map(m => m[1]);
-  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp']) assert.ok(css.includes(r), r);
+  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp', '/img/look/banner.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
   assert.deepEqual(css.filter(r => !r.endsWith('.webp')), [], 'only WebP in the stylesheet');
   for (const r of [...refs, ...css]) assert.ok(fs.existsSync(path.join(PUB, r)), r);
+  // the picture cards (js/look.js builds the name from the key) and nothing heavy among them
+  for (const k of ['dua', 'qa', 'rulings', 'names', 'cats', 'ask', 'quran', 'hadith']) assert.ok(fs.statSync(path.join(PUB, `img/look/${k}.webp`)).size < 60_000, k);
   for (const f of fs.readdirSync(path.join(PUB, 'img/cats')).filter(f => f.endsWith('.png'))) {
     const w = path.join(PUB, 'img/cats', f.replace(/\.png$/, '.webp'));
     assert.ok(fs.existsSync(w), w);   // store.js catImg asks for the .webp of every category picture

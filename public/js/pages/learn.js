@@ -5,7 +5,7 @@ import { t, addStrings } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.articles.js';
 import { h, icon } from '../ui.js';
-import { S } from '../store.js';
+import { lookBanner, lookCards } from '../look.js';
 import { today } from '../dailydata.js';
 import { COLLECTIONS, loadIndex, loadBook, dailyIndex } from '../hadith.js';
 import { loadDuas } from './dua.js';
@@ -13,13 +13,7 @@ import { loadNames, nameOfDay } from './names.js';
 import { articlesSection } from '../articles.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
-addStrings({ 'ln.readSub': 'दीन का इल्म, दिल और रूह को रोशन करे', 'ln.todaySub': 'आज की आयत, हदीस, दुआ और अल्लाह का नाम' }, { 'ln.readSub': 'Gain knowledge, grow your mind and soul', 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
-// the colour cards of "Read and learn" (design: the owner's Learn mockup - pastel card, colour icon badge, arrow)
-// a card of "Read and learn": the illustration on the left (as in the mockup), the title and text on the right
-const big = (href, ic, title, sub, data, tone, pic) => h('a.ln-big.' + tone + (pic ? '.ln-has-pic' : ''), { href, ...(data ? { 'data-k': data } : {}) },
-  pic ? h('img.ln-pic', { src: pic, alt: '', width: 120, height: 120, loading: 'lazy', decoding: 'async' }) : h('span.ln-bic', icon(ic)),
-  h('span.ln-txt', h('b', title), sub ? h('small', sub) : null), h('span.ln-go', icon('chev')));
-const mini = (href, ic, title, sub, data, tone, pic) => big(href, ic, title, sub, data, tone, pic);
+addStrings({ 'ln.todaySub': 'आज की आयत, हदीस, दुआ और अल्लाह का नाम' }, { 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
 // a row of "Daily tools": coloured circle, title, arrow
 const row = (href, ic, title, tone, pic) => h('a.ln-row.' + tone, { href }, h('span.ln-rc', pic ? h('img', { src: pic, alt: '', width: 46, height: 46, loading: 'lazy', decoding: 'async' }) : icon(ic)), h('b', title), h('span.ln-go', icon('chev')));
 
@@ -29,23 +23,9 @@ export default async function learnPage(view, ctx) {
   const duaBox = h('a.card.ln-today.ln-dua', { href: '/dua' }, h('div.skeleton'));
   const nameBox = h('a.card.ln-today.ln-name', { href: '/asma-ul-husna' }, h('div.skeleton'));
   const ayaBox = h('a.card.ln-today.ln-aya', { href: '/quran' }, h('div.skeleton'));
-  const hour = new Date().getHours(), now = hour >= 3 && hour < 12 ? 'morning-dhikr' : hour >= 15 && hour < 22 ? 'evening-dhikr' : null;
 
-  // the back button stays; the "Learn" heading is hidden on screen but kept for screen readers
-  view.append(h('div.page-title', h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/')) }, icon('arrowL')), h('h1.sr-only', t('ln.title'))),
-    // header as in the mockup: book badge, title and line, and a "View all" pill to the topics list
-    h('div.ln-head', h('span.ln-hic', icon('book')), h('div.ln-htxt', h('h2', t('ln.read')), h('p.ln-sub', t('ln.readSub'))),
-      h('a.ln-viewall', { href: '/categories' }, t('viewall'), icon('chev'))),
-    h('div.ln-bigs',
-      big('/quran', 'book', t('qr.title'), t('ln.quranSub'), 'quran', 'ln-mint', '/img/learn/quran-stand.webp'),
-      big('/hadith', 'book', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }), 'hadith', 'ln-peach', '/img/learn/hadith-books.webp'),
-      big(now ? `/dua/${now}` : '/dua', 'lotus', t('du.title'), now ? t('du.c.' + now) : t('ln.duaSub'), 'dua', 'ln-lilac', '/img/learn/duas-hands.webp'),
-      big('/qa', 'qa', t('ln.qa'), t('ln.qaSub'), 'qa', 'ln-sky', '/img/learn/qa-bubbles.webp')),
-    h('div.ln-bigs',
-      mini('/rulings', 'scales', t('rl.title'), t('rl.sub'), 'rulings', 'ln-sky', '/img/rulings/dahini-karwat.webp'),
-      mini('/asma-ul-husna', 'star', t('an.title'), t('an.sub'), 'names', 'ln-cream', '/img/learn/asma-scroll.webp'),
-      mini('/categories', 'grid', t('home.cats'), t('ln.catsSub'), 'cats', 'ln-mint2', '/img/learn/categories.webp'),
-      mini('/ulama', 'scholar', t('ln.ask'), t('ln.askSub'), 'ask', 'ln-sky2')),
+  view.append(h('h1.sr-only', t('ln.title')), lookBanner(),
+    lookCards(['/quran', 'quran', t('qr.title'), t('ln.quranSub')], ['/hadith', 'hadith', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length })]),
     articlesSection(ctx, null, { limit: 5, emptyArt: true }),
     h('h2.ln-h', icon('clock'), t('ln.daily')),
     h('div.ln-rows',
