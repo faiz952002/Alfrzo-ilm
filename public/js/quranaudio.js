@@ -78,7 +78,7 @@ const isOn = () => speaking > 0 || (!!audio && !audio.paused && !audio.error);
 const pause = () => { hush(); audio.pause(); tell(); };
 function hush() { if (speaking) { speaking = 0; window.speechSynthesis?.cancel(); } }
 // the phone's voice reads the translation of the ayah: sentence by sentence (some phones stop in a long text)
-let spoken = 0;
+let spoken = 0, told = false;
 async function speak() {
   const my = speaking = ++spoken, { s, v } = cur, tr = VOICES.find(x => x.device).device; audio.pause(); tell();
   let voice = null, text = '';
@@ -87,7 +87,10 @@ async function speak() {
     voice = vo; text = [list[v - 1]].flat()[0].replace(/\[\d+\]/g, ' ');
   } catch { /* said below */ }
   if (speaking !== my) return;
-  if (!voice || !text) { speaking = 0; toast(t(voice ? 'qa.error' : 'mq.noHindiVoice'), true); return tell(); }
+  if (!voice || !text) {   // said once; after the Arabic the recitation goes on without it
+    const both = audioOpts().what === 'both'; speaking = 0; if (!both || !told) toast(t(voice ? 'qa.error' : 'mq.noHindiVoice'), true); told = both;
+    return both ? ended() : tell();
+  }
   const parts = text.match(/[^।!?]+[।!?]*/g) || [text];
   parts.forEach((x, i) => {
     const u = new SpeechSynthesisUtterance(x.trim()); u.lang = 'hi-IN'; u.voice = voice; u.rate = audioOpts().speed;
