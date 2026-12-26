@@ -75,7 +75,7 @@ test('TF4: the recitation: the CDN\'s verse numbers, sound allowed from that one
 test('TF5: "download": every file on the list exists, and the sizes shown are right', () => {
   const size = l => l.reduce((n, f) => n + fs.statSync(new URL('../public' + f, import.meta.url)).size, 0) / 1e6;
   const near = (id, l) => assert.ok(Math.abs(size(l) - MB[id]) < 0.35, `${id}: ${size(l).toFixed(2)} MB, shown as ${MB[id]}`);
-  near('arabic', ARABIC.filter(f => !f.startsWith('/img/'))); assert.ok(size(ARABIC) < 1);
+  near('arabic', ARABIC.filter(f => !f.startsWith('/img/'))); assert.ok(size(ARABIC) < 1.8);
   for (const x of JSON.parse(fs.readFileSync(DIR + 'tr/index.json'))) near(x.id, trFiles(x.id));
   for (const x of JSON.parse(fs.readFileSync(DIR + 'tafsir/index.json'))) near(x.id, tfFiles(x.id));
   const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');

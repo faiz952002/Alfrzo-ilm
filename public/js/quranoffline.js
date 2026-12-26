@@ -8,11 +8,12 @@ import { TF_NAME, loadTafsirIndex, tafsirChoice } from './qurantafsir.js';
 
 const CACHE = 'alfrzo-read-v1';   // READ in public/sw.js
 // sizes in MB, as the files travel (checked by tests/quran.test.mjs)
-export const MB = { arabic: 0.6, hindi_omari: 1.1, urdu_junagarhi: 2, english_rwwad: 0.7, hindi_mokhtasar: 0.9, urdu_saadi: 3.1, arabic_saadi: 2.1 };
+export const MB = { arabic: 1.3, hindi_omari: 1.1, urdu_junagarhi: 2, english_rwwad: 0.7, hindi_mokhtasar: 0.9, urdu_saadi: 3.1, arabic_saadi: 2.1 };
 const TR_NAME = { hi: 'हिन्दी', ur: 'اردو', en: 'English' };
 const all = f => Array.from({ length: 114 }, (_, i) => f(i + 1));
 export const ARABIC = ['/data/quran/index.json', '/data/quran/all.json.gz', '/data/quran/LICENSE.txt', '/data/quran/tr/index.json', '/data/quran/tafsir/index.json', ...all(n => `/data/quran/${n}.json.gz`),
-  ...['hero', 'hero-s', 'lantern', 'niche', 'foot-l', 'foot-r'].map(x => `/img/quran/${x}.webp`)];
+  '/fonts/UthmanicHafs-v3.ttf', '/data/quran/mushaf/index.json', '/data/quran/mushaf/LICENSE.txt', ...Array.from({ length: 31 }, (_, i) => `/data/quran/mushaf/${i + 1}.json.gz`),
+  ...['hero', 'hero-s', 'lantern', 'niche', 'foot-l', 'foot-r', 'mq-lantern', 'mq-plant'].map(x => `/img/quran/${x}.webp`)];
 export const trFiles = id => [`/data/quran/tr/${id}/INFO.txt`, `/data/quran/tr/${id}/text.json.gz`, ...all(n => `/data/quran/tr/${id}/${n}.json.gz`)];
 export const tfFiles = id => [`/data/quran/tafsir/${id}/INFO.txt`, ...all(n => `/data/quran/tafsir/${id}/${n}.json.gz`)];
 const usable = () => 'caches' in window && 'serviceWorker' in navigator;
@@ -57,7 +58,7 @@ export function offlineSheet(trs, trId) {
       const parts = await savedParts(trs, tfs); if (!open) return;
       saved.replaceChildren(...(parts.length ? [h('b', t('qo.saved')), h('ul', ...parts.map(p => h('li', { 'data-saved': p }, icon('check'), nameOf(p)))),
         h('button.btn.ghost.sm.qo-remove', { type: 'button', onclick: async () => {
-          const c = await caches.open(CACHE); for (const r of await c.keys()) if (/^\/(data|img)\/quran\//.test(new URL(r.url).pathname)) await c.delete(r);
+          const c = await caches.open(CACHE); for (const r of await c.keys()) if (/^\/(data|img)\/quran\/|^\/fonts\//.test(new URL(r.url).pathname)) await c.delete(r);
           toast(t('qo.removed')); bar.hidden = true; pct.textContent = ''; paintSaved();
         } }, icon('trash'), t('qo.remove'))] : []));
     }

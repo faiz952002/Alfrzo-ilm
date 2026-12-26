@@ -27,7 +27,7 @@ import { prayerWorker } from './push/prayer.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
 const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
 // The app's routes (same list as public/js/app.js - tests/server.test.mjs checks they match). Any other path still gets
@@ -85,7 +85,8 @@ export function createServer(cfg = loadConfig(), log = console) {
         if (st.isFile()) {
           const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache'
             : pathname === '/css/app.css' && cssV && version === cssV ? YEAR
-              : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');
+              : pathname.startsWith('/fonts/') ? YEAR   // the version is in the file's name
+                : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');
           // an unchanged file is not sent again: the browser checks with its ETag and gets an empty 304
           const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
           if (fresh(req, etag)) { res.writeHead(304, { 'Cache-Control': cache, ETag: etag }); return res.end(); }
@@ -103,6 +104,13 @@ export function createServer(cfg = loadConfig(), log = console) {
             res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': cache, ETag: etag, Vary: 'Accept-Encoding',
               ...(gzOk ? { 'Content-Encoding': 'gzip', 'Content-Length': st.size } : out ? { 'Content-Length': out.length } : {}) });
             return res.end(out);
+          }
+          // the font of the Mushaf: sent compressed (300 -> 125 KB), the file itself is never changed
+          if (ext === '.ttf' && /\bbr\b/.test(String(req.headers['accept-encoding'] || ''))) {
+            const bkey = file + ':br'; let c = files.get(bkey);
+            if (body && c?.key !== key) files.set(bkey, c = { key, body: zlib.brotliCompressSync(body) });
+            res.writeHead(200, { 'Content-Type': MIME['.ttf'], 'Cache-Control': cache, ETag: etag, Vary: 'Accept-Encoding', 'Content-Encoding': 'br', ...(body ? { 'Content-Length': c.body.length } : {}) });
+            return res.end(body ? c.body : undefined);
           }
           res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'Content-Length': st.size, ETag: etag });
           return res.end(body);
@@ -122,11 +130,13 @@ export function createServer(cfg = loadConfig(), log = console) {
     // a surah page: its text and the surah list are fetched at once, not after the JavaScript ran
     const qm = pathname.match(/^\/quran\/(\d{1,3})\/?$/), qn = qm ? Number(qm[1]) : 0;
     const dataPre = qn >= 1 && qn <= 114 ? `<link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/${qn}.json.gz" crossorigin>` : '';
-    // home and /quran: the largest picture (the hero, a CSS background: one for phones, one for wide screens, see .qn-hero in
+    // /quran: the letters of the Mushaf and its list of pages (js/mushaf.js)
+    const bookPre = /^\/quran\/?$/.test(pathname) ? '<link rel="preload" as="font" type="font/ttf" href="/fonts/UthmanicHafs-v3.ttf" crossorigin><link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/mushaf/index.json" crossorigin>' : '';
+    // home: the largest picture (the hero, a CSS background: one for phones, one for wide screens, see .qn-hero in
     // app.css) starts loading with the page, not after the first data call
-    const heroPre = !/^\/(?:quran\/?)?$/.test(pathname) ? '' : [['hero-s', 'max-width:899.98px'], ['hero', 'min-width:900px']]
+    const heroPre = pathname !== '/' ? '' : [['hero-s', 'max-width:899.98px'], ['hero', 'min-width:900px']]
       .map(([f, m]) => `<link rel="preload" as="image" href="/img/quran/${f}.webp" type="image/webp" media="(${m})" fetchpriority="high">`).join('');
-    const headPre = sbPre + arPre + dataPre + heroPre;
+    const headPre = sbPre + arPre + dataPre + bookPre + heroPre;
     html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${headPre}${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
     if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);
     if (cssV) html = html.replace('<link rel="stylesheet" href="/css/app.css">', () => `<link rel="stylesheet" href="/css/app.css?v=${cssV}">`);

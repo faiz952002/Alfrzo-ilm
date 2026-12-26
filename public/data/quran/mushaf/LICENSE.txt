@@ -1,0 +1,7 @@
+Qur'an text, page and line layout: King Fahd Glorious Quran Printing Complex (KFGQPC), Al-Madinah Al-Munawwarah - UthmanicHafs v3.0, riwayah of Hafs.
+Word-by-word edition: quran-text by quran.ws (npm @quran.ws/text 0.1.0), CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/
+The text is shown unchanged. The lines of two ayat (23:50, 74:53) are broken as on the printed page.
+
+Font: KFGQPC HAFS Uthmanic Script 3.0 (public/fonts/UthmanicHafs-v3.ttf), Copyright (c) 2010 King Fahd Glorious Quran Printing Complex, All Rights Reserved.
+Its licence: "Permission is hereby granted, Free of Cost, to any person obtaining a copy of this Font accompanying this license, the rights to Use, Copy, Distribute",
+on condition that it is not sold, modified, altered, translated, reverse engineered, decompiled or disassembled. The file is unchanged. https://fonts.qurancomplex.gov.sa/

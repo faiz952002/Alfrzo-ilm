@@ -17,7 +17,8 @@ import { noteProgress } from '../quransync.js';
 import { audioSheet, now, onAudio, playFrom, toggle } from '../quranaudio.js';
 import { tafsirSheet } from '../qurantafsir.js';
 import { offlineSheet } from '../quranoffline.js';
-import { isNight, pills, setNight } from '../night.js';
+import { isNight, setNight } from '../night.js';
+import { mushafReader } from '../mushaf.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
 const memo = new Map();
@@ -122,11 +123,13 @@ async function home(view, ctx) {
   ctx.setTitle(t('qr.title'), t('qr.intro'));
   document.body.classList.add('qn-home'); ctx.cleanup(() => document.body.classList.remove('qn-home'));
   const sheet = sheets(ctx), wait = h('div.skeleton');
-  const explore = h('button.btn.gold.qn-explore', { type: 'button' }, icon('quran'), t('qn.explore'), icon('chev'));
-  view.append(h('header.qn-hero',
-    h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/')) }, icon('arrowL')), pills('.in-page'),
-    h('div.qn-hero-txt', h('h1', h('span', t('qn.h1a')), ' ', h('b', t('qn.h1b'))), h('p.qn-tag', t('qn.tag')), h('i.qn-orn', { 'aria-hidden': 'true' }), h('p.qn-rul', t('qn.rul')), explore, h('p.sr-only', t('qr.intro')))), wait);
-  let index;
+  let index = null;
+  // the open book: the 604 pages of the Madani Mushaf (js/mushaf.js)
+  const reader = mushafReader(ctx, {
+    loadIndex, loadSurah, loadAll, loadTrIndex, loadTr, loadTrText, trChoice, setTr: id => store.set(TR, id), lastRead, setLast, marks, isMarked, toggleMark, sheet,
+    tafsir: (s, v) => tafsirSheet(index, loadSurah, s, v), offline: async () => { const l = await loadTrIndex().catch(() => []); if (ctx.alive()) sheet(offlineSheet(l, trChoice(l))); },
+  });
+  view.append(reader.el, h('p.sr-only', t('qr.intro')), wait); reader.start();
   try { index = await loadIndex(); } catch { if (ctx.alive()) { wait.remove(); failed(view); } return; }
   if (!ctx.alive()) return;
   const last = lastRead(), lastS = last && index.surahs[last.s - 1];
@@ -255,7 +258,6 @@ async function home(view, ctx) {
   if (startQ) { sq.value = startQ; runSearch(startQ); }
   let open = false; try { open = sessionStorage.getItem(ALL) === '1'; } catch { /* private mode */ }
   showAll(open);
-  explore.addEventListener('click', () => { show('surahs'); showAll(true); bar.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 
   // the six features of the design
   const at = () => now() || (cont ? { s: last.s, v: last.v } : null);
@@ -371,7 +373,7 @@ async function surah(view, ctx, n) {
     h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
       n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null,
       h('div.row.qn-headacts', listen, h('button.btn.ghost.sm', { type: 'button', onclick: () => sheet(tafsirSheet(index, loadSurah, n, 1)) }, icon('quran'), t('qt.title')), nightBtn)),
-    h('div.row.qr-bar', go, trSlot, sizer), text, nav, trCredit, credit());
+    h('div.row.qr-bar', go, trSlot, sizer, h('a.btn.ghost.sm.qr-book', { href: `/quran?v=${n}:1` }, icon('book'), t('mq.openBook'))), text, nav, trCredit, credit());
 
   // remember the verse at the top of the screen (on this device, and with the account when signed in)
   // (not while leaving the page, and not right after a jump, which saves its own verse)

@@ -231,6 +231,11 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   assert.match(q2, /<link rel="preload" as="fetch" href="\/data\/quran\/index\.json" crossorigin>/, 'surah page: the surah list starts at once');
   assert.match(q2, /<link rel="preload" as="fetch" href="\/data\/quran\/2\.json\.gz" crossorigin>/, 'surah page: the surah text starts at once');
   assert.ok(!/data\/quran\/\d+\.json\.gz" crossorigin>/.test(await (await fetch(base + '/quran/999')).text()), 'no preload for a bad surah number');
+  const book = await (await fetch(base + '/quran')).text();
+  assert.match(book, /<link rel="preload" as="font" type="font\/ttf" href="\/fonts\/UthmanicHafs-v3\.ttf" crossorigin>/, 'the Mushaf: its font starts at once');
+  assert.match(book, /<link rel="preload" as="fetch" href="\/data\/quran\/mushaf\/index\.json" crossorigin>/); assert.ok(!/rel="preload" as="image"/.test(book), 'and no picture before it');
+  const font = await fetch(base + '/fonts/UthmanicHafs-v3.ttf', { headers: { 'Accept-Encoding': 'br' } }); assert.equal(font.headers.get('content-type'), 'font/ttf'); assert.equal(font.headers.get('content-encoding'), 'br');
+  assert.match(font.headers.get('cache-control'), /immutable/); assert.equal((await font.arrayBuffer()).byteLength, fs.statSync(new URL('../public/fonts/UthmanicHafs-v3.ttf', import.meta.url)).size);
   assert.ok(!/rel="preconnect" href="https:\/\/[^"]*supabase/.test(home), 'no Supabase configured: no connection hint');
   const sbApp = createServer(loadConfig({ SITE_URL: ORIGIN, JS_BUNDLE: '0', SUPABASE_URL: 'https://demo-ref.supabase.co/', SUPABASE_ANON_KEY: 'sb_publishable_test' }), { log() {}, warn() {}, error() {} });
   await new Promise(r => sbApp.listen(0, '127.0.0.1', r));
