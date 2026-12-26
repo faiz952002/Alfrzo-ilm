@@ -12,6 +12,8 @@ import { avatarEl, photosSupported, squareImage, forgetAvatar, PHOTO_TYPES } fro
 import { emailConfirmed } from './profile.js';
 import { TEXT_SIZES, getTextSize, setTextSize } from '../textsize.js';
 import { isNight, setNight } from '../night.js';
+import { ringSettings } from '../ringsettings.js';
+import { stopTry } from '../ring.js';
 
 // Same rules as the database (migration 008) - checked here first so mistakes are explained before saving.
 export function nameProblem(raw) {
@@ -147,6 +149,9 @@ export default async function settings(view, ctx) {
     sw('notify_answers', t('set.n.answers')), sw('notify_followed', t('set.n.followed')), sw('notify_consult', t('set.n.consult')),
     locked(t('set.n.account'), t('set.n.always')));
 
+  // ---- the ring of incoming calls (this device; js/ring.js) ----
+  const ring = section('ringtone', 'phone', t('ring.sec'), ringSettings()); ctx.cleanup(stopTry);
+
   // ---- install the app ----
   const appBox = h('div');
   const paintApp = () => {
@@ -260,9 +265,10 @@ export default async function settings(view, ctx) {
   const mfaSec = S.profile?.role === 'admin' ? await settingsSection() : null;
   const danger = h('section.card.set-sec.danger-zone', h('h2', { style: 'color:var(--danger)' }, icon('trash', ''), t('set.danger')), h('p.muted.small', t('set.del.d')), delBtn);
 
-  const nav = h('nav.set-nav', { 'aria-label': t('set.title') }, [['profile', 'set.profile'], ['privacy', 'set.privacy'], ['notifications', 'set.notif'], ['security', 'set.security']]
+  const nav = h('nav.set-nav', { 'aria-label': t('set.title') }, [['profile', 'set.profile'], ['privacy', 'set.privacy'], ['notifications', 'set.notif'], ['ringtone', 'set.ring'], ['security', 'set.security']]
     .map(([id, key]) => h('button.chip', { type: 'button', onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t(key))));
   view.append(pageTitle(t('set.title')), nav, h('div.stack',
-    section('profile', 'user', t('set.profile'), photoBox, profileForm, fsCard, nightCard), privacy, notif, appSec, security, mfaSec,
+    section('profile', 'user', t('set.profile'), photoBox, profileForm, fsCard, nightCard), privacy, notif, ring, appSec, security, mfaSec,
     callsOn() ? h('a.btn.ghost.block.ct-link', { href: '/call-test' }, icon('sound'), t('ct.link')) : null, danger));
+  if (location.hash === '#ringtone') requestAnimationFrame(() => ring.scrollIntoView({ block: 'start' }));
 }

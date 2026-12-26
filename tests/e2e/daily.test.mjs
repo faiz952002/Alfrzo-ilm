@@ -1,6 +1,7 @@
 // Daily features: /daily, /prayer, /calendar, /tasbeeh (pages/daily.js, pages/tasbeeh.js) and the Home strip.
 // Everything runs on the device; the browser clock is fixed so the expected times and dates are exact.
 import { test, before, after } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { startStack } from './harness.mjs';
@@ -230,7 +231,7 @@ test('T6: wallpapers are drawn on the device; choices change the picture; the do
   await ctx.close();
 });
 
-test('T7: hadith - the day\'s hadith, the collections, a book, going to a number, more on request; Arabic only', async () => {
+test('T7: hadith - the day\'s hadith, the collections, a chapter as a book with pages and as a list, going to a number, more on request; Arabic only', async () => {
   const { ctx, page } = await open('en', '/hadith');
   assert.equal(await page.locator('h1').innerText(), 'Hadith');
   await page.waitForSelector('.hd-day .hd-card');
@@ -250,6 +251,16 @@ test('T7: hadith - the day\'s hadith, the collections, a book, going to a number
   assert.match(await page.locator('#root').innerText(), /7,580 hadith · 97 books/);
   await page.fill('.hd-go input', '99999'); await page.click('.hd-go button'); await page.waitForSelector('text=No hadith with this number');
   await page.fill('.hd-go input', '521'); await page.click('.hd-go button');
+  // it opens as a book, at this hadith: pages turn (with the sound of paper), ten colours, and an honest word about translations
+  await page.waitForSelector('.mq.ready .mq-page [data-h$=":521"].on'); assert.equal(new URL(page.url()).pathname + new URL(page.url()).hash, '/hadith/bukhari/9#h-521');
+  assert.match(await page.locator('.mq-where').innerText(), /^Times of the Prayers · Chapter 9\/97 · Pages? 1/); assert.equal(await page.locator('.mq-ayaof').innerText(), 'Hadith 521');
+  await page.click('.mq-turn.next'); await page.waitForFunction(() => /Pages? [34]/.test(document.querySelector('.mq-where').textContent)); assert.equal(await page.getAttribute('.mq-sound', 'aria-pressed'), 'true');
+  await page.click('.mq-turn.prev'); await page.waitForFunction(() => /Pages? 1/.test(document.querySelector('.mq-where').textContent) && !document.querySelector('.mq-leaf:not([hidden])'));
+  await page.click('[data-t="colours"]'); assert.equal(await page.locator('.mq-col').count(), 10); await page.keyboard.press('Escape');
+  await page.click('[data-t="translation"]'); assert.deepEqual(await page.locator('.mq-sheet [data-tr]').evaluateAll(l => l.map(b => b.dataset.tr)), JSON.parse(fs.readFileSync(new URL('../../public/data/hadith/tr.json', import.meta.url))).reduce((a, x) => (x.c.includes('bukhari') ? [...a, x.id] : a), ['none'])); await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.hb-one .hd-card').getAttribute('data-n'), '521'); await shot(page, 'hadith-open-book');
+  // and as a list, a choice that is kept
+  await page.click('[data-t="more"]'); await page.click('.mq-sheet [data-m="list"]');
   await page.waitForSelector('#h-521.hl');
   assert.equal(new URL(page.url()).pathname, '/hadith/bukhari/9');
   assert.equal(await page.locator('h1').innerText(), 'Times of the Prayers');
@@ -852,7 +863,7 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   await page.waitForSelector('.hd-hit'); assert.equal(new URL(page.url()).pathname, '/hadith/nawawi');
   // ?q= searches at once; a result opens the hadith in its book
   assert.equal(new URL(page.url()).searchParams.get('q'), 'الدين النصيحة'); assert.equal(await page.locator('.hd-hit').count(), 1); assert.equal(await page.locator('.hd-hitcount').innerText(), '1 hadith found');
-  await page.click('.hd-hit'); await page.waitForSelector('#h-7.hl');
+  await page.click('.hd-hit'); await page.waitForSelector('.mq.ready .mq-page [data-h$=":7"].on');
   assert.equal(new URL(page.url()).pathname, '/hadith/nawawi/1');
   // all eight collections at once, only when chosen (a bigger download): grouped, a few each, a link to all
   await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-hsearch');

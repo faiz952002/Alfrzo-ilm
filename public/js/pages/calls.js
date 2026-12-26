@@ -26,7 +26,7 @@ export default async function calls(view) {
   clear(view);
   view.append(pageTitle(t('calls.title')));
   if (!callsOn()) { view.append(h('p.muted', t('calls.off'))); return; }
-  view.append(h('a.btn.ghost.block.ct-link', { href: '/call-test', style: 'margin-bottom:12px' }, icon('sound'), t('ct.link')));
+  view.append(h('a.btn.ghost.block.ct-link', { href: '/call-test', style: 'margin-bottom:12px' }, icon('sound'), t('ct.link')), h('a.btn.ghost.block', { href: '/settings#ringtone', style: 'margin-bottom:12px' }, icon('bell'), t('ring.link')));
   const sessionsBox = h('div'), historyBox = h('div');
   view.append(h('h3', t('calls.sessions')), sessionsBox);
   if (S.scholar?.verified || S.profile?.role === 'admin') view.append(createForm(() => load()));

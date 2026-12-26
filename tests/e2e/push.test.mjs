@@ -155,6 +155,12 @@ test('A5: the service worker shows the alert with links to this site only (a lin
     const n = (await (await navigator.serviceWorker.ready).getNotifications()).find(x => x.tag === 'n-z'); return n ? n.data.url : null;
   });
   assert.equal(url3, '/notifications');
+  // the alert of an incoming call: it stays on the screen, open pages are told to ring at once, and it goes when the call is over
+  await page.evaluate(() => { window.__told = 0; navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'ring') window.__told++; }); });
+  await cdp.send('ServiceWorker.deliverPushMessage', { origin: stack.url, registrationId: reg.registrationId, data: JSON.stringify({ title: 'Incoming voice call', body: 'Ali', url: '/calls', tag: 'call-1', call: { until: Date.now() + 2500 } }) });
+  const ring = await poll(async () => { const n = (await (await navigator.serviceWorker.ready).getNotifications()).find(x => x.tag === 'call-1'); return n ? { url: n.data.url, stays: n.requireInteraction, silent: n.silent } : null; });
+  assert.deepEqual(ring, { url: '/calls', stays: true, silent: true }, 'silent only because the page in front rings itself'); assert.equal(await page.evaluate(() => window.__told), 1);
+  await page.waitForFunction(async () => !(await (await navigator.serviceWorker.ready).getNotifications()).some(x => x.tag === 'call-1'), null, { timeout: 8000 });
 });
 
 test('A6: switching alerts off removes the device; signing out also removes it (shared phone)', async () => {

@@ -4,6 +4,8 @@
 //   120-second LiveKit token for one room after call_join (POST /api/v1/calls/token).
 // * Group calls are VOICE ONLY: the camera is never requested and there are no camera controls.
 // * One call at a time. Every exit disconnects the room, stops every local track and removes timers and listeners.
+import './i18n.ring.js';
+import { askWhen, mayAsk, readyToRing, startRing, stopRing } from './ring.js';
 import { S, errMsg } from './store.js';
 import { captureOptions, prefs, routeToSpeaker } from './audioprefs.js';
 import { t, addStrings } from './i18n.js';
@@ -51,7 +53,7 @@ function loadLib() {
     document.head.append(s);
   });
 }
-async function api(path, body) {
+export async function api(path, body) {
   const r = await fetch('/api/v1/calls/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.sb.getToken() }, body: JSON.stringify(body) });
   let j = {}; try { j = await r.json(); } catch { /* empty */ }
   if (!r.ok) throw Object.assign(new Error(j.error || 'error'), { status: r.status });
@@ -377,6 +379,7 @@ async function rejoin(c, LK) {
 
 // connect to the LiveKit room of call `id` (the database already allowed it: call_join inside /token)
 async function connect(id, { title, fallback = null }) {
+  stopRing();
   if (cur) await cleanup();
   // LiveKit itself failed (not a refusal by the database): end the in-app call, then offer the booking's Jitsi room
   const mediaFailed = async () => {
@@ -447,31 +450,36 @@ function offerFallback({ consultationId, video }) {
 export const joinCall = (callId, title) => connect(callId, { title });
 
 // ---------------------------------------------------------------- incoming calls ----------------------------
-let pollId = null, shown = new Set();
+let pollId = null, shown = new Set(); const boxes = new Map();   // call -> takes its box away
 function incomingBox(call) {
-  const box = h('div.card', { role: 'alertdialog', 'aria-label': t('call.incoming'),
+  const shut = () => { box.remove(); boxes.delete(call.call_id); stopRing(call.call_id); };
+  const box = h('div.card.call-in', { role: 'alertdialog', 'aria-label': t('call.incoming'),
     style: 'position:fixed;top:12px;left:12px;right:12px;max-width:420px;margin:0 auto;z-index:1001;box-shadow:0 8px 30px rgba(0,0,0,.4)' },
+    h('div.cn-ring', { 'aria-hidden': 'true' }, icon(call.video ? 'video' : 'phone')),
     h('strong', call.is_group ? t('call.incoming.group') : t('call.incoming')),
     h('div', call.is_group ? (call.title || '') : (call.caller_name || t('call.anon')), call.video ? ' · ' + t('call.video') : ' · ' + t('call.voice')),
     h('div.row', { style: 'gap:8px;margin-top:8px' },
       h('button.btn.sm', { type: 'button', onclick: async () => {
-        box.remove();
+        shut();
         const r = await S.sb.rpc('call_answer', { p_call: call.call_id, p_accept: true });
         if (r.error || r.data === 'gone') { if (!call.is_group || r.error) return toast(t('call.missed'), true); }
         connect(call.call_id, { title: call.is_group ? call.title : call.caller_name });
       } }, icon('phone'), t('call.accept')),
-      h('button.btn.ghost.sm', { type: 'button', onclick: async () => { box.remove(); await S.sb.rpc('call_answer', { p_call: call.call_id, p_accept: false }); } }, t('call.decline'))));
-  document.body.append(box);
-  setTimeout(() => box.remove(), 60_000);
+      h('button.btn.ghost.sm', { type: 'button', onclick: async () => { shut(); await S.sb.rpc('call_answer', { p_call: call.call_id, p_accept: false }); } }, t('call.decline'))));
+  document.body.append(box); boxes.set(call.call_id, shut); startRing(call.call_id);
+  setTimeout(shut, 60_000);
 }
-async function pollIncoming() {
-  if (!S.user || document.hidden || cur) return;
+async function pollIncoming(n = 0) {
+  if (!S.user || cur || !mayAsk(n)) return;
   const r = await S.sb.rpc('call_incoming');
+  if (r.error || cur) return;
+  for (const [id, shut] of boxes) if (!(r.data || []).some(c => c.call_id === id)) shut();   // answered on another device, or the caller hung up
   for (const c of r.data || []) if (!shown.has(c.call_id)) { shown.add(c.call_id); incomingBox(c); }
 }
 // started once after login; only when LiveKit calls are on
 export function initCalls() {
   if (!callsOn() || pollId) return;
-  pollId = setInterval(() => { pollIncoming().catch(() => {}); }, 4000);
+  let n = 0; const ask = x => { pollIncoming(x).catch(() => {}); };
+  pollId = setInterval(() => ask(++n), 4000); ask(0); askWhen(() => ask(0)); readyToRing();
   window.addEventListener('pagehide', () => { if (cur) cleanup(); });
 }

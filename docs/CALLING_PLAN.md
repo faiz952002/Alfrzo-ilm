@@ -230,9 +230,14 @@ picks them up. Production keys are added later, separately, in Render – only w
 
 ## 9. Browser / OS limits (will be documented in the app's help)
 
-* Incoming calls ring only while Alfrzo Ilm is open in a tab. Background ringing would need Web Push (optional, later,
+* Ringing (built 2026-12-26): an open page rings with the ringtone chosen in Settings (`public/js/ring.js`, 20 tones made in
+  the browser by `public/js/ringtones.js`), vibrates, and stops when the call is answered, declined, withdrawn or answered on
+  another device; behind another tab it goes on asking (every 12 s, half an hour). A phone whose app is closed gets a Web
+  Push the moment a call or a "call now" request starts (`server/calls/ring.js`, `POST /api/v1/calls/ring`, `public/sw.js`),
+  if the member switched phone alerts on: that alert has the phone's own sound, a web app cannot choose it.
+  (Before: Incoming calls ring only while Alfrzo Ilm is open in a tab. Background ringing would need Web Push (optional, later,
   with explicit permission) and still does not work reliably on every phone (iOS Safari: only for an installed web
-  app, iOS 16.4+). Booked consultations have a fixed time, so both sides are expected to have the app open.
+  app, iOS 16.4+). Booked consultations have a fixed time, so both sides are expected to have the app open.)
 * Speaker selection: desktop Chrome/Edge; on most phones the OS decides (earpiece/speaker/Bluetooth).
 * Camera switching: phones with front/back cameras.
 * Render free plan sleeps: the first token request after a pause can take ~1 min.
