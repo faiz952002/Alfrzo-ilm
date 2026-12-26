@@ -17,6 +17,13 @@ const left = ms => { const mins = Math.max(0, Math.round(ms / 60e3)); return min
 const opts = () => { const s = settings(); return { method: s.method, asr: s.asr }; };
 const card = (ic, title, ...body) => h('section.card.dy-card', h('h2.dy-h', icon(ic), title), ...body);
 
+// "Location found": the place as numbers, and the nearest city of the list when it is close, so the reader can see that it is right
+function found(p) {
+  const near = CITIES.map(c => [Math.hypot((c.lat - p.lat) * 111, (c.lng - p.lng) * 111 * Math.cos(p.lat * Math.PI / 180)), c.name]).sort((a, b) => a[0] - b[0])[0];
+  const at = `${Math.abs(p.lat).toFixed(2)}° ${p.lat < 0 ? 'S' : 'N'}, ${Math.abs(p.lng).toFixed(2)}° ${p.lng < 0 ? 'W' : 'E'}`;
+  return h('p.small.dy-gpsok', icon('check'), h('span', t('pt.gpsAt'), ' ', h('bdi', { dir: 'ltr' }, at), near[0] < 40 ? ` · ${t('pt.near', { city: near[1] })}` : ''));
+}
+
 // The place chooser: a city list plus "use my location". Calls done() after a change.
 export function placePicker(done) {
   const s = settings();
@@ -25,18 +32,21 @@ export function placePicker(done) {
   } }, h('option', { value: '' }, t('pt.pick')), ...CITIES.map(c => h('option', { value: c.name, selected: s.place?.name === c.name }, c.name)));
   if (s.place && !CITIES.some(c => c.name === s.place.name)) sel.prepend(h('option', { value: '', selected: true }, t('pt.mine')));
   // first the quick answer (mobile network, Wi-Fi), and when none comes the GPS itself, which takes longer indoors
-  const ask = precise => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: precise, timeout: precise ? 25000 : 12000, maximumAge: 6 * 3600e3 }));
+  // (a place found long ago is only taken when nothing newer can be had: the reader may have travelled)
+  const ask = (precise, age) => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: precise, timeout: precise ? 25000 : 12000, maximumAge: age }));
   // why it did not work stays on the page (not a passing toast): 1 = not allowed, 2 = the phone gives none, 3 = took too long
-  const note = h('div.dy-gpsnote', { role: 'status' });
+  const note = h('div.dy-gpsnote', { role: 'status' }, s.place?.gps ? found(s.place) : null);
   const why = code => note.replaceChildren(h('div.notice', icon('info'), h('div', t({ 1: 'pt.gpsDenied', 2: 'pt.gpsOff', 3: 'pt.gpsSlow' }[code] || 'pt.gpsNo'))));
   const gps = h('button.btn.ghost.sm', { type: 'button', onclick: async () => {
     if (!navigator.geolocation) return why(0);
     gps.disabled = true; gps.textContent = t('pt.gpsBusy'); note.replaceChildren();
     try {
-      const p = await ask(false).catch(e => { if (e.code === 1) throw e; return ask(true); });
+      let p = await ask(false, 60e3).catch(e => { if (e.code === 1) throw e; return ask(true, 6 * 3600e3); });
+      if (p.coords.accuracy > 5000) p = await ask(true, 0).then(q => (q.coords.accuracy < p.coords.accuracy ? q : p), () => p);   // only roughly known: the GPS may do better
+      if (settings().place !== s.place) return;                          // a city was chosen meanwhile: that one counts
       // two decimals (~1 km) is plenty for prayer times and keeps less detail on the device
       saveSettings({ place: { name: t('pt.mine'), lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2), tz: deviceTz(), gps: true } });
-      if (gps.isConnected) done();
+      if (gps.isConnected) { done(); toast(t('pt.gpsSet')); }
     } catch (e) { gps.disabled = false; gps.replaceChildren(icon('pin'), t('pt.gps')); why(e.code); }
   } }, icon('pin'), t('pt.gps'));
   return h('div.dy-place', sel, gps, note);

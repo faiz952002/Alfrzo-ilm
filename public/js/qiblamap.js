@@ -25,9 +25,9 @@ function load() {
   }).catch(e => { world = null; throw e; });
 }
 
-// Draws the map around (lat, lng) on the canvas. Without the map (no internet on the first visit) the plain sea stays.
-export async function drawMap(canvas, lat, lng, { zoom, me }) {
-  const m = await load(), n = canvas.width, g = canvas.getContext('2d'), out = g.createImageData(n, n), o = out.data;
+// The map around (lat, lng) as a finished picture of n x n points; the page puts it on its canvas in one go.
+export async function mapPicture(n, lat, lng, { zoom, me }) {
+  const m = await load(), out = new ImageData(n, n), o = out.data;
   const s0 = Math.sin(lat * RAD), c0 = Math.cos(lat * RAD), px = m.w / (2 * Math.PI), W = m.w, H = m.h, D = m.d;
   for (let j = 0, k = 0; j < n; j++) {
    if (j % 48 === 47) await new Promise(r => setTimeout(r));              // in small steps: the page stays quick on slow phones
@@ -47,5 +47,5 @@ export async function drawMap(canvas, lat, lng, { zoom, me }) {
     o[k + 2] = (D[A + 2] * wa + D[B + 2] * wb + D[C + 2] * wc + D[E + 2] * we) * l + 34 * t; o[k + 3] = 255;
    }
   }
-  if (canvas.isConnected) g.putImageData(out, 0, 0);
+  return out;
 }

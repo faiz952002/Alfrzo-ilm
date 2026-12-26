@@ -100,6 +100,13 @@ test('T3: "use my location" works and stays on the device; the Hijri calendar sh
     assert.deepEqual(await page.evaluate(() => window.asked), tries); assert.equal(await page.locator('button:has-text("Use my location")').isEnabled(), true);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('az.daily.v1')).place.lat), 23.8, 'the place chosen before is kept');
   }
+  // only roughly known: the GPS is asked too and the better answer counts; a city chosen while the phone still searches is kept
+  await page.goto(stack.url + '/prayer'); await page.waitForSelector('.dy-place');
+  await page.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, no, o) => setTimeout(() => ok({ coords: o.enableHighAccuracy ? { latitude: 28.61, longitude: 77.21, accuracy: 20 } : { latitude: 27, longitude: 76, accuracy: 60000 } }), 20); });
+  await page.click('button:has-text("Use my location")'); await page.waitForSelector('.dy-gpsok:has-text("near Delhi")');
+  await page.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => { window.late = () => ok({ coords: { latitude: 12.97, longitude: 77.59, accuracy: 20 } }); }; });
+  await page.click('button:has-text("Use my location")'); await page.selectOption('.dy-place select', 'Patna'); await page.evaluate(() => window.late()); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('az.daily.v1')).place.name), 'Patna');
   await tap([3, 0]); await page.waitForFunction(() => JSON.parse(localStorage.getItem('az.daily.v1')).place.lat === 12.97); assert.equal(await page.locator('.dy-gpsnote .notice').count(), 0);
 
   await page.goto(stack.url + '/calendar'); await page.waitForSelector('.dy-cal');
@@ -132,7 +139,7 @@ test('T4: reachable from the menu and Home; public pages that search engines may
 });
 
 test('T5: Qibla direction with a (simulated) compass, and the zakat calculator', async () => {
-  const { ctx, page } = await open('en', '/qibla', { permissions: ['accelerometer', 'gyroscope', 'magnetometer'] });
+  const { ctx, page } = await open('en', '/qibla', { permissions: ['accelerometer', 'gyroscope', 'magnetometer', 'geolocation'], geolocation: { latitude: 23.79571, longitude: 86.43042, accuracy: 40 } });
   assert.match(await text(page), /Choose your city or share your location to see the Qibla/);
   await page.selectOption('.dy-place select', 'Dhanbad');
   await page.waitForSelector('.qb-dial');
@@ -149,7 +156,7 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
   // the phone points north-west (heading 300°): the Qibla (276°) is 24° to the left; then it turns to face it
   const turn = alpha => page.evaluate(a => {
     const e = new Event('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation');
-    Object.assign(e, { alpha: a, absolute: true }); window.dispatchEvent(e);
+    Object.assign(e, { alpha: a, absolute: true }); window.dispatchEvent(e); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   }, alpha);
   await page.waitForSelector('text=Hold the phone flat and turn slowly');   // the listener is on
   await turn(60);
@@ -161,6 +168,20 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
   // over the north the dial takes the short way (1° -> 359° is a step of 2°, not a full turn)
   const r = () => page.locator('.qb-dial').evaluate(d => parseFloat(d.style.getPropertyValue('--r')));
   await turn(359); const r1 = await r(); await turn(1); assert.ok(Math.abs(Math.abs(await r() - r1) - 2) < .1, 'short way over the north');
+  // "Use my location", again and again: the running compass runs on, the map never goes away, and the page says what was found
+  await turn(60); await page.waitForSelector('text=Turn 24° left');
+  await page.evaluate(() => { const c = document.querySelector('.qb-map'); window.empty = 0; window.seenMap = c; window.watching = setInterval(() => { const m = document.querySelector('.qb-map'); if (m !== c || !m.getContext('2d').getImageData(m.width / 2, m.height / 2, 1, 1).data[3]) window.empty++; }, 8); });
+  for (let k = 0; k < 3; k++) {
+    await page.evaluate(() => document.querySelectorAll('.toast').forEach(x => x.remove()));
+    await page.click('button:has-text("Use my location")'); await page.waitForSelector('.toast:has-text("Your location is set ✓")');
+    await page.waitForFunction(() => document.querySelector('.qb-me .qb-name').textContent === 'My location');
+    assert.equal(await page.locator('button:has-text("Start compass")').isVisible(), false); assert.equal(await page.locator('.qb-status').innerText(), 'Turn 24° left');
+  }
+  assert.match(await page.locator('.dy-gpsok').innerText(), /Location found: 23\.80° N, 86\.43° E · near Dhanbad/);
+  await turn(90); await page.waitForSelector('text=Turn 6° right');                     // it still follows the phone
+  await page.selectOption('.dy-place select', 'London'); await page.waitForFunction(() => document.querySelector('.qb-deg').textContent.startsWith('119°'));
+  assert.equal(await page.locator('.qb-me .qb-name').innerText(), 'London'); assert.equal(await page.locator('.dy-gpsok').count(), 0); await page.waitForSelector('text=Turn 151° left');
+  assert.equal(await page.evaluate(() => { clearInterval(window.watching); return window.empty; }), 0, 'the map was gone for a moment');
 
   await page.goto(stack.url + '/zakat');
   await page.waitForSelector('h1:has-text("Zakat calculator")');
