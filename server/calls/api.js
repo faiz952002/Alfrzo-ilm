@@ -1,13 +1,14 @@
-// The four calling endpoints (D3): POST /api/v1/calls/token | end | remove | fallback.
+// The five calling endpoints (D3): POST /api/v1/calls/token | end | remove | fallback | ring.
 // * The person is verified with Supabase Auth; every database call runs WITH THE PERSON'S OWN TOKEN (RLS /
 //   auth.uid()), never with the service key - except one read of a room name after the person's own call_remove
-//   succeeded (the call tables are closed to clients).
+//   succeeded (the call tables are closed to clients), and who is to be rung on a closed phone (ring.js).
 // * Nothing from the browser decides a room, identity or permission. Body <= 4 KB, ids must be UUIDs.
 // * Rate limits (values from configuration, no defaults): per IP before anything else, failed logins per IP,
 //   and per person and endpoint after the login check.
 // * Never logged: tokens, keys, secrets. Refusals are 4xx without database details.
 import { participantToken } from './jwt.js';
 import { ipKeys, BoundedLimiter } from './limiter.js';
+import { ringer } from './ring.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_BODY = 4096;
@@ -67,6 +68,9 @@ export function callsApi(cfg, { lk, log = console }) {
     try { const r = await sbFetch('/auth/v1/user', { token }); return r.ok && UUID.test(String(r.data?.id || '')) ? r.data.id : null; }
     catch { return null; }
   }
+  // phones whose app is closed (ring.js); the answer to the person who calls never waits for it
+  const phones = ringer(cfg, { log, read: async path => { const r = await sbFetch(path, { service: true }); if (!r.ok || !Array.isArray(r.data)) throw Object.assign(new Error('read'), { status: r.status }); return r.data; } });
+  const ringing = async id => { const r = await sbFetch(`/rest/v1/call_participants?call_id=eq.${id}&status=eq.ringing&select=user_id`, { service: true }); return r.ok && Array.isArray(r.data) ? r.data.map(x => x.user_id) : []; };
   const livekitRoom = room => calls.roomPrefix + room;
 
   // POST /api/v1/calls/token {call_id} - first token and every renewal: call_join again as the person (D2)
@@ -85,6 +89,7 @@ export function callsApi(cfg, { lk, log = console }) {
     catch (e) { log.warn?.('calls: LiveKit room could not be prepared', e?.status || ''); return send(res, 503, { error: 'calls unavailable' }); }
     const tok = participantToken({ apiKey: calls.livekit.apiKey, apiSecret: calls.livekit.apiSecret, identity: 'p_' + j.participant,
       name: j.name, room, cameraAllowed, ttlS: calls.tokenTtlS });
+    if (j.host === true) phones.ring({ id: f.body.call_id, what: group ? 'group' : j.video === true ? 'video' : 'audio', name: j.name, users: () => ringing(f.body.call_id), seconds: 45 });
     return send(res, 200, { url: calls.livekit.url, token: tok, expires_in: calls.tokenTtlS, group, camera_allowed: cameraAllowed,
       camera_on_start: cameraAllowed && j.camera_on_start === true });
   }
@@ -132,5 +137,15 @@ export function callsApi(cfg, { lk, log = console }) {
     return send(res, 200, { url: `${cfg.meetingBase}alfrzo-ilm-${room}` });
   }
 
-  return { token, end, remove, fallback, limiter, stop: () => limiter.stop() };
+  // POST /api/v1/calls/ring {request_id} - "call now" (019): the scholar's phone rings; only for the asker's own waiting request
+  async function ring(req, res, ip) {
+    const f = await front(req, res, 'ring', ip); if (!f) return;
+    if (!UUID.test(String(f.body.request_id || ''))) return send(res, 400, { error: 'Bad request' });
+    let r; try { r = await sbFetch(`/rest/v1/call_requests?id=eq.${f.body.request_id}&user_id=eq.${f.user}&status=eq.pending&select=id,scholar_id`, { token: f.token }); } catch { return send(res, 503, { error: 'calls unavailable' }); }
+    const q = r.ok && Array.isArray(r.data) ? r.data[0] : null; if (!q || !UUID.test(String(q.scholar_id || ''))) return send(res, 403, { error: 'not allowed' });
+    phones.ring({ id: q.id, what: 'request', users: [q.scholar_id], seconds: 110 });
+    return send(res, 200, { ok: true });
+  }
+
+  return { token, end, remove, fallback, ring, phones, limiter, stop: () => limiter.stop() };
 }

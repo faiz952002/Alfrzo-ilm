@@ -3,7 +3,8 @@ import { t } from './i18n.js';
 import './i18n.callnow.js';
 import { h, icon, toast, modal, busy, fmtMoney } from './ui.js';
 import { containsContactInfo } from './rules.js';
-import { callsOn, startCall } from './call.js';
+import { api, callsOn, startCall } from './call.js';
+import { askWhen, mayAsk, readyToRing, startRing, stopRing } from './ring.js';
 import { nameChoice } from './namechoice.js';
 import { payForConsultation } from './pages/consult.js';
 
@@ -58,6 +59,7 @@ export async function openCallNow(s) {
       busy(send, false);
       if (r.error) { err.textContent = reqErr(r.error); return; }
       close(); waitFor(r.data, s);
+      api('ring', { request_id: r.data }).catch(() => {});   // the scholar's phone, if the app is closed there
     };
     sheet.append(h('h2', t('cn.title', { name: s.display_name })), kinds, paidNote, topic, nameChoice(), h('p.small.muted', t('cn.note')), err,
       h('div.row', { style: 'justify-content:flex-end;gap:8px;margin-top:12px' }, h('button.btn.ghost.sm', { type: 'button', onclick: close }, t('cn.cancel')), send));
@@ -118,18 +120,20 @@ function waitFor(id, s) {
 }
 
 // ---------------------------------------------------------------- the scholar ---------------------------------
-let pollId = null; const shown = new Set();
+let pollId = null; const shown = new Set(), boxes = new Map();   // request -> takes its box away
 function requestBox(rq) {
+  const shut = () => { box.remove(); boxes.delete(rq.id); stopRing(rq.id); };
   const kind = rq.kind === 'video' ? t('n.kind.video') : t('n.kind.voice');
   const box = h('div.card.cn-in', { role: 'alertdialog', 'aria-label': t('cn.in.title'), 'data-request': rq.id },
+    h('div.cn-ring', { 'aria-hidden': 'true' }, icon(rq.kind === 'video' ? 'video' : 'phone')),
     h('strong', t('cn.in.title')),
     h('div', t('cn.in.from', { name: rq.caller_name || t('cn.in.anon'), kind })),
     h('div.small.muted', `${rq.price_paise > 0 ? fmtMoney(rq.price_paise) : t('consult.free')} · ${t('cn.mins', { n: rq.duration_min })}`),
     rq.topic ? h('p.small', { dir: 'auto', style: 'margin:6px 0 0' }, rq.topic) : null);
   const answer = async yes => {
-    box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    box.querySelectorAll('button').forEach(b => { b.disabled = true; }); stopRing(rq.id);
     const r = await S.sb.rpc('call_request_respond', { p_request: rq.id, p_accept: yes });
-    box.remove();
+    shut();
     if (r.error) return toast(/BUSY/.test(r.error.message || '') ? t('cn.in.busy') : errMsg(r.error), true);
     if (r.data?.status === 'gone') return toast(t('cn.in.gone'), true);
     if (r.data?.status === 'accepted') toast(r.data.price_paise > 0 ? t('cn.in.accepted.pay') : t('cn.in.accepted'));
@@ -137,19 +141,20 @@ function requestBox(rq) {
   box.append(h('div.row', { style: 'gap:8px;margin-top:8px' },
     h('button.btn.sm', { type: 'button', 'data-answer': 'accept', onclick: () => answer(true) }, icon('phone'), t('cn.in.accept')),
     h('button.btn.ghost.sm', { type: 'button', 'data-answer': 'decline', onclick: () => answer(false) }, t('cn.in.decline'))));
-  document.body.append(box);
-  setTimeout(() => box.remove(), Math.max(1000, new Date(rq.expires_at) - Date.now()));
+  document.body.append(box); boxes.set(rq.id, shut); startRing(rq.id);
+  setTimeout(shut, Math.max(1000, new Date(rq.expires_at) - Date.now()));
 }
-async function pollRequests() {
+async function pollRequests(n = 0) {
   // requests reach only a scholar who switched "available now" on (018); nothing to ask for otherwise
-  if (!S.user || document.hidden || !isVerifiedScholar() || S.scholar?.available_now === false) return;
+  if (!S.user || !mayAsk(n) || !isVerifiedScholar() || S.scholar?.available_now === false) return;
   const r = await S.sb.rpc('call_requests_incoming');
   if (r.error) { if (/does not exist|schema cache|PGRST202|404/.test(`${r.error.message} ${r.error.code}`)) { clearInterval(pollId); pollId = null; } return; }
+  for (const [id, shut] of boxes) if (!(r.data || []).some(x => x.id === id)) shut();   // withdrawn, or answered on another device
   for (const rq of r.data || []) if (!shown.has(rq.id)) { shown.add(rq.id); requestBox(rq); }
 }
 // started after login (app.js); only verified scholars are asked
 export function initCallRequests() {
   if (pollId) return;
-  pollId = setInterval(() => { pollRequests().catch(() => {}); }, 5000);
-  pollRequests().catch(() => {});
+  let n = 0; const ask = x => { pollRequests(x).catch(() => {}); };
+  pollId = setInterval(() => ask(++n), 5000); ask(0); askWhen(() => ask(0)); readyToRing();
 }

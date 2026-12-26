@@ -18,7 +18,7 @@ const PID = '55555555-5555-4555-8555-555555555555', ROOM = 'c_' + 'a'.repeat(32)
 const BOOKING = '66666666-6666-4666-8666-666666666666', MEETING = 'f'.repeat(32);
 
 // ---------------- fakes ----------------
-const sbState = { calls: [], authCalls: 0, joinResult: null, fail: null, missingFn: false };
+const sbState = { reads: [], calls: [], authCalls: 0, joinResult: null, fail: null, missingFn: false };
 function fakeSupabase() {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'); let body = ''; for await (const c of req) body += c;
@@ -27,6 +27,9 @@ function fakeSupabase() {
     if (url.pathname === '/auth/v1/user') { sbState.authCalls++; return USER[tok] ? send(200, { id: USER[tok] }) : send(401, { msg: 'bad' }); }
     const service = tok === SERVICE;
     if (url.pathname === '/rest/v1/calls') return service ? send(200, [{ room_name: GROOM }]) : send(401, {});
+    // read for the phone alert of a call (server/calls/ring.js); no device is signed up here, so nothing is sent
+    if (['/rest/v1/call_participants', '/rest/v1/profiles', '/rest/v1/push_subscriptions'].includes(url.pathname)) { sbState.reads.push(url.pathname.slice(9) + url.search); return service ? send(200, url.pathname.endsWith('call_participants') ? [{ user_id: USER['tok.ali'] }] : []) : send(401, {}); }
+    if (url.pathname === '/rest/v1/call_requests') { sbState.reads.push((service ? 'service' : USER[tok]) + ' ' + url.search); return send(200, url.search.includes(`id=eq.${BOOKING}&user_id=eq.${USER['tok.ali']}&status=eq.pending`) ? [{ id: BOOKING, scholar_id: USER['tok.host'] }] : []); }
     const fn = url.pathname.replace('/rest/v1/rpc/', ''), a = JSON.parse(body || '{}');
     sbState.calls.push({ fn, a, as: service ? 'service' : USER[tok] || 'anon', apikey: req.headers.apikey });
     if (sbState.missingFn) return send(404, { code: 'PGRST202', message: 'Could not find the function' });
@@ -74,7 +77,7 @@ async function app(env) {
     body: method === 'GET' ? undefined : (raw ?? JSON.stringify(json ?? {})) });
   return { cfg, base, post, get: p => fetch(base + p) };
 }
-const reset = () => { sbState.calls = []; sbState.authCalls = 0; sbState.fail = null; sbState.missingFn = false; lkState.ops = []; lkState.failDelete = false;
+const reset = () => { sbState.reads = []; sbState.calls = []; sbState.authCalls = 0; sbState.fail = null; sbState.missingFn = false; lkState.ops = []; lkState.failDelete = false;
   sbState.joinResult = { room: ROOM, participant: PID, video: false, host: false, group: false, camera_allowed: false, camera_on_start: false, name: 'Ali' }; };
 
 before(async () => { sbS = fakeSupabase(); lkS = fakeLiveKit(); [sbPort, lkPort] = await Promise.all([listen(sbS), listen(lkS)]); });
@@ -89,7 +92,7 @@ test('D4 / safeguard 3: default is Jitsi - no calling variables -> calls off, co
   const h = (await a.get('/')).headers;
   assert.equal(h.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(self), payment=(self)');
   assert.ok(!h.get('content-security-policy').includes('127.0.0.1:' + lkPort));
-  for (const ep of ['token', 'end', 'remove', 'fallback']) assert.equal((await a.post('/api/v1/calls/' + ep, { token: 'tok.ali', json: {} })).status, 503, ep);
+  for (const ep of ['token', 'end', 'remove', 'fallback', 'ring']) assert.equal((await a.post('/api/v1/calls/' + ep, { token: 'tok.ali', json: {} })).status, 503, ep);
 });
 
 test('R / D4: CALLS_PROVIDER=livekit but a required value missing -> LiveKit stays off, the reason is listed, no value invented', async () => {
@@ -171,6 +174,19 @@ test('A5 / A6 / R: refusals - login, method, body, ids, database refusals, missi
 });
 
 // ---------------- end / remove / fallback ----------------
+test('phone alert: rung when the host gets the token (once per call), never for the other side; "call now" only for one\'s own waiting request', async () => {
+  reset(); const a = await app(fullEnv()), tok = () => a.post('/api/v1/calls/token', { token: 'tok.host', json: { call_id: CALL } }), later = () => new Promise(r => setTimeout(r, 120));
+  assert.equal((await tok()).status, 200); await later(); assert.deepEqual(sbState.reads, [], 'the one who answers rings nobody');
+  sbState.joinResult = { ...sbState.joinResult, host: true, video: true, camera_allowed: true };
+  assert.equal((await tok()).status, 200); await later();
+  assert.equal(sbState.reads[0], `call_participants?call_id=eq.${CALL}&status=eq.ringing&select=user_id`); assert.equal(sbState.reads.length, 3); assert.ok(sbState.reads.slice(1).every(x => x.includes(USER['tok.ali']) && !x.includes(USER['tok.host'])));
+  assert.equal((await tok()).status, 200); await later(); assert.equal(sbState.reads.length, 3, 'a renewed token does not ring again');
+  reset(); const ring = (token, id) => a.post('/api/v1/calls/ring', { token, json: { request_id: id } });
+  assert.equal((await ring('tok.host', BOOKING)).status, 403, 'not their request'); assert.equal((await ring('tok.ali', CALL)).status, 403); assert.equal((await ring('tok.ali', 'x')).status, 400); assert.equal((await ring('bad', BOOKING)).status, 401);
+  assert.ok(sbState.reads.every(x => x.startsWith(USER['tok.ali']) || x.startsWith(USER['tok.host'])), 'the request is read as the person, never with the service key');
+  sbState.reads = []; assert.deepEqual([(await ring('tok.ali', BOOKING)).status], [200]); await later(); assert.ok(sbState.reads.slice(1).every(x => x.includes(USER['tok.host'])) && sbState.reads.length === 3, 'the scholar is rung');
+});
+
 test('end and remove: host database functions as the person, then LiveKit; a LiveKit failure leaves it to the reconciler', async () => {
   reset(); const a = await app(fullEnv());
   let r = await a.post('/api/v1/calls/end', { token: 'tok.host', json: { call_id: GCALL } });

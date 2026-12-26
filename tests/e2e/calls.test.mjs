@@ -86,7 +86,12 @@ const FAKE_LIB = `(() => {
 const claims = jwt => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString());
 const mk = async who => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(() => { try { localStorage.setItem('askdeen.lang', 'en'); } catch {} });
+  await ctx.addInitScript(() => {
+    try { localStorage.setItem('askdeen.lang', 'en'); } catch {}
+    // what rings: loops playing now, and vibration
+    window.__ring = { on: 0, all: 0, buzz: [] }; const P = AudioContext.prototype, make = P.createBufferSource; navigator.vibrate = x => { window.__ring.buzz.push(x); return true; };
+    P.createBufferSource = function () { const n = make.call(this), start = n.start, stop = n.stop; n.start = function (...a) { if (this.loop) { window.__ring.on++; window.__ring.all++; window.__ring.len = this.buffer.duration; } return start.apply(this, a); }; n.stop = function (...a) { if (this.loop) window.__ring.on--; return stop.apply(this, a); }; return n; };
+  });
   await ctx.route('**/vendor/livekit-client-*.umd.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_LIB }));
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`[${who}] pageerror: ${e.message}`));
@@ -175,10 +180,13 @@ test('the other side sees the incoming call, accepts it and joins the same room'
   await go(page, '/consultations');
   await page.waitForSelector('[role=alertdialog]', { timeout: 15000 });
   assert.match(await page.locator('[role=alertdialog]').innerText(), /Incoming call/);
+  // it rings and vibrates until it is answered, and the tab says it
+  await page.waitForFunction(() => window.__ring.on === 1 && window.__ring.buzz.length >= 1); await page.waitForFunction(() => /Incoming call/.test(document.title));
   // choices saved on /call-test (phone audio fix) are used by the real call on this device
   await page.evaluate(() => localStorage.setItem('askdeen.call.raw', '1'));
   await page.click('[role=alertdialog] button:has-text("Accept")');
   await page.waitForFunction(() => window.__lk?.connects?.length === 1);
+  assert.deepEqual(await page.evaluate(() => [window.__ring.on, window.__ring.all, window.__ring.buzz.at(-1), /Incoming/.test(document.title)]), [0, 1, 0, false], 'silent once answered');
   assert.deepEqual((await rec(page)).micOpts, [{ echoCancellation: true, noiseSuppression: false, autoGainControl: false, voiceIsolation: false }]);
   const mine = claims((await rec(page)).connects[0].token), theirs = claims((await rec(client.page)).connects[0].token);
   assert.equal(mine.video.room, theirs.video.room); assert.notEqual(mine.sub, theirs.sub);
@@ -534,6 +542,7 @@ test('call now: a member asks an available scholar; the scholar accepts; the cal
   assert.equal(sql(`select status||'|'||kind||'|'||topic from call_requests where user_id='${C}'`), 'pending|video|A question about prayer times');
   // the scholar sees the request (polled every 5 s) and accepts
   await sp.waitForSelector('.cn-in[role=alertdialog]', { timeout: 15000 });
+  await sp.waitForFunction(() => window.__ring.on === 1);   // a request rings as well
   assert.match(await sp.locator('.cn-in').innerText(), /would like a video call now[\s\S]*Free[\s\S]*15 min[\s\S]*prayer times/);
   const before = (await rec(cp))?.connects.length || 0;
   await sp.click('.cn-in [data-answer="accept"]');
@@ -559,11 +568,16 @@ test('call now: a member asks an available scholar; the scholar accepts; the cal
   await cp.click('[role=dialog] button:has-text("Leave")');
   await cp.waitForFunction(() => !document.querySelector('[role=dialog] [data-mic]'));
   assert.equal(Number(missed()), missed0 + 1, 'exactly one new missed-call notice');
+  await sp.waitForFunction(() => !document.querySelector('[role=alertdialog]') && window.__ring.on === 0, null, { timeout: 12000 });   // the caller hung up: the ringing stops by itself
   await go(sp, '/notifications'); await sp.waitForSelector('a.notif');
   assert.match(await sp.locator('a.notif').first().innerText(), /Missed video call/);
 });
 
 test('call now: a declined request tells the member to try later', async () => {
+  // Settings: 20 ringtones to listen to and to choose from; the scholar chooses another one and switches the vibration off
+  const set = scholar.page; await go(set, '/settings'); await set.waitForSelector('#ringtone .rg-row'); assert.equal(await set.locator('#ringtone .rg-row').count(), 20);
+  assert.equal(await set.locator('#ringtone input[value=classic]').isChecked(), true); await set.click('#ringtone [data-play=doorbell]'); await set.waitForFunction(() => window.__ring.on === 1); await set.click('#ringtone [data-play=doorbell]'); await set.waitForFunction(() => window.__ring.on === 0);
+  await set.locator('#ringtone input[value=windchimes]').check(); await set.locator('#ringtone [data-ring=vib]').uncheck(); assert.deepEqual(await set.evaluate(() => JSON.parse(localStorage.getItem('alfrzo.ring'))), { id: 'windchimes', vol: 0.8, vib: false, on: true });
   const C = uid('callclient@example.org'), H = uid('callscholar@example.org');
   sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active');
        update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'`);
@@ -573,7 +587,8 @@ test('call now: a declined request tells the member to try later', async () => {
   await cp.click('button.sp-callnow'); await cp.click('.sheet [data-cn-send]');
   await cp.waitForSelector('.sheet [data-cn-state="waiting"]');
   await sp.waitForSelector('.cn-in[role=alertdialog]', { timeout: 15000 });
-  await sp.click('.cn-in [data-answer="decline"]');
+  await sp.waitForFunction(() => window.__ring.on === 1); assert.deepEqual(await sp.evaluate(() => [window.__ring.len, window.__ring.buzz.filter(Boolean).length]), [4, 0], 'the ringtone chosen, without vibration');
+  await sp.click('.cn-in [data-answer="decline"]'); await sp.waitForFunction(() => window.__ring.on === 0);
   await cp.waitForSelector('.sheet [data-cn-state="declined"]', { timeout: 10000 });
   assert.match(await cp.locator('.sheet').innerText(), /cannot take a call right now/);
   assert.equal(await cp.locator(`.sheet a[href="/consult/${H}"]`).count(), 0, 'no booked times any more');

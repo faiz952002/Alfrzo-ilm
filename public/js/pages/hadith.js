@@ -1,8 +1,10 @@
 // /hadith, /hadith/:c, /hadith/:c/:b - the six major hadith books, an-Nawawi's Forty and Forty Hadith Qudsi.
 // Arabic text only, exactly as in the public-domain dataset (js/hadith.js). Translations will be added only from a
-// licensed source. Hadith of the day comes from an-Nawawi's Forty.
+// licensed source. Hadith of the day comes from an-Nawawi's Forty. A chapter opens as a book (js/hadithbook.js) or, if the
+// reader prefers, as a list of cards.
 import { t } from '../i18n.js';
 import '../i18n.daily.js';
+import '../i18n.hadithbook.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
@@ -10,6 +12,7 @@ import { COLLECTIONS, SOURCE, isCollection, loadIndex, loadBook, loadAll, findBo
 import { findRanges, foldTr } from '../quransearch.js';
 import { today } from '../dailydata.js';
 import { noteMark } from '../bookmarksync.js';
+import { hadithReader, lastHadith } from '../hadithbook.js';
 
 const PAGE = 40;   // hadith shown at a time in a book (more on request)
 const name = c => t('hd.c.' + c);
@@ -27,16 +30,22 @@ function toggleMark(c, b, n) {
   noteMark('hadith', [c, b, n], on);   // with the account too, when signed in (js/bookmarksync.js)
   return on;
 }
-const ar = (text, cls = 'p.hd-ar') => h(cls, { lang: 'ar', dir: 'rtl' }, text);
+// a few texts of the dataset hold a "<br>": a new line
+const plain = text => text.replace(/\s*<br\s*\/?>\s*/gi, '\n');
+const ar = (text, cls = 'p.hd-ar') => h(cls, { lang: 'ar', dir: 'rtl' }, plain(text));
+// read a chapter as a book or as a list
+const VIEW = 'alfrzo.hadith.view';
+const asList = () => { try { return localStorage.getItem(VIEW) === 'list'; } catch { return false; } };
+const setView = v => { try { localStorage.setItem(VIEW, v); } catch { /* private mode */ } };
 const credit = () => h('p.small.muted.center.hd-src', t('hd.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name), ` · ${SOURCE.licence} · ${t('hd.arOnly')}`);
 const failed = (view, retry) => view.append(h('div.empty', icon('alert'), h('p', t('hd.error')), h('button.btn.ghost.sm', { type: 'button', onclick: retry }, t('retry'))));
 
 function hadithCard(c, b, n, text) {
   const ref = `${name(c)} ${n}`;
-  const copy = async () => { try { await navigator.clipboard.writeText(`${text}\n\n— ${ref}`); toast(t('hd.copied')); } catch { toast(t('hd.copyNo')); } };
+  const copy = async () => { try { await navigator.clipboard.writeText(`${plain(text)}\n\n— ${ref}`); toast(t('hd.copied')); } catch { toast(t('hd.copyNo')); } };
   const share = async () => {
     const url = `${location.origin}/hadith/${c}/${b}#h-${n}`;   // the hadith in its book (also from the hadith of the day)
-    try { if (navigator.share) await navigator.share({ title: ref, text: `${text}\n\n— ${ref}`, url }); else { await navigator.clipboard.writeText(url); toast(t('hd.linkCopied')); } } catch { /* closed */ }
+    try { if (navigator.share) await navigator.share({ title: ref, text: `${plain(text)}\n\n— ${ref}`, url }); else { await navigator.clipboard.writeText(url); toast(t('hd.linkCopied')); } } catch { /* closed */ }
   };
   return h('article.card.hd-card', { id: `h-${n}`, 'data-n': n },
     h('div.row.hd-head', h('b.hd-num', `#${n}`), h('span.grow.small.muted', ref),
@@ -57,8 +66,11 @@ export default async function hadithPage(view, ctx) {
   if (c && !isCollection(c)) return notFound(view, ctx);
   if (!c) return home(view, ctx);
   if (!b) return collection(view, ctx, c);
-  return book(view, ctx, c, +b);
+  return asList() ? book(view, ctx, c, +b) : openedBook(view, ctx, c, +b);
 }
+
+// the cover of a collection: its Arabic name in gold on leather, each collection in its own colour (css .hb-cover)
+const bookPic = c => h('span.hb-cover', { 'data-c': c, 'aria-hidden': 'true' }, h('i', { lang: 'ar', dir: 'rtl' }, COLLECTIONS.find(([k]) => k === c)[1]));
 
 function notFound(view, ctx) {
   ctx.setTitle(t('hd.title'));
@@ -88,9 +100,9 @@ async function home(view, ctx) {
         h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qr.unmark'), title: t('qr.unmark'), onclick: () => { toggleMark(c, b, n); row.remove(); if (!markBox.querySelector('.qr-markrow')) markBox.remove(); } }, icon('x')));
       return row;
     }))) : null;
-  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), hsearch, allOut, ...(markBox ? [markBox] : []), day,
+  view.append(pageTitle(t('hd.title')), h('p.muted', t('hd.intro')), hsearch, allOut,
     h('div.hd-grid', ...COLLECTIONS.map(([k, arName]) => h('a.card.hd-coll', { href: `/hadith/${k}`, 'data-c': k },
-      ar(arName, 'b.hd-coll-ar'), h('b', name(k)), h('small.muted', t('hd.d.' + k))))),
+      bookPic(k), ar(arName, 'b.hd-coll-ar'), h('b', name(k)), h('small.muted', t('hd.d.' + k))))), ...(markBox ? [markBox] : []), day,
     credit());
   if (inAll && foldTr(q0).replace(/ /g, '').length >= 2) searchAll(ctx, q0, allOut, day);
   try {
@@ -176,8 +188,10 @@ async function collection(view, ctx, c) {
     const u = new URL(location.href); u.searchParams.set('q', sq.value.trim()); history.replaceState(history.state, '', u.pathname + u.search);
     runSearch(sq.value);
   } }, icon('search'), sq, h('button.btn.sm', { type: 'submit' }, t('hd.sGo')));
+  const last = lastHadith(c), on = last && idx.books.some(x => x.n === last[0]);
+  const open = h('a.card.hb-open', { href: on ? `/hadith/${c}/${last[0]}#h-${last[1]}` : `/hadith/${c}/${idx.books[0].n}`, onclick: () => setView('book') }, bookPic(c), h('span.grow', h('b', t(on ? 'hb.cont' : 'hb.open')), h('small.muted', on ? t('hb.contAt', { b: last[0], n: last[1] }) : t('hb.openSub'))), h('span', '›'));
   view.append(pageTitle(name(c)), ar(COLLECTIONS.find(([k]) => k === c)[1], 'p.hd-coll-ar.center'),
-    h('p.muted', t('hd.count', { n: idx.total.toLocaleString('en-IN'), b: idx.books.length })), go,
+    h('p.muted', t('hd.count', { n: idx.total.toLocaleString('en-IN'), b: idx.books.length })), open, go,
     search, h('p.small.muted', t('hd.sHelp')), out,
     h('ol.hd-books', ...idx.books.map(bk => h('li', h('a.card', { href: `/hadith/${c}/${bk.n}` },
       h('b.hd-bn', String(bk.n)), h('span.grow', bk.title || name(c)), h('small.muted', `${bk.first}–${bk.last}`))))),
@@ -192,6 +206,18 @@ function hitCard(c, { b, n, text }, words) {
   if (at < text.length) parts.push(text.slice(at));
   return h('a.card.hd-hit', { href: `/hadith/${c}/${b}#h-${n}`, 'data-n': n },
     h('small.ln-ref', `${name(c)} ${n} · ${t('hd.book')} ${b}`), h('p.hd-ar.hd-hitar', { lang: 'ar', dir: 'rtl' }, ...parts));
+}
+
+// a chapter as an open book, whose pages go on into the next chapter
+async function openedBook(view, ctx, c, b) {
+  let idx; try { idx = await loadIndex(c); } catch { if (ctx.alive()) failed(view, () => S.go(location.pathname + location.hash, true)); return; }
+  if (!ctx.alive()) return;
+  const pos = idx.books.findIndex(x => x.n === b); if (pos < 0) return notFound(view, ctx);
+  ctx.setTitle(`${idx.books[pos].title || name(c)} · ${name(c)}`, t('hd.intro'));
+  document.body.classList.add('hb-on'); let shut = null; ctx.cleanup(() => { document.body.classList.remove('hb-on'); shut?.(); });   // an open sheet closes when the page is left
+  const reader = hadithReader(ctx, { sheet: f => { shut = f; }, card: hadithCard, isMarked, toggleMark, marks, go: p => S.go(p), title: x => ctx.setTitle(x, t('hd.intro')), list: () => { setView('list'); S.go(location.pathname + location.hash, true); } }, c, idx);
+  const n = +(location.hash.match(/^#h-(\d+(?:\.\d+)?)$/)?.[1] ?? NaN);
+  view.append(reader.el, credit()); reader.start(pos, n);
 }
 
 async function book(view, ctx, c, b) {
@@ -213,7 +239,8 @@ async function book(view, ctx, c, b) {
     pos > 0 ? h('a.btn.ghost.sm', { href: `/hadith/${c}/${idx.books[pos - 1].n}` }, '‹ ', t('hd.prev')) : h('span'),
     h('a.btn.ghost.sm', { href: `/hadith/${c}` }, icon('book'), t('hd.books')),
     pos < idx.books.length - 1 ? h('a.btn.ghost.sm', { href: `/hadith/${c}/${idx.books[pos + 1].n}` }, t('hd.next'), ' ›') : h('span'));
-  view.append(pageTitle(title), h('p.muted', `${name(c)} · ${t('hd.book')} ${b} · ${bk.first}–${bk.last} · ${t('hd.countB', { n: bk.count })}`),
+  const toBook = h('button.btn.gold.sm.hb-tobook', { type: 'button', onclick: () => { setView('book'); S.go(location.pathname + location.hash, true); } }, icon('book'), t('hb.asBook'));
+  view.append(pageTitle(title), toBook, h('p.muted', `${name(c)} · ${t('hd.book')} ${b} · ${bk.first}–${bk.last} · ${t('hd.countB', { n: bk.count })}`),
     list, more, nav, credit());
   // a link to one hadith (#h-123): show up to it and scroll there
   const want = +(location.hash.match(/^#h-(\d+(?:\.\d+)?)$/)?.[1] ?? NaN);

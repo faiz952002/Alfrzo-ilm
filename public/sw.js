@@ -7,7 +7,8 @@
 //   * the daily tools that work on the phone alone (prayer times, Hijri calendar, tasbeeh, Qibla, zakat) open offline
 //     too: they need only the app page and its code, kept the same way;
 //   * other pages show the small offline page when there is no internet;
-//   * phone / desktop alerts (Web Push, migration 022): show the alert; a tap opens the right page.
+//   * phone / desktop alerts (Web Push, migration 022): show the alert; a tap opens the right page. The alert of an
+//     incoming call stays until it is answered or over, and open pages are told so that they ring at once.
 const OFFLINE = 'alfrzo-offline-v2';
 const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=3'];
 const READ = 'alfrzo-read-v1';
@@ -70,16 +71,29 @@ self.addEventListener('fetch', event => {
 // a path on this site only: not "//host" or "/\host" (browsers read a backslash as a slash)
 const safeUrl = u => (typeof u === 'string' && /^\/(?![/\\])/.test(u) ? u : '/notifications');
 
+// the alerts of calls that are over
+const dropOld = async () => { try { for (const n of await self.registration.getNotifications()) if (n.data?.call && n.data.call <= Date.now()) n.close(); } catch { /* not supported */ } };
+async function callAlert(title, o, until) {
+  const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const seen = wins.some(w => w.visibilityState === 'visible');             // the open page rings itself
+  for (const w of wins) w.postMessage({ type: 'ring' });
+  const end = Math.min(Date.now() + 120_000, Number(until) || 0);
+  await self.registration.showNotification(title, { ...o, data: { ...o.data, call: end }, requireInteraction: true, renotify: true, ...(seen ? { silent: true } : { vibrate: [500, 200, 500, 700, 500, 200, 500, 700, 500, 200, 500] }) });
+  await new Promise(r => setTimeout(r, Math.max(0, Math.min(80_000, end - Date.now()))));
+  await dropOld();
+}
+
 self.addEventListener('push', event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = {}; }
   const title = typeof d.title === 'string' && d.title ? d.title.slice(0, 80) : 'Alfrzo Ilm';
-  event.waitUntil(self.registration.showNotification(title, {
+  const o = {
     body: typeof d.body === 'string' ? d.body.slice(0, 240) : '',
     icon: '/icons/icon-192.png?v=3', badge: '/icons/badge-96.png',
     tag: typeof d.tag === 'string' ? d.tag.slice(0, 64) : undefined,
     data: { url: safeUrl(d.url) },
-  }));
+  };
+  event.waitUntil(d.call && o.tag ? callAlert(title, o, d.call.until) : Promise.all([self.registration.showNotification(title, o), dropOld()]));
 });
 
 self.addEventListener('notificationclick', event => {

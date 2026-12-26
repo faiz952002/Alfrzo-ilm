@@ -27,7 +27,7 @@ import { prayerWorker } from './push/prayer.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
 const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
 // The app's routes (same list as public/js/app.js - tests/server.test.mjs checks they match). Any other path still gets
@@ -154,7 +154,7 @@ export function createServer(cfg = loadConfig(), log = console) {
       if (!limiter.take('ip:' + ip, 120, 60_000)) return json(res, 429, { error: 'Too many requests' });
       if (p === '/api/health') return json(res, 200, { ok: true, supabase: cfg.supabaseReady, payments: cfg.paymentsReady });
       if (p.startsWith('/api/v1/calls/')) {
-        const ep = { '/api/v1/calls/token': 'token', '/api/v1/calls/end': 'end', '/api/v1/calls/remove': 'remove', '/api/v1/calls/fallback': 'fallback' }[p];
+        const ep = { '/api/v1/calls/token': 'token', '/api/v1/calls/end': 'end', '/api/v1/calls/remove': 'remove', '/api/v1/calls/fallback': 'fallback', '/api/v1/calls/ring': 'ring' }[p];
         if (!ep) return json(res, 404, { error: 'Not found' });
         if (!callApi) return json(res, 503, { error: 'calls off' });
         return callApi[ep](req, res, ip);

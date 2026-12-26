@@ -18,6 +18,9 @@ const get = url => {
 export const loadIndex = c => get(`/data/hadith/${c}/index.json`);           // { name, total, books: [{ n, title, first, last, count }] }
 export const loadBook = (c, b) => get(`/data/hadith/${c}/${b}.json.gz`);     // [[number, arabic text], ...]
 export const loadAll = c => get(`/data/hadith/${c}/all.json.gz`);            // { book: [[number, arabic text], ...] } (for the search)
+// translations that may be shown (docs/HADITH_DATA.md): [{ id, lang, dir, title, licence, url, c: [collections] }]; one file per book: { number: text }
+export const loadTrList = () => get('/data/hadith/tr.json');
+export const loadTr = (id, c, b) => get(`/data/hadith/tr/${id}/${c}/${b}.json.gz`);
 
 // search in a collection's Arabic text (without vowel marks, alif / ya / ha forms folded): the hadith that hold all the
 // words of q, in any order, in book order; { hits: [{ b, n, text }], more }
