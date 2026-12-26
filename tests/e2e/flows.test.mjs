@@ -113,9 +113,11 @@ test('home opens in Hindi for a visitor who chose Hindi: brand, category tiles, 
     ['health', '/c/health-wellness'], ['career', '/c/career-education/career-guidance'], ['finance', '/c/wealth-finance/personal-finance'],
     ['education', '/c/career-education/higher-education'], ['family', '/c/family-life/family'], ['ask', '/ask'], ['call', '/ulama']], 'every tile opens its dashboard');
   // pictures may still be arriving on a busy CI machine: wait (up to 8 s) instead of checking one instant
-  assert.ok(await page.waitForFunction(() => { const a = [...document.querySelectorAll('.h4-cats .h6-cat img')]; return a.length === 8 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'category pictures load');
-  assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="ask"] .fig svg').count(), 1, 'Ask Scholar drawing');
-  assert.equal(await page.locator('.h4-cats .h6-cat.sp[data-k="call"] i svg').count(), 1, 'Video Call icon');
+  assert.ok(await page.waitForFunction(() => { const a = [...document.querySelectorAll('.h4-cats .h6-cat img')]; return a.length === 10 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'category pictures load');
+  assert.equal(await page.locator('.pc h2').innerText(), 'लोकप्रिय कैटेगरी'); assert.equal(await page.locator('.pc a.pc-all[href="/categories"]').count(), 1);
+  assert.equal(await page.locator('.h4-cats .h6-cat .pc-go svg').count(), 10, 'a round arrow on every tile');
+  // two rows of five, every name whole inside its tile
+  assert.deepEqual(await page.locator('.h4-cats .h6-cat').evaluateAll(a => [new Set(a.map(x => Math.round(x.getBoundingClientRect().top))).size, a.filter(x => { const r = x.getBoundingClientRect(); return [...x.querySelectorAll('b,small,.pc-go')].some(e => { const q = document.createRange(); q.selectNodeContents(e); const s = q.getBoundingClientRect(); return s.left < r.left || s.right > r.right || s.bottom > r.bottom; }); }).map(x => x.dataset.k)]), [2, []]);
   await page.click('.h4-cats a[data-k="quran"]'); await page.waitForURL('**/c/islamic-spirituality/quran'); await page.waitForSelector('.cat-head h1');
   await page.goBack(); await page.waitForSelector('.h4-cats .h6-cat');
   await page.waitForFunction(() => document.querySelectorAll('form.h4-search').length === 1);   // a cached copy is replaced by the fresh page

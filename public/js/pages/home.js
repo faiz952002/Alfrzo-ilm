@@ -12,26 +12,18 @@ import { toHijri, hijriSupported } from '../hijri.js';
 import { nextPrayer } from '../prayer.js';
 import { settings, today, fmtTime } from '../dailydata.js';
 import { pills } from '../night.js';
-import { lookCards } from '../look.js';
+import { lookCards, categoryTiles } from '../look.js';
 
 // Home (mockup v3, light blue: design/home-mockup-v3.png): banner, search (+ voice), popular categories, our scholars,
 // reels. Pictures come from tools/extract_home_v3_images.py. Every tile links to an existing page.
 // "Our Scholars" and "Reels" show the verified scholars and the published reels from the database - never the
 // people or videos pictured in the mockup.
-// Popular categories (pictures from the category screenshot / mockup v4) as small coloured tiles in the style of
-// mockup v3. tile -> colour, picture, category slug (opens its dashboard when the category exists), fallback link.
-// "Ask Scholar" leads to the ask page, "Video Call with Ulama" to the Ulama directory /ulama (calls are booked there).
+// Popular categories (the owner's picture): tile, category slug (opens its dashboard when the category exists), fallback
+// link. "Ask a Scholar" leads to the ask page, "Video Call with Ulama" to the Ulama directory (calls are booked there).
 export const HOME_TILES = [
-  ['quran', 'green', '/img/cats/quran.webp?v=hd1', 'quran', '/qa?cat=quran-hadith'],
-  ['hadith', 'teal', '/img/cats/hadith.webp?v=hd1', 'hadith', '/qa?cat=quran-hadith'],
-  ['fiqh', 'purple', '/img/cats/fiqh.webp?v=hd1', 'fiqh', '/qa?cat=halal-haram'],
-  ['health', 'red', '/img/home4/cat-health.webp?v=hd1', 'health-wellness', '/search?q=health'],
-  ['career', 'orange', '/img/home4/cat-career.webp?v=hd1', 'career-guidance', '/search?q=career'],
-  ['finance', 'green', '/img/home4/cat-finance.webp?v=hd1', 'personal-finance', '/search?q=money'],
-  ['education', 'blue', '/img/home4/cat-education.webp?v=hd1', 'higher-education', '/search?q=education'],
-  ['family', 'blue', '/img/home4/cat-family.webp?v=hd1', 'family', '/qa?cat=family'],
-  ['ask', 'purple', null, null, '/ask'],
-  ['call', 'red', null, null, '/ulama'],
+  ['quran', 'quran', '/qa?cat=quran-hadith'], ['hadith', 'hadith', '/qa?cat=quran-hadith'], ['fiqh', 'fiqh', '/qa?cat=halal-haram'],
+  ['health', 'health-wellness', '/search?q=health'], ['career', 'career-guidance', '/search?q=career'], ['finance', 'personal-finance', '/search?q=money'],
+  ['education', 'higher-education', '/search?q=education'], ['family', 'family', '/qa?cat=family'], ['ask', null, '/ask'], ['call', null, '/ulama'],
 ];
 export const tileHref = (slug, fallback) => { const c = slug && S.cats.find(x => x.slug === slug); return c ? catHref(c) : fallback; };
 
@@ -101,11 +93,7 @@ export default async function home(view, ctx) {
   const head = (title, href) => h('div.h4-head', h('h2', title), h('a', { href }, t('home3.viewall'), ' ', icon('arrowRs')));
 
   // ---- popular categories
-  const tiles = HOME_TILES.map(([k, col, img, slug, fb]) => h(`a.h6-cat.${col}${img ? '' : '.sp'}`, { href: tileHref(slug, fb), 'data-k': k },
-    img ? h('img', { src: img, alt: '', decoding: 'async', loading: 'lazy' })
-      : h('i', { 'aria-hidden': 'true' }, k === 'ask' ? h('span.fig', scholarFigure()) : icon('video')),
-    h('span', h('b', t('c7.' + k)), h('small', t('c7.' + k + '.s')))));
-  const cats = h('section.h4-sec', head(t('home4.cats'), '/categories'), h('nav.h4-cats.h6-cats', { 'aria-label': t('home4.cats') }, tiles));
+  const cats = categoryTiles(HOME_TILES.map(([k, slug, fb]) => [k, tileHref(slug, fb)]));
 
   // ---- our scholars (verified scholars from the database)
   const sch = carousel('h4-sch-row', t('home4.prev'), t('home4.next'));

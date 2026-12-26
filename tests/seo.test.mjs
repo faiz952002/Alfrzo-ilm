@@ -170,9 +170,12 @@ test('P1: each page lists every JavaScript file it needs, once, dependencies fir
 });
 
 test('I1: the pictures the app shows exist as WebP and are smaller than the originals', () => {
-  const app = fs.readFileSync(path.join(PUB, 'js/app.js'), 'utf8') + fs.readFileSync(path.join(PUB, 'js/pages/home.js'), 'utf8');
-  const refs = [...app.matchAll(/\/img\/[a-z0-9/-]+\.webp/g)].map(m => m[0]);
-  assert.ok(refs.length >= 10, 'logo, premium and the home tiles');
+  const homeJs = fs.readFileSync(path.join(PUB, 'js/pages/home.js'), 'utf8'), app = fs.readFileSync(path.join(PUB, 'js/app.js'), 'utf8') + homeJs;
+  const tiles = [...homeJs.match(/HOME_TILES = \[([\s\S]*?)\n\];/)[1].matchAll(/\['(\w+)'/g)].map(m => `/img/look/cat-${m[1]}.webp`);   // js/look.js builds the name from the key
+  assert.equal(new Set(tiles).size, 10, 'the ten home tiles');
+  const refs = [...[...app.matchAll(/\/img\/[a-z0-9/-]+\.webp/g)].map(m => m[0]), ...tiles];
+  assert.ok(refs.length >= 12, 'logo, premium and the home tiles');
+  for (const r of tiles) assert.ok(fs.statSync(path.join(PUB, r)).size < 30_000, r);
   // the pictures of the design (banner, page headings) are named in the stylesheet
   const css = [...fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8').matchAll(/url\(["']?(\/img\/[^"')]+)/g)].map(m => m[1]);
   for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp', '/img/look/banner.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
