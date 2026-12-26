@@ -502,6 +502,32 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
   await page.keyboard.press('Escape');
   await shot(page, 'bottomnav');
   await ctx.close();
+  // the Mushaf on a phone with a finger: both pages are seen, with the words of the data
+  const b = await open('en', '/quran?p=3', { isMobile: true, hasTouch: true }), bp = b.page; await bp.waitForSelector('.mq.ready .mq-page');
+  const chunk = JSON.parse(gunzipSync(readFileSync(new URL('mushaf/1.json.gz', dir)))), num = n => '۝' + String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const shown = () => bp.evaluate(() => [...document.querySelectorAll('.mq-page')].sort((x, y) => x.dataset.p - y.dataset.p).map(e => [+e.dataset.p, [...e.querySelectorAll('.mq-a')].map(a => a.dataset.a + ' ' + a.textContent.trim().replace(/\s+/g, ' '))]));
+  const data = p => [p, chunk[p - 1].flatMap(l => (Array.isArray(l) ? l.map(([s, v, x, end]) => `${s}:${v} ${x}${end ? ' ' + num(v) : ''}`) : []))];
+  assert.deepEqual(await shown(), [data(3), data(4)], 'pages 3 and 4 as in the data');
+  const place = () => bp.locator('.mq-where').innerText(), at = async re => { try { await bp.waitForFunction(x => new RegExp(x).test(document.querySelector('.mq-where').textContent) && document.querySelector('.mq-leaf').hidden, re, { timeout: 6000 }); } catch { assert.fail(`${re}: ${await place()}`); } };
+  assert.match(await place(), /^Pages 3–4 of 604/); const box = await bp.locator('.mq-persp').boundingBox(), cdp = await b.ctx.newCDPSession(bp);
+  const pull = async (from, to) => { const y = box.y + box.height * 0.6, x = k => box.x + box.width * k, t = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: q == null ? [] : [{ x: x(q), y }] }); await t('touchStart', from); for (let i = 1; i <= 6; i++) await t('touchMove', from + (to - from) * i / 6); assert.equal(await bp.locator('.mq-leaf').isVisible(), true, 'the paper follows the finger'); await t('touchEnd'); };
+  await pull(0.12, 0.7); await at('^Pages 5–6'); assert.deepEqual(await shown(), [data(5), data(6)]);
+  await pull(0.88, 0.3); await at('^Pages 3–4'); await bp.click('.mq-turn.next'); await at('^Pages 5–6'); await bp.click('.mq-turn.prev'); await at('^Pages 3–4');
+  // an ayah: chosen with a tap, its translation, marks and favourites; letters, colours and pages are kept
+  await bp.locator('.mq-a[data-a="2:8"]').first().click(); assert.match(await bp.locator('.mq-cart').innerText(), /Al-Baqara\s+Ayat 8 of 286/);
+  const en8 = JSON.parse(gunzipSync(readFileSync(new URL('tr/english_rwwad/2.json.gz', dir))))[7]; await bp.waitForFunction(x => document.querySelector('.mq-trtext')?.textContent.includes(x), Array.isArray(en8) ? en8[0] : en8);
+  const shut = () => bp.locator('.mq-sheet .iconbtn').first().click(), fs = () => bp.$eval('.mq-text', e => parseFloat(getComputedStyle(e).fontSize)), small = await fs();
+  await bp.click('[data-t="bookmark"]'); for (const k of ['aya', 'page', 'fav']) await bp.click(`.mq-sheet [data-k="${k}"]`); await shut();
+  await bp.click('[data-t="size"]'); for (let i = 0; i < 3; i++) await bp.click('[data-sz="+"]'); await bp.click('[data-v="one"]'); await shut(); assert.ok(await fs() > small * 1.4);
+  await bp.click('[data-t="colours"]'); assert.equal(await bp.locator('.mq-col').count(), 10); await bp.click('[data-c="emerald"]'); await shut(); await shot(bp, 'mushaf');
+  await bp.reload(); await bp.waitForSelector('.mq.ready .mq-page'); assert.deepEqual([await bp.locator('.mq').getAttribute('data-th'), await bp.locator('.mq-page').count()], ['emerald', 1]); assert.ok(await fs() > small * 1.4);
+  assert.deepEqual(await bp.evaluate(() => ['pmarks', 'favs'].map(k => localStorage.getItem('alfrzo.quran.' + k))), ['[3]', '[[2,8]]']);
+  await bp.click('[data-t="bookmark"]'); assert.equal(await bp.locator('.mq-sheet [data-k="aya"]').getAttribute('aria-pressed'), 'true', 'the ayah is still bookmarked'); await shut();
+  // to any page, by the list and by the search; full screen and back
+  await bp.click('[data-t="index"]'); await bp.click('.mq-seg [data-v="page"]'); await bp.fill('.mq-pagego input[type="number"], .mq-pagego input[inputmode="numeric"]', '604'); await bp.click('.mq-pagego button[type="submit"]'); await at('^Page 604 of 604'); assert.ok(await bp.locator('.mq-turn.next').isDisabled());
+  await bp.click('[data-t="search"]'); await bp.fill('.mq-find input', '2:255'); await bp.locator('.mq-sheet .mq-row, .mq-sheet .mq-hit').first().click(); await at('^Page 42 of 604'); assert.match(await bp.locator('.mq-cart').innerText(), /Ayat 255 of 286/);
+  await bp.click('[data-t="full"]'); await bp.waitForSelector('body > .mq.full'); await bp.click('[data-fb="next"]'); await at('Page 43 of 604'); await bp.click('[data-fb="exit"]'); await bp.waitForSelector('main .mq:not(.full)');
+  await b.ctx.close();
   const hi = await open('hi', '/quran'); assert.equal(await hi.page.locator('h1').textContent(), 'क़ुरआन मजीद');
   const r = await fetch(stack.url + '/quran/36'); assert.equal(r.status, 200); assert.match(await r.text(), new RegExp(`<title>सूरह ${index.surahs[35].name}`));
   await hi.ctx.close();
@@ -524,6 +550,8 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   // the menu of the design leads to real pages
   assert.deepEqual(await page.locator('.in-page > a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/', '/quran', '/hadith', '/dua']);
   await page.click('.in-page summary'); assert.equal(await page.locator('.in-page .qn-menu a:visible').count(), 8);
+  // above the white book the opened menu is light too, in both modes of the site: its words can be read
+  const sum = c => c.match(/[\d.]+/g).slice(0, 3).reduce((a, x) => a + +x, 0); const [ink, ground] = (await page.locator('.in-page .qn-menu a').first().evaluate(e => [getComputedStyle(e).color, getComputedStyle(e.parentElement).backgroundColor])).map(sum); assert.ok(ground - ink > 400, `menu: ${ink} on ${ground}`);
   await page.keyboard.press('Escape'); assert.equal(await page.locator('.in-page .qn-menu a:visible').count(), 0);
   assert.equal(await page.locator('.qn-tile').count(), 6);
 
@@ -562,6 +590,11 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   await page.waitForSelector('text=The recitation could not be played.');
   assert.deepEqual(heard, ['/quran/audio/128/ar.husary/1364.mp3', '/quran/audio/64/ar.husary/1364.mp3'], '9:129, the last verse of the surah');
   await page.click('.qa-close');
+  // from the book: the chosen ayah, marked on the page while it is heard; Arabic first, then the translation if that is wanted
+  broken = false; heard.length = 0; await page.evaluate(() => localStorage.setItem('alfrzo.quran.audio', JSON.stringify({ what: 'both', voice: 'ur' })));
+  await page.goto(stack.url + '/quran?v=2:255'); await page.waitForSelector('.mq.ready .mq-page'); await page.click('.mq-play'); await page.waitForFunction(() => /2:256$/.test(document.querySelector('.qa-where')?.textContent));
+  assert.deepEqual([...new Set(heard)].slice(0, 2), ['/quran/audio/128/ar.husary/262.mp3', '/quran/audio/64/ur.khan/262.mp3']); await page.waitForSelector('.mq-a[data-a="2:256"].sung'); await page.click('.qa-close');
+  await page.evaluate(() => localStorage.removeItem('alfrzo.quran.audio')); await page.goto(stack.url + '/quran'); await page.waitForSelector('.qn-tile');
 
   // night mode: on at first, kept, also on the surah page
   const looks = () => page.evaluate(() => ['qn-night', 'qn-day'].filter(c => document.body.classList.contains(c)).join());
@@ -579,11 +612,12 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   // offline copy: every file of the chosen parts is really in the cache the service worker reads; removable
   await page.click('[data-f="download"]'); await page.waitForSelector('.qo-size'); await page.waitForFunction(() => document.querySelectorAll('[data-pick="tf"] option').length === 4);
   await page.selectOption('[data-pick="tr"]', 'hindi_omari'); await page.selectOption('[data-pick="tf"]', 'hindi_mokhtasar');
-  assert.match(await page.locator('.qo-size').innerText(), /^about 2\.6 MB$/);
+  assert.match(await page.locator('.qo-size').innerText(), /^about 3\.3 MB$/);
   await page.click('.qn-form button[type="submit"]'); await page.waitForSelector('[data-saved="hindi_mokhtasar"]', { timeout: 60000 });
   assert.deepEqual(await page.locator('[data-saved]').evaluateAll(a => a.map(x => x.dataset.saved)), ['arabic', 'hindi_omari', 'hindi_mokhtasar']);
   const kept = () => page.evaluate(async () => (await (await caches.open('alfrzo-read-v1')).keys()).map(r => new URL(r.url).pathname));
   const files = await kept(); for (let n = 1; n <= 114; n++) for (const f of [`${n}`, `tr/hindi_omari/${n}`, `tafsir/hindi_mokhtasar/${n}`]) assert.ok(files.includes(`/data/quran/${f}.json.gz`), f);
+  for (const f of ['/fonts/UthmanicHafs-v3.ttf', '/data/quran/mushaf/index.json', ...Array.from({ length: 31 }, (_, i) => `/data/quran/mushaf/${i + 1}.json.gz`)]) assert.ok(files.includes(f), f);
   await page.click('.qo-remove'); await page.waitForSelector('text=The saved copy is removed'); assert.equal((await kept()).filter(f => /^\/(data|img)\/quran\//.test(f)).length, 0);
   await shot(page, 'quran-design');
   await ctx.close();

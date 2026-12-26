@@ -49,6 +49,41 @@ al-Fatiha and at-Tawba. The app shows it above the surah instead, the way Tanzil
 
 The translations are separate files (next section); the Arabic text is never mixed with them.
 
+## The Mushaf (604 pages)
+
+The reader at the top of `/quran` shows the 604 pages of the Madinah Mushaf, line by line as printed (1441 AH layout,
+15 lines a page). `tools/mushaf-import.mjs` builds the files; nothing in the text is written, corrected or generated.
+
+| What | Source | Licence |
+|---|---|---|
+| Text (Uthmani spelling, Hafs), page and line breaks | King Fahd Glorious Quran Printing Complex, "UthmanicHafs v3.0", word by word in [`@quran.ws/text` 0.1.0](https://www.npmjs.com/package/@quran.ws/text) by quran.ws | CC BY 4.0, source named |
+| Font `public/fonts/UthmanicHafs-v3.ttf` | the Complex, "KFGQPC HAFS Uthmanic Script" 3.0 | free to use, copy and distribute; must not be sold, changed or converted. So it stays a `.ttf`, is not cut down, and only the transfer is compressed |
+
+Each run checks the packages, the font and the result, and stops at the first difference:
+
+1. **Letters.** All 6236 ayat against our Tanzil text, letter by letter, after the usual differences between the two
+   spellings are set aside. Result: all agree, except the two known spellings 21:88 and 72:16 (table under "Cross-check").
+2. **Pages and lines.** The word on which each of the 604 pages and 8820 text lines starts, against two independent layouts
+   of the same printed edition (`quran-madina-html` 2.2.2 and `quran-qcf4` 1.1.0). Result: all agree. In 23:50 and 74:53
+   the Word file of the release breaks the line one word later than the printed page; the printed break is used.
+
+`tests/mushaf.test.mjs` checks the committed files again on every run of the tests: every ayah once and in order, its
+number at its end, its letters, the headings, the Bismillah, and the start of each page.
+
+How it is shown:
+
+- Words, order, page breaks and line breaks are those of the print. To fill a line, first the gaps between the words
+  change, then the letters are drawn a little narrower or wider (at most 10 % wider).
+- With larger letters (A+) a page keeps its words but not its lines; it scrolls. "Original page" brings the printed lines back.
+- The frame, the paper and the surah headings are drawn by the app. They are not pictures of the printed Mushaf.
+- The number of the ayah stands in the font's own end-of-ayah sign (U+06DD).
+- Colours, size, page bookmarks, favourites, progress and history stay on the device (`alfrzo.quran.*` in localStorage).
+
+```
+node tools/mushaf-import.mjs            # download (pinned, SHA-256), check, write the files
+node tools/mushaf-import.mjs --check    # the same, then compare with the committed files
+```
+
 ## Translations
 
 Three translations of the meanings, from [QuranEnc.com](https://quranenc.com) (the Encyclopedia of the Translations of
@@ -113,6 +148,11 @@ The recordings are not part of this repository. The page streams one file per ve
 [Al Quran Cloud](https://alquran.cloud)'s CDN: `https://cdn.islamic.network/quran/audio/<kbps>/<reciter>/<1..6236>.mp3`. No key is
 needed. The reciters are listed in `public/js/quranaudio.js`; `media-src` in `server/security.js` allows this one host.
 
+- Recordings of a translation (the reader's "translation voice"), each always named as what it is and never in place of the
+  recitation: Urdu `ur.khan` (Shamshad Ali Khan) and English `en.walk` (Ibrahim Walk) from the same address. Their wording can
+  differ a little from the text on the page, and the page says so. No recording of a Hindi translation was found there or at
+  QuranEnc (checked 2026-12-26): in Hindi the device's own voice reads the text of `hindi_omari`, and the page says so. If the
+  device has no Hindi voice, the choice says that too.
 - Terms (read 2026-12-23, last updated 13 November 2026): "You may stream, embed and download the recitations for
   personal and educational use. If you put them in a commercial product, the reciters may ask you to remove them."
 - So: **recitation stays free for everybody and is never part of Premium**, the reciter is always named, and a reciter who asks
@@ -121,13 +161,13 @@ needed. The reciters are listed in `public/js/quranaudio.js`; `media-src` in `se
 
 ## Pictures of the page
 
-`public/img/quran/` (hero, banner, lantern, niche, skyline) is cut from the design picture the owner of the site supplied,
+`public/img/quran/` (hero, banner, lantern, niche, skyline, and the reader's `mq-lantern` and `mq-plant`) is cut from the design picture the owner of the site supplied,
 and enlarged. `banner.webp` is the sky and the mosque without the open Quran: it stands behind page titles and signs. The writing on the open book and in the niche was not real Qur'an text, so it was blurred out. All text on the
 page is real text from the data described above.
 
 ## Files
 
-Total size: 896 KB for the Arabic, 4448 KB for the translations, about 6 MB for the tafsirs.
+Total size: 896 KB for the Arabic, 648 KB for the Mushaf and its font (font 125 KB on the way), 4448 KB for the translations, about 6 MB for the tafsirs.
 
 | File | Contents |
 |---|---|
@@ -141,6 +181,9 @@ Total size: 896 KB for the Arabic, 4448 KB for the translations, about 6 MB for 
 | `public/data/quran/tafsir/index.json` | the tafsirs: id, language, direction, title, author, version, link |
 | `public/data/quran/tafsir/<id>/<n>.json.gz` | surah *n* of a tafsir, as described under "Tafsir" |
 | `public/data/quran/tafsir/<id>/INFO.txt` | title, version and source of a tafsir |
+| `public/data/quran/mushaf/index.json` | the edition, the Bismillah and the first ayah of each of the 604 pages |
+| `public/data/quran/mushaf/<1..31>.json.gz` | 20 pages each; a page is a list of lines: the number of a surah (its heading), `0` (Bismillah) or `[[surah, ayah, words, 1 if the ayah ends here], ...]` |
+| `public/data/quran/mushaf/LICENSE.txt` | source and licence of the Mushaf text and of its font |
 | `public/data/quran/LICENSE.txt` | Tanzil's copyright block (unchanged) and the quran-api licence |
 
 ## Rebuild
