@@ -227,13 +227,16 @@ test('A9: a surah or hadith book read once can be read again without internet, t
   await go('/hadith/nawawi/1'); await page.waitForSelector('.hd-card');
   const kept = await page.evaluate(async () => (await (await caches.open('alfrzo-read-v1')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/__read-shell', '/data/quran/index.json', '/data/quran/112.json.gz', '/data/hadith/nawawi/1.json.gz']) assert.ok(kept.includes(f), f);
-  assert.ok(kept.every(p => /^\/(__read-shell|js\/|css\/|img\/quran\/|data\/(quran|hadith|dua|names)\/)/.test(p)), 'nothing else is kept: ' + kept.join(' '));
+  assert.ok(kept.every(p => /^\/(__read-shell|js\/|css\/|fonts\/|img\/quran\/|data\/(quran|hadith|dua|names)\/)/.test(p)), 'nothing else is kept: ' + kept.join(' '));
 
   await ctx.setOffline(true);
   await page.goto(stack.url + '/quran/112'); await page.waitForSelector('.qr-aya', { timeout: 8000 });
   assert.equal(await page.locator('.qr-aya').count(), s112.length);
   assert.equal(await page.$eval('#v-1 .qr-ar', e => e.childNodes[0].nodeValue), s112[0]);
   await page.goto(stack.url + '/quran'); await page.waitForSelector('.qr-row', { timeout: 8000 });
+  await page.waitForSelector('.mq-wait.bad button', { timeout: 8000 });   // the page of 112 in the Mushaf was not opened before: said so, with "try again"
+  await page.goto(stack.url + '/quran?p=1'); await page.waitForSelector('.mq.ready .mq-page', { timeout: 8000 });   // a page seen before opens, with its own font
+  assert.equal(await page.evaluate(() => [...document.fonts].some(f => f.family.includes('UthmanicHafs') && f.status === 'loaded')), true);
   await page.goto(stack.url + '/hadith/nawawi/1'); await page.waitForSelector('.hd-card', { timeout: 8000 });
   await shot('a9-offline-hadith');
   // a surah not read yet: the page says it could not be loaded (and offers to try again)

@@ -550,6 +550,8 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   // the menu of the design leads to real pages
   assert.deepEqual(await page.locator('.in-page > a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/', '/quran', '/hadith', '/dua']);
   await page.click('.in-page summary'); assert.equal(await page.locator('.in-page .qn-menu a:visible').count(), 8);
+  // above the white book the opened menu is light too, in both modes of the site: its words can be read
+  const sum = c => c.match(/[\d.]+/g).slice(0, 3).reduce((a, x) => a + +x, 0); const [ink, ground] = (await page.locator('.in-page .qn-menu a').first().evaluate(e => [getComputedStyle(e).color, getComputedStyle(e.parentElement).backgroundColor])).map(sum); assert.ok(ground - ink > 400, `menu: ${ink} on ${ground}`);
   await page.keyboard.press('Escape'); assert.equal(await page.locator('.in-page .qn-menu a:visible').count(), 0);
   assert.equal(await page.locator('.qn-tile').count(), 6);
 
