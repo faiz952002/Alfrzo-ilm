@@ -260,7 +260,10 @@ test('T7: hadith - the day\'s hadith, the collections, a chapter as a book with 
   await page.click('.mq-turn.next'); await page.waitForFunction(() => /Pages? [34]/.test(document.querySelector('.mq-where').textContent)); assert.equal(await page.getAttribute('.mq-sound', 'aria-pressed'), 'true');
   await page.click('.mq-turn.prev'); await page.waitForFunction(() => /Pages? 1/.test(document.querySelector('.mq-where').textContent) && !document.querySelector('.mq-leaf:not([hidden])'));
   await page.click('[data-t="colours"]'); assert.equal(await page.locator('.mq-col').count(), 10); await page.keyboard.press('Escape');
-  await page.click('[data-t="translation"]'); assert.deepEqual(await page.locator('.mq-sheet [data-tr]').evaluateAll(l => l.map(b => b.dataset.tr)), JSON.parse(fs.readFileSync(new URL('../../public/data/hadith/tr.json', import.meta.url))).reduce((a, x) => (x.c.includes('bukhari') ? [...a, x.id] : a), ['none'])); await page.keyboard.press('Escape');
+  await page.click('[data-t="translation"]'); assert.deepEqual(await page.locator('.mq-sheet [data-tr]').evaluateAll(l => l.map(b => b.dataset.tr)), JSON.parse(fs.readFileSync(new URL('../../public/data/hadith/tr.json', import.meta.url))).reduce((a, x) => (x.c.includes('bukhari') ? [...a, x.id] : a), ['none']));
+  // Hindi chosen: HadeethEnc has none for 521, and the page says so (527 has one); then Arabic only again
+  assert.match(await page.locator('.mq-sheet').innerText(), /सिर्फ़ उन हदीसों|stands only under hadith/); await page.click('.mq-sheet [data-tr="he-hi"]'); await page.waitForSelector('.hb-notr'); assert.equal(await page.getAttribute('.hb-notr a', 'href'), '/hadith/hadeethenc'); assert.equal(await page.locator('.mq-trtext').count(), 0);
+  await page.click('.mq-sheet [data-tr="none"]'); await page.waitForFunction(() => !document.querySelector('.hb-notr')); await page.keyboard.press('Escape');
   assert.equal(await page.locator('.hb-one .hd-card').getAttribute('data-n'), '521'); await shot(page, 'hadith-open-book');
   // and as a list, a choice that is kept
   await page.click('[data-t="more"]'); await page.click('.mq-sheet [data-m="list"]');
