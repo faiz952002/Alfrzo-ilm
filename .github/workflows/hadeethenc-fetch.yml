@@ -1,6 +1,6 @@
 # Downloads the HadeethEnc.com content (Arabic, Hindi, English) through its official API with tools/hadeethenc-fetch.mjs,
-# and keeps it as a workflow artifact so it can be checked before anything is added to the site. It only reads public
-# data; it writes nothing to the repository and deploys nothing.
+# and commits the files, unchanged and gzipped, to data/hadeethenc/raw/ on the branch claude/hadeethenc only, so they can be
+# checked before anything is added to the site. It never writes to another branch and deploys nothing.
 name: HadeethEnc fetch
 
 on:
@@ -10,7 +10,7 @@ on:
     paths: [.github/workflows/hadeethenc-fetch.yml, tools/hadeethenc-fetch.mjs]
 
 permissions:
-  contents: read
+  contents: write   # only to commit data/hadeethenc/raw/ to claude/hadeethenc (see the guard below)
 
 jobs:
   fetch:
@@ -23,8 +23,14 @@ jobs:
           node-version: 22
       - run: node tools/hadeethenc-fetch.mjs hadeethenc-out
       - run: ls -la hadeethenc-out && cat hadeethenc-out/MANIFEST.json | head -c 4000
-      - uses: actions/upload-artifact@v4
-        with:
-          name: hadeethenc
-          path: hadeethenc-out
-          retention-days: 14
+      - name: Commit the raw files to claude/hadeethenc
+        if: github.ref == 'refs/heads/claude/hadeethenc'
+        run: |
+          mkdir -p data/hadeethenc/raw
+          for f in hadeethenc-out/*; do gzip -9 -n -c "$f" > "data/hadeethenc/raw/$(basename "$f").gz"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/hadeethenc/raw
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -m "HadeethEnc raw data (official API, unchanged, gzipped)"
+          git push origin HEAD:refs/heads/claude/hadeethenc
