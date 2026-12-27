@@ -156,10 +156,10 @@ test('P1: each page lists every JavaScript file it needs, once, dependencies fir
   const links = modulePreloader(PUB);
   const list = p => [...links(p).matchAll(/href="\/js\/([^"]+)"/g)].map(m => m[1]);
   const home = list('/');
-  for (const f of ['app.js', 'store.js', 'sb.js', 'i18n.js', 'ui.js', 'call.js', 'push.js', 'pages/home.js', 'pages/reels.js', 'gsearch.js', 'i18n.search.js'])
+  for (const f of ['app.js', 'store.js', 'sb.js', 'i18n.js', 'ui.js', 'call.js', 'push.js', 'pages/home.js', 'pages/quran.js', 'articles.js', 'hadith.js'])
     assert.ok(home.includes(f), f);
   assert.equal(new Set(home).size, home.length, 'no duplicates');
-  assert.ok(home.indexOf('store.js') < home.indexOf('app.js') && home.indexOf('gsearch.js') < home.indexOf('pages/home.js'));
+  assert.ok(home.indexOf('store.js') < home.indexOf('app.js') && home.indexOf('articles.js') < home.indexOf('pages/home.js'));
   for (const f of home) assert.ok(fs.existsSync(path.join(PUB, 'js', f)), f);
   assert.ok(list('/q/' + QID).includes('pages/detail.js') && !list('/q/' + QID).includes('pages/home.js'));
   assert.ok(list('/admin').includes('pages/admin.js'));
@@ -224,9 +224,9 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   assert.equal(again.status, 304);
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /pages\/home\.js/); assert.ok(!/pages\/scholars\.js/.test(home));
-  // the picture of .qn-hero (app.css): the small one for phones, the big one for wide screens, each only where it is shown
+  // the first pictures of the home page (design v5): the Quran and Hadith cards
   assert.deepEqual([...home.matchAll(/<link rel="preload" as="image" href="([^"]+)" type="image\/webp" media="([^"]+)" fetchpriority="high">/g)].map(m => [m[1], m[2]]),
-    [['/img/quran/hero-s.webp', '(max-width:899.98px)'], ['/img/quran/hero.webp', '(min-width:900px)']], 'home: the hero picture starts at once');
+    [['/img/home8/quran.webp', '(min-width:0px)'], ['/img/home8/hadith.webp', '(min-width:0px)']], 'home: the card pictures start at once');
   assert.doesNotMatch(home, /home3\/hero/, 'home: the old banner is not loaded first');
   assert.ok(!/rel="preload" as="image"/.test(html), 'other pages do not load the home picture');
   const amiri = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Amiri&display=swap">/;
