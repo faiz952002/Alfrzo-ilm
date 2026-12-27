@@ -4,7 +4,7 @@
 // The words come from public/data/quran/mushaf and are never changed; the letters are the King Fahd Complex's own font.
 // Kept on this device only: colours, size, page bookmarks, favourites, progress, history. The last ayah read and the
 // ayah bookmarks are the ones of the Quran pages (they go with the account).
-import { t, getLang } from './i18n.js';
+import { t, getLang, locale } from './i18n.js';
 import './i18n.mushaf.js';
 import { h, icon, toast, debounce } from './ui.js';
 import { FONT, PAGES, arNum, flowing, juzOf, loadFont, loadMushaf, loadPage, mark, pageOf, printed } from './mushafdata.js';
@@ -12,6 +12,7 @@ import { STEPS, get, openBook, px, roundBtn, seg, set, smallBtn, soundBtn, toolB
 import { art } from './mushaflook.js';
 import { audioSheet, heard, now, onAudio, playFrom, toggle } from './quranaudio.js';
 import { searchQuran } from './quransearch.js';
+import { surahMatches, surahName } from './surahnames.js';
 import { pills } from './night.js';
 import { today } from './dailydata.js';
 
@@ -56,7 +57,7 @@ export function mushafReader(ctx, dep) {
   const root = h('section.mq', { 'aria-label': t('mq.title') });
   let follow = true, index = null, mu = null, trs = [];
   const at = { p: 1, s: 1, v: 1 }, data = new Map(), models = new Map();
-  const surah = s => index.surahs[s - 1], name = s => (/^(ur|ar)$/.test(getLang()) ? surah(s).ar : surah(s).name);
+  const surah = s => index.surahs[s - 1], name = s => surahName(surah(s));
   const sheet = f => dep.sheet(f);
 
   // ---- the parts ----
@@ -130,7 +131,7 @@ export function mushafReader(ctx, dep) {
 
   // ---- the book ----
   const B = openBook(ctx, {
-    root, at, store: SET, label: t('mq.bookLabel'), loading: t('mq.loading'), font: { family: FONT, asc: 1.17, desc: 0.59 }, where: under, fullBar, sheet,
+    root, at, store: SET, label: t('mq.bookLabel'), loading: t('mq.loading'), font: { family: FONT, asc: 1.17, desc: 0.59 }, where: under, fullBar, sheet, again: { offline: () => dep.offline(), tafsir: () => sheet(dep.tafsir(at.s, at.v)) },
     has: p => p >= 1 && p <= PAGES, got: p => data.has(p), ensure: ps => Promise.all(ps.map(p => loadPage(p).then(x => data.set(p, x)))),
     names, no: p => String(p), text, mark: mark_, draw, key, headH: () => { const m = model(at.p, 'L'); return Math.min(m.lh * 0.86, m.fs * 1.9); }, part: p => p / PAGES,
     scrolls: () => B.step > 0, turned: () => turned(), shown: () => { paintHead(); keepSeen(); }, noPage: t('mq.noPage'), ends: [t('mq.first'), t('mq.last')], quiet: () => !!now()?.playing,
@@ -175,7 +176,7 @@ export function mushafReader(ctx, dep) {
     const a = now(); if (a?.playing) { follow = true; playFrom(index, s, v); } else goAya(s, v);
   }
   function paintHead() {
-    const x = surah(at.s), ps = pagesOf(at.p); cartA.textContent = /^(ur|ar)$/.test(getLang()) ? x.ar : t('mq.surah', { s: x.name }); cartB.textContent = t('mq.ayaOf', { v: at.v, n: x.ayas });
+    const x = surah(at.s), ps = pagesOf(at.p); cartA.textContent = /^(ur|ar)$/.test(getLang()) ? x.ar : t('mq.surah', { s: surahName(x) }); cartB.textContent = t('mq.ayaOf', { v: at.v, n: x.ayas });
     where.textContent = `${B.full ? `${cartA.textContent} ${at.s}:${at.v} · ` : ''}${ps.length > 1 ? t('mq.pages', { a: ps[0], b: ps[1], n: PAGES }) : t('mq.page', { a: ps[0], n: PAGES })} · ${t('qr.juz', { n: juzOf(index.juz, at.s, at.v) })}`;
     prevB.disabled = B.target(-1) == null; nextB.disabled = B.target(1) == null;
   }
@@ -211,12 +212,11 @@ export function mushafReader(ctx, dep) {
     if (!index) return;
     box('index', t('mq.t.index'), 'index', (el, close) => {
       const to = (s, v) => { close(); goAya(s, v); }, pg = (s, v) => t('mq.pg', { n: pageOf(mu.starts, s, v) });
-      const rows = index.surahs.map(x => h('button.mq-row', { type: 'button', 'data-s': x.n, onclick: () => to(x.n, 1) }, h('b.mq-rn', x.n), h('span.grow', h('b', x.name), h('small', `${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${pg(x.n, 1)}`)), h('span.mq-rar', { lang: 'ar' }, x.ar)));
-      const norm = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
-      const find = h('input', { type: 'search', placeholder: t('qr.find'), 'aria-label': t('qr.find'), oninput: () => { const raw = find.value.trim(), q = norm(raw); rows.forEach((r, i) => { const x = index.surahs[i]; r.hidden = !(!raw || String(x.n) === raw || (q && (norm(x.name).includes(q) || norm(x.en).includes(q))) || x.ar.includes(raw)); }); } });
-      const juz = h('div.mq-juz', ...index.juz.map(([s, v], i) => h('button.mq-row', { type: 'button', 'data-j': i + 1, onclick: () => to(s, v) }, h('span.grow', h('b', t('qr.juz', { n: i + 1 })), h('small', `${index.surahs[s - 1].name} ${s}:${v} · ${pg(s, v)}`)))));
+      const rows = index.surahs.map(x => h('button.mq-row', { type: 'button', 'data-s': x.n, onclick: () => to(x.n, 1) }, h('b.mq-rn', x.n), h('span.grow', h('b', surahName(x)), h('small', `${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${pg(x.n, 1)}`)), h('span.mq-rar', { lang: 'ar' }, x.ar)));
+      const find = h('input', { type: 'search', placeholder: t('qr.find'), 'aria-label': t('qr.find'), oninput: () => { rows.forEach((r, i) => { r.hidden = !surahMatches(index.surahs[i], find.value); }); } });
+      const juz = h('div.mq-juz', ...index.juz.map(([s, v], i) => h('button.mq-row', { type: 'button', 'data-j': i + 1, onclick: () => to(s, v) }, h('span.grow', h('b', t('qr.juz', { n: i + 1 })), h('small', `${name(s)} ${s}:${v} · ${pg(s, v)}`)))));
       const num = h('input', { type: 'number', min: 1, max: PAGES, inputmode: 'numeric', value: at.p, 'aria-label': t('mq.pageNo') }), range = h('input', { type: 'range', min: 1, max: PAGES, value: at.p, 'aria-label': t('mq.pageNo') }), tell = h('p.small.muted.center');
-      const sync = v => { const p = Math.max(1, Math.min(PAGES, Math.floor(+v) || 1)), [s, a] = mu.starts[p - 1]; tell.textContent = `${index.surahs[s - 1].name} ${s}:${a} · ${t('qr.juz', { n: juzOf(index.juz, s, a) })}`; return p; };
+      const sync = v => { const p = Math.max(1, Math.min(PAGES, Math.floor(+v) || 1)), [s, a] = mu.starts[p - 1]; tell.textContent = `${name(s)} ${s}:${a} · ${t('qr.juz', { n: juzOf(index.juz, s, a) })}`; return p; };
       num.addEventListener('input', () => { range.value = sync(num.value); }); range.addEventListener('input', () => { num.value = sync(range.value); }); sync(at.p);
       const page = h('form.mq-pagego', { onsubmit: e => { e.preventDefault(); const p = sync(num.value); close(); turnTo(p, () => choose(...mu.starts[p - 1])); } }, h('label', t('mq.pageNo'), num), range, tell, h('button.btn.gold', { type: 'submit' }, t('mq.openPage')));
       const parts = { surah: h('div', find, h('div.mq-list', ...rows)), juz, page }, showPart = k => { for (const [q, e] of Object.entries(parts)) e.hidden = q !== k; };
@@ -227,13 +227,13 @@ export function mushafReader(ctx, dep) {
   function searchSheet() {
     box('search', t('mq.t.search'), 'search', (el, close) => {
       const out = h('div.mq-list', { 'aria-live': 'polite' }), q = h('input', { type: 'search', placeholder: t('mq.searchPh'), 'aria-label': t('mq.t.search') });
-      const hit = (s, v, ar, tx, tr) => h('button.mq-hit', { type: 'button', 'data-hit': `${s}:${v}`, onclick: () => { close(); goAya(s, v); } }, h('small', `${index.surahs[s - 1].name} ${s}:${v} · ${t('mq.pg', { n: pageOf(mu.starts, s, v) })}`), ar ? h('span.mq-hitar', { lang: 'ar', dir: 'rtl' }, ar) : null, tx ? h('span.mq-hittr', { lang: tr.lang, dir: tr.dir }, tx) : null);
+      const hit = (s, v, ar, tx, tr) => h('button.mq-hit', { type: 'button', 'data-hit': `${s}:${v}`, onclick: () => { close(); goAya(s, v); } }, h('small', `${name(s)} ${s}:${v} · ${t('mq.pg', { n: pageOf(mu.starts, s, v) })}`), ar ? h('span.mq-hitar', { lang: 'ar', dir: 'rtl' }, ar) : null, tx ? h('span.mq-hittr', { lang: tr.lang, dir: tr.dir }, tx) : null);
       let job = 0;
       const run = async () => {
-        const my = ++job, x = q.value.trim(), ref = /^(\d{1,3})\s*[:.\s-]\s*(\d{1,3})$/.exec(x), low = x.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, ''); if (!x) return out.replaceChildren(h('p.muted.center', t('mq.searchHelp')));
+        const my = ++job, x = q.value.trim(), ref = /^(\d{1,3})\s*[:.\s-]\s*(\d{1,3})$/.exec(x); if (!x) return out.replaceChildren(h('p.muted.center', t('mq.searchHelp')));
         if (ref) { const s = +ref[1], v = +ref[2]; if (s >= 1 && s <= 114 && v >= 1 && v <= surah(s).ayas) { const a = await dep.loadSurah(s).catch(() => null); if (my === job) out.replaceChildren(hit(s, v, a?.[v - 1])); } else out.replaceChildren(h('p.muted.center', t('qr.vnone'))); return; }
-        const names_ = index.surahs.filter(a => String(a.n) === x || (low.length > 1 && (a.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '').includes(low) || a.en.toLowerCase().replace(/[^a-z0-9]/g, '').includes(low))) || (x.length > 1 && a.ar.includes(x)));
-        const rows = names_.map(a => h('button.mq-row', { type: 'button', 'data-s': a.n, onclick: () => { close(); goAya(a.n, 1); } }, h('b.mq-rn', a.n), h('span.grow', h('b', a.name), h('small', a.en)), h('span.mq-rar', { lang: 'ar' }, a.ar)));
+        const names_ = index.surahs.filter(a => String(a.n) === x || (x.length > 1 && !/^\d+$/.test(x) && surahMatches(a, x)));
+        const rows = names_.map(a => h('button.mq-row', { type: 'button', 'data-s': a.n, onclick: () => { close(); goAya(a.n, 1); } }, h('b.mq-rn', a.n), h('span.grow', h('b', surahName(a)), getLang() === 'en' ? h('small', a.en) : null), h('span.mq-rar', { lang: 'ar' }, a.ar)));
         if (/^\d+$/.test(x)) { if (+x >= 1 && +x <= PAGES) rows.push(h('button.mq-row', { type: 'button', 'data-page': x, onclick: () => { close(); turnTo(+x, () => choose(...mu.starts[+x - 1])); } }, h('b.mq-rn', '📖'), h('span.grow', h('b', t('mq.page', { a: x, n: PAGES }))))); return out.replaceChildren(...rows); }
         if (x.length < 2) return out.replaceChildren(...rows);
         out.replaceChildren(...rows, h('div.skeleton'));
@@ -272,7 +272,7 @@ export function mushafReader(ctx, dep) {
   function moreSheet() {
     box('more', t('mq.t.more'), 'more', (el, close) => {
       const x = progress(), pc = Math.min(1, x.today / x.goal), week = Array.from({ length: 7 }, (_, i) => x.d[dayKey(6 - i)]?.length || 0), top = Math.max(x.goal, ...week), all = new Set(Object.values(x.d).flat()).size;
-      const loc = { hi: 'hi-IN', ur: 'ur-PK', ar: 'ar', en: 'en-IN' }[getLang()] || 'en-IN', day = i => new Date(dayKey(6 - i) + 'T00:00:00Z').toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' });
+      const loc = locale(), day = i => new Date(dayKey(6 - i) + 'T00:00:00Z').toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' });
       const goal = h('select', { 'aria-label': t('mq.goal'), onchange: () => { set(DAYS, { ...get(DAYS, {}), goal: +goal.value }); close(); moreSheet(); } }, ...GOALS.map(n => h('option', { value: n }, t('mq.goalN', { n })))); goal.value = String(x.goal);
       const link = (key, ic, label, f) => h('button.mq-row', { type: 'button', 'data-m': key, onclick: () => { close(); f(); } }, icon(ic), h('span.grow', h('b', label)), icon('chev', 'mq-go')), hr = heard(), list = history_().slice(0, 12);
       el.append(h('section.mq-prog', h('div.mq-ring', { style: `--p:${pc}`, role: 'img', 'aria-label': t('mq.todayN', { n: x.today, g: x.goal }) }, h('b', `${x.today}/${x.goal}`)), h('div.grow', h('h3', t('mq.today')), h('p.small.muted', t('mq.todayN', { n: x.today, g: x.goal })), h('p.small', t('mq.streak', { n: x.streak }), ' · ', t('mq.pages60', { n: all }))), h('label', t('mq.goal'), goal)),

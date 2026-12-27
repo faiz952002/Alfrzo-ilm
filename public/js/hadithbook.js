@@ -15,7 +15,7 @@ import { h, icon, toast, debounce } from './ui.js';
 import { arNum, firstOn, hadithPages, numWidth, pageOfHadith } from './hadithpages.js';
 import { STEPS, get, openBook, px, roundBtn, seg, set, smallBtn, soundBtn, toolBtn } from './openbook.js';
 import { art } from './mushaflook.js';
-import { COLLECTIONS, findBook, heLink, loadAll, loadBook, loadHeMap, loadSharh, loadTr, loadTrList, searchHadith, sourceOf } from './hadith.js';
+import { COLLECTIONS, bookMatches, bookTitle, findBook, heLink, loadAll, loadBook, loadHeMap, loadSharh, loadTr, loadTrList, searchHadith, sourceOf } from './hadith.js';
 import { foldTr } from './quransearch.js';
 import { pills } from './night.js';
 
@@ -48,7 +48,7 @@ export function hadithReader(ctx, dep, c, index) {
   const at = { p: 1, pos: 0, n: 0 }, rowsOf = new Map(), trOf = new Map();
   const trNow = () => trs.find(x => x.id === trId && x.c.includes(c)) || null;
   const latin = () => getComputedStyle(root).fontFamily || 'sans-serif';
-  const titleOf = b => b.title || name;
+  const titleOf = b => (single ? '' : bookTitle(b, getLang())) || name, tFam = /^(ur|ar)$/.test(getLang()) ? FONT : '', tDir = tFam ? 'rtl' : 'ltr';   // tFam: the letters of the chapter's name on a page
 
   // ---- the parts ----
   const cartA = h('b.mq-sname', /^(ur|ar)$/.test(getLang()) ? arName : name), cartB = h('span.mq-ayaof');
@@ -79,9 +79,9 @@ export function hadithReader(ctx, dep, c, index) {
   const have = pos => { const tr = trNow(); return rowsOf.has(pos) && (!tr || trOf.has(`${tr.id}|${books[pos].n}`)); };
   function build(pos, from) {
     const g = B.places('L'), fs = (g.w / EM) * STEPS[B.step], tr = trNow(), fam = latin(), uf = tr?.lang === 'ur' ? '"Noto Nastaliq Urdu",serif' : fam, b = books[pos];
-    const pages = hadithPages({ rows: rowsOf.get(pos), title: single ? '' : titleOf(b), width: g.w, height: g.th, fs, space, measure, small: { fs: Math.min(fs * 0.86, g.w / 11), measure: x => em(fam, x, '700 '), space: 0.28 },
+    const pages = hadithPages({ rows: rowsOf.get(pos), title: single ? '' : titleOf(b), width: g.w, height: g.th, fs, space, measure, small: { fs: Math.min(fs * 0.86, g.w / 11), measure: x => em(tFam || fam, x, '700 '), space: 0.28 },
       tr: tr ? { rows: trOf.get(`${tr.id}|${b.n}`) || {}, fs: fs * (tr.lang === 'ur' ? 0.72 : 0.74), line: tr.lang === 'ur' ? 2.1 : 1.5, measure: x => em(uf, x), space: em(uf, ' ') || 0.25 } : null });
-    return { pos, b: b.n, from, pages, size: B.two && pages.length % 2 ? pages.length + 1 : pages.length, fs, small: Math.min(fs * 0.86, g.w / 11), fam, tr: tr && { lang: tr.lang, dir: tr.dir, fs: fs * (tr.lang === 'ur' ? 0.72 : 0.74), line: tr.lang === 'ur' ? 2.1 : 1.5, fam: uf } };
+    return { pos, b: b.n, from, pages, size: B.two && pages.length % 2 ? pages.length + 1 : pages.length, fs, small: Math.min(fs * 0.86, g.w / 11), fam: tFam || fam, tr: tr && { lang: tr.lang, dir: tr.dir, fs: fs * (tr.lang === 'ur' ? 0.72 : 0.74), line: tr.lang === 'ur' ? 2.1 : 1.5, fam: uf } };
   }
   // the chapters that hold these pages are fetched and laid out
   async function ensure(ps) {
@@ -105,7 +105,7 @@ export function hadithReader(ctx, dep, c, index) {
     const y0 = top0(pg, s, g, p), line = (cls, l, extra, attrs, ...kids) => h('div.hb-l' + cls, { style: `top:${px(y0 + l.y)};height:${px(l.h)};line-height:${px(l.h)};${extra}`, ...attrs }, ...kids);
     el.append(...pg.map(l => {
       if (l.k === 'head') return line('.mq-sh', l, '', { lang: 'ar', dir: 'rtl' }, h('span', single ? arName : `الكتاب ${arNum(s.b)}`));
-      if (l.k === 'title') return line('.hb-t', l, `font-size:${px(s.small)};font-family:${s.fam}`, { lang: 'en', dir: 'ltr' }, l.text);
+      if (l.k === 'title') return line('.hb-t', l, `font-size:${px(s.small)};font-family:${s.fam}`, { lang: getLang(), dir: tDir }, l.text);
       const id = { 'data-h': `${s.pos}:${l.n}` };
       if (l.k === 'tr') return line('.hb-tr', l, `font-size:${px(s.tr.fs)};font-family:${s.tr.fam}`, { ...id, lang: s.tr.lang, dir: s.tr.dir }, l.text);
       return line('.hb-ar', l, '', { ...id, lang: 'ar', dir: 'rtl' }, l.first ? h('b.hb-n', { style: `width:${numWidth(l.n, measure).toFixed(3)}em` }, h('i', arNum(l.n))) : null,
@@ -123,7 +123,7 @@ export function hadithReader(ctx, dep, c, index) {
       if (l.n !== undefined && s.pos === at.pos && l.n === at.n) { x.fillStyle = theme.pick; x.fillRect(g.x - 2, y, g.w + 4, l.h + 0.5); }
       x.fillStyle = theme.ink; x.direction = 'rtl';
       if (l.k === 'head') { const hh = Math.min(l.h * 0.86, fs * 1.9); if (pic) x.drawImage(pic, g.x, y + (l.h - hh) / 2, g.w, hh); setFont(fs * 0.86); x.textAlign = 'center'; x.fillText(single ? arName : `الكتاب ${arNum(s.b)}`, g.x + g.w / 2, base(y, fs * 0.86, l.h)); continue; }
-      if (l.k === 'title') { x.direction = 'ltr'; other(s.fam, s.small, l, l.text, 'center', g.x + g.w / 2, '700 '); continue; }
+      if (l.k === 'title') { x.direction = tDir; other(s.fam, s.small, l, l.text, 'center', g.x + g.w / 2, '700 '); continue; }
       if (l.k === 'tr') { const rtl = s.tr.dir === 'rtl'; x.direction = s.tr.dir; x.globalAlpha = 0.86; other(s.tr.fam, s.tr.fs, l, l.text, rtl ? 'right' : 'left', rtl ? right : g.x); x.globalAlpha = 1; continue; }
       if (l.first) { const w = numWidth(l.n, measure) * fs, hh = fs * 1.2, yy = y + (l.h - hh) / 2; x.fillStyle = theme.band; x.beginPath(); x.roundRect(right - w, yy, w, hh, hh / 2); x.fill(); x.fillStyle = '#fff8e1'; setFont(fs * 0.72); x.textAlign = 'center'; x.fillText(arNum(l.n), right - w / 2, base(yy, fs * 0.72, hh)); x.fillStyle = theme.ink; }
       setFont(fs); x.textAlign = 'right'; x.save(); x.translate(right - l.lead * fs, base(y, fs, l.h)); x.scale(l.sx, 1);
@@ -206,8 +206,8 @@ export function hadithReader(ctx, dep, c, index) {
   function indexSheet(first = 'chapters') {
     if (!B.ready) return;
     box('chapters', t('mq.t.chapters'), 'index', (el, close) => {
-      const list = books.map((b, i) => h('button.mq-row', { type: 'button', 'data-b': b.n, onclick: async () => { close(); const r = await rows(i).catch(() => null); if (r) goHadith(i, r[0][0]); else toast(t('hb.noPage'), true); } }, h('b.mq-rn', String(b.n)), h('span.grow', h('b', titleOf(b)), h('small', `${t('hd.countB', { n: b.count })} · ${b.first}–${b.last}`))));
-      const find = h('input', { type: 'search', placeholder: t('hb.findCh'), 'aria-label': t('hb.findCh'), oninput: () => { const q = find.value.trim().toLowerCase(); list.forEach((r, i) => { r.hidden = !(!q || String(books[i].n) === q || titleOf(books[i]).toLowerCase().includes(q)); }); } });
+      const list = books.map((b, i) => h('button.mq-row', { type: 'button', 'data-b': b.n, onclick: async () => { close(); const r = await rows(i).catch(() => null); if (r) goHadith(i, r[0][0]); else toast(t('hb.noPage'), true); } }, h('b.mq-rn', String(b.n)), h('span.grow', h('b', { dir: 'auto' }, titleOf(b)), h('small', t('hd.countB', { n: b.count }), ' · ', h('bdi', { dir: 'ltr' }, `${b.first}–${b.last}`)))));
+      const find = h('input', { type: 'search', placeholder: t('hb.findCh'), 'aria-label': t('hb.findCh'), oninput: () => { list.forEach((r, i) => { r.hidden = !bookMatches(books[i], find.value); }); } });
       const num = h('input', { type: 'number', min: 1, inputmode: 'decimal', step: 'any', placeholder: t('hd.numPh'), 'aria-label': t('hd.numPh') });
       const go_ = h('form.mq-pagego', { onsubmit: async e => { e.preventDefault(); if (await toNumber(parseFloat(num.value))) close(); } }, h('label', t('hd.numPh'), num), h('p.small.muted', t('hb.range', { a: books[0].first, b: Math.max(...books.map(b => b.last)) })), h('button.btn.gold', { type: 'submit' }, t('hd.go')));
       const parts = { chapters: h('div', find, h('div.mq-list', ...list)), number: go_ }, show = k => { for (const [q, e] of Object.entries(parts)) e.hidden = q !== k; if (k === 'number') num.focus(); };
@@ -254,7 +254,7 @@ export function hadithReader(ctx, dep, c, index) {
   }
   async function setTr(id) {
     const was = trId; trId = id; try { await rows(at.pos); } catch { trId = was; return toast(t('qr.trError'), true); } if (!B.alive) return;
-    set(SET, { ...(get(SET, {}) || {}), tr: id }); B.layout(); paintHead(); paintBox();
+    set(SET, { ...(get(SET, {}) || {}), tr: id, trBack: undefined }); B.layout(); paintHead(); paintBox();
   }
   function booksSheet() {
     box('books', t('mq.t.books'), 'books', (el, close) => {

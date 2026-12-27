@@ -127,11 +127,14 @@ export function placesFor(x, c, rows) {
   return exact.length <= MAX_PLACES ? exact.filter(same) : [];
 }
 
+// HadeethEnc names these seven chapters in Arabic, Hindi and English; the Urdu names were written for this site
+const UR_TITLE = { 1: 'قرآن کریم اور علومِ قرآن', 2: 'حدیث اور علومِ حدیث', 3: 'عقیدہ', 4: 'فقہ اور اصولِ فقہ', 5: 'فضائل اور آداب', 6: 'دعوت اور امر بالمعروف و نہی عن المنکر', 7: 'سیرت اور تاریخ' };
+
 export function build(raw) {
   const ar = raw['hadeeths-ar.json'], cats = raw['categories-ar.json'], catsEn = raw['categories-en.json'];
   const parent = new Map(cats.map(c => [String(c.id), c.parent_id ? String(c.parent_id) : null]));
   const rootOf = id => { let x = String(id); for (let i = 0; i < 20 && parent.get(x); i++) x = parent.get(x); return x; };
-  const enTitle = new Map(catsEn.map(c => [String(c.id), c.title])), arTitle = new Map(cats.map(c => [String(c.id), c.title]));
+  const enTitle = new Map(catsEn.map(c => [String(c.id), c.title])), hiTitle = new Map(raw['categories-hi.json'].map(c => [String(c.id), c.title])), arTitle = new Map(cats.map(c => [String(c.id), c.title]));
   const files = {}, put = (p, obj) => { files[p] = p.endsWith('.gz') ? gz(obj) : Buffer.from(JSON.stringify(obj)); };
 
   // 1 the collection
@@ -141,7 +144,7 @@ export function build(raw) {
     if (!Number.isInteger(r) || !x.hadeeth?.trim()) continue;
     (book[r] ||= []).push([Number(x.id), x.hadeeth]); bookOf.set(String(x.id), r);
   }
-  const books = Object.keys(book).map(Number).sort((a, b) => a - b).map(n => ({ n, title: enTitle.get(String(n)) || arTitle.get(String(n)) || '', title_ar: arTitle.get(String(n)) || '', first: book[n][0][0], last: book[n][book[n].length - 1][0], count: book[n].length }));
+  const books = Object.keys(book).map(Number).sort((a, b) => a - b).map(n => ({ n, title: enTitle.get(String(n)) || arTitle.get(String(n)) || '', title_hi: hiTitle.get(String(n)) || '', title_ur: UR_TITLE[n] || '', title_ar: arTitle.get(String(n)) || '', first: book[n][0][0], last: book[n][book[n].length - 1][0], count: book[n].length }));
   put('hadeethenc/index.json', { name: 'HadeethEnc.com', books, total: books.reduce((s, b) => s + b.count, 0) });
   for (const b of books) put(`hadeethenc/${b.n}.json.gz`, book[b.n]);
   put('hadeethenc/all.json.gz', Object.fromEntries(books.map(b => [b.n, book[b.n]])));

@@ -40,7 +40,7 @@ function voiceSearch(input, form, btn, ctx) {
   return () => {
     if (!SR) { toast(t('home5.mic.na'), true); input.focus(); return; }
     if (rec) { try { rec.stop(); } catch { /* already stopped */ } return; }
-    rec = new SR(); rec.lang = getLang() === 'hi' ? 'hi-IN' : 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec = new SR(); rec.lang = { hi: 'hi-IN', ur: 'ur-IN', ar: 'ar-SA' }[getLang()] || 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
     rec.onresult = e => { if (!ctx.alive()) return; const said = e.results?.[0]?.[0]?.transcript?.trim(); if (said) { input.value = said; form.requestSubmit(); } };
     rec.onerror = e => {
       const k = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'home5.mic.denied'

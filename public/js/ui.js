@@ -1,3 +1,4 @@
+import { locale } from './i18n.js';
 import { containsContactInfo, CONTACT_RE as RAW_CONTACT_RE } from './rules.js';
 // DOM helpers, icons and small utilities. User content is ONLY ever inserted via textContent.
 const SVG = 'http://www.w3.org/2000/svg';
@@ -165,12 +166,12 @@ export const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeo
 export const initial = n => ((n || '?').trim().match(/\p{L}/u) || ['?'])[0].toUpperCase();
 export function timeAgo(iso, lang) {
   const s = (new Date(iso).getTime() - Date.now()) / 1000, a = Math.abs(s);
-  const rtf = new Intl.RelativeTimeFormat(lang === 'hi' ? 'hi' : 'en', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(locale(lang), { numeric: 'auto' });
   if (a < 60) return rtf.format(0, 'second');
   if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
   if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
   if (a < 86400 * 30) return rtf.format(Math.round(s / 86400), 'day');
-  return new Date(iso).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString(locale(lang), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 export const fmtMoney = (paise, cur = 'INR') => new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(paise / 100);
 // Strip characters that would break a PostgREST or()/ilike expression.

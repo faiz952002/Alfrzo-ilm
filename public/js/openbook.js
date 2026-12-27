@@ -4,6 +4,7 @@
 // and full screen. What stands on a page is the reader's: it gives the words as part of the document (o.text) and drawn
 // on a canvas (o.draw) for the leaf in the hand. Arabic books: the next page is on the left, odd pages are right pages.
 import { t } from './i18n.js';
+import { langChip, takeReopen } from './langsheet.js';
 import './i18n.mushaf.js';
 import { h, icon, modal, toast } from './ui.js';
 import { drawLeaf, fold, path } from './pageturn.js';
@@ -278,7 +279,7 @@ export function openBook(ctx, o) {
   }
 
   // ---- sheets ----
-  const box = (key, title, ic, build) => { modal((el, close) => { o.sheet(close); el.classList.add('qn-sheet', 'mq-sheet'); el.dataset.sheet = key; el.append(h('div.qn-shead', h('h2', art(ic), title), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x')))); build(el, close); }); };
+  const box = (key, title, ic, build) => { modal((el, close) => { o.sheet(close); el.classList.add('qn-sheet', 'mq-sheet'); el.dataset.sheet = key; el.append(h('div.qn-shead', h('h2', art(ic), title), h('div.qn-sbtns', langChip(close, key), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x'))))); build(el, close); }); };
   function sizeSheet() {
     box('size', t('mq.t.size'), 'size', el => {
       const dots = h('div.mq-dots', ...STEPS.map((_, i) => h('i', { 'data-i': i }))), sample = h('p.mq-sample', { lang: 'ar', dir: 'rtl', style: `font-family:${o.font.family},Amiri,serif` }, o.sample()), note = h('p.small.muted.center');
@@ -317,6 +318,8 @@ export function openBook(ctx, o) {
     ready = true; root.classList.add('ready'); wait.hidden = true; if (G.two) at.p = right(at.p); layout();
     let seen = true; try { seen = sessionStorage.getItem('mq.hint') === '1'; sessionStorage.setItem('mq.hint', '1'); } catch { /* private mode */ }
     if (!seen) setTimeout(() => { if (alive && scrollY < 200) { hint(true, 1, 1); setTimeout(() => hint(false), 900); } }, 1600);
+    // the language was changed in one of the popups: it is opened again, in the new language
+    const k = takeReopen(); if (k) setTimeout(() => { if (alive) (o.again?.[k] || (() => root.querySelector(`.mq-tool[data-t="${k === 'saved' ? 'bookmark' : k}"]`)?.click()))(); }, 60);
   }
   dress();
   return {

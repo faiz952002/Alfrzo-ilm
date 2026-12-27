@@ -10,6 +10,7 @@ import { today } from '../dailydata.js';
 import { COLLECTIONS, loadIndex, loadBook, dailyIndex } from '../hadith.js';
 import { loadDuas } from './dua.js';
 import { loadNames, nameOfDay } from './names.js';
+import { surahName } from '../surahnames.js';
 import { articlesSection } from '../articles.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
@@ -57,7 +58,7 @@ export default async function learnPage(view, ctx) {
     try {
       const index = await loadQuranIndex(), r = ayahOfDay(index, { y, m, d }), [a, tx] = await Promise.all([loadSurah(r.s), trOfAyah(r.s, r.v)]); if (!ctx.alive()) return;
       ayaBox.href = `/quran/${r.s}#v-${r.v}`;
-      ayaBox.replaceChildren(h('small.muted', t('qr.day')), h('p.hd-ar.ln-clip', { lang: 'ar', dir: 'rtl' }, a[r.v - 1]), ...tx.map(e => (e.classList.contains('qr-tr') && e.classList.add('ln-clip'), e)), h('small.ln-ref', `${index.surahs[r.s - 1].name} ${r.s}:${r.v}`));
+      ayaBox.replaceChildren(h('small.muted', t('qr.day')), h('p.hd-ar.ln-clip', { lang: 'ar', dir: 'rtl' }, a[r.v - 1]), ...tx.map(e => (e.classList.contains('qr-tr') && e.classList.add('ln-clip'), e)), h('small.ln-ref', `${surahName(index.surahs[r.s - 1])} ${r.s}:${r.v}`));
     } catch { if (ctx.alive()) ayaBox.replaceChildren(h('small.muted', t('qr.day')), h('b', t('qr.title'))); }
   })();
   (async () => {

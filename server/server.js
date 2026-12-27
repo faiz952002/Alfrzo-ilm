@@ -85,7 +85,7 @@ export function createServer(cfg = loadConfig(), log = console) {
         if (st.isFile()) {
           const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache'
             : pathname === '/css/app.css' && cssV && version === cssV ? YEAR
-              : pathname.startsWith('/fonts/') ? YEAR   // the version is in the file's name
+              : pathname.startsWith('/fonts/') || (pathname.startsWith('/data/lang/') && version) ? YEAR   // the version is in the name / address
                 : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');
           // an unchanged file is not sent again: the browser checks with its ETag and gets an empty 304
           const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;

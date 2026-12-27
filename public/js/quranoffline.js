@@ -2,6 +2,7 @@
 // They go into the same browser cache the service worker reads from when there is no internet (public/sw.js), which
 // otherwise keeps only the surahs that were opened. The page itself and its code are kept by the service worker.
 import { t, getLang } from './i18n.js';
+import { langChip } from './langsheet.js';
 import './i18n.quran.js';
 import { h, icon, modal, toast } from './ui.js';
 import { TF_NAME, loadTafsirIndex, tafsirChoice } from './qurantafsir.js';
@@ -44,7 +45,7 @@ export function offlineSheet(trs, trId) {
   modal((sheet, x) => {
     const close = () => { open = false; x(); }; closeIt = close;
     sheet.classList.add('qn-sheet');
-    const head = h('div.qn-shead', h('h2', icon('download'), t('qo.title')), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x')));
+    const head = h('div.qn-shead', h('h2', icon('download'), t('qo.title')), h('div.qn-sbtns', langChip(close, 'offline'), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x'))));
     if (!usable()) { sheet.append(head, h('p', t('qo.no'))); return; }
     const pick = (key, opts, val) => { const s = h('select', { 'data-pick': key, onchange: paint }, h('option', { value: '' }, t('qo.none')), ...opts); s.value = val; return s; };
     const size = h('b.qo-size'), fill = h('i'), pct = h('span.small'), bar = h('div.qo-bar', { hidden: true, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': t('qo.title') }, fill);

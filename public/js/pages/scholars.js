@@ -1,5 +1,5 @@
-import { S } from '../store.js';
-import { t, getLang } from '../i18n.js';
+import { S, catName } from '../store.js';
+import { t } from '../i18n.js';
 import { h, icon, clear, debounce, cleanSearch } from '../ui.js';
 import { scholarCard, skeletons, empty, pageTitle, errorBox } from '../components.js';
 
@@ -8,7 +8,7 @@ export default async function scholars(view, ctx) {
   let filter = 'all', term = '';
   const q = h('input', { type: 'search', placeholder: t('sch.search'), 'aria-label': t('sch.search'), maxlength: 60 });
   const chips = h('div.chips'), list = h('div');
-  const paint = () => { clear(chips); [['all', t('cat.all')], ...S.cats.map(c => [c.slug, c.icon + ' ' + (getLang() === 'en' ? c.name_en : c.name_hi)])].forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; paint(); render(); } }, l))); };
+  const paint = () => { clear(chips); [['all', t('cat.all')], ...S.cats.map(c => [c.slug, c.icon + ' ' + catName(c)])].forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; paint(); render(); } }, l))); };
   let all = null, followed = new Set();
   view.append(pageTitle(t('sch.title'), false), h('form.searchbar', { style: 'margin:0 0 12px', onsubmit: e => e.preventDefault() }, icon('search', 'i'), q), chips, list);
   q.addEventListener('input', debounce(() => { term = cleanSearch(q.value).toLowerCase(); render(); }, 200));

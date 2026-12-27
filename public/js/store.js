@@ -1,6 +1,6 @@
 // Shared app state + helpers used by every page. (Kept separate from app.js to avoid import cycles.)
 import { createClient } from './sb.js';
-import { t, getLang } from './i18n.js';
+import { t, getLang, has } from './i18n.js';
 
 export const S = { sb: null, cfg: window.ASKDEEN || {}, user: null, profile: null, scholar: null, cats: [], premium: false, unread: 0, go: () => {}, refreshShell: () => {} };
 
@@ -28,7 +28,10 @@ export async function loadCategories() {
   S.cats = data || [];
 }
 export const catById = id => S.cats.find(c => c.id === id);
-export const catName = c => c ? (getLang() === 'en' ? c.name_en : c.name_hi) : '';
+// the database holds the Hindi and English names; the Urdu and Arabic ones of the site's own categories are app texts
+// ("ct." + slug, "cd." + slug), a category added later shows its English name there
+const inLang = (c, key, hi, en) => { const l = getLang(); return l === 'hi' ? hi : l !== 'en' && has(key + c.slug) ? t(key + c.slug) : en; };
+export const catName = c => c ? inLang(c, 'ct.', c.name_hi, c.name_en) : '';
 // Category groups (migration 016). Before 016 there are no groups: every category is a plain topic.
 export const catGroups = () => S.cats.filter(c => c.is_group);
 export const subsOf = g => S.cats.filter(c => c.parent_id === g.id);
@@ -40,7 +43,7 @@ export const catHref = c => c.is_group ? `/c/${c.slug}` : groupOf(c) ? `/c/${gro
 export const IMG_V = 'hd1';
 // Phase 11: the same pictures as lossless WebP (about a quarter smaller); the database keeps the .png name
 export const catImg = c => (c?.image ? `/img/cats/${c.image.replace(/\.png$/, '.webp')}?v=${IMG_V}` : null);
-export const catDesc = c => c ? (getLang() === 'en' ? c.description_en : c.description_hi) || '' : '';
+export const catDesc = c => c ? inLang(c, 'cd.', c.description_hi, c.description_en) || '' : '';
 
 // Turn database / network errors into friendly, translated messages.
 const ERR_CODES = [
