@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { MAPPED, TR, build, bukhariRefs, namedIn, norm, placesFor, quoted, readRaw } from '../tools/hadeethenc-import.mjs';
+import { MAPPED, TR, build, bukhariRefs, companionOf, namedIn, norm, placesFor, quoted, readRaw, sameCompanion } from '../tools/hadeethenc-import.mjs';
 
 const DATA = new URL('../public/data/hadith/', import.meta.url).pathname;
 const J = p => { const b = fs.readFileSync(path.join(DATA, p)); return JSON.parse(p.endsWith('.gz') ? zlib.gunzipSync(b) : b); };
@@ -69,14 +69,31 @@ test('HE7: the matching rules', () => {
   assert.deepEqual([...bukhariRefs('صحيح مسلم (1/ 1) (5).')], []);
   assert.deepEqual(namedIn('متفق عليه'), { bukhari: true, muslim: true }); assert.deepEqual(namedIn('رواه مسلم'), { bukhari: false, muslim: true });
   assert.deepEqual(quoted('قال: «إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ» و«لا»'), ['انما الاعمال بالنيات']);
-  const rows = [{ b: 1, n: 1, t: ` ${norm('حدثنا الحميدي قال سمعت رسول الله صلى الله عليه وسلم يقول إنما الأعمال بالنيات وإنما لكل امرئ ما نوى')} ` }, { b: 1, n: 2, t: ' كلام اخر تماما ' }];
-  const x = { attribution: 'متفق عليه', hadeeth: 'عن عمر قال: «إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى»', reference: 'صحيح البخاري (1/ 6) (1).' };
+  const row = (n, raw) => ({ b: 1, n, raw, t: ` ${norm(raw)} ` });
+  const rows = [row(1, 'حدثنا الحميدي سمعت عمر بن الخطاب قال سمعت رسول الله صلى الله عليه وسلم يقول "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى"'), row(2, 'كلام آخر تماما')];
+  const x = { attribution: 'متفق عليه', hadeeth: 'عن عمر بن الخطاب رضي الله عنه قال: «إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى»', reference: 'صحيح البخاري (1/ 6) (1).' };
   assert.deepEqual(placesFor(x, 'bukhari', rows).map(r => r.n), [1], 'text and the referenced number');
   assert.deepEqual(placesFor({ ...x, reference: 'صحيح البخاري (1/ 6) (2).' }, 'bukhari', rows).map(r => r.n), [], 'a referenced number whose text differs: nothing');
   assert.deepEqual(placesFor({ ...x, reference: '' }, 'bukhari', rows), [], 'al-Bukhari without a reference number: nothing');
   assert.deepEqual(placesFor({ ...x, attribution: 'رواه أبو داود' }, 'bukhari', rows), [], 'not said to be in al-Bukhari: nothing');
   assert.deepEqual(placesFor(x, 'muslim', rows).map(r => r.n), [1], 'Muslim: the text decides');
   assert.deepEqual(placesFor({ ...x, hadeeth: 'قال: «إنما الأعمال بالنيات»' }, 'muslim', rows), [], 'too short to be sure');
-  const many = [1, 2, 3, 4].map(n => ({ b: 1, n, t: rows[0].t }));
+  const many = [1, 2, 3, 4].map(n => row(n, rows[0].raw));
   assert.deepEqual(placesFor(x, 'muslim', many), [], 'more than three places: not sure, nothing');
+  const other = [row(1, rows[0].raw.replace('عمر بن الخطاب', 'أبا هريرة'))];
+  assert.deepEqual([...placesFor(x, 'muslim', other), ...placesFor(x, 'bukhari', other)], [], 'the same words narrated by another Companion: nothing');
+});
+
+test('HE8: a translation names the Companion who narrates the hadith above it', () => {
+  const map = J('he/map.json'), ar = new Map(raw['hadeeths-ar.json'].map(x => [Number(x.id), x.hadeeth]));
+  for (const c of MAPPED) {
+    const text = new Map(J(`${c}/index.json`).books.flatMap(b => J(`${c}/${b.n}.json.gz`)));
+    for (const [n, id] of Object.entries(map[c])) assert.ok(sameCompanion(ar.get(id), text.get(Number(n))), `${c} ${n}: HadeethEnc ${id} is from ${companionOf(ar.get(id))}`);
+  }
+  // Muslim: the same words from another Companion (Abu Hurayrah, not 'A'ishah; 'Urwah al-Bariqi, not Ibn 'Umar; Sahl, not Abu Sa'id)
+  for (const [n, id] of [[1186, 5379], [1335, 10947], [4849, 3583], [5279, 5450], [5425, 2986], [7138, 8350]]) assert.notEqual(map.muslim[n], id, `Muslim ${n}`);
+  const says = (he, chain) => sameCompanion(`عن ${he} رضي الله عنه قال: قال رسول الله`, `حدثنا قتيبة ${chain} أن رسول الله صلى الله عليه وسلم قال "`);
+  assert.ok(says('أبي هريرة', 'سمعت أبا هريرة') && says('عبد الله بن عمر', 'عن نافع عن ابن عمر') && says('ابن عمر', 'عن سالم عن أبيه') && says('أنس', 'عن أنس بن مالك') && says('بريدة', 'عن سليمان بن بريدة عن أبيه'));
+  assert.ok(says('عبد الله بن مسعود', 'عن أبي وائل عن عبد الله') && !says('عبد الله بن مسعود', 'عن نافع عن عبد الله'), 'plain "Abdullah" depends on who narrates from him');
+  assert.ok(!says('عمر بن الخطاب', 'عن نافع عن ابن عمر') && !says('سعد بن أبي وقاص', 'حدثنا إبراهيم بن سعد عن أبيه عن عروة عن عائشة') && !says('عائشة', 'عن أبي هريرة'));
 });

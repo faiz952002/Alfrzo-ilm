@@ -14,7 +14,9 @@
 //        - al-Bukhari: the number is one that HadeethEnc's own reference gives (صحيح البخاري (..) (number)); there a
 //          hadith whose text holds at least 95% of the quoted words also counts (the two editions differ in small words);
 //          Muslim: HadeethEnc's reference numbers follow another numbering than this edition, so the text alone decides,
-//          and only when it points to at most MAX_PLACES hadith.
+//          and only when it points to at most MAX_PLACES hadith, and
+//        - the Companion HadeethEnc names is the one who narrates it there (sameCompanion): the same words are often narrated
+//          by several Companions, and the translation begins with the name.
 //      Everything else stays Arabic only.                                -> tr/he-*/bukhari|muslim/<book>.json.gz, he/map.json
 //
 // Nothing is translated or reworded here; no text is changed (tests/hadeethenc.test.mjs compares it with the raw files).
@@ -72,13 +74,46 @@ export function bukhariRefs(ref) {
 
 function rowsOf(c) {
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, c, 'index.json'))), rows = [];
-  for (const b of idx.books) for (const [n, t] of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(OUT, c, `${b.n}.json.gz`))))) rows.push({ b: b.n, n, t: ` ${norm(t)} ` });
+  for (const b of idx.books) for (const [n, t] of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(OUT, c, `${b.n}.json.gz`))))) rows.push({ b: b.n, n, t: ` ${norm(t)} `, raw: t });
   return { idx, rows };
+}
+
+// Who narrates it: the same words of the Prophet are often narrated by several Companions, and the translation begins with
+// the name ("Abu Hurayrah reported"), so it may stand only under the narration of that Companion.
+const oneForm = x => ` ${x} `.replace(/ (ابو|ابا) /g, ' ابي ').replace(/ ابن /g, ' بن ').replace(/ (انس|علي|عمر|جابر|سعد|بلال)ا /g, ' $1 ').trim();
+const NISBA = / (الصديق|الصديقه|الاشعري|الخدري|الانصاري|الاسلمي|الساعدي|الكندي|الغفاري|الباهلي|السلمي|الدوسي)$/;
+export function companionOf(hadeeth) {
+  const m = norm(hadeeth).replace(/ ام المومنين(?= )/g, '').match(/^عن (.{2,70}?) (?:رضي|رضى|رضوان|رحمه|زوج|ان|انه|انها|قال|قالت|قالا|عن|مرفوعا|كان|يبلغ) /);
+  return m ? oneForm(m[1]).replace(NISBA, '') : '';
+}
+// the chain with the first words of the text: up to the first mention of the Prophet (or the first quotation mark)
+function chainOf(text) {
+  const q = String(text).indexOf('"'), t = ` ${oneForm(norm(q > 0 ? text.slice(0, q) : text))} `, p = t.search(/ (?:ل|ب)?(?:رسول الله|نبي الله|النبي|للنبي) /);
+  return p > 0 ? t.slice(0, p + 1) : t;
+}
+// is the Companion named by HadeethEnc the one who narrates in this text? False when not sure.
+export function sameCompanion(hadeeth, text) {
+  const name = companionOf(hadeeth), chain = chainOf(text), w = name.split(' ');
+  if (!name) return false;
+  const has = x => chain.includes(` ${x} `), alone = x => new RegExp(`(?<! بن| ابي| ام) ${x} (?!بن |بنت )`).test(chain);
+  if (w.length > 1 && has(name)) return true;
+  if (/ و/.test(name)) return false;                                     // two Companions: only when both stand there
+  if (/^(ابي|ام) /.test(name)) return has(w.slice(0, 2).join(' '));
+  if (/^(عبد الله )?بن مسعود$/.test(name)) return has('بن مسعود') || (alone('عبد الله') && !/ (نافع|سالم) /.test(chain) && !/ بن (عمر|عمرو|عباس|الزبير) /.test(chain));
+  if (/^(عبد الله )?بن عمر$/.test(name)) return has('بن عمر') || / سالم (بن عبد الله )?عن ابيه /.test(chain) || has('نافع عن عبد الله');
+  if (/^(عبد الله )?بن (عباس|الزبير)$/.test(name)) return has(`بن ${w[w.length - 1]}`);
+  if (/^عبد الله بن عمرو /.test(name)) return has('عبد الله بن عمرو');
+  if (name === 'انس' && has('انس بن مالك')) return true;
+  if (name === 'جابر' && has('جابر بن عبد الله')) return true;
+  if (w.length > 1 && w[1] !== 'بن' && w[1] !== 'بنت') return false;
+  // "... Sulayman ibn Buraydah, from his father": the father is the last of the chain
+  return alone(w[0]) || new RegExp(` بن ${w[0]} (?:عن ابيه|حدثني ابي|قال حدثني ابي) (?!.* (?:عن|حدثنا|حدثني|اخبرنا|اخبرني|سمعت) ).*$`).test(chain.replace(/ عن $/, ' '));
 }
 
 // the hadith of collection c that this HadeethEnc hadeeth is (see the top of the file); [] when not sure
 export function placesFor(x, c, rows) {
   if (!namedIn(x.attribution)[c]) return [];
+  const same = r => sameCompanion(x.hadeeth, r.raw);
   const segs = quoted(x.hadeeth), words = segs.join(' ').split(' ').filter(Boolean);
   if (words.length < MIN_WORDS) return [];
   const exact = rows.filter(r => segs.every(s => r.t.includes(` ${s} `)));
@@ -86,10 +121,10 @@ export function placesFor(x, c, rows) {
     const refs = bukhariRefs(x.reference); if (!refs.size) return [];
     const near = rows.filter(r => refs.has(r.n) && !exact.includes(r)).filter(r => { const w = new Set(r.t.trim().split(' ')); return words.filter(q => w.has(q)).length / words.length >= OVERLAP; });
     const got = [...exact.filter(r => refs.has(r.n)), ...near];
-    return got.length <= MAX_PLACES ? got : [];
+    return got.length <= MAX_PLACES ? got.filter(same) : [];
   }
   if (words.length < MIN_WORDS_TEXT_ONLY) return [];
-  return exact.length <= MAX_PLACES ? exact : [];
+  return exact.length <= MAX_PLACES ? exact.filter(same) : [];
 }
 
 export function build(raw) {
