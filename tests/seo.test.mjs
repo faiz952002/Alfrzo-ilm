@@ -138,10 +138,10 @@ test('S7: the sitemap lists every hadith book page (each with its own title), no
   const xml = await api.sitemap(ORIGIN);
   const books = [...xml.matchAll(/<loc>[^<]*\/hadith\/([a-z]+)\/(\d+)<\/loc>/g)].map(m => [m[1], +m[2]]);
   const want = {};
-  for (const c of ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'nawawi', 'qudsi'])
+  for (const c of ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'nawawi', 'qudsi', 'hadeethenc'])
     want[c] = JSON.parse(fs.readFileSync(path.join(PUB, 'data/hadith', c, 'index.json'), 'utf8')).books.map(b => b.n);
   for (const c of ['nawawi', 'qudsi']) assert.equal(want[c].length, 1, c + ' has one book');
-  assert.equal(books.length, Object.values(want).filter(ns => ns.length > 1).reduce((a, ns) => a + ns.length, 0), 'all books of the six collections');
+  assert.equal(books.length, Object.values(want).filter(ns => ns.length > 1).reduce((a, ns) => a + ns.length, 0), 'all books of the seven collections with more than one book');
   assert.ok(!books.some(([c]) => c === 'nawawi' || c === 'qudsi'), 'a one-book collection only as its collection page');
   assert.equal(new Set(books.map(b => b.join('/'))).size, books.length, 'no duplicates');
   assert.ok(xml.includes(`<loc>${ORIGIN}/hadith/muslim/0</loc>`) && xml.includes(`<loc>${ORIGIN}/hadith/bukhari/97</loc>`));

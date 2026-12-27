@@ -6,8 +6,13 @@ import { foldAr, foldTr } from './quransearch.js';
 export const COLLECTIONS = [
   ['bukhari', 'صحيح البخاري'], ['muslim', 'صحيح مسلم'], ['abudawud', 'سنن أبي داود'], ['tirmidhi', 'جامع الترمذي'],
   ['nasai', 'سنن النسائي'], ['ibnmajah', 'سنن ابن ماجه'], ['nawawi', 'الأربعون النووية'], ['qudsi', 'الأحاديث القدسية'],
+  ['hadeethenc', 'موسوعة الأحاديث النبوية'],
 ];
 export const SOURCE = { name: 'hadith-api (fawazahmed0)', url: 'https://github.com/fawazahmed0/hadith-api', licence: 'The Unlicense (public domain)', commit: 'df57907' };
+// the ninth collection comes from HadeethEnc.com (tools/hadeethenc-import.mjs): its Arabic text, numbered by HadeethEnc id
+export const HE = { name: 'HadeethEnc.com', url: 'https://hadeethenc.com', licence: 'HadeethEnc.com terms: free to read, credited, not changed' };
+export const sourceOf = c => (c === 'hadeethenc' ? HE : SOURCE);
+export const heLink = (id, lang = 'ar') => `https://hadeethenc.com/${['hi', 'en', 'ur'].includes(lang) ? lang : 'ar'}/browse/hadith/${id}`;
 export const isCollection = c => COLLECTIONS.some(([k]) => k === c);
 
 const memo = new Map();
@@ -21,6 +26,10 @@ export const loadAll = c => get(`/data/hadith/${c}/all.json.gz`);            // 
 // translations that may be shown (docs/HADITH_DATA.md): [{ id, lang, dir, title, licence, url, c: [collections] }]; one file per book: { number: text }
 export const loadTrList = () => get('/data/hadith/tr.json');
 export const loadTr = (id, c, b) => get(`/data/hadith/tr/${id}/${c}/${b}.json.gz`);
+// HadeethEnc: explanation (sharh), benefits, where narrated and grade of a hadeeth of the ninth collection, per language
+// ({ id: { a, g, e, h: [benefits] } }), and which hadith of al-Bukhari / Muslim carry a HadeethEnc translation ({ c: { n: id } })
+export const loadSharh = (lang, b) => get(`/data/hadith/he/${lang}/${b}.json.gz`);
+export const loadHeMap = () => get('/data/hadith/he/map.json');
 
 // search in a collection's Arabic text (without vowel marks, alif / ya / ha forms folded): the hadith that hold all the
 // words of q, in any order, in book order; { hits: [{ b, n, text }], more }

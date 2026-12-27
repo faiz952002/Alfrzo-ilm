@@ -30,12 +30,12 @@ Notes on the dataset, kept as published:
 (compares). Both download from GitHub; `HADITH_CACHE=<folder>` reuses files already downloaded there.
 Each book is one gzip file (`<book>.json.gz`); the server sends it as JSON with `Content-Encoding: gzip` (plain JSON to
 a browser that does not accept gzip). `all.json.gz` holds every book of the collection in one file (the same text) for
-the search, so a search is one download instead of one per book (5.3 MB for all eight collections; al-Bukhari 1.4 MB).
+the search, so a search is one download instead of one per book (6.1 MB for all nine collections; al-Bukhari 1.4 MB).
 
 **Search** (`/hadith/<collection>?q=...`): in the Arabic text, without vowel marks and with the alif / ya / ha forms
 folded, words in any order; at most 200 results, 40 shown at a time; the found words are marked in the text, which is
-always shown exactly as published. `/hadith?q=...&in=all` searches all eight collections one after the other (5.3 MB, only when
-"All 8" is chosen) and shows up to 5 results per collection with a link to all of them. Tests: `tests/hadith.test.mjs` (H1–H6), `tests/quransearch.test.mjs` QS3, browser
+always shown exactly as published. `/hadith?q=...&in=all` searches all nine collections one after the other (6.1 MB, only when
+"All 9" is chosen) and shows up to 5 results per collection with a link to all of them. Tests: `tests/hadith.test.mjs` (H1–H6), `tests/quransearch.test.mjs` QS3, browser
 `tests/e2e/daily.test.mjs` T7 and T15.
 
 ## The book (`/hadith/<collection>/<book>`)
@@ -47,10 +47,49 @@ Nawawi, Qudsi) is a new line. The list of cards is still there (More → Read as
 Amiri 6.0 (`public/fonts/Amiri-6.0-*.woff2`, SIL Open Font License, `public/fonts/Amiri-OFL.txt`), kept with the site.
 Tests: `tests/hadithpages.test.mjs`, browser T7 and T15.
 
+## HadeethEnc.com: the ninth collection and the translations (added 2026-12-27, owner's decision)
+
+**Source:** [HadeethEnc.com](https://hadeethenc.com), the Encyclopedia of Translated Prophetic Hadiths, through its official
+API `https://hadeethenc.com/api/v1`. `.github/workflows/hadeethenc-fetch.yml` runs `tools/hadeethenc-fetch.mjs`, which saves
+every hadeeth object exactly as the API returns it, in Arabic, Hindi and English, to `data/hadeethenc/raw/` (gzipped), with
+`MANIFEST.json`: API, time of download (2026-12-27), all 3,574 ids, counts, ids missing in a language, and the SHA-256 of
+every file. The API gives no version number; the date of the download is shown as the version ("API 2026-12-27").
+
+**Terms** (https://hadeethenc.com/en/api-docs) and how they are kept: the text is not changed (tests HE2-HE5 compare every
+text with the raw files); HadeethEnc.com is named with every translation, explanation and on the collection pages, with a
+link to the hadeeth on HadeethEnc.com; no ads beside the text; the translations are free to read (never behind Premium).
+
+| | Arabic | Hindi | English |
+|---|---|---|---|
+| Hadeeths | 3,574 | 2,314 | 2,328 |
+
+`node tools/hadeethenc-import.mjs` builds, from the raw files only (`--check` compares):
+
+1. **The ninth collection `hadeethenc`** (`/hadith/hadeethenc`): the Arabic text of each hadeeth as given, numbered by its
+   HadeethEnc id, in seven books = HadeethEnc's seven main categories (a hadeeth goes to the main category of its first
+   category): Qur'an 170, Hadith sciences 16, Creed 691, Jurisprudence 1,583, Virtues and manners 809, Da'wah 95, Seerah 210.
+2. **Its Hindi and English translations** (`tr/he-hi/hadeethenc/`, `tr/he-en/hadeethenc/`), and **the explanation (sharh),
+   the lessons, where it is narrated and its grade** in Arabic, Hindi and English (`he/<lang>/<book>.json.gz`). The reader
+   shows the explanation under the book in the language of the translation chosen (Arabic with "Arabic only").
+3. **Under Sahih al-Bukhari and Sahih Muslim**, the same Hindi / English text, only where it is that hadith
+   (`he/map.json`: number -> HadeethEnc id):
+   - HadeethEnc says it is narrated there (متفق عليه, or the attribution names al-Bukhari / Muslim);
+   - the Prophet's words that HadeethEnc quotes between « » (6 words or more) stand in that hadith word for word, in
+     order (vowel marks, letter forms and punctuation set aside);
+   - al-Bukhari: the number must be one HadeethEnc's own reference gives ("صحيح البخاري (2/ 74) (1258 - 1259)"); there
+     a hadith holding 95% of the quoted words also counts. Muslim: HadeethEnc's reference numbers follow another numbering
+     than this edition, so the text alone decides, with 8 words or more and at most 3 places.
+   - Result: al-Bukhari 488 hadith (Hindi 239, English 245), Muslim 576 (Hindi 437, English 441). Every other hadith of
+     these and of the other six collections stays Arabic only. Nothing is translated by machine.
+   Under such a translation the reader says whose text it is (HadeethEnc #id), that the chain (isnad) is not translated and
+   that the narration in the collection may be longer.
+
+Bookmarks of the ninth collection stay on the device (the account's bookmark check, migration 026, knows the eight).
+
 ## Translations under the Arabic
 
 The reader has the setting "Arabic only" or Arabic with a translation right under each hadith. It offers exactly what is
-listed in `public/data/hadith/tr.json`; the list is **empty**, because no Hindi or English text with a licence that allows
+listed in `public/data/hadith/tr.json`: since 2026-12-27 the Hindi and English of HadeethEnc.com (above). Before that the list was empty, because no Hindi or English text of the six books with a licence that allows
 showing it here was found (looked at on 2026-12-26: the common English texts belong to their publishers; the datasets that
 carry them state no right to pass them on; no free Hindi text of the six books). Nothing is translated by machine.
 

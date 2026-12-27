@@ -242,7 +242,7 @@ test('T7: hadith - the day\'s hadith, the collections, a chapter as a book with 
   const days = Math.floor(Date.UTC(2026, 11, 9) / 864e5), n = (days % 42) + 1;
   assert.equal(await page.locator('.hd-day .hd-card').getAttribute('data-n'), String(n));
   assert.equal(await page.locator('.hd-day .hd-ar').getAttribute('lang'), 'ar');
-  assert.equal(await page.locator('.hd-coll').count(), 8);
+  assert.equal(await page.locator('.hd-coll').count(), 9);
   // sharing opens the hadith in its book (not book = number)
   await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async d => { window.__shared = d.url; } }));
   await page.click('.hd-day .hd-card button[aria-label="Share"]');
@@ -864,7 +864,7 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   await page.click('.hd-hits button:has-text("Show more hadith")'); assert.equal(await page.locator('.hd-hit').count(), 80);
   await page.fill('.hd-search input', 'zzqq'); await page.click('.hd-search button'); await page.waitForSelector('text=No hadith found.');
   // the same words in another collection
-  assert.equal(await page.locator('.hd-also a').count(), 7);
+  assert.equal(await page.locator('.hd-also a').count(), 8);
   assert.equal(await page.locator('.hd-also a[data-c="muslim"]').getAttribute('href'), '/hadith/muslim?q=zzqq');
   // from /hadith (and the site search): choose a collection
   await page.goto(stack.url + '/hadith?q=' + encodeURIComponent('الدين النصيحة')); await page.waitForSelector('.hd-hsearch');
@@ -875,19 +875,19 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   assert.equal(new URL(page.url()).searchParams.get('q'), 'الدين النصيحة'); assert.equal(await page.locator('.hd-hit').count(), 1); assert.equal(await page.locator('.hd-hitcount').innerText(), '1 hadith found');
   await page.click('.hd-hit'); await page.waitForSelector('.mq.ready .mq-page [data-h$=":7"].on');
   assert.equal(new URL(page.url()).pathname, '/hadith/nawawi/1');
-  // all eight collections at once, only when chosen (a bigger download): grouped, a few each, a link to all
+  // all nine collections at once, only when chosen (a bigger download): grouped, a few each, a link to all
   await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-hsearch');
-  assert.match(await page.locator('.hd-hsel option[value="all"]').innerText(), /^All 8 \(5\.3 MB\)$/);
+  assert.match(await page.locator('.hd-hsel option[value="all"]').innerText(), /^All 9 \(6\.1 MB\)$/);
   await page.fill('.hd-hsearch input', 'الدين النصيحة'); await page.selectOption('.hd-hsel', 'all'); await page.click('.hd-hsearch button');
-  await page.waitForSelector('text=Searched all 8 collections.');
+  await page.waitForSelector('text=Searched all 9 collections.');
   const u = new URL(page.url()); assert.equal(u.pathname, '/hadith'); assert.equal(u.searchParams.get('in'), 'all');
   assert.equal(await page.locator('.hd-hsel').inputValue(), 'all'); assert.ok(await page.locator('.hd-day').isHidden());
   const groups = await page.locator('.hd-group').evaluateAll(els => els.map(e => e.dataset.c));
   assert.ok(groups.includes('nawawi') && groups.length >= 2, groups.join(' '));
-  assert.deepEqual(groups, ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'nawawi', 'qudsi'].filter(c => groups.includes(c)), 'in the usual order');
+  assert.deepEqual(groups, ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'nawawi', 'qudsi', 'hadeethenc'].filter(c => groups.includes(c)), 'in the usual order');
   for (const c of groups) assert.ok(await page.locator(`.hd-group[data-c="${c}"] .hd-hit`).count() <= 5);
   assert.equal(await page.locator('.hd-group[data-c="nawawi"] .hd-hit').getAttribute('href'), '/hadith/nawawi/1#h-7');
-  await page.goto(stack.url + '/hadith?in=all&q=' + encodeURIComponent('قال')); await page.waitForSelector('text=Searched all 8 collections.');
+  await page.goto(stack.url + '/hadith?in=all&q=' + encodeURIComponent('قال')); await page.waitForSelector('text=Searched all 9 collections.');
   const seeAll = page.locator('.hd-group[data-c="bukhari"] .hd-gall');
   assert.equal(await seeAll.getAttribute('href'), '/hadith/bukhari?q=' + encodeURIComponent('قال')); assert.match(await seeAll.innerText(), /See all 200\+/);
   assert.match(await page.locator('.hd-group[data-c="bukhari"] .hd-gh').innerText(), /200\+ hadith/);
@@ -902,7 +902,7 @@ test('T15: search in a hadith collection - Arabic without vowel marks, found wor
   await np.waitForSelector('text=Could not load: Sahih Muslim.');
   assert.equal(await np.locator('.hd-group[data-c="nawawi"]').count(), 1, 'the collections after it were searched');
   await np.unroute('**/data/hadith/muslim/all.json.gz');
-  await np.click('.hd-sload button'); await np.waitForSelector('text=Searched all 8 collections.');
+  await np.click('.hd-sload button'); await np.waitForSelector('text=Searched all 9 collections.');
   // on a collection page, a newer search wins over an older one still downloading
   await np.route('**/data/hadith/bukhari/all.json.gz', async r => { await new Promise(x => setTimeout(x, 1500)); await r.continue(); });
   await np.goto(stack.url + '/hadith/bukhari'); await np.waitForSelector('.hd-search input');
