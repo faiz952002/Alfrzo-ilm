@@ -79,7 +79,10 @@ link to the hadeeth on HadeethEnc.com; no ads beside the text; the translations 
    - al-Bukhari: the number must be one HadeethEnc's own reference gives ("صحيح البخاري (2/ 74) (1258 - 1259)"); there
      a hadith holding 95% of the quoted words also counts. Muslim: HadeethEnc's reference numbers follow another numbering
      than this edition, so the text alone decides, with 8 words or more and at most 3 places.
-   - Result: al-Bukhari 488 hadith (Hindi 239, English 245), Muslim 576 (Hindi 437, English 441). Every other hadith of
+   - the Companion HadeethEnc names ("Abu Hurayrah reported ...") is the one who narrates that hadith (`sameCompanion`):
+     the same words are often narrated by several Companions, and the translation begins with the name. 59 places were
+     left out for this, about twenty of them another Companion's narration, the rest names the rule cannot be sure of.
+   - Result: al-Bukhari 477 hadith (Hindi 236, English 242), Muslim 528 (Hindi 399, English 402). Every other hadith of
      these and of the other six collections stays Arabic only. Nothing is translated by machine.
    Under such a translation the reader says whose text it is (HadeethEnc #id), that the chain (isnad) is not translated and
    that the narration in the collection may be longer.
