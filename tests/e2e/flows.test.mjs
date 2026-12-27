@@ -53,80 +53,48 @@ before(async () => {
 after(async () => { await browser?.close(); await stack?.stop(); if (VIDEO) fs.rmSync(VIDEO, { force: true }); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
 
 // ============================== shell, home, explore ==============================
-test('voice search: one listening session at a time (no stacked messages), a second tap stops, the spoken words are searched, a refusal says why', async () => {
-  const { ctx, page } = await mk('en', 'voice');
-  await ctx.addInitScript(() => {
-    window.__sr = { starts: 0, stops: 0, aborts: 0, last: null };
-    const Fake = class { constructor() { window.__sr.last = this; }
-      start() { window.__sr.starts++; } stop() { window.__sr.stops++; setTimeout(() => this.onend?.(), 10); } abort() { window.__sr.aborts++; } };
-    // Chromium has its own (read-only) speech recognition: replace it, so no real microphone is used
-    for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, k, { value: Fake, configurable: true, writable: true });
-  });
-  await go(page, '/'); await page.waitForSelector('form.h4-search button.mic');
-  await page.click('form.h4-search button.mic');
-  assert.equal(await page.getAttribute('form.h4-search button.mic', 'aria-pressed'), 'true');
-  assert.ok(await page.locator('form.h4-search button.mic.listening').count() === 1, 'the mic shows that it listens');
-  await page.click('form.h4-search button.mic');   // second tap: stop, not a second session
-  await page.waitForFunction(() => !document.querySelector('form.h4-search button.mic.listening'));
-  assert.deepEqual(await page.evaluate(() => [window.__sr.starts, window.__sr.stops]), [1, 1]);
-  assert.equal(await page.locator('#toasts .toast').count(), 0, 'no "listening" messages pile up');
-  // a refusal of the microphone is explained
-  await page.click('form.h4-search button.mic');
-  await page.evaluate(() => { const r = window.__sr.last; r.onerror?.({ error: 'not-allowed' }); r.onend?.(); });
-  await page.waitForSelector('#toasts .toast.bad');
-  assert.match(await page.locator('#toasts').innerText(), /Microphone access is blocked/);
-  // spoken words -> search
-  await page.click('form.h4-search button.mic');
-  await page.evaluate(() => { const r = window.__sr.last; r.onresult?.({ results: [[{ transcript: 'zakat' }]] }); r.onend?.(); });
-  await page.waitForFunction(() => location.pathname === '/search' && location.search === '?q=zakat');
-  // leaving the home page while listening stops the microphone; words heard later never open a search
-  await go(page, '/'); await page.waitForSelector('form.h4-search button.mic');
-  await page.click('form.h4-search button.mic');
-  await page.evaluate(() => { window.__heard = window.__sr.last.onresult; document.querySelector('a.qn-explore').click(); });
-  await page.waitForFunction(() => location.pathname === '/explore');
-  assert.equal(await page.evaluate(() => window.__sr.aborts), 1);
-  await page.evaluate(() => { const r = window.__sr.last; (r.onresult || window.__heard)?.({ results: [[{ transcript: 'namaz' }]] }); });
-  await page.waitForTimeout(400);
-  assert.equal(new URL(page.url()).pathname, '/explore');
+test('home (design v5): Quran and Hadith cards, articles, six daily tools, For today and the verse of the day; every card opens its page', async () => {
+  const { ctx, page } = await mk('en', 'home5');
+  await go(page, '/'); await page.waitForSelector('.h8-tool');
+  assert.deepEqual(await page.locator('.h8-big').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/quran', '/hadith']);
+  assert.match(await page.locator('.h8-bigs').innerText(), /The Holy Quran[\s\S]*114 surahs[\s\S]*Hadith[\s\S]*9 books/);
+  assert.deepEqual(await page.locator('.h8-tool').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']);
+  assert.match(await page.locator('.h8-tools').innerText(), /Prayer times[\s\S]*Hijri calendar[\s\S]*Tasbeeh[\s\S]*Qibla[\s\S]*Zakat calculator[\s\S]*Islamic wallpapers/);
+  assert.ok(await page.waitForFunction(() => { const a = [...document.querySelectorAll('.h8 img')]; return a.length >= 9 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'every picture loads');
+  assert.equal(await page.locator('a.h8-today[href="/learn"]').count(), 1);
+  await page.waitForSelector('a.h8-verse .h8-ar');
+  assert.match(await page.locator('a.h8-verse').getAttribute('href'), /^\/quran\/\d+#v-\d+$/, 'the verse of the day opens its verse');
+  assert.equal(await page.locator('form.h4-search, .h4-cats, .h5-reels, .h4-sch-row, .hm-hero').count(), 0, 'the old home is gone');
+  // two columns of tools on a phone, every name whole inside its card
+  assert.deepEqual(await page.locator('.h8-tool').evaluateAll(a => [new Set(a.map(x => Math.round(x.getBoundingClientRect().left))).size,
+    a.filter(x => { const r = x.getBoundingClientRect(), b = x.querySelector('b').getBoundingClientRect(); return b.right > r.right + 1 || b.left < r.left - 1; }).length]), [2, 0]);
+  await shot(page, '00-home-v5');
+  await page.click('.h8-tool[href="/qibla"]'); await page.waitForURL('**/qibla');
   await ctx.close();
 });
 
 // a visitor who has never chosen a language (no saved choice) sees English first
 test('a first visit with no saved language opens in English', async () => {
   const { ctx, page } = await mk(null, 'firstvisit');
-  await go(page, '/'); await page.waitForSelector('.h4-cats .h6-cat');
+  await go(page, '/'); await page.waitForSelector('.h8-tool');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
-  assert.match(await page.locator('.h4-cats').innerText(), /Quran/);
+  assert.match(await page.locator('.h8-bigs').innerText(), /Quran/);
   await ctx.close();
 });
 
-test('home opens in Hindi for a visitor who chose Hindi: brand, category tiles, voice search, scholars, reels, six-item bottom bar with Reels', async () => {
+test('home opens in Hindi for a visitor who chose Hindi: brand, Quran and Hadith, daily tools, Premium, five-item bottom bar with Reels', async () => {
   const { ctx, page } = await mk('hi', 'hindi');
-  await go(page, '/'); await page.waitForSelector('.h4-cats .h6-cat');
+  await go(page, '/'); await page.waitForSelector('.h8-tool');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
-  assert.match(await page.locator('.hm-hero h1').innerText(), /इस्लाम सीखें/);
-  assert.equal(await page.locator('.h4-cats .h6-cat').count(), 10, '10 popular categories');
-  assert.match(await page.locator('.h4-cats').innerText(), /क़ुरआन[\s\S]*हदीस[\s\S]*फ़िक़्ह[\s\S]*परिवार[\s\S]*वीडियो कॉल/);
-  const hrefs = await page.locator('.h4-cats .h6-cat').evaluateAll(a => a.map(x => [x.dataset.k, x.getAttribute('href')]));
-  assert.deepEqual(hrefs, [['quran', '/c/islamic-spirituality/quran'], ['hadith', '/c/islamic-spirituality/hadith'], ['fiqh', '/c/islamic-spirituality/fiqh'],
-    ['health', '/c/health-wellness'], ['career', '/c/career-education/career-guidance'], ['finance', '/c/wealth-finance/personal-finance'],
-    ['education', '/c/career-education/higher-education'], ['family', '/c/family-life/family'], ['ask', '/ask'], ['call', '/ulama']], 'every tile opens its dashboard');
-  // pictures may still be arriving on a busy CI machine: wait (up to 8 s) instead of checking one instant
-  assert.ok(await page.waitForFunction(() => { const a = [...document.querySelectorAll('.h4-cats .h6-cat img')]; return a.length === 10 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'category pictures load');
-  assert.equal(await page.locator('.pc h2').innerText(), 'लोकप्रिय कैटेगरी'); assert.equal(await page.locator('.pc a.pc-all[href="/categories"]').count(), 1);
-  assert.equal(await page.locator('.h4-cats .h6-cat .pc-go svg').count(), 10, 'a round arrow on every tile');
-  // two rows of five, every name whole inside its tile
-  assert.deepEqual(await page.locator('.h4-cats .h6-cat').evaluateAll(a => [new Set(a.map(x => Math.round(x.getBoundingClientRect().top))).size, a.filter(x => { const r = x.getBoundingClientRect(); return [...x.querySelectorAll('b,small,.pc-go')].some(e => { const q = document.createRange(); q.selectNodeContents(e); const s = q.getBoundingClientRect(); return s.left < r.left || s.right > r.right || s.bottom > r.bottom; }); }).map(x => x.dataset.k)]), [2, []]);
-  await page.click('.h4-cats a[data-k="quran"]'); await page.waitForURL('**/c/islamic-spirituality/quran'); await page.waitForSelector('.cat-head h1');
-  await page.goBack(); await page.waitForSelector('.h4-cats .h6-cat');
-  await page.waitForFunction(() => document.querySelectorAll('form.h4-search').length === 1);   // a cached copy is replaced by the fresh page
-  assert.equal(await page.locator('form.h4-search input').count(), 1);
-  assert.equal(await page.locator('a.qn-explore[href="/explore"]').count(), 1);
-  assert.equal(await page.locator('form.h4-search button.mic').count(), 1, 'voice search button');
-  assert.equal(await page.locator('.h5-reels a.h5-pill[href="/reels"]').count(), 1, 'reels section with Watch More');
+  assert.match(await page.locator('.h8-bigs').innerText(), /क़ुरआन[\s\S]*हदीस/);
+  assert.match(await page.locator('.h8-tools').innerText(), /तस्बीह[\s\S]*क़िब्ला[\s\S]*ज़कात कैलकुलेटर[\s\S]*इस्लामी वॉलपेपर/);
+  assert.match(await page.locator('h2.h8-h').innerText(), /रोज़ के काम/);
+  assert.match(await page.locator('a.h8-today').innerText(), /आज के लिए/);
+  await page.click('.h8-big[href="/hadith"]'); await page.waitForURL('**/hadith'); await page.waitForSelector('.hd-coll');
+  await page.goBack(); await page.waitForSelector('.h8-tool');
+  await page.waitForFunction(() => document.querySelectorAll('.h8-tools').length === 1);   // a cached copy is replaced by the fresh page
   assert.equal(await page.locator('header.topbar a.premium-btn[href="/premium"]').count(), 1, 'Premium button in the header');
-  await page.waitForSelector('.h4-sch-row .h4-scholar:not(.skel)');
   assert.deepEqual(await page.locator('nav.bottomnav a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/', '/quran', '/reels', '/learn', '/profile']);
   assert.equal(await page.locator('nav.bottomnav a[href="/reels"] i.new').count(), 0, 'no "New" label in the navy bottom bar');
   assert.match(await page.locator('nav.bottomnav').innerText(), /होम/);
@@ -449,9 +417,10 @@ test('asker is notified, sees the best answer, marks it helpful, saves it and fo
   assert.match(await page.locator('.sv-device').innerText(), /Saved on this device[\s\S]*Quran verses[\s\S]*Hadith[\s\S]*kept in this browser/);
   await page.click('.sv-device a[href="/hadith"]'); await page.waitForSelector('.hd-marks .qr-markrow');
   await page.evaluate(() => { localStorage.removeItem('alfrzo.quran.marks'); localStorage.removeItem('alfrzo.hadith.marks'); });
-  // the home search finds the answered question
-  await go(page, '/'); await page.waitForSelector('form.h4-search input'); await shot(page, '02-home');
-  await page.fill('form.h4-search input', 'zakat'); await page.click('form.h4-search button.go');
+  // the search (Explore) finds the answered question
+  await go(page, '/'); await page.waitForSelector('.h8-tool'); await shot(page, '02-home');
+  await go(page, '/explore'); await page.waitForSelector('#exq');
+  await page.fill('#exq', 'zakat'); await page.click('form.searchbar button.go');
   await page.waitForFunction(() => location.pathname === '/search' && location.search.includes('zakat')); await page.waitForSelector('main a.card.q');
   assert.match(await page.locator('main').innerText(), /zakat due on gold/);
 });
@@ -675,9 +644,8 @@ test('ulama: a scholar fills languages and goes "available now"; visitors filter
   await sp.waitForSelector('.toast', { state: 'detached', timeout: 9000 });
   await sp.click('label.avail-switch'); assert.match(await toastText(sp), /available/i);
   assert.equal(sql(`select available_now from scholar_directory where id='${SCH}'`), 't');
-  // the home tile opens /ulama; the visitor sees the badge, the facts and can filter
-  await go(vp, '/'); await vp.waitForSelector('.h4-cats a[data-k="call"]'); await vp.click('.h4-cats a[data-k="call"]');
-  await vp.waitForURL('**/ulama'); await vp.waitForSelector('.ul-card');
+  // the Ulama directory: the visitor sees the badge, the facts and can filter
+  await go(vp, '/ulama'); await vp.waitForSelector('.ul-card');
   const card = vp.locator(`.ul-card[data-id="${SCH}"]`);
   assert.match(await card.innerText(), /Available now[\s\S]*No reviews yet[\s\S]*Urdu, Hindi, English[\s\S]*12 years of experience/);
   assert.equal(await vp.locator('select.ul-city').count(), 0, 'no scholar has a city yet: no city filter');
@@ -846,8 +814,7 @@ test('scholar photo (migration 014): a verified scholar\'s photo is shown to sig
   const sPath = sql(`select avatar_path from profiles where id='${sid}'`);
   assert.equal(sql(`select avatar_path from scholar_directory where id='${sid}'`), sPath, 'the directory carries the photo path');
   const { page } = visitor;
-  await go(page, '/'); await page.waitForSelector('.h4-scholar .fig.photo img'); await page.locator('.h4-scholar').first().scrollIntoViewIfNeeded(); await shot(page, '28-home-scholar-photo');
-  await go(page, '/scholars'); await page.waitForSelector('.card.scholar .avatar img');
+  await go(page, '/scholars'); await page.waitForSelector('.card.scholar .avatar img'); await shot(page, '28-scholars-photo');
   await go(page, `/scholar/${sid}`); await page.waitForSelector('.sp-head .avatar img');
   // the signed-out visitor cannot get a link to a regular user's photo
   const cfg = await page.evaluate(() => window.ASKDEEN), zp = sql(`select avatar_path from profiles where id='${uid('zaid@example.com')}'`);

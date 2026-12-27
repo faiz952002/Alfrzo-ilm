@@ -44,13 +44,12 @@ before(async () => {
 });
 after(async () => { await browser?.close(); await stack?.stop(); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
 
-test('RM1: visitors see a short notice instead of an empty video (reels page and home)', async () => {
+test('RM1: visitors see a short notice instead of an empty video (reels page)', async () => {
   const p = visitor.page;
   await go(p, '/reels'); await p.waitForSelector('article.reel.reel-gone', { timeout: 15000 });
   assert.equal(await p.locator('article.reel.reel-gone').getAttribute('data-gone'), 'This video is not available right now');
   assert.match(await p.locator('article.reel').innerText(), /Missing file reel/, 'the caption and scholar stay readable');
   await shot(p, 'rm1-reels');
-  await go(p, '/'); await p.waitForSelector('a.h5-reel.reel-gone', { timeout: 15000 });
   assert.equal(sql(`select status from reels where id='${REEL}'`), 'published', 'nothing is changed by viewing');
 });
 
