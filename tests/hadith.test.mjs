@@ -16,7 +16,7 @@ import { seo } from '../server/seo.js';
 const DATA = new URL('../public/data/hadith/', import.meta.url).pathname;
 const index = c => JSON.parse(fs.readFileSync(path.join(DATA, c, 'index.json'), 'utf8'));
 // hadith with Arabic text in each pinned edition (entries without text are left out by the import)
-const TOTALS = { bukhari: 7580, muslim: 7360, abudawud: 5272, tirmidhi: 3924, nasai: 5679, ibnmajah: 4338, nawawi: 42, qudsi: 40 };
+const TOTALS = { bukhari: 7580, muslim: 7360, abudawud: 5272, tirmidhi: 3924, nasai: 5679, ibnmajah: 4338, nawawi: 42, qudsi: 40, hadeethenc: 3574 };
 const book = (c, n) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DATA, c, `${n}.json.gz`))));
 
 test('H1: the import keeps the Arabic text and numbers, drops empty entries and groups by book', () => {
