@@ -88,15 +88,15 @@ test('S1: "All" shows each kind with counts; only public content; words are high
   assert.equal(await p.locator('main a.gs-hadith').getAttribute('href'), '/hadith?q=' + encodeURIComponent('الصبر'));
 });
 
-test('S2: suggestions while typing (home + search page), keyboard navigation, Enter opens the result', async () => {
+test('S2: suggestions while typing (Explore + search page), keyboard navigation, Enter opens the result', async () => {
   const p = visitor.page;
-  await go(p, '/'); await p.waitForSelector('form.h4-search input[role="combobox"]');   // suggestions attached
-  const inp = p.locator('form.h4-search input');
-  await inp.fill('zak'); await p.waitForSelector('form.h4-search .gs-sugg:not([hidden]) .gs-opt[data-kind="question"]');
+  await go(p, '/explore'); await p.waitForSelector('form.searchbar input[role="combobox"]');   // suggestions attached
+  const inp = p.locator('form.searchbar input');
+  await inp.fill('zak'); await p.waitForSelector('form.searchbar .gs-sugg:not([hidden]) .gs-opt[data-kind="question"]');
   assert.equal(await inp.getAttribute('aria-expanded'), 'true');
-  const kinds = await p.locator('form.h4-search .gs-opt').evaluateAll(els => els.map(e => e.dataset.kind || 'go'));
+  const kinds = await p.locator('form.searchbar .gs-opt').evaluateAll(els => els.map(e => e.dataset.kind || 'go'));
   assert.ok(kinds.includes('scholar') && kinds.includes('question') && kinds.includes('article'), kinds.join(','));
-  await shot(p, 's2-suggest-home');
+  await shot(p, 's2-suggest-explore');
   // ArrowDown twice: "Search for" -> first scholar; Enter opens the scholar's page
   await inp.press('ArrowDown'); await inp.press('ArrowDown');
   assert.ok(await inp.getAttribute('aria-activedescendant'));

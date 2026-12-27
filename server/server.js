@@ -132,10 +132,9 @@ export function createServer(cfg = loadConfig(), log = console) {
     const dataPre = qn >= 1 && qn <= 114 ? `<link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/${qn}.json.gz" crossorigin>` : '';
     // /quran: the letters of the Mushaf and its list of pages (js/mushaf.js)
     const bookPre = /^\/quran\/?$/.test(pathname) ? '<link rel="preload" as="font" type="font/ttf" href="/fonts/UthmanicHafs-v3.ttf" crossorigin><link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/mushaf/index.json" crossorigin>' : '';
-    // home: the largest picture (the hero, a CSS background: one for phones, one for wide screens, see .qn-hero in
-    // app.css) starts loading with the page, not after the first data call
-    const heroPre = pathname !== '/' ? '' : [['hero-s', 'max-width:899.98px'], ['hero', 'min-width:900px']]
-      .map(([f, m]) => `<link rel="preload" as="image" href="/img/quran/${f}.webp" type="image/webp" media="(${m})" fetchpriority="high">`).join('');
+    // home (design v5): its first pictures, the Quran and Hadith cards (js/pages/home.js), start loading with the page
+    const heroPre = pathname !== '/' ? '' : ['quran', 'hadith']
+      .map(f => `<link rel="preload" as="image" href="/img/home8/${f}.webp" type="image/webp" media="(min-width:0px)" fetchpriority="high">`).join('');
     const headPre = sbPre + arPre + dataPre + bookPre + heroPre;
     html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${headPre}${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
     if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);

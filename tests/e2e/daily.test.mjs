@@ -73,9 +73,9 @@ test('T2: prayer times for a chosen city (Hindi and English), method and Asr cha
   await page.click('button[aria-label="Next day"]');
   assert.match(await text(page), /Thursday/);
 
-  await page.goto(stack.url + '/'); await page.waitForSelector('.h7-daily');
-  assert.match(await page.locator('.h7-daily a[href="/prayer"]').innerText(), /Next prayer\s+Dhuhr 11:37/i);
-  assert.match(await page.locator('.h7-daily a[href="/calendar"]').innerText(), /29 Jumada al-Akhirah/);
+  await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool');
+  assert.match(await page.locator('.h8-tool[href="/prayer"]').innerText(), /Next prayer: Dhuhr 11:37/i);
+  assert.match(await page.locator('.h8-tool[href="/calendar"]').innerText(), /29 Jumada al-Akhirah/);
   await ctx.close();
 
   const hi = await open('hi', '/prayer');
@@ -128,8 +128,8 @@ test('T3: "use my location" works and stays on the device; the Hijri calendar sh
 
 test('T4: reachable from the menu and Home; public pages that search engines may index; no page errors', async () => {
   const { ctx, page } = await open('hi', '/');
-  await page.waitForSelector('.h7-daily');
-  await page.click('.h7-daily a[href="/tasbeeh"]'); await page.waitForSelector('h1:has-text("तस्बीह")');
+  await page.waitForSelector('.h8-tool');
+  await page.click('.h8-tool[href="/tasbeeh"]'); await page.waitForSelector('h1:has-text("तस्बीह")');
   await page.click('header.topbar button.menu');
   await page.click('.drawer a[href="/daily"]'); await page.waitForSelector('h1:has-text("रोज़ाना")');
   for (const p of ['/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', '/hadith/bukhari', '/hadith/bukhari/1']) {
@@ -677,12 +677,12 @@ test('T11c: the design on every page, the same one in both modes (only the colou
     const moved = all.filter((e, i) => night[i].some((v, k) => (k < 4 ? Math.abs(v - day[i][k]) > 1 : v !== day[i][k]))).map(e => e.className?.baseVal ?? e.className ?? e.tagName);
     return { moved: moved.slice(0, 5), wider, recoloured: dark !== light };
   });
-  const seen = { '/': '.h6-cat', '/learn': '.ln-row', '/hadith': '.hd-coll', '/dua': '.du-cat', '/asma-ul-husna': '.an-grid .an-card', '/rulings': '.rl-card', '/rulings/haram': '.rl-card', '/daily': '.dy-card', '/tasbeeh': '.tb-btn', '/calendar': '.day.now', '/zakat': 'main input', '/categories': 'main h1', '/qa': 'main .chip', '/search': '.searchbar', '/login': 'form.card' };
+  const seen = { '/': '.h8-tool', '/learn': '.ln-row', '/hadith': '.hd-coll', '/dua': '.du-cat', '/asma-ul-husna': '.an-grid .an-card', '/rulings': '.rl-card', '/rulings/haram': '.rl-card', '/daily': '.dy-card', '/tasbeeh': '.tb-btn', '/calendar': '.day.now', '/zakat': 'main input', '/categories': 'main h1', '/qa': 'main .chip', '/search': '.searchbar', '/login': 'form.card' };
   for (const [path, sel] of Object.entries(seen)) {
     await page.goto(stack.url + path); await page.waitForSelector(sel);
     assert.deepEqual(await look(), { light: [], wider: false, mode: 'qn-night' }, path);
     assert.deepEqual(await twin(), { moved: [], wider: false, recoloured: true }, path + ': the same design in both modes');
-    if (path === '/') assert.deepEqual([...heroes], ['/img/quran/hero-s.webp'], 'the big picture of the home page');
+    if (path === '/') assert.deepEqual([...heroes], [], 'the home page (design v5) has no big banner picture');
     if (path === '/rulings/haram') assert.doesNotMatch(await page.evaluate(() => getComputedStyle(document.querySelector('.rl-hero'), '::after').backgroundImage), /quran\/hero/, 'an open Quran is not shown behind the sign');
   }
   // phones: a long page title is shown whole, and a switch that is off is still seen
@@ -709,10 +709,10 @@ test('T11c: the design on every page, the same one in both modes (only the colou
   assert.deepEqual(await page.locator('.qa-hero').evaluate(e => [e.querySelector('h2').textContent, e.querySelector('a.btn').getAttribute('href')]), ['Questions & answers', '/ask']);
   await page.goto(stack.url + '/qa?cat=quran'); await page.waitForSelector('main .chip[aria-pressed="true"]'); assert.equal(await page.locator('main h1').innerText(), 'Quran'); assert.equal(await page.locator('.qa-hero').count(), 0);
   // the switch of the side menu: the light look, kept on the next page and after loading again; and back
-  await page.goto(stack.url + '/'); await page.waitForSelector('.hm-hero h1');
+  await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool');
   await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal(await page.locator('.drawer .dl.night').getAttribute('aria-pressed'), 'false');
-  await page.goto(stack.url + '/'); await page.waitForSelector('.hm-hero h1'); assert.equal((await look()).mode, 'qn-day');
-  assert.deepEqual(await page.evaluate(() => ['.hm-hero', '.hm-hero .qn-nav', '.qn-explore', '.footwrap > .qn-foot'].map(s => document.querySelector(s).getBoundingClientRect().height > 20)), [true, true, true, true], 'light: the banner, its menu and button, and the band at the end');
+  await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool'); assert.equal((await look()).mode, 'qn-day');
+  assert.deepEqual(await page.evaluate(() => ['.h8-bigs', '.h8-tools', '.h8-verse', '.footwrap > .qn-foot'].map(s => document.querySelector(s).getBoundingClientRect().height > 20)), [true, true, true, true], 'light: the cards, the tools, the verse and the band at the end');
   await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal((await look()).mode, 'qn-night');
   // wide screens: the menu of the design stands in the header, with the entry of the page marked
   await page.setViewportSize({ width: 1366, height: 860 }); await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-coll');

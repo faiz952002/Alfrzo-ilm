@@ -1,25 +1,20 @@
-import { attachSuggest, remember } from '../gsearch.js';
+// Home (the owner's design v5, design/home-mockup-v5.png): the Quran and Hadith cards, the latest articles, the daily
+// tools as picture cards, "For today" and the verse of the day. Every card opens an existing page; the articles and the
+// verse come from the same data as the Learn page (article_feed, public/data/quran). The six tool pictures and the one of
+// "For today" are cut out of that design (public/img/home8/).
 import { S, catHref } from '../store.js';
-import { t, getLang } from '../i18n.js';
-import '../i18n.ui3.js';
-import '../i18n.home5.js';
-import { h, icon, toast } from '../ui.js';
-import { scholarFigure } from '../home-art.js';
-import { avatarUrl } from '../avatar.js';
-import { reelSrc, watchMissing } from './reels.js';
+import { t, addStrings } from '../i18n.js';
 import '../i18n.daily.js';
+import '../i18n.articles.js';
+import { h, icon } from '../ui.js';
+import { COLLECTIONS } from '../hadith.js';
+import { articlesSection } from '../articles.js';
+import { today, settings, fmtTime } from '../dailydata.js';
 import { toHijri, hijriSupported } from '../hijri.js';
 import { nextPrayer } from '../prayer.js';
-import { settings, today, fmtTime } from '../dailydata.js';
-import { pills } from '../night.js';
-import { lookCards, categoryTiles } from '../look.js';
+import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
-// Home (mockup v3, light blue: design/home-mockup-v3.png): banner, search (+ voice), popular categories, our scholars,
-// reels. Pictures come from tools/extract_home_v3_images.py. Every tile links to an existing page.
-// "Our Scholars" and "Reels" show the verified scholars and the published reels from the database - never the
-// people or videos pictured in the mockup.
-// Popular categories (the owner's picture): tile, category slug (opens its dashboard when the category exists), fallback
-// link. "Ask a Scholar" leads to the ask page, "Video Call with Ulama" to the Ulama directory (calls are booked there).
+// Popular categories (the owner's picture, js/look.js categoryTiles): kept for the pages that show them
 export const HOME_TILES = [
   ['quran', 'quran', '/qa?cat=quran-hadith'], ['hadith', 'hadith', '/qa?cat=quran-hadith'], ['fiqh', 'fiqh', '/qa?cat=halal-haram'],
   ['health', 'health-wellness', '/search?q=health'], ['career', 'career-guidance', '/search?q=career'], ['finance', 'personal-finance', '/search?q=money'],
@@ -27,119 +22,52 @@ export const HOME_TILES = [
 ];
 export const tileHref = (slug, fallback) => { const c = slug && S.cats.find(x => x.slug === slug); return c ? catHref(c) : fallback; };
 
-// voice search (Chrome / Edge / Safari: SpeechRecognition); without it the button explains that it is not available.
-// One listening session at a time: tapping the mic again stops it. While listening the button pulses and the
-// search box says so (no stacked messages); every failure says why (permission, nothing heard, offline).
-function voiceSearch(input, form, btn, ctx) {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null;
-  const ph = input.placeholder;
-  // leaving the page stops listening, and words heard after that never open a search
-  ctx.cleanup(() => { const r = rec; rec = null; if (r) { r.onresult = null; try { r.abort(); } catch { /* already stopped */ } } });
-  const done = () => { rec = null; btn.classList.remove('listening'); btn.setAttribute('aria-pressed', 'false'); input.placeholder = ph; };
-  return () => {
-    if (!SR) { toast(t('home5.mic.na'), true); input.focus(); return; }
-    if (rec) { try { rec.stop(); } catch { /* already stopped */ } return; }
-    rec = new SR(); rec.lang = getLang() === 'hi' ? 'hi-IN' : 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
-    rec.onresult = e => { if (!ctx.alive()) return; const said = e.results?.[0]?.[0]?.transcript?.trim(); if (said) { input.value = said; form.requestSubmit(); } };
-    rec.onerror = e => {
-      const k = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'home5.mic.denied'
-        : e.error === 'no-speech' ? 'home5.mic.none' : e.error === 'network' ? 'home5.mic.net' : e.error === 'aborted' ? null : 'home5.mic.fail';
-      if (k) toast(t(k), true);
-    };
-    rec.onend = done;
-    try { rec.start(); btn.classList.add('listening'); btn.setAttribute('aria-pressed', 'true'); input.value = ''; input.placeholder = t('home5.mic.listen'); }
-    catch { done(); toast(t('home5.mic.fail'), true); }
-  };
-}
+addStrings({ 'ln.todaySub': 'आज की आयत, हदीस, दुआ और अल्लाह का नाम' }, { 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
 
-const fmt = s => (Number.isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '');
-function carousel(cls, prevLabel, nextLabel) {
-  const row = h(`div.h5-row.${cls}`);
-  const scroll = dir => () => row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: 'smooth' });
-  const wrap = h('div.h5-car', h('button.h5-arrow.prev', { type: 'button', 'aria-label': prevLabel, onclick: scroll(-1) }, icon('chev')), row,
-    h('button.h5-arrow.next', { type: 'button', 'aria-label': nextLabel, onclick: scroll(1) }, icon('chev')));
-  return { row, wrap };
+// the two big picture cards: photo, title, one line, round arrow
+const big = (href, pic, tone, title, sub) => h(`a.h8-big.h8-${tone}`, { href },
+  h('img', { src: `/img/home8/${pic}.webp`, alt: '', width: 376, height: 260, decoding: 'async' }),
+  h('span.h8-bt', h('b', title), h('small', sub)), h('span.h8-go', icon('chev')));
+
+// the daily tools: link, picture, title key, colour
+export const TOOLS = [
+  ['/prayer', 'prayer', 'pt.title', 'green'], ['/calendar', 'hijri', 'hc.title', 'blue'], ['/tasbeeh', 'tasbeeh', 'tb.title', 'orange'],
+  ['/qibla', 'qibla', 'qb.title', 'teal'], ['/zakat', 'zakat', 'zk.title', 'violet'], ['/wallpapers', 'wallpapers', 'wp.title', 'pink'],
+];
+// under Prayer times the next prayer (once a place is chosen) and under Hijri calendar today's date, both calculated on the device
+function liveLine(href) {
+  const ds = settings(), d0 = today();
+  try {
+    if (href === '/prayer' && ds.place) { const np = nextPrayer(new Date(), ds.place, { method: ds.method, asr: ds.asr }); return np ? `${t('pt.next')}: ${t(np.name === 'asr' ? 'pt.asrN' : 'pt.' + np.name)} ${fmtTime(np.at, ds.place.tz)}` : null; }
+    if (href === '/calendar' && hijriSupported()) { const hj = toHijri(d0.y, d0.m, d0.d, ds.hijriAdj); return `${hj.d} ${t('hm.' + hj.m)}`; }
+  } catch { return null; }
+  return null;
 }
+const tool = ([href, pic, key, tone]) => { const line = liveLine(href); return h(`a.h8-tool.h8-${tone}`, { href },
+  h('img', { src: `/img/home8/${pic}.webp`, alt: '', width: 141, height: 108, loading: 'lazy', decoding: 'async' }),
+  h('span.h8-tn', h('b', t(key)), line ? h('small', line) : null), h('span.h8-go', icon('chev'))); };
 
 export default async function home(view, ctx) {
   ctx.setTitle(null, t('meta.home'));
+  const verse = h('a.h8-verse', { href: '/quran' }, h('span.h8-vh', icon('quran'), t('qr.day')), h('div.skeleton'));
+  view.append(h('h1.sr-only', 'Alfrzo Ilm'),
+    h('div.h8',
+      h('nav.h8-bigs', { 'aria-label': t('ln.read') }, big('/quran', 'quran', 'green', t('qr.title'), t('ln.quranSub')),
+        big('/hadith', 'hadith', 'navy', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }))),
+      articlesSection(ctx, null, { limit: 3, emptyArt: true }),
+      h('h2.ln-h.h8-h', icon('clock'), t('ln.daily')),
+      h('nav.h8-tools', { 'aria-label': t('ln.daily') }, TOOLS.map(tool)),
+      h('a.h8-today', { href: '/learn' }, h('span.h8-tt', h('b', icon('star'), t('ln.today')), h('small', t('ln.todaySub'))),
+        h('img', { src: '/img/home8/today.webp', alt: '', width: 270, height: 100, loading: 'lazy', decoding: 'async' })),
+      verse));
 
-  // ---- banner of the design (the same one in both modes)
-  const hero = h('header.qn-hero.hm-hero', pills('.in-page'),
-    h('div.qn-hero-txt', h('h1', h('span', t('home3.q1')), ' ', h('b', t('home3.q2'))), h('p.qn-tag', t('home3.tagline')), h('i.qn-orn', { 'aria-hidden': 'true' }), h('p.qn-rul', t('home4.k')),
-      h('a.btn.gold.qn-explore', { href: '/explore' }, icon('quran'), t('home4.explore'), icon('chev'))));
-
-  // ---- search with voice
-  const input = h('input', { type: 'search', placeholder: t('home3.search'), 'aria-label': t('home3.search'), maxlength: 100, enterkeyhint: 'search' });
-  const search = h('form.h4-search', { role: 'search', onsubmit: e => {
-    e.preventDefault(); const q = input.value.trim(); S.go('/search' + (q ? '?q=' + encodeURIComponent(q) : ''));
-  } }, h('button.go', { type: 'submit', 'aria-label': t('home3.searchgo') }, icon('search')), input);
-  const mic = h('button.mic', { type: 'button', 'aria-label': t('home5.mic'), 'aria-pressed': 'false' }, icon('mic'));
-  mic.onclick = voiceSearch(input, search, mic, ctx);
-  search.append(mic);
-  attachSuggest(input, { go: q => { remember(q); S.go('/search?q=' + encodeURIComponent(q)); } });
-
-  // ---- daily strip: Hijri date, next prayer (when a place is chosen), tasbeeh. All calculated on the device.
-  const ds = settings(), d0 = today();
-  let np = null; try { np = ds.place && nextPrayer(new Date(), ds.place, { method: ds.method, asr: ds.asr }); } catch { np = null; }
-  const hj = hijriSupported() ? toHijri(d0.y, d0.m, d0.d, ds.hijriAdj) : null;
-  const daily = h('nav.h7-daily', { 'aria-label': t('dy.title') },
-    hj ? h('a', { href: '/calendar' }, icon('calendar'), h('span', h('small', t('hc.title')), h('b', `${hj.d} ${t('hm.' + hj.m)}`))) : null,
-    h('a', { href: '/prayer' }, icon('clock'), h('span', h('small', np ? t('pt.next') : t('pt.title')),
-      h('b', np ? `${t(np.name === 'asr' ? 'pt.asrN' : 'pt.' + np.name)} ${fmtTime(np.at, ds.place.tz)}` : t('pt.pick')))),
-    h('a', { href: '/tasbeeh' }, icon('lotus'), h('span', h('small', t('dy.title')), h('b', t('tb.title')))));
-
-  const head = (title, href) => h('div.h4-head', h('h2', title), h('a', { href }, t('home3.viewall'), ' ', icon('arrowRs')));
-
-  // ---- popular categories
-  const cats = categoryTiles(HOME_TILES.map(([k, slug, fb]) => [k, tileHref(slug, fb)]));
-
-  // ---- our scholars (verified scholars from the database)
-  const sch = carousel('h4-sch-row', t('home4.prev'), t('home4.next'));
-  const scholars = h('section.h4-sec.h5-sch', head(t('home4.scholars'), '/scholars'), sch.wrap);
-  for (let i = 0; i < 4; i++) sch.row.append(h('div.h4-scholar.skel', h('span.fig'), h('b', ' ')));
-
-  // ---- reels (published reels from the database; the first frame of each video is its picture)
-  const rl = carousel('h5-reel-row', t('home5.prevR'), t('home5.nextR'));
-  const reels = h('section.h4-sec.h5-reels',
-    h('div.h5-rhead', h('span.yt', { 'aria-hidden': 'true' }, icon('play')), h('div', h('h2', t('home5.reels')), h('small', t('home5.reelsD'))),
-      h('a.h5-pill', { href: '/reels' }, t('home5.more'), ' ', icon('arrowRs'))), rl.wrap);
-  for (let i = 0; i < 4; i++) rl.row.append(h('div.h5-reel.skel'));
-
-  view.append(hero, h('div.h4-body', search, lookCards(), daily, cats, scholars, reels));
-
-  const [r, rr] = await Promise.all([
-    S.sb.from('scholar_directory').select('*').order('answers_count', { ascending: false }).limit(12),
-    S.sb.from('reel_feed').select('id,video_path,caption,scholar_name').order('created_at', { ascending: false }).limit(8),
-  ]);
-  if (!ctx.alive()) return;
-
-  sch.row.replaceChildren();
-  const list = r.error ? [] : r.data || [];
-  list.forEach(s => {
-    const fig = h('span.fig', scholarFigure());
-    sch.row.append(h('a.h4-scholar', { href: `/scholar/${s.id}` }, h('span.ph', fig, h('i.tick', { 'aria-hidden': 'true' }, icon('check'))),
-      h('b', s.display_name), h('small', s.specialties?.[0] || t('home5.scholar'))));
-    // 014: a verified scholar's own photo replaces the drawing when (and only if) it loads
-    if (s.avatar_path) avatarUrl(s.avatar_path).then(u => {
-      if (!u) return;
-      const img = h('img', { src: u, alt: '', decoding: 'async' });
-      img.onload = () => { fig.replaceChildren(img); fig.classList.add('photo'); };
-    });
-  });
-  if (!list.length) sch.row.append(h('a.h4-scholar.empty', { href: S.user ? '/become-scholar' : '/scholars' }, h('span.ph', h('span.fig', scholarFigure())), h('b', t('home4.none')), S.user && !S.scholar ? h('small', t('home4.join')) : null));
-  scholars.classList.toggle('few', list.length <= 4);
-
-  rl.row.replaceChildren();
-  const rlist = rr.error ? [] : rr.data || [];
-  rlist.forEach(x => {
-    const v = watchMissing(h('video', { muted: true, playsInline: true, preload: 'metadata', 'aria-hidden': 'true', tabindex: '-1' }));
-    const dur = h('em.dur');
-    v.addEventListener('loadedmetadata', () => { dur.textContent = fmt(v.duration); });
-    reelSrc(x.video_path).then(u => { if (u && ctx.alive()) v.src = u + '#t=0.5'; });
-    rl.row.append(h('a.h5-reel', { href: '/reels', 'aria-label': `${t('home5.play')}: ${x.caption || x.scholar_name || ''}` }, v, h('span.pl', icon('play')), dur));
-  });
-  if (!rlist.length) rl.row.append(h('a.h5-reel.empty', { href: '/reels' }, h('span.pl', icon('play')), h('b', t('home5.reelsNone'))));
-  reels.classList.toggle('few', rlist.length <= 4);
+  // the verse of the day: the same one as on the Learn page, with the reader's chosen translation
+  const { y, m, d } = today();
+  try {
+    const index = await loadQuranIndex(), r = ayahOfDay(index, { y, m, d }), [a, tx] = await Promise.all([loadSurah(r.s), trOfAyah(r.s, r.v)]);
+    if (!ctx.alive()) return;
+    verse.href = `/quran/${r.s}#v-${r.v}`;
+    verse.replaceChildren(h('span.h8-vh', icon('quran'), t('qr.day')), h('p.h8-ar', { lang: 'ar', dir: 'rtl' }, a[r.v - 1]),
+      ...tx.map(e => (e.classList.add('h8-tr'), e)), h('small.h8-ref', `${index.surahs[r.s - 1].name} ${r.s}:${r.v}`), h('span.h8-go', icon('chev')));
+  } catch { if (ctx.alive()) verse.replaceChildren(h('span.h8-vh', icon('quran'), t('qr.day')), h('b', t('qr.title'))); }
 }
