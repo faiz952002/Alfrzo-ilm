@@ -20,6 +20,8 @@ test('R1: due reminders fall in the window (minutes before), only the chosen pra
   assert.equal(reminderText('dhuhr', new Date('2026-12-09T06:07:00Z'), 'Asia/Kolkata', 10, 'hi'), 'ज़ुहर का वक़्त 10 मिनट में (11:37 am)');
   assert.equal(reminderText('isha', new Date('2026-12-09T12:48:00Z'), 'Asia/Kolkata', 0, 'en'), 'It is time for Isha (6:18 pm)');
   assert.equal(reminderText('fajr', new Date('2026-12-08T23:25:00Z'), 'Asia/Kolkata', 5, 'en'), 'Fajr in 5 minutes (4:55 am)');
+  assert.match(reminderText('fajr', new Date('2026-12-08T23:25:00Z'), 'Asia/Kolkata', 5, 'ur'), /^فجر کا وقت 5 منٹ میں \(4:55/);
+  assert.match(reminderText('isha', new Date('2026-12-09T12:48:00Z'), 'Asia/Kolkata', 0, 'ar'), /^حان وقت صلاة العشاء \(6:18/);
 });
 
 test('R2: the worker sends each reminder once to every device, drops dead devices, reloads the list', async () => {

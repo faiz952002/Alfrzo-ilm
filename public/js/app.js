@@ -1,5 +1,6 @@
 import { S, isConfigured, initClient, loadProfile, loadCategories, isAdmin, isScholarRole } from './store.js';
-import { t, getLang, setLang, initLang } from './i18n.js';
+import { t, getLang, setLang, initLang, loadLang } from './i18n.js';
+import { followLang, langCode, langSheet } from './langsheet.js';
 import { applyTextSize } from './textsize.js';
 import './i18n.v2.js';
 import './i18n.ui3.js';
@@ -181,7 +182,7 @@ function openDrawer() {
     isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,
     h('hr'), link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
     link('/terms', 'book', t('lg.terms')), link('/refund', 'crown', t('lg.refund')), link('/contact', 'mail', t('lg.contact')),
-    h('button.dl', { type: 'button', onclick: () => switchLang() }, icon('globe'), t('lang.title'), h('span.muted.small', { style: 'margin-left:auto' }, t('lang.cur'))),
+    h('button.dl', { type: 'button', onclick: () => { closeDrawer(); langSheet(); } }, icon('globe'), t('lang.title'), h('span.muted.small', { style: 'margin-left:auto' }, t('lang.cur'))),
     nightRow(),
     S.user ? link('/settings', 'settings', t('set.title')) : null,
     h('hr'),
@@ -198,8 +199,8 @@ function buildShell(root) {
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
     h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/look/logo.webp', alt: '', width: 62, height: 56 }), h('span', 'Alfrzo ', h('em', h('i', 'I'), h('i', 'l'), h('i', 'm')), h('small', t('home3.tagline')))),
     pills('.in-top'),
-    h('div.top-r', h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/look/premium.webp', alt: '', width: 49, height: 44 }))));
-  navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, pic, key]) =>
+    h('div.top-r', h('button.iconbtn.lang-btn', { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${t('lang.pick')}: ${t('lang.cur')}`, onclick: langSheet }, icon('globe'), h('span', { 'aria-hidden': 'true' }, langCode())), h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/look/premium.webp', alt: '', width: 49, height: 44 }))));
+  navEl = h('nav.bottomnav', { 'aria-label': t('nav.main') }, NAV.map(([href, pic, key]) =>
     h('a', { href, style: 'position:relative' }, h('img', { src: pic, alt: '', width: 30, height: 30, decoding: 'async' }), h('span', t(key)))));
   msgEl = navEl.querySelector('a[href="/messages"]');
   view = h('main#view', { tabindex: '-1' }); footEl = h('div.footwrap');
@@ -233,17 +234,26 @@ function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m 
 // the language is saved on the account too (profiles.language). If the database does not accept a language yet
 // (Urdu / Arabic need the constraint change), it stays on this device only; the page language always changes at once.
 async function setAppLang(code) {
-  setLang(code);
+  if (code === getLang()) return;
+  await loadLang(code);
+  // the same place on the page, and what was typed there, after it is drawn in the new language
+  const y = scrollY, boxes = () => [...view.querySelectorAll('textarea,input')].filter(e => /^(textarea|text|search|number|email|tel|url)$/.test(e.type));
+  const typed = boxes().map((e, i) => (e.value && e.value !== e.defaultValue ? [i, e.id, e.value] : null)).filter(Boolean);
+  setLang(code); followLang(code);
   if (S.user && S.profile) {
     S.sb.from('profiles').update({ language: code }).eq('id', S.user.id).then(r => { if (!r.error && S.profile) S.profile.language = code; }, () => {});
   }
   closeDrawer(); buildShell(document.getElementById('root')); S.refreshShell(); render();
+  const my = token, end = Date.now() + 8000;
+  const back = () => {
+    if (my !== token || scrollY > 4) return;                                 // another page meanwhile, or the reader moved on
+    if ((!view.firstChild || loading() || document.documentElement.scrollHeight < y + innerHeight) && Date.now() < end) return setTimeout(back, 60);
+    const now = boxes();
+    for (const [i, id, v] of typed) { const e = (id && document.getElementById(id)) || now[i]; if (e && !e.value) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } }
+    scrollTo(0, y);
+  };
+  if (y > 4 || typed.length) setTimeout(back, 60);
 }
-// the drawer / profile button switches between Hindi and English (as before); Urdu and Arabic are picked in Settings
-async function switchLang() {
-  return setAppLang(getLang() === 'en' ? 'hi' : 'en');
-}
-S.switchLang = switchLang;
 S.setAppLang = setAppLang;
 
 document.addEventListener('click', e => {
@@ -278,10 +288,13 @@ function prefetchPage() {
 
 async function boot() {
   initLang();
+  const words = loadLang(getLang());      // the Urdu / Arabic texts; nothing to wait for in Hindi and English
   applyTextSize(); applyNight();
   prefetchPage();
   watchInstall();
   const root = document.getElementById('root');
+  // on a very slow connection the page opens with English words and is drawn again when the texts are there
+  if (!await Promise.race([words, new Promise(r => setTimeout(r, 4000))])) { const l = getLang(); words.then(ok => { if (ok && getLang() === l) { buildShell(root); S.refreshShell(); render(); } }); }
   buildShell(root);
   if (isConfigured()) {
     initClient();
@@ -293,13 +306,13 @@ async function boot() {
     // they draw at once, and the profile (language, name, unread) is applied when it arrives
     const quick = NO_DB.test(location.pathname);
     const dbReady = connect();
-    const applyProfile = () => {
+    const applyProfile = async () => {
       let savedLang = null; try { savedLang = localStorage.getItem('askdeen.lang'); } catch { /* storage blocked */ }
-      if (S.profile?.language && !savedLang && S.profile.language !== getLang()) { setLang(S.profile.language); buildShell(root); if (quick) render(); }
+      if (S.profile?.language && !savedLang && S.profile.language !== getLang()) { await loadLang(S.profile.language); setLang(S.profile.language); buildShell(root); if (quick) render(); }
       else if (quick) S.refreshShell?.();
     };
     if (quick) dbReady.then(applyProfile);
-    else { await dbReady; applyProfile(); }
+    else { await dbReady; await applyProfile(); }
     S.sb.auth.onChange(async ev => {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }

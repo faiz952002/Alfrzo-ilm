@@ -31,6 +31,12 @@ export const loadTr = (id, c, b) => get(`/data/hadith/tr/${id}/${c}/${b}.json.gz
 export const loadSharh = (lang, b) => get(`/data/hadith/he/${lang}/${b}.json.gz`);
 export const loadHeMap = () => get('/data/hadith/he/map.json');
 
+// the name of a chapter in a language of the app (the source has the English ones; data/hadith-titles); find: a word of it
+// in any of the languages, or its number
+export const bookTitle = (b, lang) => (lang !== 'en' && b['title_' + lang]) || b.title || '';
+const plain = s => foldTr(s).replace(/\u093c/g, '');      // Hindi with or without the dots (ज़ / ज)
+export const bookMatches = (b, q) => { const x = plain(q).trim(); return !x || String(b.n) === x || [b.title, b.title_hi, b.title_ur, b.title_ar].some(y => y && plain(y).includes(x)); };
+
 // search in a collection's Arabic text (without vowel marks, alif / ya / ha forms folded): the hadith that hold all the
 // words of q, in any order, in book order; { hits: [{ b, n, text }], more }
 export const MAX_HITS = 200;

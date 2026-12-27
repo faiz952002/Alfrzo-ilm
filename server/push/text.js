@@ -1,6 +1,10 @@
 // The words of a phone / desktop alert - the same sentences the Notifications page shows
-// (public/js/i18n.js, i18n.v2.js, i18n.callnow.js). Hindi unless the member chose English.
+// (public/js/i18n.js, i18n.v2.js, i18n.callnow.js; Urdu and Arabic from data/lang), in the member's language.
+import { readFileSync } from 'node:fs';
+
+const read = l => { try { return JSON.parse(readFileSync(new URL(`../../data/lang/${l}.json`, import.meta.url), 'utf8')); } catch { return {}; } };
 const T = {
+  ur: read('ur'), ar: read('ar'),
   hi: {
     'n.answer': '{scholar} ने आपके सवाल का जवाब दिया।', 'n.followed': '{scholar} ने एक नया जवाब दिया।',
     'n.status.open': 'आपका सवाल मंज़ूर हो गया और अब सबको दिख रहा है।', 'n.status.answered': 'आपके सवाल का जवाब आ गया है।',
@@ -29,8 +33,9 @@ const T = {
 const clip = (s, n) => { const v = String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim(); return v.length > n ? v.slice(0, n - 1) + '…' : v; };
 
 export function alertText(n, language) {
-  const L = T[language === 'en' ? 'en' : 'hi'];
-  const t = (k, v = {}) => (L[k] || L['n.system']).replace(/\{(\w+)\}/g, (_, x) => clip(v[x], 60));
+  const L = T[language]?.['n.system'] ? T[language] : T.hi, rtl = L === T.ur || L === T.ar;
+  // (a name in Latin letters is kept apart in Urdu and Arabic, as on the pages)
+  const t = (k, v = {}) => (L[k] || L['n.system']).replace(/\{(\w+)\}/g, (_, x) => { const w = clip(v[x], 60); return rtl && /[a-z]/i.test(w) ? `\u2068${w}\u2069` : w; });
   const d = n.data && typeof n.data === 'object' ? n.data : {};
   if (n.type === 'answer') return t('n.answer', { scholar: d.scholar || '' });
   if (n.type === 'followed') return t('n.followed', { scholar: d.scholar || '' });

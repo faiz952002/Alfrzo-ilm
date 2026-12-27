@@ -21,7 +21,7 @@ test('RL1: seven rulings, each with acts; every text is there in Hindi, Urdu and
     assert.ok(src(k).length >= 3, k);
     assert.deepEqual(gz(`data/rulings/${k}.json.gz`), src(k), `${k}: the packed copy is out of date, run "node data/rulings/pack.mjs"`);
   }
-  const words = (id, w) => { assert.equal(w.length, 3, id); assert.match(w[0], /[\u0900-\u097f]/, id); assert.match(w[1], /[\u0600-\u06ff]/, id); assert.match(w[2], /^[\x20-\x7e’ﷺ]+$/, id); assert.ok(!/[\u0600-\u06ff]/.test(w[0]), id); assert.ok(!/[\u0900-\u097f]/.test(w[1]), id); };
+  const words = (id, w) => { assert.ok(w.length === 3 || (w.length === 4 && /^[\u0600-\u06ff ﷺ.،:()\/]+$/.test(w[3])), id); assert.match(w[0], /[\u0900-\u097f]/, id); assert.match(w[1], /[\u0600-\u06ff]/, id); assert.match(w[2], /^[\x20-\x7e’ﷺ]+$/, id); assert.ok(!/[\u0600-\u06ff]/.test(w[0]), id); assert.ok(!/[\u0900-\u097f]/.test(w[1]), id); };
   for (const k of KINDS) { words(k.k, k.name); words(k.k, k.mean); words(k.k, k.tag); }
   for (const a of ACTS) { assert.ok(isKind(a.k), a.id); words(a.id, a.name); words(a.id, a.text); assert.match(a.ro, /^[A-Za-z0-9 ()',:ﷺ-]+$/, a.id); if (a.g || src(a.k).length > 24) words(a.id, GROUPS[a.g] || []); if (a.sub) words(a.id, a.sub); }
   for (const [g, w] of Object.entries(GROUPS)) { words(g, w); assert.ok(ACTS.some(a => a.g === g), g + ' is used'); }
@@ -67,7 +67,7 @@ test('RL3: every source exists in the site data, is about the act, and its link 
       const text = c === 'q' ? gz(`data/quran/${b}.json.gz`)[n - 1] : gz(`data/hadith/${c}/${b}.json.gz`).find(r => r[0] === n)?.[1];
       assert.ok(text, `${a.id}: ${ref} is in the data`);
       for (const w of word[ref.join()]) assert.match(bare(text).replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' '), w, `${a.id}: ${ref}`);
-      assert.ok(SOURCES[c]?.length === 3, c); assert.notEqual(c, 'muslim', 'Sahih Muslim is numbered differently in the dataset');
+      assert.ok(SOURCES[c]?.length === 4, c); assert.notEqual(c, 'muslim', 'Sahih Muslim is numbered differently in the dataset');
       assert.match(refHref(ref), c === 'q' ? /^\/quran\/\d+#v-\d+$/ : /^\/hadith\/[a-z]+\/\d+#h-\d+$/);
     }
   }

@@ -1,5 +1,5 @@
 import { S, errMsg, requireAuth } from '../store.js';
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
 import { h, icon, toast, clear } from '../ui.js';
 import { containsContactInfo } from '../rules.js';
 import { pageTitle, catSelect } from '../components.js';
@@ -9,7 +9,7 @@ const MAX_IMG = 2 * 1024 * 1024, OK_IMG = ['image/jpeg', 'image/png', 'image/web
 export default async function ask(view, ctx) {
   ctx.setTitle(t('ask.title'), t('meta.ask'));
   if (!requireAuth(ctx)) return;
-  const lang0 = { hi: 'hi', en: 'en' }[S.profile.language] || 'hi';
+  const lang0 = { hi: 'hi', en: 'en', ur: 'ur' }[getLang()] || 'en';
   const title = h('textarea', { id: 'qt', maxlength: 200, rows: 3, required: true, style: 'min-height:90px', placeholder: t('ask.ph'), dir: 'auto' });
   const body = h('textarea', { id: 'qb', maxlength: 4000, placeholder: t('ask.detail.ph'), dir: 'auto', style: 'min-height:120px' });
   const count = h('span.hint', '0 / 200');

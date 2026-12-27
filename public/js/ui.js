@@ -1,3 +1,4 @@
+import { locale } from './i18n.js';
 import { containsContactInfo, CONTACT_RE as RAW_CONTACT_RE } from './rules.js';
 // DOM helpers, icons and small utilities. User content is ONLY ever inserted via textContent.
 const SVG = 'http://www.w3.org/2000/svg';
@@ -79,6 +80,7 @@ export function icon(name, cls = '') {
   const s = document.createElementNS(SVG, 'svg');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
   s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+  if (/^arrow[RL]/.test(name)) s.setAttribute('data-dir', '');      // an arrow to the next or last page: mirrored in Urdu and Arabic
   s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls);
   s.innerHTML = P[name] || ''; return s;
 }
@@ -99,8 +101,11 @@ export function h(tag, attrs, ...kids) {
   }
   add(el, kids); return el;
 }
+// In Urdu and Arabic the parts of a "name · time · 15 minutes" line keep their order: the dot carries the direction
+// (without it an English name or "PM" and the number after the dot change places).
+const dots = s => (document.documentElement.dir === 'rtl' ? s.replaceAll(' · ', ' \u200F·\u200F ') : s);
 function add(el, kids) {
-  for (const k of kids.flat(Infinity)) { if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  for (const k of kids.flat(Infinity)) { if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(dots(String(k)))); }
 }
 export const frag = (...k) => { const f = document.createDocumentFragment(); add(f, k); return f; };
 export const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
@@ -165,12 +170,12 @@ export const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeo
 export const initial = n => ((n || '?').trim().match(/\p{L}/u) || ['?'])[0].toUpperCase();
 export function timeAgo(iso, lang) {
   const s = (new Date(iso).getTime() - Date.now()) / 1000, a = Math.abs(s);
-  const rtf = new Intl.RelativeTimeFormat(lang === 'hi' ? 'hi' : 'en', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(locale(lang), { numeric: 'auto' });
   if (a < 60) return rtf.format(0, 'second');
   if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
   if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
   if (a < 86400 * 30) return rtf.format(Math.round(s / 86400), 'day');
-  return new Date(iso).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString(locale(lang), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 export const fmtMoney = (paise, cur = 'INR') => new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(paise / 100);
 // Strip characters that would break a PostgREST or()/ilike expression.

@@ -10,7 +10,7 @@ const hi = {
   email: 'ईमेल', password: 'पासवर्ड', login: 'लॉगिन', signup: 'साइन अप', logout: 'लॉगआउट', search: 'खोजें',
   loadmore: 'और दिखाएँ', viewall: 'सब देखें', like: 'पसंद', save: 'सेव', share: 'शेयर', report: 'रिपोर्ट', helpful: 'मददगार',
   follow: 'फ़ॉलो', followers: 'फ़ॉलोअर', answers: 'जवाब', scholar: 'आलिम', verified: 'सत्यापित आलिम', notfound: 'यह पेज नहीं मिला।',
-  'lang.title': 'भाषा / Language', 'lang.cur': 'हिन्दी', 'lang.switch': 'भाषा बदलें',
+  'lang.title': 'भाषा / Language', 'lang.cur': 'हिन्दी', 'lang.switch': 'भाषा बदलें', 'nav.main': 'मुख्य मेन्यू', 'lang.pick': 'अपनी भाषा चुनें', 'lang.note': 'पूरा ऐप तुरंत इसी भाषा में दिखेगा। इसे कभी भी, किसी भी पेज से बदल सकते हैं।',
 
   'nav.home': 'होम', 'nav.qa': 'सवाल-जवाब', 'nav.ask': 'पूछें', 'nav.scholars': 'आलिम', 'nav.profile': 'प्रोफ़ाइल', 'nav.notifications': 'सूचनाएँ',
 
@@ -131,7 +131,7 @@ const en = {
   email: 'Email', password: 'Password', login: 'Log in', signup: 'Sign up', logout: 'Log out', search: 'Search',
   loadmore: 'Load more', viewall: 'View all', like: 'Like', save: 'Save', share: 'Share', report: 'Report', helpful: 'Helpful',
   follow: 'Follow', followers: 'followers', answers: 'answers', scholar: 'Scholar', verified: 'Verified scholar', notfound: 'This page was not found.',
-  'lang.title': 'Language / भाषा', 'lang.cur': 'English', 'lang.switch': 'Switch language',
+  'lang.title': 'Language / भाषा', 'lang.cur': 'English', 'lang.switch': 'Switch language', 'nav.main': 'Main menu', 'lang.pick': 'Choose your language', 'lang.note': 'The whole app changes at once. You can change it again on any page, at any time.',
 
   'nav.home': 'Home', 'nav.qa': 'Q&A', 'nav.ask': 'Ask', 'nav.scholars': 'Scholars', 'nav.profile': 'Profile', 'nav.notifications': 'Notifications',
 
@@ -248,7 +248,7 @@ const en = {
 // Urdu and Arabic: only the most visible texts are translated here. Every other key falls back to English (see t()),
 // so nothing shows as a blank or a raw key. Both languages are written right-to-left (see setDir()).
 const ur = {
-  'lang.title': 'زبان / Language', 'lang.cur': 'اردو', 'lang.switch': 'زبان بدلیں',
+  'lang.title': 'زبان / Language', 'lang.cur': 'اردو', 'lang.switch': 'زبان بدلیں', 'nav.main': 'مرکزی مینو', 'lang.pick': 'اپنی زبان منتخب کریں', 'lang.note': 'پوری ایپ فوراً اسی زبان میں نظر آئے گی۔ آپ اسے کسی بھی وقت، کسی بھی صفحے سے بدل سکتے ہیں۔',
   tagline: 'سوال پوچھیں، علم پائیں', skip: 'اصل مواد پر جائیں', back: 'واپس', retry: 'دوبارہ کوشش کریں', cancel: 'منسوخ کریں',
   delete: 'حذف کریں', edit: 'تبدیل کریں', filter: 'فلٹر', email: 'ای میل', password: 'پاس ورڈ', login: 'لاگ ان', signup: 'سائن اپ',
   logout: 'لاگ آؤٹ', search: 'تلاش', loadmore: 'مزید دکھائیں', viewall: 'سب دیکھیں', like: 'پسند', save: 'محفوظ کریں', share: 'شیئر',
@@ -269,13 +269,13 @@ const ur = {
   'following.title': 'فالو کیے گئے علماء', 'following.empty': 'آپ نے ابھی کسی عالم کو فالو نہیں کیا۔',
 };
 const ar = {
-  'lang.title': 'اللغة / Language', 'lang.cur': 'العربية', 'lang.switch': 'تغيير اللغة',
+  'lang.title': 'اللغة / Language', 'lang.cur': 'العربية', 'lang.switch': 'تغيير اللغة', 'nav.main': 'القائمة الرئيسية', 'lang.pick': 'اختر لغتك', 'lang.note': 'يتغيّر التطبيق كله فورًا إلى هذه اللغة، ويمكنك تغييرها من أي صفحة وفي أي وقت.',
   tagline: 'اسأل، وتعلّم', skip: 'انتقل إلى المحتوى الرئيسي', back: 'رجوع', retry: 'حاول مرة أخرى', cancel: 'إلغاء',
   delete: 'حذف', edit: 'تعديل', filter: 'تصفية', email: 'البريد الإلكتروني', password: 'كلمة المرور', login: 'تسجيل الدخول',
   signup: 'إنشاء حساب', logout: 'تسجيل الخروج', search: 'بحث', loadmore: 'عرض المزيد', viewall: 'عرض الكل', like: 'إعجاب',
   save: 'حفظ', share: 'مشاركة', report: 'إبلاغ', helpful: 'مفيد', follow: 'متابعة', followers: 'المتابعون', answers: 'الإجابات',
   scholar: 'عالم', verified: 'عالم موثّق', notfound: 'لم يتم العثور على هذه الصفحة.',
-  'nav.home': 'الرئيسية', 'nav.qa': 'أسئلة وأجوبة', 'nav.ask': 'اسأل', 'nav.scholars': 'العلماء', 'nav.profile': 'الملف الشخصي', 'nav.notifications': 'الإشعارات',
+  'nav.home': 'الرئيسية', 'nav.qa': 'أسئلة وأجوبة', 'nav.ask': 'اسأل', 'nav.scholars': 'العلماء', 'nav.profile': 'حسابي', 'nav.notifications': 'الإشعارات',
   'home.h1a': 'اطرح أسئلتك الدينية،', 'home.h1b': 'واحصل على الجواب من عالم.', 'home.sub': 'هويتك محفوظة. الأجوبة من علماء موثّقين.',
   'home.search': 'اكتب سؤالك هنا…', 'home.ask': 'اطرح سؤالاً', 'ln.qa': 'أسئلة وأجوبة', 'ln.qaSub': 'إجابات العلماء', 'home.cats': 'التصنيفات', 'home.latest': 'أحدث الأسئلة والأجوبة',
   'home.popular': 'المواضيع الشائعة', 'home.scholars': 'علماء موثّقون مميزون', 'home.trust': 'الخصوصية والثقة',
@@ -291,6 +291,14 @@ const ar = {
 };
 
 const DICT = { hi, en, ur, ar };
+// Urdu and Arabic: only the first words of the app are in the code; all others come in one file per language, loaded when
+// that language is chosen (data/lang/*.json, packed by tools/lang-build.mjs, which writes the versions here).
+const MORE = { ur: '1753a1b228', ar: 'e3a2d6f3eb' }, more = {}, asked = {};
+export function loadLang(l) {
+  if (!MORE[l] || more[l]) return Promise.resolve(true);
+  return asked[l] ||= fetch(`/data/lang/${l}.json.gz?v=${MORE[l]}`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(x => { more[l] = x; return true; }).catch(() => { asked[l] = null; return false; });      // no file: English words, asked for again next time
+}
 const RTL = { ur: true, ar: true };
 let lang = 'en';
 // the page direction follows the language (Urdu and Arabic are right-to-left)
@@ -298,6 +306,14 @@ const setDir = l => safe(() => { document.documentElement.dir = RTL[l] ? 'rtl' :
 
 export const getLang = () => lang;
 export const isRtl = () => !!RTL[lang];
+// dates and times in the app's language, always with the digits 0-9 as everywhere else on the pages
+const LOCALE = { hi: 'hi-IN-u-nu-latn', en: 'en-IN', ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn' };
+export const locale = (l = lang) => LOCALE[l] || LOCALE.en;
+// a language a scholar speaks: kept in English ("Urdu"), shown in the app's language
+const SPOKEN = { urdu: 'ur', hindi: 'hi', english: 'en', arabic: 'ar', bengali: 'bn', gujarati: 'gu', marathi: 'mr', tamil: 'ta', telugu: 'te', malayalam: 'ml', kannada: 'kn', persian: 'fa', punjabi: 'pa' }, names = {};
+export const langName = n => { const c = SPOKEN[String(n).trim().toLowerCase()]; try { return c && lang !== 'en' ? (names[lang] ||= new Intl.DisplayNames([lang], { type: 'language' })).of(c) : n; } catch { return n; } };
+export const comma = () => (RTL[lang] ? '، ' : ', ');
+export const has = key => (DICT[lang][key] ?? more[lang]?.[key]) !== undefined;        // is there a text in this language?
 export function setLang(l) {
   lang = DICT[l] ? l : 'en';
   safe(() => localStorage.setItem(KEY, lang));
@@ -313,8 +329,9 @@ export function initLang() {
   setDir(lang);
 }
 export function t(key, params) {
-  let s = DICT[lang][key] ?? DICT.en[key] ?? key;
-  if (params) s = s.replace(/\{(\w+)\}/g, (_, k) => (params[k] ?? ''));
+  let s = DICT[lang][key] ?? more[lang]?.[key] ?? DICT.en[key] ?? key;
+  // (a name in Latin letters is kept apart in Urdu and Arabic, or it would pull the numbers beside it to its side)
+  if (params) s = s.replace(/\{(\w+)\}/g, (_, k) => (RTL[lang] && /[a-z]/i.test(params[k] ?? '') ? `\u2068${params[k]}\u2069` : params[k] ?? ''));
   return s;
 }
 export const addStrings = (h, e, u, a) => { Object.assign(hi, h); Object.assign(en, e); if (u) Object.assign(ur, u); if (a) Object.assign(ar, a); };

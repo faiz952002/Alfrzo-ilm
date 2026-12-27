@@ -1,5 +1,5 @@
 import { S } from '../store.js';
-import { t } from '../i18n.js';
+import { t, langName, comma } from '../i18n.js';
 import { h, icon, clear, debounce, cleanSearch } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox, verifiedBadge } from '../components.js';
 import { avatarEl } from '../avatar.js';
@@ -35,7 +35,7 @@ export default async function ulama(view, ctx) {
     if (!extra) return;
     const chip = (label, on, fn, cls = '') => h('button.chip' + cls, { type: 'button', 'aria-pressed': String(on), onclick: () => { fn(); paint(); render(); } }, label);
     chips.append(chip([h('i.dot-live', { 'aria-hidden': 'true' }), t('ul.avail')], avail, () => { avail = !avail; }, '.avail'),
-      chip(t('ul.all'), !lang, () => { lang = ''; }), ...langs.map(l => chip(l, lang === l, () => { lang = lang === l ? '' : l; })),
+      chip(t('ul.all'), !lang, () => { lang = ''; }), ...langs.map(l => chip(langName(l), lang === l, () => { lang = lang === l ? '' : l; })),
       h('select.chip-sel', { 'aria-label': t('ul.sort'), onchange: e => { sort = e.target.value; render(); } },
         h('option', { value: 'rating', selected: sort === 'rating' }, t('ul.sort.rating')), h('option', { value: 'answers', selected: sort === 'answers' }, t('ul.sort.answers'))),
       ...(cityList.length ? [h('select.chip-sel.ul-city', { 'aria-label': t('city.city'), onchange: e => { city = e.target.value; render(); } },
@@ -50,7 +50,7 @@ export default async function ulama(view, ctx) {
         s.available_now ? h('span.ul-live', t('ul.avail')) : null,
         has018(s) ? stars(s.rating_avg, s.reviews_count) : null,
         h('div.small.muted', s.specialties?.length ? s.specialties.join(' · ') : s.qualifications),
-        h('div.small.ul-facts', [s.languages?.length ? [icon('globe', 'i'), s.languages.join(', ')] : null,
+        h('div.small.ul-facts', [s.languages?.length ? [icon('globe', 'i'), s.languages.map(langName).join(comma())] : null,
           s.experience_years != null ? [icon('star', 'i'), t('ul.exp', { n: s.experience_years })] : null,
           placeOf(s) ? [icon('pin', 'i'), placeOf(s)] : null].filter(Boolean).map(x => h('span', x))),
         h('div.ul-acts', cn && s.available_now && s.id !== S.user?.id ? callNowButton(s) : null,
@@ -61,7 +61,7 @@ export default async function ulama(view, ctx) {
     clear(list);
     if (!all.length) { list.append(empty('scholars', t('ul.empty'))); return; }
     let items = all.filter(s => (!avail || s.available_now) && (!city || s.city === city) && (!lang || (s.languages || []).includes(lang)) &&
-      (!term || `${s.display_name} ${s.qualifications} ${(s.specialties || []).join(' ')} ${(s.languages || []).join(' ')} ${s.education || ''} ${placeOf(s)}`.toLowerCase().includes(term)));
+      (!term || `${s.display_name} ${s.qualifications} ${(s.specialties || []).join(' ')} ${(s.languages || []).flatMap(l => [l, langName(l)]).join(' ')} ${s.education || ''} ${placeOf(s)}`.toLowerCase().includes(term)));
     items = items.sort((a, b) => (b.available_now ? 1 : 0) - (a.available_now ? 1 : 0)
       || (sort === 'rating' ? (b.rating_avg || 0) - (a.rating_avg || 0) || (b.reviews_count || 0) - (a.reviews_count || 0) : 0)
       || b.answers_count - a.answers_count);

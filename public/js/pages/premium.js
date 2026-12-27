@@ -1,5 +1,5 @@
 import { S, errMsg, loadProfile } from '../store.js';
-import { t, getLang } from '../i18n.js';
+import { t, getLang, locale } from '../i18n.js';
 import '../i18n.pages.js';
 import { h, icon, toast, clear, busy, fmtMoney, timeAgo } from '../ui.js';
 import { payAgreement } from './legal.js';
@@ -48,7 +48,7 @@ export default async function premium(view, ctx) {
     if (S.premium) {
       const sub = await S.sb.from('subscriptions').select('current_period_end').eq('status', 'active').limit(1);
       const end = sub.data?.[0]?.current_period_end;
-      status.append(h('div.notice.good', icon('crown'), h('div', h('b', t('prem.active')), end ? h('div', t('prem.until', { date: new Date(end).toLocaleDateString(getLang() === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) })) : null)));
+      status.append(h('div.notice.good', icon('crown'), h('div', h('b', t('prem.active')), end ? h('div', t('prem.until', { date: new Date(end).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) })) : null)));
     }
     if (!enabled) {
       // Honest state: no gateway configured on the server, so there is nothing to pay with.

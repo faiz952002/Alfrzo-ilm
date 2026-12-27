@@ -1,5 +1,5 @@
 import { S, catById, catName, catHref, groupOf, isAdmin } from '../store.js';
-import { t, getLang } from '../i18n.js';
+import { t, locale } from '../i18n.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle, empty, errorBox, skeletons } from '../components.js';
 import { articlesReady, author, readMin, toggleArticleSave, articleCard, fetchArticles } from '../articles.js';
@@ -56,7 +56,7 @@ export default async function article(view, ctx) {
       own && own.status !== 'published' ? h('div.notice.warn', icon('clock'), h('div', t('art.preview', { st: t('art.st.' + own.status) }),
         own.review_note ? h('div.small', t('art.note', { note: own.review_note })) : null)) : null,
       h('h1', { dir: 'auto', lang: art.lang }, art.title),
-      h('div.small.muted.art-meta', [t('art.by', { name: author(art) }), art.published_at ? new Date(art.published_at).toLocaleDateString(getLang() === 'en' ? 'en-IN' : 'hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null,
+      h('div.small.muted.art-meta', [t('art.by', { name: author(art) }), art.published_at ? new Date(art.published_at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : null,
         t('art.min', { n: readMin(art.body) })].filter(Boolean).join(' · ')),
       art.summary ? h('p.art-summary', { dir: 'auto', lang: art.lang }, art.summary) : null,
       h('div.art-body', { lang: art.lang }, paras(art.body)),

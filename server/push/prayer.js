@@ -10,12 +10,21 @@ import { sendPush } from './webpush.js';
 const NAMES = {
   hi: { fajr: 'फ़ज्र', dhuhr: 'ज़ुहर', asr: 'अस्र', maghrib: 'मग़रिब', isha: 'इशा' },
   en: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+  ur: { fajr: 'فجر', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' },
+  ar: { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' },
 };
+// [now, in some minutes] in each language
+const SAY = {
+  hi: [(n, t) => `${n} का वक़्त हो गया (${t})`, (n, t, m) => `${n} का वक़्त ${m} मिनट में (${t})`],
+  en: [(n, t) => `It is time for ${n} (${t})`, (n, t, m) => `${n} in ${m} minutes (${t})`],
+  ur: [(n, t) => `${n} کا وقت ہو گیا (${t})`, (n, t, m) => `${n} کا وقت ${m} منٹ میں (${t})`],
+  ar: [(n, t) => `حان وقت صلاة ${n} (${t})`, (n, t, m) => `صلاة ${n} بعد ${m} دقيقة (${t})`],
+};
+const CLOCK = { ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn' };
 export function reminderText(prayer, at, tz, minutes, language) {
-  const en = language === 'en', name = NAMES[en ? 'en' : 'hi'][prayer];
-  const time = new Intl.DateTimeFormat('en-IN', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(at);
-  if (!minutes) return en ? `It is time for ${name} (${time})` : `${name} का वक़्त हो गया (${time})`;
-  return en ? `${name} in ${minutes} minutes (${time})` : `${name} का वक़्त ${minutes} मिनट में (${time})`;
+  const l = SAY[language] ? language : 'hi', name = NAMES[l][prayer];
+  const time = new Intl.DateTimeFormat(CLOCK[l] || 'en-IN', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(at);
+  return minutes ? SAY[l][1](name, time, minutes) : SAY[l][0](name, time);
 }
 
 // The reminders of one member that fall in (from, to]: [{ prayer, at, due }]

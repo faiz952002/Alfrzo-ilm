@@ -1,5 +1,5 @@
 import { S, errMsg } from '../store.js';
-import { t, getLang } from '../i18n.js';
+import { t, locale } from '../i18n.js';
 import { h, icon, toast, clear, busy, fmtMoney, CONTACT_RE } from '../ui.js';
 import { pageTitle, skeletons, empty, avatar, verifiedBadge } from '../components.js';
 import { api, payOrder } from '../pay.js';
@@ -9,7 +9,7 @@ import { nameChoice } from '../namechoice.js';
 import '../i18n.ulama.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
-const loc = () => (getLang() === 'hi' ? 'hi-IN' : 'en-IN');
+const loc = locale;
 export const priceText = p => (p > 0 ? fmtMoney(p) : t('consult.free'));
 export const whenText = iso => new Date(iso).toLocaleString(loc(), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 

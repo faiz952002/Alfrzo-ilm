@@ -4,8 +4,10 @@
 // recordings stay the reciters' own, so the reciter and the source are always shown, the recitation is free for
 // everyone and must never become part of the paid plan. Nothing is copied to our server.
 import { t, getLang } from './i18n.js';
+import { langChip } from './langsheet.js';
 import './i18n.quran.js';
 import './i18n.mushaf.js';
+import { surahName } from './surahnames.js';
 import { h, icon, toast, modal } from './ui.js';
 
 export const AUDIO = { name: 'Al Quran Cloud', url: 'https://alquran.cloud/cdn', host: 'https://cdn.islamic.network' };
@@ -119,7 +121,7 @@ function load(low = false) {
   }, e => { if (e?.name === 'NotAllowedError') tell(); });
   if ('mediaSession' in navigator && 'MediaMetadata' in window) {
     const x = cur.index.surahs[cur.s - 1];
-    navigator.mediaSession.metadata = new MediaMetadata({ title: `${x.name} ${cur.s}:${cur.v}`, artist: nameOf(r), album: t('qr.title'), artwork: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `${surahName(x)} ${cur.s}:${cur.v}`, artist: nameOf(r), album: t('qr.title'), artwork: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] });
   }
   tell();
 }
@@ -188,7 +190,7 @@ function showBar() {
   paintBar = () => {
     if (!cur) return;
     const x = cur.index.surahs[cur.s - 1], on = isOn();
-    where.textContent = `${x.name} ${cur.s}:${cur.v}`; where.setAttribute('href', `/quran/${cur.s}#v-${cur.v}`);
+    where.textContent = `${surahName(x)} ${cur.s}:${cur.v}`; where.setAttribute('href', `/quran/${cur.s}#v-${cur.v}`);
     fill.style.width = `${(cur.v / x.ayas) * 100}%`;
     play.replaceChildren(icon(on ? 'pause' : 'play')); play.setAttribute('aria-label', t(on ? 'qa.pause' : 'qa.play')); play.title = t(on ? 'qa.pause' : 'qa.play');
   };
@@ -202,7 +204,7 @@ export function audioSheet(index, start) {
   let close = null;
   modal((sheet, x) => {
     close = x; sheet.classList.add('qn-sheet');
-    const s = h('select', { 'aria-label': t('qn.surah') }, ...index.surahs.map(a => h('option', { value: a.n }, `${a.n}. ${a.name}`)));
+    const s = h('select', { 'aria-label': t('qn.surah') }, ...index.surahs.map(a => h('option', { value: a.n }, `${a.n}. ${surahName(a)}`)));
     const v = h('input', { type: 'number', min: 1, inputmode: 'numeric', value: String(start.v), 'aria-label': t('qa.from') });
     s.value = String(start.s); v.max = index.surahs[start.s - 1].ayas;
     s.addEventListener('change', () => { v.value = '1'; v.max = index.surahs[+s.value - 1].ayas; });
@@ -214,7 +216,7 @@ export function audioSheet(index, start) {
       note.textContent = a.device ? t('mq.voiceHi') : t('mq.voiceNote', { n: nameOf(a) });
       if (a.device) deviceVoice().then(d => { if (!d && audioOpts().voice === a.lang) note.textContent = t('mq.noHindiVoice'); });
     };
-    sheet.append(h('div.qn-shead', h('h2', icon('headphones'), t('qa.title')), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: x }, icon('x'))),
+    sheet.append(h('div.qn-shead', h('h2', icon('headphones'), t('qa.title')), h('div.qn-sbtns', langChip(x, 'reciter'), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: x }, icon('x')))),
       h('form.qn-form', { onsubmit: e => {
         e.preventDefault(); const n = +s.value, a = index.surahs[n - 1].ayas;
         x(); playFrom(index, n, Math.min(a, Math.max(1, Math.floor(+v.value) || 1)));
@@ -225,7 +227,7 @@ export function audioSheet(index, start) {
       opt('range', t('mq.range'), [['surah', t('mq.rangeSurah')], ['quran', t('mq.rangeQuran')]]),
       h('div.qn-two', h('label', t('qn.surah'), s), h('label', t('qa.from'), v)),
       h('button.btn.gold', { type: 'submit' }, icon('play'), t('qa.start'))),
-      ...(last ? [h('button.btn.ghost.qa-cont', { type: 'button', onclick: () => { x(); playFrom(index, last.s, Math.min(last.v, index.surahs[last.s - 1].ayas)); } }, icon('headphones'), t('mq.contListen', { s: index.surahs[last.s - 1].name, v: `${last.s}:${last.v}` }))] : []), audioCredit());
+      ...(last ? [h('button.btn.ghost.qa-cont', { type: 'button', onclick: () => { x(); playFrom(index, last.s, Math.min(last.v, index.surahs[last.s - 1].ayas)); } }, icon('headphones'), t('mq.contListen', { s: surahName(index.surahs[last.s - 1]), v: `${last.s}:${last.v}` }))] : []), audioCredit());
     paint();
   });
   return close;

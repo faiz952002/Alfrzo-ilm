@@ -98,10 +98,12 @@ test('W5: alerts go only to the browsers\' push services; request headers are ri
   assert.equal(decrypt(init.body, ua.getPrivateKey(), ua.getPublicKey(), auth), JSON.stringify({ title: 'T', body: 'B' }));
 });
 
-test('W6: alert words are the app\'s own sentences (Hindi by default, English when chosen); links stay on this site', () => {
+test('W6: alert words are the app\'s own sentences in the member\'s language (Hindi when it is not known); links stay on this site', () => {
   assert.equal(alertText({ type: 'answer', data: { scholar: 'Mufti Z' } }, 'en'), 'Mufti Z answered your question.');
   assert.equal(alertText({ type: 'answer', data: { scholar: 'Mufti Z' } }, 'hi'), 'Mufti Z ने आपके सवाल का जवाब दिया।');
-  assert.equal(alertText({ type: 'message', data: {} }, 'ur'), 'आपके लिए नया संदेश आया है।');
+  assert.equal(alertText({ type: 'message', data: {} }, 'ur'), 'آپ کے لیے ایک نیا پیغام ہے۔'); assert.equal(alertText({ type: 'message', data: {} }, 'ar'), 'لديك رسالة جديدة.');
+  assert.equal(alertText({ type: 'answer', data: { scholar: 'Mufti Z' } }, 'ur'), '\u2068Mufti Z\u2069 نے آپ کے سوال کا جواب دیا۔');
+  for (const l of ['xx', null, '__proto__']) assert.equal(alertText({ type: 'message', data: {} }, l), 'आपके लिए नया संदेश आया है।', String(l));
   assert.equal(alertText({ type: 'call', data: { msg: 'missed', name: 'Ali', video: true } }, 'en'), 'Missed video call from Ali');
   assert.equal(alertText({ type: 'call', data: { msg: 'request_accepted', name: 'Ali', paid: true } }, 'en'), 'Ali accepted your call request - pay to start the call');
   assert.equal(alertText({ type: 'consult', data: { msg: 'booked' } }, 'en'), 'A new consultation was booked with you.');

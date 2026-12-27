@@ -1,7 +1,7 @@
 // Daily features (prayer times, Hijri calendar, tasbeeh): settings and counts kept on this device only
 // (localStorage). Nothing here is sent to the server; js/tasbeehsync.js keeps the tasbeeh counts of signed-in members
 // with their account (migration 025).
-import { getLang } from './i18n.js';
+import { locale } from './i18n.js';
 import { dayAt } from './prayer.js';
 
 const KEY = 'az.daily.v1', TKEY = 'az.tasbeeh.v1';
@@ -39,7 +39,7 @@ export function streak() {
   return n;
 }
 
-// Times and dates in the person's language. hi-IN keeps Latin digits for times (easier to read at a glance).
-const loc = () => (getLang() === 'hi' ? 'hi-IN-u-nu-latn' : 'en-IN');
+// Times and dates in the person's language. Latin digits everywhere (easier to read at a glance).
+const loc = locale;
 export const fmtTime = (date, tz) => date ? new Intl.DateTimeFormat(loc(), { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(date) : '–';
 export const fmtDate = (date, tz = 'UTC', o = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) => new Intl.DateTimeFormat(loc(), { timeZone: tz, ...o }).format(date);

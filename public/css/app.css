@@ -95,7 +95,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--em-500);
 .skeleton{border-radius:var(--r);background:linear-gradient(90deg,#efe6d0 25%,#f8f1df 50%,#efe6d0 75%);background-size:200% 100%;animation:sh 1.2s infinite;height:92px;margin-bottom:12px}
 @keyframes sh{to{background-position:-200% 0}}
 .spin{width:22px;height:22px;border:3px solid var(--em-200);border-top-color:var(--em-700);border-radius:50%;animation:rot .8s linear infinite;display:inline-block}@keyframes rot{to{transform:rotate(360deg)}}
-.fade-in{animation:fi .25s ease both}@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+/* not held after its end (fill "both"): Chromium then sometimes left the whole page unpainted (5 of 92 loads); the transform keeps the layer order of before */
+.fade-in{animation:fi .25s ease;transform:translateY(0)}@keyframes fi{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- home ---------- */
@@ -144,7 +145,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--em-500);
 /* ---------- lists ---------- */
 .scholar{display:flex;gap:12px;align-items:center}
 .list .li{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);width:100%;background:none;border-left:0;border-right:0;border-top:0;cursor:pointer;text-align:left}
-.list .li:last-child{border-bottom:0}.list .li svg.l{width:22px;height:22px;color:var(--em-600);flex:none}.list .li .chev{width:18px;height:18px;color:var(--faint);margin-left:auto}
+.list .li:last-child{border-bottom:0}.list .li svg.l{width:22px;height:22px;color:var(--em-600);flex:none}.list .li .chev{width:18px;height:18px;color:var(--faint);margin-inline-start:auto}
 .stat3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.stat3 b{display:block;font-size:calc(22px*var(--fs,1));color:var(--em-800)}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kpi b{font-size:calc(24px*var(--fs,1));color:var(--em-800);display:block}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
@@ -1120,7 +1121,7 @@ body.rl-on{background:var(--pg)}
 .rlx,.rl-main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .rl-main[hidden],.rl-results[hidden]{display:none}
 .rlx [lang=hi],.rlx [lang=en],.rlx [lang=hi-Latn]{font-family:var(--font);line-height:1.4}
-.rlx [lang=ur]{font-family:var(--font-ur);line-height:1.95}
+.rlx [lang=ur]{font-family:var(--font-ur);line-height:1.95} .rlx [lang=ar]:not(.rl-ar){font-family:'Noto Naskh Arabic',Amiri,serif;line-height:1.7}
 .rlx h1,.rlx h2,.rlx h3,.rlx p{margin:0}
 /* banner */
 .rl-hero{position:relative;margin:0 calc(var(--pad)*-1);min-height:330px;padding:12px var(--pad) 34px;display:flex;flex-direction:column;justify-content:space-between;gap:96px;overflow:hidden;isolation:isolate;border-bottom:3px solid var(--g2);
@@ -1723,6 +1724,21 @@ html.mq-lock,html.mq-lock body{overflow:hidden} .mq.full{position:fixed;inset:0;
 .rg-sheet form{display:grid;gap:14px;margin:0} .rg-sheet .rg-pos{display:flex;align-items:center;gap:8px;margin-top:8px;direction:ltr} .rg-sheet .rg-pos input{flex:1;min-width:0;height:30px;padding:0;accent-color:#f0a91c;border:0!important;background:none!important;box-shadow:none!important} .rg-sheet .rg-pos .iconbtn{flex:none;font-size:22px;font-weight:700;line-height:1}
 .rg-play30{display:grid;gap:8px} .rg-at{font-variant-numeric:tabular-nums} .rg-bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;direction:ltr} .rg-bar i{display:block;height:100%;width:0;background:#f0a91c;transition:width .25s linear} .rg-msg{margin:0;color:#d64545;font-weight:600} .rg-btns{gap:10px;flex-wrap:wrap} .rg-btns .btn{flex:1 1 auto;justify-content:center;min-height:46px} .rg-where[hidden],.rg-msg[hidden],.rg-own[hidden]{display:none}
 
+/* the language button: in the header of every page (globe and the language now shown), in the popups of the books, and the sheet with the four languages */
+.lang-btn{position:relative} .lang-btn span{position:absolute;right:-3px;bottom:-4px;min-width:20px;height:17px;padding:0 4px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(180deg,#ffe28a,#f2b52c);color:#2b1c00;font:800 10px/1 'Noto Sans Devanagari','Noto Naskh Arabic',system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+[dir=rtl] .lang-btn span{right:auto;left:-3px}
+.lang-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px} .lang-row button{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg-2,#f4f8ff);color:var(--ink);font:700 calc(17px*var(--fs,1))/1.5 'Noto Sans Devanagari','Noto Naskh Arabic',system-ui,sans-serif;cursor:pointer;padding:6px 8px}
+.lang-row button[lang=ur]{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;line-height:2} .lang-row button[aria-pressed=true]{border-color:#e0a21a;background:linear-gradient(180deg,#ffe08a,#f5bd3a);color:#2b1c00}
+.lang-row button:focus-visible,.lang-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qn-sbtns{display:flex;align-items:center;gap:8px;flex:none} .lang-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:1.5px solid var(--gold);background:none;color:var(--ink);font:800 calc(14px*var(--fs,1))/1.2 'Noto Sans Devanagari','Noto Naskh Arabic',system-ui,sans-serif;cursor:pointer} .lang-chip svg{width:18px;height:18px;color:var(--gold)}
+@media(max-width:412px){.qn-on .topbar{gap:4px} .qn-on .top-r{gap:5px} .qn-on .topbar .iconbtn{width:38px;height:38px} .qn-on .brand-logo{width:44px;height:40px} .qn-on .topbar .brand{font-size:min(calc(23px*var(--fs,1)),25px);gap:3px} .qn-on .topbar .brand small{font-size:min(calc(9px*var(--fs,1)),10px)} .qn-on .premium-btn{width:42px;height:39px}}
+@media(max-width:375px){.qn-on .topbar{padding:7px 6px;gap:3px} .qn-on .top-r{gap:4px} .qn-on .topbar .iconbtn{width:36px;height:36px} .qn-on .brand-logo{width:34px;height:31px} .qn-on .topbar .brand{font-size:min(calc(20px*var(--fs,1)),21px)} .qn-on .topbar .brand small{font-size:min(calc(7.8px*var(--fs,1)),8px)} .qn-on .premium-btn{width:38px;height:35px}}
+@media(max-width:335px){.qn-on .topbar .iconbtn{width:34px;height:34px} .qn-on .brand-logo{width:26px;height:24px} .qn-on .topbar .brand{font-size:min(calc(17.5px*var(--fs,1)),18px)} .qn-on .topbar .brand small{font-size:min(calc(6.9px*var(--fs,1)),7px)} .qn-on .premium-btn{width:34px;height:31px}}
+[dir=rtl] svg[data-dir]{transform:scaleX(-1)}
+[dir=rtl] .dy-daynav .iconbtn:not(.fwd) svg{transform:none} [dir=rtl] .dy-daynav .fwd svg{transform:scaleX(-1)}
+[dir=rtl] .li .chev,[dir=rtl] .du-now>svg:last-child,[dir=rtl] .h5-arrow.next svg{transform:scaleX(-1)} [dir=rtl] .h5-arrow.prev svg{transform:none} [dir=rtl] .h5-arrow.prev{left:auto;right:-8px} [dir=rtl] .h5-arrow.next{right:auto;left:-8px}
+@media(max-width:400px){.rl-lang{padding-inline:8px 4px} .rl-lang button{padding:0 7px;font-size:calc(12.5px*var(--fs,1))} .rl-lang svg{width:16px;height:16px;margin-inline-end:2px}}
+html[lang=ur] :is(.card,.authwrap,.section-h,.wp-g,.cp-head) :is(h1,h2,h3),html[lang=ur] .ln-h{line-height:1.8} html[lang=ur] .ob-step span{line-height:1.7} html[lang=ur] .cat-tile b{line-height:1.6}
 /* Home v5 (design/home-mockup-v5.png, js/pages/home.js): the Quran and Hadith cards, the articles, six daily tools as
    picture cards in two columns, "For today" and the verse of the day. Light in the day look, deep tones at night. */
 .h8{display:grid;gap:14px;padding:12px 14px 4px;max-width:1100px;margin-inline:auto} .h8>.art-sec{margin:0}
@@ -1757,3 +1773,6 @@ html.mq-lock,html.mq-lock body{overflow:hidden} .mq.full{position:fixed;inset:0;
 .h8-verse .h8-ar,.h8-verse .h8-tr,.qn-night .h8-verse .h8-ar{color:#fff} .h8-verse .skeleton{width:100%;height:60px;opacity:.4}
 @media(max-width:380px){.h8-tool{grid-template-columns:minmax(0,26%) minmax(0,1fr) auto;gap:5px} .h8-tool b{font-size:calc(12.5px*var(--fs,1))} .h8-bt b{font-size:calc(16px*var(--fs,1))}}
 @media(min-width:700px){.h8-tools{grid-template-columns:repeat(3,minmax(0,1fr))} .h8-big{aspect-ratio:16/10}}
+[dir=rtl] .h8-big .h8-go{inset:auto auto 14px 10px} [dir=rtl] .h8-bt{padding:0 14px 14px 50px} [dir=rtl] .h8-tool img{border-radius:16px 0 0 16px} [dir=rtl] .h8-go svg{transform:scaleX(-1)}
+[dir=rtl] .h8-tool{background:linear-gradient(270deg,var(--tb),color-mix(in srgb,var(--tb) 70%,#fff))} [dir=rtl] .qn-night .h8-tool,[dir=rtl].qn-night .h8-tool{background:linear-gradient(270deg,color-mix(in srgb,var(--t) 22%,#0c1732),#0c1732)}
+[dir=rtl] .h8-tt{padding:12px 16px 12px 6px} [dir=rtl] .h8-verse{padding:14px 16px 14px 46px} html[lang=ur] :is(.h8-bt b,.h8-bt small,.h8-tool b,.h8-tn small,.h8-tt small){line-height:1.7}

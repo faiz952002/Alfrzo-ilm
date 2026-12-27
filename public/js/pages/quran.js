@@ -18,6 +18,7 @@ import { audioSheet, now, onAudio, playFrom, toggle } from '../quranaudio.js';
 import { tafsirSheet } from '../qurantafsir.js';
 import { offlineSheet } from '../quranoffline.js';
 import { isNight, setNight } from '../night.js';
+import { surahMatches, surahMeaning, surahName } from '../surahnames.js';
 import { mushafReader } from '../mushaf.js';
 
 export const SOURCE = { name: 'Tanzil Project', url: 'https://tanzil.net', licence: 'CC BY 3.0', text: 'Tanzil Quran Text (Simple, Version 1.1)' };
@@ -72,13 +73,13 @@ export const lastRead = () => { const x = store.get(LAST); return x && Number.is
 let fontAsked = false;
 const arabicFont = () => { if (!fontAsked) { fontAsked = true; if (!document.querySelector('link[href*="family=Amiri"]')) document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Amiri&display=swap' })); } };   // the server already adds it on these pages
 const ar = (text, cls) => h(cls, { lang: 'ar', dir: 'rtl' }, text);
-const norm = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 const credit = () => h('p.small.muted.center.hd-src', t('qr.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.text),
   ' · ', h('a', { href: '/data/quran/LICENSE.txt', target: '_blank' }, SOURCE.licence));
 // the translation chosen on this device; by default the one in the app's language
 export function trChoice(list) {
   const c = store.get(TR);
   if (c === 'none' || list.some(x => x.id === c)) return c;
+  if (getLang() === 'ar') return 'none';                                  // Arabic pages: the verse itself, until a translation is chosen
   return (list.find(x => x.lang === getLang()) || list.find(x => x.lang === 'en') || { id: 'none' }).id;
 }
 const trText = x => Array.isArray(x) ? x[0] : x;
@@ -115,7 +116,7 @@ function notFound(view, ctx) {
 function surahRow(x) {
   return h('a.card.qr-row', { href: `/quran/${x.n}`, 'data-n': x.n },
     h('span.qr-no', String(x.n)),
-    h('span.grow.qr-names', h('b', x.name), h('small.muted', { lang: 'en' }, `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`)),
+    h('span.grow.qr-names', h('b', surahName(x)), h('small.muted', `${surahMeaning(x)}${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`)),
     ar(x.ar, 'span.qr-ar'), icon('chev', 'qr-go'));
 }
 
@@ -134,12 +135,12 @@ async function home(view, ctx) {
   if (!ctx.alive()) return;
   const last = lastRead(), lastS = last && index.surahs[last.s - 1];
   const cont = lastS && last.v >= 1 && last.v <= lastS.ayas
-    ? h('a.card.qr-cont', { href: `/quran/${last.s}#v-${last.v}` }, icon('book'), h('span.grow', h('b', t('qr.continue')), h('small.muted', t('qr.contAt', { s: lastS.name, v: last.v }))), h('span', '›'))
+    ? h('a.card.qr-cont', { href: `/quran/${last.s}#v-${last.v}` }, icon('book'), h('span.grow', h('b', t('qr.continue')), h('small.muted', t('qr.contAt', { s: surahName(lastS), v: last.v }))), h('span', '›'))
     : null;
 
   const dayRef = ayahOfDay(index, today()), dayS = index.surahs[dayRef.s - 1];
   // the verse of the day: Arabic with the chosen translation, and beside it the Hindi, Urdu and English translations
-  const pill = () => h('small.ln-ref', { title: t('qn.dayRead') }, icon('quran'), h('bdi', `${dayS.name} ${dayRef.s}:${dayRef.v}`));
+  const pill = () => h('small.ln-ref', { title: t('qn.dayRead') }, icon('quran'), h('bdi', `${surahName(dayS)} ${dayRef.s}:${dayRef.v}`));
   const dayLink = h('a.qr-day', { href: `/quran/${dayRef.s}#v-${dayRef.v}` }, h('div.skeleton')), dayTrs = h('div.qn-trs');
   Promise.all([loadSurah(dayRef.s), trOfAyah(dayRef.s, dayRef.v)]).then(([a, tx]) => { if (ctx.alive()) dayLink.replaceChildren(ar(a[dayRef.v - 1], 'p.qr-ar.qr-dayar'), ...tx, pill()); })
     .catch(() => { if (ctx.alive()) dayLink.replaceChildren(pill()); });
@@ -158,7 +159,7 @@ async function home(view, ctx) {
   const saved = marks().filter(([s, v]) => s >= 1 && s <= 114 && v >= 1 && v <= index.surahs[s - 1].ayas);
   const markBox = saved.length ? h('section.qr-marks', h('h2.dy-h', icon('bookmark'), t('qr.marks')),
     h('div.qr-marklist', ...saved.map(([s, v]) => {
-      const row = h('div.card.row.qr-markrow', { 'data-m': `${s}:${v}` }, h('a.grow', { href: `/quran/${s}#v-${v}` }, h('b', index.surahs[s - 1].name), h('small.muted', ` ${s}:${v}`)),
+      const row = h('div.card.row.qr-markrow', { 'data-m': `${s}:${v}` }, h('a.grow', { href: `/quran/${s}#v-${v}` }, h('b', surahName(index.surahs[s - 1])), h('small.muted', ` ${s}:${v}`)),
         h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qr.unmark'), title: t('qr.unmark'), onclick: () => { toggleMark(s, v); row.remove(); if (!markBox.querySelector('.qr-markrow')) markBox.remove(); } }, icon('x')));
       return row;
     }))) : null;
@@ -174,10 +175,10 @@ async function home(view, ctx) {
   }
   const find = h('input', { type: 'search', placeholder: t('qr.find'), 'aria-label': t('qr.find'), oninput: () => {
     list.classList.toggle('finding', !!find.value.trim()); moreBtn.hidden = !!find.value.trim();
-    const raw = find.value.trim(), q = norm(raw); let shown = 0;
+    const raw = find.value.trim(); let shown = 0;
     for (const el of list.children) {
       const x = index.surahs[+el.dataset.n - 1];
-      const hit = !raw || String(x.n) === raw || (q && (norm(x.name).includes(q) || norm(x.en).includes(q))) || x.ar.includes(raw);
+      const hit = surahMatches(x, raw);
       el.hidden = !hit; if (hit) shown++;
     }
     none.hidden = shown > 0;
@@ -197,7 +198,7 @@ async function home(view, ctx) {
     setKhatam({ read, done }); paintK();
   } }, icon('check'));
   const juzItems = index.juz.map(([js, jv], i) => h('div.qr-jitem',
-    h('a.card', { href: `/quran/${js}#v-${jv}`, 'data-j': i + 1 }, h('b', t('qr.juz', { n: i + 1 })), h('small.muted', `${index.surahs[js - 1].name} ${js}:${jv}`)), jMark(i + 1)));
+    h('a.card', { href: `/quran/${js}#v-${jv}`, 'data-j': i + 1 }, h('b', t('qr.juz', { n: i + 1 })), h('small.muted', `${surahName(index.surahs[js - 1])} ${js}:${jv}`)), jMark(i + 1)));
   function paintK() {
     const k = khatam();
     kText.textContent = t('qr.kProgress', { n: k.read.length }); kDone.textContent = k.done ? t('qr.kDone', { n: k.done }) : '';
@@ -236,7 +237,7 @@ async function home(view, ctx) {
     out.replaceChildren(
       h('p.small.muted.qr-hitcount', hits.length ? t(more ? 'qr.vmore' : hits.length === 1 ? 'qr.vfound1' : 'qr.vfound', { n: hits.length }) : t('qr.vnone')),
       ...hits.map(({ s, v }) => h('a.card.qr-hit', { href: `/quran/${s}#v-${v}` },
-        h('small.ln-ref', `${index.surahs[s - 1].name} ${s}:${v}`),
+        h('small.ln-ref', `${surahName(index.surahs[s - 1])} ${s}:${v}`),
         ar(arabic[s][v - 1], 'p.qr-ar.qr-hitar'),
         trData ? h('p.qr-tr.qr-hittr', { lang: tr.lang, dir: tr.dir }, trText(trData[s][v - 1])) : null)),
       hits.length && trData ? h('p.small.muted.center', t('qr.trBy'), ' ', h('a', { href: tr.url, target: '_blank', rel: 'noopener' }, tr.title), ` · ${t('qr.trVer', { v: tr.version })} · QuranEnc.com`) : null);
@@ -285,7 +286,7 @@ async function surah(view, ctx, n) {
   try { [index, ayat] = await Promise.all([loadIndex(), loadSurah(n)]); } catch { if (ctx.alive()) failed(view); return; }
   if (!ctx.alive()) return;
   const x = index.surahs[n - 1];
-  ctx.setTitle(`${x.name} (${x.en}) · ${t('qr.title')}`, `${x.ar} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`);
+  ctx.setTitle(`${surahName(x)}${getLang() === 'en' ? ` (${x.en})` : ''} · ${t('qr.title')}`, `${x.ar} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })}`);
 
   const sheet = sheets(ctx);
   let size = store.get(SIZE); if (!Number.isInteger(size) || size < 0 || size >= SIZES.length) size = 1;
@@ -295,7 +296,7 @@ async function surah(view, ctx, n) {
   const juzStart = new Map(index.juz.map(([s, v], i) => [`${s}:${v}`, i + 1]));
 
   const ayaEl = (v, body) => {
-    const ref = `${x.name} ${n}:${v}`, j = juzStart.get(`${n}:${v}`);
+    const ref = `${surahName(x)} ${n}:${v}`, j = juzStart.get(`${n}:${v}`);
     // with the translation on screen, its text and source go along (QuranEnc's terms: name the source)
     const full = () => { const tx = cur.list?.[v - 1]; return tx ? `${body}\n\n${trText(tx)}\n\n— ${ref} · ${cur.tr.title} (QuranEnc.com)` : `${body}\n\n— ${ref}`; };
     const copy = async () => { try { await navigator.clipboard.writeText(full()); toast(t('qr.copied')); } catch { toast(t('hd.copyNo')); } };
@@ -369,8 +370,8 @@ async function surah(view, ctx, n) {
     h('a.btn.ghost.sm', { href: '/quran' }, icon('book'), t('qr.all')),
     n < 114 ? h('a.btn.ghost.sm', { href: `/quran/${n + 1}` }, t('qr.next'), ' ›') : h('span'));
 
-  view.append(pageTitle(x.name),
-    h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${x.en} · ${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
+  view.append(pageTitle(surahName(x)),
+    h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${surahMeaning(x)}${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
       n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null,
       h('div.row.qn-headacts', listen, h('button.btn.ghost.sm', { type: 'button', onclick: () => sheet(tafsirSheet(index, loadSurah, n, 1)) }, icon('quran'), t('qt.title')), nightBtn)),
     h('div.row.qr-bar', go, trSlot, sizer, h('a.btn.ghost.sm.qr-book', { href: `/quran?v=${n}:1` }, icon('book'), t('mq.openBook'))), text, nav, trCredit, credit());

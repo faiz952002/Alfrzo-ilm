@@ -129,6 +129,7 @@ test('T3: "use my location" works and stays on the device; the Hijri calendar sh
 test('T4: reachable from the menu and Home; public pages that search engines may index; no page errors', async () => {
   const { ctx, page } = await open('hi', '/');
   await page.waitForSelector('.h8-tool');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main.fade-in')).animationFillMode), 'none', 'a held animation leaves the page unpainted now and then');
   await page.click('.h8-tool[href="/tasbeeh"]'); await page.waitForSelector('h1:has-text("तस्बीह")');
   await page.click('header.topbar button.menu');
   await page.click('.drawer a[href="/daily"]'); await page.waitForSelector('h1:has-text("रोज़ाना")');
@@ -305,6 +306,19 @@ test('T7: hadith - the day\'s hadith, the collections, a chapter as a book with 
   await page.goto(stack.url + '/hadith/bukhari/500'); await page.waitForSelector('text=This book was not found');
   await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
   assert.equal(await page.locator('.dy-links a[href="/hadith"]').count(), 1);
+  // the language of every part: changed inside the chapters popup (which stays open) and with the button on every page
+  const chapters = '.mq-sheet[data-sheet=chapters]', third = () => page.locator(`${chapters} .mq-list .mq-row`).nth(2).innerText();
+  await page.evaluate(() => localStorage.removeItem('alfrzo.hadith.view')); // the book again, not the list
+  await page.goto(stack.url + '/hadith/bukhari/1'); await page.waitForSelector('.mq.ready'); await page.click('.mq-tool[data-t=chapters]');
+  await page.waitForSelector(`${chapters} .mq-row`); assert.match(await third(), /Knowledge/); assert.equal(await page.locator('.lang-row').count(), 0);
+  await page.click(`${chapters} .lang-chip`); assert.equal(await page.locator('.lang-row button').count(), 4); await page.click('.lang-row [data-lang=hi]');
+  await page.waitForFunction(q => /इल्म/.test(document.querySelectorAll(q)[2]?.textContent), `${chapters} .mq-list .mq-row`); assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
+  await page.fill(`${chapters} input[type=search]`, 'नमाज़'); assert.ok(await page.locator(`${chapters} .mq-list .mq-row:visible`).count() > 2, 'found by the Hindi name');
+  await page.click(`${chapters} .lang-chip`); await page.click('.lang-row [data-lang=ur]');
+  await page.waitForFunction(q => /علم/.test(document.querySelectorAll(q)[2]?.textContent) && document.documentElement.dir === 'rtl', `${chapters} .mq-list .mq-row`); await shot(page, 't7-chapters-ur', false);
+  await page.keyboard.press('Escape'); await page.click('.topbar .lang-btn'); await page.click('.lang-sheet [data-lang=ar]');
+  await page.waitForFunction(() => document.documentElement.lang === 'ar' && /الأبواب/.test(document.querySelector('.mq-tool[data-t=chapters]')?.textContent));
+  assert.deepEqual(await page.evaluate(() => [localStorage.getItem('askdeen.lang'), document.documentElement.dir]), ['ar', 'rtl'], 'kept for the next visit');
   await ctx.close();
 });
 
@@ -943,7 +957,7 @@ test('T17: farz, wajib, sunnat in pictures: each ruling in its colours, named in
     assert.deepEqual(await page.locator('.rl-card').evaluateAll(l => l.map(e => e.id)), acts.map(a => 'r-' + a.id));
     assert.deepEqual(await page.locator('.rl-num').allInnerTexts(), acts.map((_, i) => String(i + 1)));
     const h1 = await page.locator('h1').innerText(); assert.ok(h1.includes(k.name[2]) && h1.includes(k.name[1]), h1);
-    assert.deepEqual(await page.locator('.rl-mean p').allInnerTexts(), k.mean);
+    assert.deepEqual(await page.locator('.rl-mean p').allInnerTexts(), k.mean.slice(0, 3));
     const first = page.locator('.rl-card').first(); assert.equal(await first.locator('.rl-names b').innerText(), acts[0].ro); assert.deepEqual(await first.locator('.rl-names span').allInnerTexts(), acts[0].name);
     assert.equal(await page.locator('.rl-sign').count(), k.do && k.k !== 'halal' ? 0 : 1);
     await page.waitForSelector('.rl-verse .rl-ar');
@@ -979,7 +993,7 @@ test('T17: farz, wajib, sunnat in pictures: each ruling in its colours, named in
   const act = ACTS.find(a => a.id === 'dahini-karwat'), bare = s => s.normalize('NFC').replace(/[\u064b-\u0652]/g, '');
   await page.waitForSelector('.rl-source .rl-ar');
   assert.deepEqual(await page.locator('.rl-act-names h2').allInnerTexts(), act.name); assert.deepEqual(await page.locator('.rl-act-text p').allInnerTexts(), act.text);
-  assert.deepEqual(await page.locator('.rl-badge b').allInnerTexts(), KINDS.find(k => k.k === 'sunnat').name);
+  assert.deepEqual(await page.locator('.rl-badge b').allInnerTexts(), KINDS.find(k => k.k === 'sunnat').name.slice(0, 3));
   assert.match(bare(await page.locator('.rl-source .rl-ar').first().innerText()), /شقه الأيمن/);
   await shot(page, 't17-act');
   await page.click('.rl-step'); await page.waitForURL(stack.url + '/rulings/sunnat/' + actsOf('sunnat')[1].id); await page.goBack(); await page.waitForURL(stack.url + '/rulings/sunnat/dahini-karwat');
@@ -996,21 +1010,25 @@ test('T17: farz, wajib, sunnat in pictures: each ruling in its colours, named in
   assert.deepEqual(errors, []);
 });
 
-test('T16: no stray "null" on any public page, in Hindi and English, at midday and at night (nothing empty is written as text)', async () => {
+test('T16: no stray "null" and no page wider than the screen on any public page, in all four languages, at midday and at night (nothing empty is written as text)', async () => {
   const PAGES = ['/', '/explore', '/qa', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact',
     '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/learn', '/hadith', '/hadith/bukhari', '/hadith/nawawi/1',
     '/dua', '/dua/evening-dhikr', '/quran', '/quran/1', '/asma-ul-husna', '/rulings', '/rulings/sunnat', '/rulings/halal', '/rulings/haram/jua', '/search', '/search?q=zakat', '/login', '/signup', '/nope'];
   const found = [];
-  for (const lang of ['hi', 'en']) for (const when of ['2026-12-09T08:00:00Z', '2026-12-09T17:30:00Z']) {   // 13:30 and 23:00 in India
+  const DAY = '2026-12-09T08:00:00Z', NIGHT = '2026-12-09T17:30:00Z', RUNS = [['hi', DAY], ['hi', NIGHT], ['en', DAY], ['en', NIGHT], ['ur', DAY], ['ar', NIGHT]];   // 13:30 and 23:00 in India
+  const run = async (lang, when) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata', serviceWorkers: 'block' });
     await ctx.addInitScript(l => { try { localStorage.setItem('askdeen.lang', l); } catch {} }, lang);
     await ctx.addInitScript(NULL_PARTS);
-    const page = await ctx.newPage(); await page.clock.setFixedTime(new Date(when));
+    const page = await ctx.newPage(); await page.clock.setFixedTime(new Date(when)); page.on('pageerror', e => errors.push(`${lang} T16: ${e.message}`));
     for (const p of PAGES) {
       await page.goto(stack.url + p); await page.waitForSelector('h1, .empty'); await page.waitForTimeout(600);
       for (const x of await nullProblems(page)) found.push(`${lang} ${when} ${p}: ${x}`);
+      const [l, wide] = await page.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth - innerWidth]);
+      if (l !== lang || wide > 1) found.push(`${lang} ${p}: language ${l}, ${wide} px too wide`);
     }
     await ctx.close();
-  }
+  };
+  for (let i = 0; i < RUNS.length; i += 2) await Promise.all(RUNS.slice(i, i + 2).map(r => run(...r)));      // two at a time
   assert.deepEqual(found, []);
 });

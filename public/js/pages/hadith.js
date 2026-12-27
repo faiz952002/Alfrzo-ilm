@@ -2,13 +2,13 @@
 // Arabic text only, exactly as in the public-domain dataset (js/hadith.js). Translations will be added only from a
 // licensed source. Hadith of the day comes from an-Nawawi's Forty. A chapter opens as a book (js/hadithbook.js) or, if the
 // reader prefers, as a list of cards.
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.hadithbook.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
-import { COLLECTIONS, sourceOf, isCollection, loadIndex, loadBook, loadAll, findBook, dailyIndex, searchHadith } from '../hadith.js';
+import { COLLECTIONS, bookTitle, sourceOf, isCollection, loadIndex, loadBook, loadAll, findBook, dailyIndex, searchHadith } from '../hadith.js';
 import { findRanges, foldTr } from '../quransearch.js';
 import { today } from '../dailydata.js';
 import { noteMark } from '../bookmarksync.js';
@@ -199,7 +199,7 @@ async function collection(view, ctx, c) {
     h('p.muted', t('hd.count', { n: idx.total.toLocaleString('en-IN'), b: idx.books.length })), open, go,
     search, h('p.small.muted', t('hd.sHelp')), out,
     h('ol.hd-books', ...idx.books.map(bk => h('li', h('a.card', { href: `/hadith/${c}/${bk.n}` },
-      h('b.hd-bn', String(bk.n)), h('span.grow', bk.title || name(c)), h('small.muted', c === 'hadeethenc' ? t('hd.countB', { n: bk.count }) : `${bk.first}–${bk.last}`))))),
+      h('b.hd-bn', String(bk.n)), h('span.grow', bookTitle(bk, getLang()) || name(c)), h('small.muted', c === 'hadeethenc' ? t('hd.countB', { n: bk.count }) : h('bdi', { dir: 'ltr' }, `${bk.first}–${bk.last}`)))))),
     credit(c));
   if (startQ) { sq.value = startQ; runSearch(startQ); }
 }
@@ -218,7 +218,7 @@ async function openedBook(view, ctx, c, b) {
   let idx; try { idx = await loadIndex(c); } catch { if (ctx.alive()) failed(view, () => S.go(location.pathname + location.hash, true)); return; }
   if (!ctx.alive()) return;
   const pos = idx.books.findIndex(x => x.n === b); if (pos < 0) return notFound(view, ctx);
-  ctx.setTitle(`${idx.books[pos].title || name(c)} · ${name(c)}`, t('hd.intro'));
+  ctx.setTitle(`${bookTitle(idx.books[pos], getLang()) || name(c)} · ${name(c)}`, t('hd.intro'));
   document.body.classList.add('hb-on'); let shut = null; ctx.cleanup(() => { document.body.classList.remove('hb-on'); shut?.(); });   // an open sheet closes when the page is left
   const reader = hadithReader(ctx, { sheet: f => { shut = f; }, card: hadithCard, isMarked, toggleMark, marks, go: p => S.go(p), title: x => ctx.setTitle(x, t('hd.intro')), list: () => { setView('list'); S.go(location.pathname + location.hash, true); } }, c, idx);
   const n = +(location.hash.match(/^#h-(\d+(?:\.\d+)?)$/)?.[1] ?? NaN);
@@ -231,7 +231,7 @@ async function book(view, ctx, c, b) {
   if (!ctx.alive()) return;
   const pos = idx.books.findIndex(x => x.n === b);
   if (pos < 0 || !rows) return notFound(view, ctx);
-  const bk = idx.books[pos], title = bk.title || name(c);
+  const bk = idx.books[pos], title = bookTitle(bk, getLang()) || name(c);
   ctx.setTitle(`${title} · ${name(c)}`, t('hd.intro'));
   const list = h('div.hd-list'), more = h('button.btn.ghost', { type: 'button', onclick: () => show(shown + PAGE) }, t('hd.more'));
   let shown = 0;

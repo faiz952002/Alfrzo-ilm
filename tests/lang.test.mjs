@@ -1,0 +1,105 @@
+// The app's four languages: every text is there in Hindi, English, Urdu and Arabic, in its own script and with the same
+// places for names and numbers; the packed copies are up to date; chapter, surah and category names are complete.
+// The texts are read from the source files themselves (the tables of i18n.js and every addStrings call).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { PACKED, words, pack, versionLine } from '../tools/lang-build.mjs';
+import { TITLED, readTitles } from '../tools/hadith-titles.mjs';
+
+const at = p => new URL('../' + p, import.meta.url).pathname, read = p => fs.readFileSync(at(p), 'utf8');
+const LANGS = ['hi', 'en', 'ur', 'ar'];
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
+
+// where the call that starts at "(" ends, past strings and comments
+function endOf(s, i) {
+  let depth = 0, quote = '';
+  for (let j = i; j < s.length; j++) {
+    const c = s[j];
+    if (quote) { if (c === '\\') j++; else if (c === quote) quote = ''; } else if (`'"\``.includes(c)) quote = c;
+    else if (c === '/' && s[j + 1] === '/') j = s.indexOf('\n', j);
+    else if ('({['.includes(c)) depth++; else if (')}]'.includes(c) && --depth === 0) return j;
+  }
+  throw new Error('no end');
+}
+async function allTexts() {
+  const { DICT } = await import('data:text/javascript,' + encodeURIComponent(read('public/js/i18n.js').replace('const DICT', 'export const DICT')));
+  const T = Object.fromEntries(LANGS.map(l => [l, { ...DICT[l] }])); let calls = 0;
+  for (const f of walk(at('public/js'))) {
+    if (f.endsWith('/i18n.js')) continue;
+    const s = fs.readFileSync(f, 'utf8');
+    for (let i = s.indexOf('addStrings('); i >= 0; i = s.indexOf('addStrings(', i + 5)) {
+      const before = path.basename(f).startsWith('i18n.') ? s.slice(0, i).replace(/^import.*$/mg, '').replace(/^export /mg, '') : '';
+      const got = new Function('addStrings', `${before};return [${s.slice(i + 11, endOf(s, i + 10))}]`)(() => {}); calls++;
+      LANGS.forEach((l, n) => Object.assign(T[l], got[n] || {}));
+    }
+  }
+  assert.ok(calls > 20, `${calls} addStrings calls read`);
+  for (const l of PACKED) for (const [k, v] of Object.entries(words(l))) { assert.ok(!(k in T[l]), `${l} ${k} is written twice`); T[l][k] = v; }
+  return T;
+}
+const T = await allTexts(), places = s => (s.match(/\{\w+\}/g) || []).sort().join();
+
+test('L1: every text of the app exists in all four languages, with the same places for names and numbers', () => {
+  const keys = Object.keys(T.en); assert.ok(keys.length > 1800, String(keys.length));
+  for (const l of LANGS) {
+    assert.deepEqual(keys.filter(k => !T[l][k]?.trim()), [], `texts missing in ${l}`);
+    assert.deepEqual(keys.filter(k => places(T[l][k]) !== places(T.en[k])).map(k => `${k}: ${T[l][k]}`), [], `other {places} in ${l}`);
+    assert.deepEqual(Object.keys(T[l]).filter(k => !(k in T.en) && !/^c[td]\./.test(k)), [], `texts only in ${l}`);
+  }
+});
+
+test('L2: Urdu and Arabic are written in their own letters', () => {
+  const own = new Set(['art.lang.hi', 'art.lang.en', 'lang.cur', 'lang.title', 'lang.note', 'ask.ph', 'ask.lang.hi']);
+  for (const l of ['ur', 'ar']) for (const [k, v] of Object.entries(T[l])) {
+    if (own.has(k)) continue;
+    if (/[a-z]{3}/i.test(T.en[k] || 'abc')) assert.match(v, /[\u0600-\u06ff]/, `${l} ${k}: ${v}`);
+    assert.ok(!/[\u0900-\u097f]/.test(v), `Hindi letters in ${l} ${k}`);
+    if (l === 'ar') assert.ok(!/[ٹڈڑںےہھگپچژ]/.test(v), `Urdu letters in ar ${k}: ${v}`);
+  }
+});
+
+test('L3: the packed copies the site loads are up to date (else: node tools/lang-build.mjs)', () => {
+  assert.ok(read('public/js/i18n.js').includes(versionLine()));
+  for (const l of PACKED) {
+    const f = fs.readFileSync(at(`public/data/lang/${l}.json.gz`)); assert.ok(f.length < 60e3, `${l}: ${f.length} bytes`);
+    assert.deepEqual(JSON.parse(zlib.gunzipSync(f)), words(l)); assert.match(pack(l).version, /^[0-9a-f]{8,}$/);
+  }
+});
+
+test('L4: every category of the database has its name in Urdu and Arabic, and each group its description', () => {
+  const sql = read('supabase/migrations/001_base_schema.sql') + read('supabase/migrations/016_category_groups.sql');
+  const groups = [...sql.matchAll(/^ \(\d, '([a-z-]+)', /mg)].map(m => m[1]), topics = [...sql.matchAll(/\(\d, ?\d+,'([a-z-]+)'/g)].map(m => m[1]);
+  assert.equal(groups.length, 8); assert.equal(topics.length, 85);
+  for (const l of ['ur', 'ar']) {
+    assert.deepEqual([...groups, ...topics].filter(k => !T[l]['ct.' + k]), [], `names missing in ${l}`);
+    assert.deepEqual(groups.filter(k => !T[l]['cd.' + k]), [], `descriptions missing in ${l}`);
+  }
+});
+
+test('L5: the chapters of the hadith books have their names in all four languages', () => {
+  let n = 0;
+  for (const c of [...TITLED, 'hadeethenc']) {
+    const { books } = JSON.parse(read(`public/data/hadith/${c}/index.json`)), names = TITLED.includes(c) ? readTitles(c) : null;
+    for (const b of books) {
+      if (!b.title) continue;      // (a part without a heading in the source)
+      n++; assert.match(b.title_hi, /[\u0900-\u097f]/, `${c} ${b.n}`); assert.match(b.title_ur, /[\u0600-\u06ff]/, `${c} ${b.n}`); assert.match(b.title_ar, /[\u0600-\u06ff]/, `${c} ${b.n}`);
+      if (names) assert.deepEqual({ hi: b.title_hi, ur: b.title_ur, ar: b.title_ar }, { ...names.get(b.n) }, `${c} ${b.n}: run "node tools/hadith-titles.mjs"`);
+    }
+  }
+  assert.ok(n >= 342, String(n));
+});
+
+test('L6: surah names, languages of scholars, and mixed lines in each language', async () => {
+  const { setLang, langName, t, comma } = await import('../public/js/i18n.js'), { surahName, surahMatches } = await import('../public/js/surahnames.js');
+  const { surahs } = JSON.parse(read('public/data/quran/index.json')), baqarah = surahs[1];
+  for (const l of LANGS) { setLang(l); const all = surahs.map(surahName); assert.equal(new Set(all).size, 114, l); assert.ok(all.every(Boolean), l); }
+  setLang('hi'); assert.match(surahName(baqarah), /बक़रह/); assert.equal(langName('Urdu'), 'उर्दू');
+  setLang('ur'); assert.equal(surahName(baqarah), 'البقرة'); assert.equal(langName('Hindi'), 'ہندی'); assert.equal(comma(), '، ');
+  assert.equal(langName('Sindhi'), 'Sindhi', 'a language without a name of its own stays as it was typed');
+  for (const q of ['baqara', 'Al-Baqarah', 'बक़रा', 'بقرہ', 'البقرة', '2']) assert.ok(surahMatches(baqarah, q), q);
+  assert.equal(t('n.answer', { scholar: 'Sheikh Ali' }).includes('\u2068Sheikh Ali\u2069'), true, 'an English name does not pull the text beside it to its side');
+  setLang('en'); assert.equal(langName('Bengali'), 'Bengali'); assert.equal(t('n.answer', { scholar: 'Sheikh Ali' }), 'Sheikh Ali answered your question.');
+});

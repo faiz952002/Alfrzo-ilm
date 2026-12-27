@@ -13,7 +13,7 @@ const OFFLINE = 'alfrzo-offline-v2';
 const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=3'];
 const READ = 'alfrzo-read-v1';
 const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;   // pages that work offline
-const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings)\/|img\/(rulings|quran|qibla)\/|fonts\/|js\/|css\/)/;      // what they need (code, styles, texts)
+const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings|lang)\/|img\/(rulings|quran|qibla)\/|fonts\/|js\/|css\/)/;      // what they need (code, styles, texts)
 const SHELL = '/__read-shell';                                              // the app page itself (the same for every route)
 
 self.addEventListener('install', event => {
@@ -40,7 +40,8 @@ async function keep(key, res) {
   try {
     const c = await caches.open(READ);
     // only one version of the JavaScript bundle is kept (its address carries the version)
-    if (new URL(key, self.location.origin).pathname === '/js/app.bundle.js') for (const r of await c.keys()) if (new URL(r.url).pathname === '/js/app.bundle.js') await c.delete(r);
+    const own = new URL(key, self.location.origin).pathname;     // the same for the app's Urdu and Arabic texts
+    if (own === '/js/app.bundle.js' || own.startsWith('/data/lang/')) for (const r of await c.keys()) if (new URL(r.url).pathname === own) await c.delete(r);
     await c.put(key, res);
   } catch { /* storage full or not allowed: just not kept */ }
 }
@@ -65,7 +66,7 @@ self.addEventListener('fetch', event => {
     return res;
   }).catch(async () => (await caches.match(req.url, { cacheName: READ })) ||
     // the bundle kept may be a newer version than the page kept asks for: the newest one is used
-    (url.pathname === '/js/app.bundle.js' && await caches.match(req.url, { cacheName: READ, ignoreSearch: true })) || Response.error()));
+    ((url.pathname === '/js/app.bundle.js' || url.pathname.startsWith('/data/lang/')) && await caches.match(req.url, { cacheName: READ, ignoreSearch: true })) || Response.error()));
 });
 
 // a path on this site only: not "//host" or "/\host" (browsers read a backslash as a slash)

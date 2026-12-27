@@ -12,6 +12,7 @@ import { articlesSection } from '../articles.js';
 import { today, settings, fmtTime } from '../dailydata.js';
 import { toHijri, hijriSupported } from '../hijri.js';
 import { nextPrayer } from '../prayer.js';
+import { surahName } from '../surahnames.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
 // Popular categories (the owner's picture, js/look.js categoryTiles): kept for the pages that show them
@@ -68,6 +69,6 @@ export default async function home(view, ctx) {
     if (!ctx.alive()) return;
     verse.href = `/quran/${r.s}#v-${r.v}`;
     verse.replaceChildren(h('span.h8-vh', icon('quran'), t('qr.day')), h('p.h8-ar', { lang: 'ar', dir: 'rtl' }, a[r.v - 1]),
-      ...tx.map(e => (e.classList.add('h8-tr'), e)), h('small.h8-ref', `${index.surahs[r.s - 1].name} ${r.s}:${r.v}`), h('span.h8-go', icon('chev')));
+      ...tx.map(e => (e.classList.add('h8-tr'), e)), h('small.h8-ref', `${surahName(index.surahs[r.s - 1])} ${r.s}:${r.v}`), h('span.h8-go', icon('chev')));
   } catch { if (ctx.alive()) verse.replaceChildren(h('span.h8-vh', icon('quran'), t('qr.day')), h('b', t('qr.title'))); }
 }

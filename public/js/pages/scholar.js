@@ -1,5 +1,5 @@
 import { S } from '../store.js';
-import { t, getLang } from '../i18n.js';
+import { t, getLang, langName, comma } from '../i18n.js';
 import { h, icon, clear, timeAgo } from '../ui.js';
 import { verifiedBadge, pageTitle, skeletons, empty, toggleFollow } from '../components.js';
 import { duskScene } from '../art.js';
@@ -45,7 +45,7 @@ export default async function scholar(view, ctx) {
     ...(has018(sc) ? [h('div.sp-rating', stars(sc.rating_avg, sc.reviews_count), sc.available_now ? h('span.ul-live', t('ul.avail')) : null)] : []),
     h('ul.sp-info', sc.qualifications ? h('li', icon('book'), h('span', { dir: 'auto' }, sc.qualifications)) : null,
       sc.education ? h('li', icon('scholar'), h('span', { dir: 'auto' }, sc.education)) : null,
-      sc.languages?.length ? h('li', icon('globe'), h('span', `${t('ul.langs')}: ${sc.languages.join(', ')}`)) : null,
+      sc.languages?.length ? h('li', icon('globe'), h('span', `${t('ul.langs')}: ${sc.languages.map(langName).join(comma())}`)) : null,
       sc.experience_years != null ? h('li', icon('star'), h('span', t('ul.exp', { n: sc.experience_years }))) : null,
       sc.city || sc.state ? h('li.sp-city', icon('pin'), h('span', { dir: 'auto' }, [sc.city, sc.state].filter(Boolean).join(', '))) : null,
       h('li', icon('badge'), h('span', t('sch.verifiednote')))),

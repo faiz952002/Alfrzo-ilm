@@ -11,6 +11,7 @@
 // search; the server sends them as JSON with Content-Encoding: gzip.
 import fs from 'node:fs';
 import path from 'node:path';
+import { withTitles } from './hadith-titles.mjs';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 
@@ -78,7 +79,7 @@ async function main() {
     const { index, books, dropped } = build(JSON.parse(buf));
     if (dropped) throw new Error(`${e.file}: ${dropped} hadith could not be placed in a book`);
     const dir = path.join(OUT, id);
-    const files = { 'index.json': Buffer.from(JSON.stringify(index)) };
+    const files = { 'index.json': Buffer.from(JSON.stringify(withTitles(id, index))) };
     for (const [n, rows] of Object.entries(books)) files[`${n}.json.gz`] = gz(rows);
     files['all.json.gz'] = gz(books);   // every book in one file, for the search (one download instead of one per book)
     if (check) {
