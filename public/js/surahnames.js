@@ -23,8 +23,10 @@ export function surahName(x) { const l = getLang(); return l === 'hi' ? HI[x.n -
 export const surahMeaning = x => (getLang() === 'en' ? `${x.en} · ` : '');
 // the surahs a reader may mean: number, or the name in English, Hindi, Urdu or Arabic letters, with or without marks
 const latin = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, ''), plain = s => foldTr(s).replace(/[\u093c\s-]/g, '');
+const short = s => s.replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u');      // Faatiha / Fatiha, Yaseen / Yasin
 export function surahMatches(x, q) {
-  const raw = q.trim(), a = latin(raw), b = plain(raw);
-  return !raw || String(x.n) === raw || (!!a && !/[^\u0000-\u024f]/.test(raw) && (latin(x.name).includes(a) || latin(x.en).includes(a)))
+  // the last letter is written in more than one way: baqara / baqarah, बक़रा / बक़रह, بقرہ / بقرة
+  const raw = q.trim(), a = latin(raw).replace(/^(.{4,})h$/, '$1'), b = plain(raw).replace(/^(.{3,})[हाہةه]$/, '$1'), names = [latin(x.name), latin(x.en)];
+  return !raw || String(x.n) === raw || (!!a && !/[^\u0000-\u024f]/.test(raw) && (names.some(n => n.includes(a)) || (a.length > 3 && short(names[0]).includes(short(a)))))
     || (!!b && /[^\u0000-\u024f]/.test(raw) && (plain(HI[x.n - 1]).includes(b) || plain(AR[x.n - 1]).includes(b) || x.ar.includes(raw)));
 }

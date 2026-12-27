@@ -99,7 +99,7 @@ test('L6: surah names, languages of scholars, and mixed lines in each language',
   setLang('hi'); assert.match(surahName(baqarah), /बक़रह/); assert.equal(langName('Urdu'), 'उर्दू');
   setLang('ur'); assert.equal(surahName(baqarah), 'البقرة'); assert.equal(langName('Hindi'), 'ہندی'); assert.equal(comma(), '، ');
   assert.equal(langName('Sindhi'), 'Sindhi', 'a language without a name of its own stays as it was typed');
-  for (const q of ['baqara', 'बक़रा', 'بقرہ', 'البقرة', '2']) assert.ok(surahMatches(baqarah, q), q);
+  for (const q of ['baqara', 'Al-Baqarah', 'बक़रा', 'بقرہ', 'البقرة', '2']) assert.ok(surahMatches(baqarah, q), q);
   assert.equal(t('n.answer', { scholar: 'Sheikh Ali' }).includes('\u2068Sheikh Ali\u2069'), true, 'an English name does not pull the text beside it to its side');
   setLang('en'); assert.equal(langName('Bengali'), 'Bengali'); assert.equal(t('n.answer', { scholar: 'Sheikh Ali' }), 'Sheikh Ali answered your question.');
 });

@@ -776,13 +776,13 @@ test('settings: name validation, unicode names, persistence after reload, langua
   assert.ok(await page.locator('#profile form button[type=submit]').isDisabled(), 'save stays disabled until something changes');
   await shot(page, '15-settings');
   await go(page, '/profile'); await page.waitForSelector('.me-head h1'); await shot(page, '13-my-profile');
-  await page.click('button.li:has-text("Language")'); await page.waitForFunction(() => document.documentElement.lang === 'hi');
+  await page.click('button.li:has-text("Language")'); await page.click('.lang-sheet [data-lang=hi]'); await page.waitForFunction(() => document.documentElement.lang === 'hi');
   await page.waitForSelector('.me-head h1'); assert.equal(await page.locator('.me-head h1').innerText(), 'Zaid Khan');
   assert.match(await page.locator('nav.bottomnav').innerText(), /होम/);
   // the page switches language at once; the saved preference reaches the database a moment later
   for (let i = 0; i < 50 && sql(`select language from profiles where id='${me}'`) !== 'hi'; i++) await page.waitForTimeout(100);
   assert.equal(sql(`select language from profiles where id='${me}'`), 'hi');
-  await page.click('button.li:has-text("भाषा")'); await page.waitForFunction(() => document.documentElement.lang === 'en');
+  await page.click('button.li:has-text("भाषा")'); await page.click('.lang-sheet [data-lang=en]'); await page.waitForFunction(() => document.documentElement.lang === 'en');
 });
 
 test('settings: privacy and notification switches persist; consultation notifications follow the switch; other users cannot change them', async () => {
