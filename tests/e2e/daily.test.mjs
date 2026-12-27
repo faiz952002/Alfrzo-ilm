@@ -582,8 +582,16 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   await page.keyboard.press('Escape');
 
   // recitation: the Bismillah first, then the verses one after the other to the end of the surah, each marked while heard
+  // (the players are noted, so that a recitation that stops half way says where and why)
+  await page.evaluate(() => {
+    const A = window.Audio, log = window.audioLog = [], all = window.audioAll = []; window.Audio = function (...a) { const e = new A(...a), i = all.push(e); for (const n of ['play', 'playing', 'pause', 'ended', 'error', 'stalled', 'waiting']) e.addEventListener(n, () => log.push(`${Math.round(performance.now())} ${i} ${n} ${e.src.split('/').pop()}`)); return e; };
+    window.Audio.prototype = A.prototype;
+  });
   await page.click('.qn-listen'); await page.waitForSelector('.qa-bar');
-  await page.waitForSelector('text=The surah is finished', { timeout: 15000 });
+  await page.waitForSelector('text=The surah is finished', { timeout: 15000 }).catch(async e => {
+    const at = await page.evaluate(() => ({ now: Math.round(performance.now()), bar: document.querySelector('.qa-bar')?.innerText, toasts: document.getElementById('toasts')?.textContent, players: window.audioAll.map(a => ({ src: a.src.split('/').pop(), paused: a.paused, ended: a.ended, at: a.currentTime, of: a.duration, ready: a.readyState, net: a.networkState, error: a.error?.message })), log: window.audioLog.slice(-30) }));
+    e.message += `\nasked for: ${heard.map(x => x.split('/').pop())}\n${JSON.stringify(at)}`; throw e;
+  });
   assert.deepEqual([...new Set(heard)], [1, 6222, 6223, 6224, 6225].map(n => `/quran/audio/128/ar.alafasy/${n}.mp3`));
   assert.equal(await page.locator('.qa-where').innerText(), 'Al-Ikhlaas 112:4'); assert.equal(await page.locator('#v-4.sung').count(), 1);
   // another reciter, from one verse, is kept; the bar stays on other pages and can be closed
