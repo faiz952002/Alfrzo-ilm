@@ -235,6 +235,10 @@ picks them up. Production keys are added later, separately, in Render – only w
   another device; behind another tab it goes on asking (every 12 s, half an hour). A phone whose app is closed gets a Web
   Push the moment a call or a "call now" request starts (`server/calls/ring.js`, `POST /api/v1/calls/ring`, `public/sw.js`),
   if the member switched phone alerts on: that alert has the phone's own sound, a web app cannot choose it.
+  Own ringtones (built 2026-12-27, `public/js/ringown.js`): a member chooses a sound file or a video of the phone, listens and
+  chooses where it begins; 30 s of it are cut out in the browser and kept on that device only (IndexedDB `alfrzo-ring`, at
+  most 10). Nothing is sent to the server. Files up to 60 MB; longer than 12 minutes only as MP3 (its frames are cut
+  without decoding all of it). If the sound is lost (browser data cleared), the usual ringtone rings.
   (Before: Incoming calls ring only while Alfrzo Ilm is open in a tab. Background ringing would need Web Push (optional, later,
   with explicit permission) and still does not work reliably on every phone (iOS Safari: only for an installed web
   app, iOS 16.4+). Booked consultations have a fixed time, so both sides are expected to have the app open.)

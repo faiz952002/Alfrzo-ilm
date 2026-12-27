@@ -140,9 +140,9 @@ export function toast(msg, bad = false) {
   const el = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' }, msg);
   toasts.append(el); setTimeout(() => el.remove(), bad ? 5200 : 3000);
 }
-export function modal(build) {
+export function modal(build, gone) {   // gone(): called once when it is closed, in whatever way
   const prev = document.activeElement;
-  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); prev?.focus?.(); };
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); prev?.focus?.(); const f = gone; gone = null; f?.(); };
   const onKey = e => { if (e.key === 'Escape') close(); };
   const sheet = h('div.sheet', { role: 'dialog', 'aria-modal': 'true' });
   const ov = h('div.overlay', { onclick: e => { if (e.target === ov) close(); } }, sheet);

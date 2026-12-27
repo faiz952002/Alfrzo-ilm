@@ -1,22 +1,26 @@
 // The ring of an incoming call or call request (js/call.js, js/callnow.js): the ringtone chosen in Settings
-// (js/ringtones.js, made in the browser) sounds in a loop until the call is answered, declined or over; a phone that can
+// (js/ringtones.js, made in the browser, or a piece of an own file, js/ringown.js) sounds in a loop until the call is answered, declined or over; a phone that can
 // vibrate vibrates too, and the title of the tab says it. A browser allows sound only after the page was touched once: the
 // first touch after opening is used for that; a ring that is still held back begins with the next touch.
 // The choice is kept on this device. With several tabs open only one of them sounds.
 import { t } from './i18n.js';
-import { RATE, render, toneOf } from './ringtones.js';
+import { DEFAULT_TONE, RATE, render, toneOf } from './ringtones.js';
+import { isOwn, ownBuffer } from './ringown.js';
 
 const KEY = 'alfrzo.ring';
 export function ringPrefs() {
   let p = null; try { p = JSON.parse(localStorage.getItem(KEY)); } catch { /* not readable */ } p = p && typeof p === 'object' ? p : {};
-  return { id: toneOf(p.id), vol: Number.isFinite(p.vol) ? Math.min(1, Math.max(0.1, p.vol)) : 0.8, vib: p.vib !== false, on: p.on !== false };
+  return { id: isOwn(p.id) ? p.id : toneOf(p.id), vol: Number.isFinite(p.vol) ? Math.min(1, Math.max(0.1, p.vol)) : 0.8, vib: p.vib !== false, on: p.on !== false };
 }
 export function setRing(patch) { try { localStorage.setItem(KEY, JSON.stringify({ ...ringPrefs(), ...patch })); } catch { /* private mode */ } }
 
 let ac = null, made = null;
 const rest = () => { if (ac?.state === 'running' && !sound && !trying) ac.suspend().catch(() => {}); };   // the loudspeaker is not kept awake
 const audio = () => (ac ||= new (window.AudioContext || window.webkitAudioContext)());
+// an own ringtone is read from the device first; if it is gone, the usual one rings
+const own = async id => { if (made?.id === id) return true; const b = await ownBuffer(id).catch(() => null); if (b) made = { id, b }; return !!b; };
 function loop(id, vol) {   // -> stop()
+  if (isOwn(id) && made?.id !== id) { let stop = null, over = false; own(id).then(ok => { if (!over) stop = loop(ok ? id : DEFAULT_TONE, vol); }).catch(() => {}); return () => { over = true; stop?.(); }; }
   const a = audio(); if (made?.id !== id) { const d = render(id), b = a.createBuffer(1, d.length, RATE); b.copyToChannel(d, 0); made = { id, b }; }
   const src = a.createBufferSource(), g = a.createGain(); src.buffer = made.b; src.loop = true; g.gain.value = vol * vol; src.connect(g).connect(a.destination);   // squared: loudness as the ear hears it
   if (a.state !== 'running') a.resume().catch(() => {}); src.start();
@@ -27,6 +31,7 @@ function loop(id, vol) {   // -> stop()
 let waits = false;
 export function readyToRing() {
   if (waits) return; waits = true;
+  const { id } = ringPrefs(); if (isOwn(id)) own(id);   // at hand when a call comes
   const touch = () => {
     try { const a = audio(); if (a.state !== 'running') a.resume().catch(() => {}).then(rest); } catch { /* no sound on this device */ }
     if (!sound && !trying) for (const e of ['pointerup', 'keydown']) window.removeEventListener(e, touch, true);
@@ -36,7 +41,7 @@ export function readyToRing() {
 
 const rings = new Set(); let sound = null, trying = null, buzz = 0, blink = 0, title = '', free = null;
 function begin() {
-  const p = ringPrefs();
+  const p = ringPrefs(); stopTry();
   if (p.on) try { sound = loop(p.id, p.vol); } catch { sound = null; }
   if (p.vib && navigator.vibrate) { const v = () => { try { navigator.vibrate([500, 200, 500]); } catch { /* not allowed */ } }; v(); buzz = setInterval(v, 2400); }
 }
@@ -59,10 +64,10 @@ export function stopRing(key) {   // without a key: everything is silent
 }
 export const ringing = () => rings.size > 0;
 
-// listening to a ringtone in Settings: about two rounds, or until stopped
+// listening to a ringtone in Settings: about two rounds (an own one: 12 s), or until stopped
 export function tryRing(id, done = () => {}) {
   stopTry(); let stop; try { stop = loop(id, ringPrefs().vol); } catch { return done(); }
-  const time = setTimeout(stopTry, Math.max(3500, Math.min(7000, made.b.duration * 2000))); trying = () => { clearTimeout(time); stop(); done(); };
+  const time = setTimeout(stopTry, isOwn(id) ? 12000 : Math.max(3500, Math.min(7000, made.b.duration * 2000))); trying = () => { clearTimeout(time); stop(); done(); };
 }
 export function stopTry() { const f = trying; trying = null; f?.(); }
 

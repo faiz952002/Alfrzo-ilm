@@ -1,10 +1,12 @@
 // The ring of an incoming call: the 20 ringtones (made in the browser, js/ringtones.js), their names in four languages,
+// own ringtones cut from a file (js/ringown.js; keeping and playing them: tests/e2e/calls.test.mjs),
 // and the phone alert of a call for a closed app (server/calls/ring.js; nothing is sent here).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DEFAULT_TONE, RATE, TONES, render, toneOf } from '../public/js/ringtones.js';
 import { paperTurn } from '../public/js/pagesound.js';
+import { CLIP, OWN_RATE, isOwn, mp3Part, shape } from '../public/js/ringown.js';
 import { ringPayload, ringer } from '../server/calls/ring.js';
 
 test('20 different ringtones: each is heard, none is too loud, and the end meets the beginning', () => {
@@ -24,6 +26,40 @@ test('every ringtone has a name in the four languages', () => {
   const src = fs.readFileSync(new URL('../public/js/i18n.ring.js', import.meta.url), 'utf8'), blocks = [...src.matchAll(/\.\.\.names\(\{([^}]*)\}\)/g)].map(m => m[1]);
   assert.equal(blocks.length, 4);
   for (const b of blocks) for (const id of TONES) assert.match(b, new RegExp(`\\b${id}: '[^']+'`), id);
+});
+
+test('own ringtone: the right frames of an MP3, whatever their size, also of a very long one', () => {
+  // MPEG 1 layer III, 44.1 kHz: 128 kbit/s and 320 kbit/s frames in turn; byte 4 of each carries its number
+  const frames = Array.from({ length: 12000 }, (_, n) => { const big = n % 2, pad = n % 3 === 0, f = new Uint8Array(Math.floor((144000 * (big ? 320 : 128)) / 44100) + (pad ? 1 : 0)); f.set([0xff, 0xfb, (big ? 0xe0 : 0x90) | (pad ? 2 : 0), 0, n >> 8, n & 255]); return f; });
+  const join = l => { const u = new Uint8Array(l.reduce((a, f) => a + f.length, 0)); let i = 0; for (const f of l) { u.set(f, i); i += f.length; } return u; }, dur = 1152 / 44100;
+  const tag = new Uint8Array(10 + 300); tag.set([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 2, 44]); tag.fill(0xff, 40, 60);   // 2 * 128 + 44 = 300 bytes
+  for (const lead of [[], [tag], [new Uint8Array(700)]]) {
+    const u = join([...lead, ...frames]);
+    for (const start of [0, 1, 100.5, 280]) {
+      const { part, skip } = mp3Part(u, start, CLIP), first = part[4] * 256 + part[5];
+      assert.deepEqual([part[0], part[1]], [0xff, 0xfb]); assert.ok(Math.abs(first * dur + skip - start) < 0.001, `${start}: frame ${first}, skip ${skip}`);
+      assert.ok(skip <= 0.4 + dur && (start === 0 || skip > 0.3), 'a little before it, not more'); let bytes = 0, k = first; while (bytes < part.length) bytes += frames[k++].length;
+      assert.equal(bytes, part.length, 'whole frames'); assert.ok(k * dur >= start + CLIP && k * dur < start + CLIP + 0.5, `up to the end of the piece: ${k * dur}`);
+    }
+    assert.ok(mp3Part(u, 310, CLIP).part.length > 0, 'near the end: what is left');
+  }
+  for (const no of [[], [1, 2, 3], new Uint8Array(20000), new Uint8Array(20000).fill(0xff), [...'....ftypM4A '].map(c => c.charCodeAt(0))]) assert.equal(mp3Part(Uint8Array.from(no), 0, CLIP), null, 'not an MP3');
+});
+
+test('own ringtone: one channel, a quiet recording is made loud, soft ends, silence is refused', () => {
+  const wave = (sec, a, f = 440) => Float32Array.from({ length: sec * OWN_RATE }, (_, i) => a * Math.sin((2 * Math.PI * f * i) / OWN_RATE)), top = d => d.reduce((m, v) => Math.max(m, Math.abs(v)), 0) / 32767;
+  const d = shape([wave(40, 0.05), wave(40, 0.05)], OWN_RATE, 5, CLIP); assert.ok(d instanceof Int16Array); assert.equal(d.length, CLIP * OWN_RATE);
+  assert.ok(top(d) > 0.75 && top(d) <= 0.99, `loud: ${top(d)}`); assert.ok(Math.abs(d[0]) < 50 && Math.abs(d[d.length - 1]) < 50, 'no crack where it begins again');
+  const crack = wave(10, 0.1); crack[90000] = 1; const e = shape([crack], OWN_RATE, 0, CLIP); assert.equal(e.length, 10 * OWN_RATE, 'a short sound: all of it'); assert.ok(top(e) <= 0.99); assert.ok(Math.max(...e.slice(40000, 50000)) > 0.7 * 32767, 'one crack does not keep the rest quiet');
+  assert.equal(shape([new Float32Array(OWN_RATE * 5)], OWN_RATE, 0, CLIP), null); assert.equal(shape([wave(10, 0.5)], OWN_RATE, 9.8, CLIP), null, 'nothing left there');
+  for (const id of ['own-my5jedeivq6i']) assert.ok(isOwn(id)); for (const id of [undefined, null, '', 'classic', 'own-', 'own-<b>', 'own-A"B1234']) assert.ok(!isOwn(id));
+});
+
+test('own ringtone: its texts are there in the four languages, and nothing of it is sent', () => {
+  const src = fs.readFileSync(new URL('../public/js/i18n.ring.js', import.meta.url), 'utf8'), ui = fs.readFileSync(new URL('../public/js/ringsettings.js', import.meta.url), 'utf8'), own = fs.readFileSync(new URL('../public/js/ringown.js', import.meta.url), 'utf8');
+  const keys = new Set([...ui.matchAll(/t\('(ring\.own\.\w+)'/g), ...ui.matchAll(/'(ring\.own\.(?:back|on|listen))'/g)].map(m => m[1])); for (const m of own.matchAll(/fail\('(\w+)'\)/g)) keys.add('ring.e.' + m[1]);
+  assert.ok(keys.size >= 18, [...keys].join()); for (const k of keys) assert.equal(src.split(`'${k}': '`).length - 1, 4, k);
+  assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|S\.sb|\bapi\(/.test(own + ui));
 });
 
 test('the sound of paper: as long as the turn, never silent, three different ones', () => {

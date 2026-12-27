@@ -14,12 +14,15 @@ after(async () => { await browser?.close(); await stack?.stop(); if (errors.leng
 
 // 2026-12-09 10:00 in India (Dhuhr 11:37 IST at Dhanbad, Karachi/Hanafi)
 const NOW = new Date('2026-12-09T04:30:00Z');
-const open = async (lang, path, extra = {}) => {
+// before(page): what must be in place before the page opens. An answer for another site set later can be passed over: the
+// site's service worker takes the page over at that moment, and the request goes to the real site
+const open = async (lang, path, extra = {}, before = null) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata', ...extra });
   await ctx.addInitScript(l => { try { localStorage.setItem('askdeen.lang', l); } catch {} }, lang);
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
   page.on('pageerror', e => errors.push(`${lang} ${path}: ${e.message}`));
+  await before?.(page);
   await page.goto(stack.url + path); await page.waitForSelector('h1');
   return { ctx, page };
 };
@@ -548,11 +551,10 @@ test('T11: the Quran - 114 surahs, find, juz, a surah exactly as in the data, Bi
 test('T11b: the Quran page of the design - verse of the day in three languages, menu, tafsir, recitation, night mode, offline copy, share', async () => {
   const { readFileSync } = await import('node:fs'); const { gunzipSync } = await import('node:zlib');
   const data = f => JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/quran/' + f, import.meta.url))));
-  const { ctx, page } = await open('en', '/quran');
   // the recordings are on another site: a short silent sound stands in for them here
   const wav = Buffer.alloc(44 + 1600); wav.write('RIFF', 0); wav.writeUInt32LE(36 + 1600, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28); wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write('data', 36); wav.writeUInt32LE(1600, 40); wav.fill(128, 44);
   const heard = []; let broken = false;
-  await page.route('https://cdn.islamic.network/**', r => { heard.push(new URL(r.request().url()).pathname); return broken ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ status: 200, contentType: 'audio/wav', body: wav }); });
+  const { ctx, page } = await open('en', '/quran', {}, p => p.route('https://cdn.islamic.network/**', r => { heard.push(new URL(r.request().url()).pathname); return broken ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ status: 200, contentType: 'audio/wav', body: wav }); }));
   await page.waitForSelector('.qn-tr');
   const [ds, dv] = (await page.locator('.qr-day').getAttribute('href')).match(/^\/quran\/(\d+)#v-(\d+)$/).slice(1).map(Number);
   const tr = id => { const x = data(`tr/${id}/${ds}.json.gz`)[dv - 1]; return Array.isArray(x) ? x[0] : x; };
@@ -582,8 +584,16 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   await page.keyboard.press('Escape');
 
   // recitation: the Bismillah first, then the verses one after the other to the end of the surah, each marked while heard
+  // (the players are noted, so that a recitation that stops half way says where and why)
+  await page.evaluate(() => {
+    const A = window.Audio, log = window.audioLog = [], all = window.audioAll = []; window.Audio = function (...a) { const e = new A(...a), i = all.push(e); for (const n of ['play', 'playing', 'pause', 'ended', 'error', 'stalled', 'waiting']) e.addEventListener(n, () => log.push(`${Math.round(performance.now())} ${i} ${n} ${e.src.split('/').pop()}`)); return e; };
+    window.Audio.prototype = A.prototype;
+  });
   await page.click('.qn-listen'); await page.waitForSelector('.qa-bar');
-  await page.waitForSelector('text=The surah is finished', { timeout: 15000 });
+  await page.waitForSelector('text=The surah is finished', { timeout: 15000 }).catch(async e => {
+    const at = await page.evaluate(() => ({ now: Math.round(performance.now()), bar: document.querySelector('.qa-bar')?.innerText, toasts: document.getElementById('toasts')?.textContent, players: window.audioAll.map(a => ({ src: a.src.split('/').pop(), paused: a.paused, ended: a.ended, at: a.currentTime, of: a.duration, ready: a.readyState, net: a.networkState, error: a.error?.message })), log: window.audioLog.slice(-30) }));
+    e.message += `\nasked for: ${heard.map(x => x.split('/').pop())}\n${JSON.stringify(at)}`; throw e;
+  });
   assert.deepEqual([...new Set(heard)], [1, 6222, 6223, 6224, 6225].map(n => `/quran/audio/128/ar.alafasy/${n}.mp3`));
   assert.equal(await page.locator('.qa-where').innerText(), 'Al-Ikhlaas 112:4'); assert.equal(await page.locator('#v-4.sung').count(), 1);
   // another reciter, from one verse, is kept; the bar stays on other pages and can be closed

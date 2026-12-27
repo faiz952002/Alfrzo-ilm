@@ -578,6 +578,16 @@ test('call now: a declined request tells the member to try later', async () => {
   const set = scholar.page; await go(set, '/settings'); await set.waitForSelector('#ringtone .rg-row'); assert.equal(await set.locator('#ringtone .rg-row').count(), 20);
   assert.equal(await set.locator('#ringtone input[value=classic]').isChecked(), true); await set.click('#ringtone [data-play=doorbell]'); await set.waitForFunction(() => window.__ring.on === 1); await set.click('#ringtone [data-play=doorbell]'); await set.waitForFunction(() => window.__ring.on === 0);
   await set.locator('#ringtone input[value=windchimes]').check(); await set.locator('#ringtone [data-ring=vib]').uncheck(); assert.deepEqual(await set.evaluate(() => JSON.parse(localStorage.getItem('alfrzo.ring'))), { id: 'windchimes', vol: 0.8, vib: false, on: true });
+  await set.waitForFunction(() => window.__ring.on === 1 && window.__ring.len === 4);
+  // an own ringtone from a file of the phone: the chosen piece of it, kept on the device only, and chosen at once
+  const hz = 8000, sec = 50, wav = Buffer.alloc(44 + hz * sec); wav.write('RIFF', 0); wav.writeUInt32LE(36 + hz * sec, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(hz, 24); wav.writeUInt32LE(hz, 28); wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write('data', 36); wav.writeUInt32LE(hz * sec, 40);
+  for (let i = 0; i < hz * sec; i++) wav[44 + i] = 128 + 30 * Math.sin((2 * Math.PI * (i < 20 * hz ? 300 : 700) * i) / hz);
+  const sent = []; set.on('request', r => { if (r.method() !== 'GET' && !(/\/rpc\/call_(requests_)?incoming$/.test(r.url()) && (r.postDataBuffer()?.length || 0) < 100)) sent.push(r.url()); });   // the page goes on asking for calls
+  await set.setInputFiles('#ringtone [data-ring=file]', { name: 'no sound.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('text') }); await set.waitForSelector('.rg-msg:not([hidden])'); assert.match(await set.locator('.rg-msg').innerText(), /could not be played/); assert.ok(await set.locator('.rg-sheet .btn.gold').isDisabled()); await set.keyboard.press('Escape');
+  await set.setInputFiles('#ringtone [data-ring=file]', { name: 'My_naat.wav', mimeType: 'audio/wav', buffer: wav }); await set.waitForFunction(() => document.querySelector('.rg-sheet .btn.gold')?.disabled === false); assert.equal(await set.locator('[data-own=name]').inputValue(), 'My naat');
+  await set.locator('[data-own=from]').fill('24'); await set.click('[data-own=on]'); assert.equal(await set.locator('.rg-at').innerText(), '0:25 to 0:50 (25 seconds)'); await set.click('.rg-sheet .btn.gold');
+  await set.waitForSelector('.rg-own .rg-row'); assert.equal(await set.locator('.rg-own input').isChecked(), true); await set.waitForFunction(() => window.__ring.len === 25); assert.deepEqual(sent, [], 'nothing of it is sent');
+  assert.equal(await set.evaluate(async () => { const id = JSON.parse(localStorage.getItem('alfrzo.ring')).id, d = await new Promise(r => { const q = indexedDB.open('alfrzo-ring', 1); q.onsuccess = () => { const g = q.result.transaction('data').objectStore('data').get(id); g.onsuccess = () => { q.result.close(); r(g.result); }; }; }); let n = 0; for (let i = 32001; i < 64001; i++) if (d[i - 1] < 0 && d[i] >= 0) n++; return n > 690 && n < 710; }), true, 'the piece after 0:20');
   const C = uid('callclient@example.org'), H = uid('callscholar@example.org');
   sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active');
        update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'`);
@@ -587,7 +597,7 @@ test('call now: a declined request tells the member to try later', async () => {
   await cp.click('button.sp-callnow'); await cp.click('.sheet [data-cn-send]');
   await cp.waitForSelector('.sheet [data-cn-state="waiting"]');
   await sp.waitForSelector('.cn-in[role=alertdialog]', { timeout: 15000 });
-  await sp.waitForFunction(() => window.__ring.on === 1); assert.deepEqual(await sp.evaluate(() => [window.__ring.len, window.__ring.buzz.filter(Boolean).length]), [4, 0], 'the ringtone chosen, without vibration');
+  await sp.waitForFunction(() => window.__ring.on === 1); assert.deepEqual(await sp.evaluate(() => [window.__ring.len, window.__ring.buzz.filter(Boolean).length]), [25, 0], 'the own ringtone, after a new page load, without vibration');
   await sp.click('.cn-in [data-answer="decline"]'); await sp.waitForFunction(() => window.__ring.on === 0);
   await cp.waitForSelector('.sheet [data-cn-state="declined"]', { timeout: 10000 });
   assert.match(await cp.locator('.sheet').innerText(), /cannot take a call right now/);
