@@ -1,0 +1,30 @@
+# Downloads the HadeethEnc.com content (Arabic, Hindi, English) through its official API with tools/hadeethenc-fetch.mjs,
+# and keeps it as a workflow artifact so it can be checked before anything is added to the site. It only reads public
+# data; it writes nothing to the repository and deploys nothing.
+name: HadeethEnc fetch
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/hadeethenc]
+    paths: [.github/workflows/hadeethenc-fetch.yml, tools/hadeethenc-fetch.mjs]
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/hadeethenc-fetch.mjs hadeethenc-out
+      - run: ls -la hadeethenc-out && cat hadeethenc-out/MANIFEST.json | head -c 4000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hadeethenc
+          path: hadeethenc-out
+          retention-days: 14
