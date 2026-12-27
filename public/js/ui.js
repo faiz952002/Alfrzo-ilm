@@ -80,6 +80,7 @@ export function icon(name, cls = '') {
   const s = document.createElementNS(SVG, 'svg');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
   s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+  if (/^arrow[RL]/.test(name)) s.setAttribute('data-dir', '');      // an arrow to the next or last page: mirrored in Urdu and Arabic
   s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls);
   s.innerHTML = P[name] || ''; return s;
 }
@@ -100,8 +101,11 @@ export function h(tag, attrs, ...kids) {
   }
   add(el, kids); return el;
 }
+// In Urdu and Arabic the parts of a "name · time · 15 minutes" line keep their order: the dot carries the direction
+// (without it an English name or "PM" and the number after the dot change places).
+const dots = s => (document.documentElement.dir === 'rtl' ? s.replaceAll(' · ', ' \u200F·\u200F ') : s);
 function add(el, kids) {
-  for (const k of kids.flat(Infinity)) { if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  for (const k of kids.flat(Infinity)) { if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(dots(String(k)))); }
 }
 export const frag = (...k) => { const f = document.createDocumentFragment(); add(f, k); return f; };
 export const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); return el; };

@@ -56,7 +56,7 @@ function voiceSearch(input, form, btn, ctx) {
 const fmt = s => (Number.isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '');
 function carousel(cls, prevLabel, nextLabel) {
   const row = h(`div.h5-row.${cls}`);
-  const scroll = dir => () => row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: 'smooth' });
+  const scroll = dir => () => row.scrollBy({ left: dir * (document.documentElement.dir === 'rtl' ? -1 : 1) * row.clientWidth * 0.8, behavior: 'smooth' });
   const wrap = h('div.h5-car', h('button.h5-arrow.prev', { type: 'button', 'aria-label': prevLabel, onclick: scroll(-1) }, icon('chev')), row,
     h('button.h5-arrow.next', { type: 'button', 'aria-label': nextLabel, onclick: scroll(1) }, icon('chev')));
   return { row, wrap };

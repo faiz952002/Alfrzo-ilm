@@ -1,5 +1,5 @@
 import { S, errMsg, requireAuth, catName } from '../store.js';
-import { t, getLang } from '../i18n.js';
+import { t, getLang, langName } from '../i18n.js';
 import '../i18n.pages.js';
 import '../i18n.onboard.js';
 import '../i18n.ulama.js';
@@ -154,7 +154,7 @@ export function languagePicker(selected = []) {
     COMMON_LANGS.forEach(l => box.append(h('button.chip', { type: 'button', 'aria-pressed': String(chosen.has(l)), onclick: () => {
       if (chosen.has(l)) chosen.delete(l); else if (chosen.size < 8) chosen.add(l);
       paint();
-    } }, l)));
+    } }, langName(l))));
   };
   paint();
   return { el: h('div', box, h('div', { style: 'margin-top:8px' }, other)),

@@ -5,6 +5,11 @@
 (`tools/hadith-import.mjs`) before it is used, so the text is exactly the published dataset.
 
 **What is used:** only the **Arabic** editions (`ara-*`): the text, the hadith numbers and the book (chapter) titles.
+
+**Chapter names in Hindi, Urdu and Arabic** (`title_hi`, `title_ur`, `title_ar` in each `index.json`) are not in the source, which has English
+headings only. They were written for this site and are kept in `data/hadith-titles/<collection>.txt` (`number|Hindi|Urdu|Arabic`, the Arabic
+ones are the usual names of the chapters); `node tools/hadith-titles.mjs` puts them into the index, `--check` compares. They are headings, not hadith text. HadeethEnc's
+own Hindi part names are used for its collection. Not yet reviewed by a scholar.
 **Not used:** translations (English / Urdu translations belong to their publishers) and grades. A translation will be
 added only from a source whose licence allows it (owner's decision, 2026-12-09).
 

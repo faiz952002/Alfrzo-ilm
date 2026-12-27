@@ -200,7 +200,7 @@ function buildShell(root) {
     h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/look/logo.webp', alt: '', width: 62, height: 56 }), h('span', 'Alfrzo ', h('em', h('i', 'I'), h('i', 'l'), h('i', 'm')), h('small', t('home3.tagline')))),
     pills('.in-top'),
     h('div.top-r', h('button.iconbtn.lang-btn', { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${t('lang.pick')}: ${t('lang.cur')}`, onclick: langSheet }, icon('globe'), h('span', { 'aria-hidden': 'true' }, langCode())), h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/look/premium.webp', alt: '', width: 49, height: 44 }))));
-  navEl = h('nav.bottomnav', { 'aria-label': 'Main' }, NAV.map(([href, pic, key]) =>
+  navEl = h('nav.bottomnav', { 'aria-label': t('nav.main') }, NAV.map(([href, pic, key]) =>
     h('a', { href, style: 'position:relative' }, h('img', { src: pic, alt: '', width: 30, height: 30, decoding: 'async' }), h('span', t(key)))));
   msgEl = navEl.querySelector('a[href="/messages"]');
   view = h('main#view', { tabindex: '-1' }); footEl = h('div.footwrap');

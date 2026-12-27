@@ -1,5 +1,5 @@
 import { S, errMsg, catById, catName, catGroups, subsOf, topics } from '../store.js';
-import { t, getLang } from '../i18n.js';
+import { t, getLang, langName, comma } from '../i18n.js';
 import { h, icon, clear, debounce, modal, timeAgo, toast } from '../ui.js';
 import { questionCard, skeletons, empty, pageTitle, errorBox, verifiedBadge } from '../components.js';
 import { fetchFeed, decorate } from '../data.js';
@@ -242,7 +242,7 @@ export default async function search(view, ctx) {
         s.reviews_count != null ? stars(s.rating_avg, s.reviews_count) : null,
         h('div.small.muted', { dir: 'auto' }, s.specialties?.length ? s.specialties.join(' · ') : s.qualifications || ''),
         h('div.small.gs-facts', place ? h('span.gs-city', icon('pin', 'i'), place) : null,
-          s.languages?.length ? h('span', icon('globe', 'i'), s.languages.join(', ')) : null,
+          s.languages?.length ? h('span', icon('globe', 'i'), s.languages.map(langName).join(comma())) : null,
           h('span', `${s.answers_count} ${t('answers')}`))), icon('chev'));
   }
   function refRow(x) {

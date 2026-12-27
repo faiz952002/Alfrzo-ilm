@@ -1,7 +1,7 @@
 // /daily (hub), /prayer (prayer times), /calendar (Hijri calendar). Everything is calculated on the device:
 // prayer times from js/prayer.js, Hijri dates from the browser's Umm al-Qura calendar (js/hijri.js).
 // Settings (place, method, Asr, date shift) stay in this browser (js/dailydata.js).
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
 import '../i18n.daily.js';
 import { h, icon, toast } from '../ui.js';
 import { S } from '../store.js';
@@ -218,7 +218,7 @@ function calendarPage(view, ctx) {
       .filter(e => e.days < days.length).map(e => [e.hijri.d, e.key]));
     const lead = days[0].date.getUTCDay();
     const grid = h('div.dy-cal', { role: 'group', 'aria-label': `${t('hm.' + hm.m)} ${hm.y}` },
-      ...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => h('span.wd', { 'aria-hidden': 'true' }, fmtDate(new Date(Date.UTC(2026, 10, 1 + i)), 'UTC', { weekday: 'narrow' }) || x)),
+      ...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => h('span.wd', { 'aria-hidden': 'true' }, fmtDate(new Date(Date.UTC(2026, 10, 1 + i)), 'UTC', { weekday: getLang() === 'ur' ? 'short' : 'narrow' }) || x)),
       ...Array.from({ length: lead }, () => h('span.pad')),
       ...days.map(x => {
         const k = dayKey({ y: x.date.getUTCFullYear(), m: x.date.getUTCMonth() + 1, d: x.date.getUTCDate() }), e = ev.get(x.hijri.d);
