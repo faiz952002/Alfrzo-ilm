@@ -51,8 +51,10 @@ const STATIC = {
 // the hadith collections (public/data/hadith): one page each
 const HADITH = { bukhari: ['सहीह बुख़ारी', 'Sahih al-Bukhari'], muslim: ['सहीह मुस्लिम', 'Sahih Muslim'], abudawud: ['सुनन अबू दाऊद', 'Sunan Abu Dawud'],
   tirmidhi: ['जामे तिर्मिज़ी', 'Jami at-Tirmidhi'], nasai: ['सुनन नसाई', 'Sunan an-Nasai'], ibnmajah: ['सुनन इब्न माजा', 'Sunan Ibn Majah'],
-  nawawi: ['अरबईन नववी', 'Forty Hadith of an-Nawawi'], qudsi: ['हदीस क़ुदसी', 'Forty Hadith Qudsi'] };
+  nawawi: ['अरबईन नववी', 'Forty Hadith of an-Nawawi'], qudsi: ['हदीस क़ुदसी', 'Forty Hadith Qudsi'],
+  hadeethenc: ['हदीस इनसाइक्लोपीडिया', 'Hadith Encyclopedia (HadeethEnc)'] };
 for (const [k, [hi, en]] of Object.entries(HADITH)) STATIC['/hadith/' + k] = [`${hi} · ${en}`, `${hi} (${en}) की सभी हदीसें अरबी में, अध्याय और नंबर के साथ। All hadith of ${en} in Arabic, by book and number.`];
+STATIC['/hadith/hadeethenc'][1] = 'चुनी हुई सहीह हदीसें अरबी में, हिन्दी और अंग्रेज़ी तर्जुमे और आसान शरह के साथ (HadeethEnc.com)। Selected authentic hadith in Arabic with Hindi and English translation and a simple explanation (HadeethEnc.com).';
 // duas and adhkar (public/data/dua): one page per section
 const DUA = { 'morning-dhikr': ['सुबह के अज़कार', 'Morning adhkar'], 'evening-dhikr': ['शाम के अज़कार', 'Evening adhkar'],
   'dhikr-after-salah': ['नमाज़ के बाद के अज़कार', 'Adhkar after salah'], 'daily-dua': ['रोज़ की दुआएँ', 'Everyday duas'], 'selected-dua': ['चुनी हुई दुआएँ', 'Selected duas'] };

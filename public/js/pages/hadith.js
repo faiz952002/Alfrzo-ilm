@@ -8,7 +8,7 @@ import '../i18n.hadithbook.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
-import { COLLECTIONS, SOURCE, isCollection, loadIndex, loadBook, loadAll, findBook, dailyIndex, searchHadith } from '../hadith.js';
+import { COLLECTIONS, sourceOf, isCollection, loadIndex, loadBook, loadAll, findBook, dailyIndex, searchHadith } from '../hadith.js';
 import { findRanges, foldTr } from '../quransearch.js';
 import { today } from '../dailydata.js';
 import { noteMark } from '../bookmarksync.js';
@@ -37,7 +37,12 @@ const ar = (text, cls = 'p.hd-ar') => h(cls, { lang: 'ar', dir: 'rtl' }, plain(t
 const VIEW = 'alfrzo.hadith.view';
 const asList = () => { try { return localStorage.getItem(VIEW) === 'list'; } catch { return false; } };
 const setView = v => { try { localStorage.setItem(VIEW, v); } catch { /* private mode */ } };
-const credit = () => h('p.small.muted.center.hd-src', t('hd.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name), ` · ${SOURCE.licence} · ${t('hd.arOnly')}`);
+// the source of the text shown (c: one collection; none: the list of all collections, from both sources)
+const credit = c => {
+  const line = (s, more) => h('p.small.muted.center.hd-src', t('hd.source'), ' ', h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), ` · ${s.licence}${more}`);
+  if (!c) return h('div', line(sourceOf('bukhari'), ` · ${t('hd.trSome')}`), line(sourceOf('hadeethenc'), ` · ${t('hd.heNote')}`));
+  return line(sourceOf(c), c === 'hadeethenc' ? ` · ${t('hd.heNote')}` : ['bukhari', 'muslim'].includes(c) ? ` · ${t('hd.trSome')}` : ` · ${t('hd.arOnly')}`);
+};
 const failed = (view, retry) => view.append(h('div.empty', icon('alert'), h('p', t('hd.error')), h('button.btn.ghost.sm', { type: 'button', onclick: retry }, t('retry'))));
 
 function hadithCard(c, b, n, text) {
@@ -194,8 +199,8 @@ async function collection(view, ctx, c) {
     h('p.muted', t('hd.count', { n: idx.total.toLocaleString('en-IN'), b: idx.books.length })), open, go,
     search, h('p.small.muted', t('hd.sHelp')), out,
     h('ol.hd-books', ...idx.books.map(bk => h('li', h('a.card', { href: `/hadith/${c}/${bk.n}` },
-      h('b.hd-bn', String(bk.n)), h('span.grow', bk.title || name(c)), h('small.muted', `${bk.first}–${bk.last}`))))),
-    credit());
+      h('b.hd-bn', String(bk.n)), h('span.grow', bk.title || name(c)), h('small.muted', c === 'hadeethenc' ? t('hd.countB', { n: bk.count }) : `${bk.first}–${bk.last}`))))),
+    credit(c));
   if (startQ) { sq.value = startQ; runSearch(startQ); }
 }
 
@@ -217,7 +222,7 @@ async function openedBook(view, ctx, c, b) {
   document.body.classList.add('hb-on'); let shut = null; ctx.cleanup(() => { document.body.classList.remove('hb-on'); shut?.(); });   // an open sheet closes when the page is left
   const reader = hadithReader(ctx, { sheet: f => { shut = f; }, card: hadithCard, isMarked, toggleMark, marks, go: p => S.go(p), title: x => ctx.setTitle(x, t('hd.intro')), list: () => { setView('list'); S.go(location.pathname + location.hash, true); } }, c, idx);
   const n = +(location.hash.match(/^#h-(\d+(?:\.\d+)?)$/)?.[1] ?? NaN);
-  view.append(reader.el, credit()); reader.start(pos, n);
+  view.append(reader.el, credit(c)); reader.start(pos, n);
 }
 
 async function book(view, ctx, c, b) {
@@ -241,7 +246,7 @@ async function book(view, ctx, c, b) {
     pos < idx.books.length - 1 ? h('a.btn.ghost.sm', { href: `/hadith/${c}/${idx.books[pos + 1].n}` }, t('hd.next'), ' ›') : h('span'));
   const toBook = h('button.btn.gold.sm.hb-tobook', { type: 'button', onclick: () => { setView('book'); S.go(location.pathname + location.hash, true); } }, icon('book'), t('hb.asBook'));
   view.append(pageTitle(title), toBook, h('p.muted', `${name(c)} · ${t('hd.book')} ${b} · ${bk.first}–${bk.last} · ${t('hd.countB', { n: bk.count })}`),
-    list, more, nav, credit());
+    list, more, nav, credit(c));
   // a link to one hadith (#h-123): show up to it and scroll there
   const want = +(location.hash.match(/^#h-(\d+(?:\.\d+)?)$/)?.[1] ?? NaN);
   const at = rows.findIndex(([n]) => n === want);

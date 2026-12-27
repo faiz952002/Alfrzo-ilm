@@ -4,6 +4,9 @@
 // chapter follows, before the first page the one before, so a whole collection can be read page after page.
 // The Arabic is shown exactly as in the data. "Arabic only", or a translation under each hadith: only translations listed
 // in /data/hadith/tr.json are offered, and only ones whose licence allows it are put there (docs/HADITH_DATA.md).
+// HadeethEnc.com (the ninth collection, and its translations under some hadith of al-Bukhari and Muslim): under the book
+// each text links to its HadeethEnc page; in the ninth collection the explanation and the lessons follow, in the language
+// of the translation chosen (Arabic with "Arabic only").
 // Kept on this device: colours, size, translation, and the last hadith read of each collection.
 import { t, getLang } from './i18n.js';
 import './i18n.mushaf.js';
@@ -12,7 +15,7 @@ import { h, icon, toast, debounce } from './ui.js';
 import { arNum, firstOn, hadithPages, numWidth, pageOfHadith } from './hadithpages.js';
 import { STEPS, get, openBook, px, roundBtn, seg, set, smallBtn, soundBtn, toolBtn } from './openbook.js';
 import { art } from './mushaflook.js';
-import { COLLECTIONS, SOURCE, findBook, loadAll, loadBook, loadTr, loadTrList, searchHadith } from './hadith.js';
+import { COLLECTIONS, findBook, heLink, loadAll, loadBook, loadHeMap, loadSharh, loadTr, loadTrList, searchHadith, sourceOf } from './hadith.js';
 import { foldTr } from './quransearch.js';
 import { pills } from './night.js';
 
@@ -41,7 +44,7 @@ export function hadithReader(ctx, dep, c, index) {
   const arName = COLLECTIONS.find(([k]) => k === c)[1], name = t('hd.c.' + c), books = index.books, single = books.length === 1;
   const before = []; let total = 0; for (const b of books) { before.push(total); total += b.count; }
   const saved = get(SET, {}) || {}, font_ = { family: FONT, asc: 1.1, desc: 0.6 };
-  let segs = [], space = 0.25, trs = [], trId = typeof saved.tr === 'string' ? saved.tr : 'none', builtFor = '';
+  let segs = [], space = 0.25, trs = [], heMap = null, trId = typeof saved.tr === 'string' ? saved.tr : 'none', builtFor = '';
   const at = { p: 1, pos: 0, n: 0 }, rowsOf = new Map(), trOf = new Map();
   const trNow = () => trs.find(x => x.id === trId && x.c.includes(c)) || null;
   const latin = () => getComputedStyle(root).fontFamily || 'sans-serif';
@@ -176,10 +179,25 @@ export function hadithReader(ctx, dep, c, index) {
     prevB.disabled = B.target(-1) == null; nextB.disabled = B.target(1) == null;
   }
   // under the book: the chosen hadith once more, in the site's own letter size, with its buttons
+  let boxJob = 0;
   function paintBox() {
     const tr = trNow(), b = books[at.pos], row = rowsOf.get(at.pos).find(([n]) => n === at.n); if (!row) return; const x = tr && (trOf.get(`${tr.id}|${b.n}`) || {})[at.n];
     pill.lastChild.textContent = tr ? t('hb.with', { l: TR_NAME[tr.lang] || tr.lang }) : t('mq.arabicOnly');
-    body.replaceChildren(dep.card(c, b.n, at.n, row[1]), x ? h('p.mq-trtext', { lang: tr.lang, dir: tr.dir }, x) : '', x ? h('p.mq-trsrc', h('a', { href: tr.url, target: '_blank', rel: 'noopener' }, tr.title), ` · ${tr.licence}`) : '');
+    const he = c === 'hadeethenc' ? at.n : heMap?.[c]?.[at.n] ?? null, lang = tr?.lang || 'ar';
+    const src = x ? h('p.mq-trsrc', h('a', { href: he ? heLink(he, tr.lang) : tr.url, target: '_blank', rel: 'noopener' }, tr.title), ` · ${tr.licence}${tr.version ? ` · ${tr.version}` : ''}`) : '';
+    const note = x && c !== 'hadeethenc' && he ? h('p.small.muted.hb-henote', t('hb.heMatch', { id: he })) : '';
+    const more = h('div.hb-sharh');
+    body.replaceChildren(dep.card(c, b.n, at.n, row[1]), x ? h('p.mq-trtext', { lang: tr.lang, dir: tr.dir }, x) : '', src, note, more);
+    if (c !== 'hadeethenc') return;
+    const my = ++boxJob, dir = lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr';
+    loadSharh(lang, b.n).then(all => {
+      const y = all[at.n]; if (my !== boxJob || !B.alive || !y) return;
+      more.replaceChildren(
+        y.a || y.g ? h('p.small.muted', { lang, dir }, [y.a, y.g].filter(Boolean).join(' · ')) : '',
+        y.e ? h('details.hb-sh', { open: '' }, h('summary', t('hb.sharh')), ...y.e.split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => h('p', { lang, dir }, p))) : '',
+        y.h?.length ? h('details.hb-sh', h('summary', t('hb.benefits')), h('ul', { lang, dir }, ...y.h.map(z => h('li', String(z).trim())))) : '',
+        h('p.mq-trsrc', h('a', { href: heLink(at.n, lang), target: '_blank', rel: 'noopener' }, t('hb.heOpen')), ` · ${sourceOf(c).licence}`));
+    }).catch(() => {});
   }
 
   // ---- sheets ----
@@ -245,7 +263,7 @@ export function hadithReader(ctx, dep, c, index) {
     box('more', t('mq.t.more'), 'more', (el, close) => {
       const link = (k, ic, label, f) => h('button.mq-row', { type: 'button', 'data-m': k, onclick: () => { close(); f(); } }, icon(ic), h('span.grow', h('b', label)), icon('chev', 'mq-go'));
       el.append(h('div.mq-list', link('list', 'book', t('hb.asList'), () => dep.list()), link('all', 'search', t('hb.toColl', { c: name }), () => dep.go(`/hadith/${c}`)), link('share', 'share', t('mq.sharePage'), sharePage)),
-        h('p.small.muted.mq-credit', t('hd.source'), ' ', h('a', { href: SOURCE.url, target: '_blank', rel: 'noopener' }, SOURCE.name), ` · ${SOURCE.licence}`), h('p.small.muted.mq-credit', t('hb.fontBy'), ' ', h('a', { href: '/fonts/Amiri-OFL.txt', target: '_blank' }, 'Amiri · SIL Open Font License')));
+        h('p.small.muted.mq-credit', t('hd.source'), ' ', h('a', { href: sourceOf(c).url, target: '_blank', rel: 'noopener' }, sourceOf(c).name), ` · ${sourceOf(c).licence}`), h('p.small.muted.mq-credit', t('hb.fontBy'), ' ', h('a', { href: '/fonts/Amiri-OFL.txt', target: '_blank' }, 'Amiri · SIL Open Font License')));
     });
   }
   async function sharePage() { const url = `${location.origin}/hadith/${c}/${books[at.pos].n}#h-${at.n}`; try { if (navigator.share) await navigator.share({ title: `${name} ${at.n}`, url }); else { await navigator.clipboard.writeText(url); toast(t('hd.linkCopied')); } } catch (e) { if (e?.name !== 'AbortError') toast(t('hd.copyNo'), true); } }
@@ -254,7 +272,7 @@ export function hadithReader(ctx, dep, c, index) {
   async function start(pos, want) {
     B.waiting();
     try {
-      const l = loadTrList().catch(() => []); await loadFont(); trs = await l; const r = await rows(pos); if (!B.alive) return;
+      const l = loadTrList().catch(() => []), hm = loadHeMap().catch(() => null); await loadFont(); trs = await l; heMap = await hm; const r = await rows(pos); if (!B.alive) return;
       ruler.font = `100px ${FONT}`; const m = ruler.measureText('ب'); font_.asc = m.fontBoundingBoxAscent / 100; font_.desc = m.fontBoundingBoxDescent / 100; space = measure(' ');
       const last = lastHadith(c), ok = n => r.some(([x]) => x === n), n = ok(want) ? want : last && last[0] === books[pos].n && ok(last[1]) ? last[1] : r[0][0];
       at.pos = pos; at.n = n; B.opened(); choose(pos, n);
