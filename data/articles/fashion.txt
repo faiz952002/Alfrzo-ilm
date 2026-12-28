@@ -1,0 +1,90 @@
+cat: fashion
+level: 1
+note: none
+date: 2026-12-28
+tags: clothes, dress, style, wardrobe, colour matching, hijab, fabric, kapde, libas
+@en
+# Dressing well: style, comfort and values
+~ A wardrobe of thirty pieces, colours that go together, fabrics for our climate, fit before brand, caring for clothes, and modesty with taste.
+% Style is not a question of money. It is knowing what suits you and leaving out the rest.
+Many wardrobes are full, and still there is "nothing to wear". The reason: many single pieces that do not go together. Whoever chooses fewer clothes that match is dressed more quickly, spends less and looks better.
+[h 6209]
+A clean, beautiful appearance is therefore no contradiction to faith. What is criticised is arrogance: looking down on others, and wasting.
+[img 1]
+## The thirty-piece wardrobe
+Take everything out of the cupboard once. Three heaps: I wear it gladly, needs repair, give away. Whatever has not been worn for a year may usually go. Then build up:
+1. Two or three basic colours: for example navy, grey, beige.
+2. Two accent colours that suit your face.
+3. Each new piece must go with at least three others.
+4. Quality for what you wear often: shoes, trousers, winter jacket.
+? With 4 kurtas, 3 trousers and 2 dupattas in matching colours you already have 24 combinations. With 12 pieces that do not match you have perhaps five.
+## Colours made simple
+- Tone on tone: light blue, blue, navy. Always works.
+- One pattern, the rest plain.
+- Neutral colours (white, black, grey, beige, denim) carry every strong colour.
+- Hold the fabric to your face in daylight: do you look awake or tired?
+## Fabrics for our climate
+- Summer: cotton, linen, mulmul, loose cut, light colours.
+- Monsoon: thin fabrics that dry quickly; dark trousers forgive splashes.
+- Winter: several thin layers are warmer than one thick one; wool next to a cotton shirt.
+- Polyester on the skin in the heat encourages sweat and rashes.
+[img 2]
+## Fit before brand
+Shoulder seams sit on the shoulder, buttons do not pull, trousers do not drag on the ground. A tailor adapts a simple shirt for 100 rupees so that it looks better than an expensive one that does not fit.
+## Modest and elegant
+Loose, opaque and yet well cut: long tunics, wide trousers, shirt dresses, plain abayas with a beautiful fabric. A hijab holds without slipping with an under-scarf and two pins; change the place of the pins so that the fabric does not tear. For men a clean, well-ironed shirt is worth more than any logo.
+## Making clothes last
+- Wash less often, air more; at 30 degrees, inside out.
+- Dry in the shade so that colours stay.
+- Sew on a button at once.
+- Fold heavy knitted things, do not hang them.
+- Remove dirt from shoes and let them rest for a day.
+## Buying with a conscience
+Ask how a shirt can cost 150 rupees and who was paid too little for it. Buy less and better, support handloom, exchange clothes with friends, give away what is in good condition, washed.
+! Discounts are made so that you buy what you were not looking for. Write down what is missing before the sale and take only that with you. And nobody should borrow money for wedding clothes that are worn once.
+= Fewer pieces that go together.
+= Each new piece matches three old ones.
+= A good fit beats every brand.
+= Beauty yes, arrogance and waste no.
+= Look after clothes and pass them on.
+@hi
+# अच्छा पहनावा: अंदाज़, आराम और उसूल
+~ तीस कपड़ों की अलमारी, मेल खाते रंग, हमारे मौसम के कपड़े, ब्रांड से पहले नाप, कपड़ों की देखभाल, और सलीक़े वाली हया।
+% अंदाज़ पैसे की बात नहीं। बात यह जानने की है कि आप पर क्या जँचता है, और बाक़ी छोड़ देने की।
+बहुत सी अलमारियाँ भरी हुई हैं, फिर भी "पहनने को कुछ नहीं"। वजह: बहुत से अलग-अलग कपड़े जो आपस में मेल नहीं खाते। जो कम और मेल खाते कपड़े चुनता है वह जल्दी तैयार होता है, कम ख़र्च करता है और बेहतर दिखता है।
+यानी साफ़ और ख़ूबसूरत दिखना दीन के ख़िलाफ़ नहीं। बुरा घमंड है: दूसरों को छोटा समझना, और फ़िज़ूलख़र्ची।
+## तीस कपड़ों की अलमारी
+एक बार सब कुछ अलमारी से निकालें। तीन ढेर: शौक़ से पहनता हूँ, मरम्मत चाहिए, दे देना है। जो साल भर नहीं पहना गया वह आम तौर पर जा सकता है। फिर ऐसे बनाएँ:
+1. दो-तीन बुनियादी रंग: जैसे गहरा नीला, सलेटी, बादामी।
+2. दो खिलते रंग जो आपके चेहरे पर अच्छे लगें।
+3. हर नया कपड़ा कम से कम तीन और के साथ चले।
+4. जो अक्सर पहनते हैं वह अच्छा लें: जूते, पैंट, सर्दी की जैकेट।
+? मेल खाते रंगों के 4 कुर्ते, 3 पाजामे और 2 दुपट्टे हों तो 24 जोड़े बन जाते हैं। बेमेल 12 कपड़ों से शायद पाँच।
+## रंग आसान तरीक़े से
+- एक ही रंग के हल्के-गहरे: आसमानी, नीला, गहरा नीला। हमेशा अच्छा लगता है।
+- एक चीज़ नक़्श वाली, बाक़ी सादी।
+- सफ़ेद, काला, सलेटी, बादामी, डेनिम हर तेज़ रंग को सँभाल लेते हैं।
+- दिन की रोशनी में कपड़ा चेहरे के पास रखें: आप ताज़ा दिखते हैं या थके हुए?
+## हमारे मौसम के कपड़े
+- गर्मी: सूती, लिनन, मलमल, ढीला, हल्के रंग।
+- बरसात: पतले कपड़े जो जल्दी सूखें; गहरे रंग की पैंट पर छींटे कम दिखते हैं।
+- सर्दी: एक मोटे से कई पतली तहें ज़्यादा गर्म; सूती क़मीज़ के ऊपर ऊन।
+- गर्मी में त्वचा पर पॉलिएस्टर से पसीना और दाने बढ़ते हैं।
+## ब्रांड से पहले नाप
+कंधे की सिलाई कंधे पर हो, बटन न खिंचें, पैंट ज़मीन पर न घिसटे। दर्ज़ी 100 रुपये में सादी क़मीज़ को ऐसा कर देता है कि वह बिना नाप की महँगी क़मीज़ से अच्छी लगे।
+## हया भी, सलीक़ा भी
+ढीला, जिसमें से बदन न झलके, और फिर भी अच्छी काट: लंबे कुर्ते, चौड़े पाजामे, शर्ट ड्रेस, अच्छे कपड़े का सादा अबाया। हिजाब अंदर की टोपी और दो पिन से बिना फिसले टिकता है; पिन की जगह बदलते रहें ताकि कपड़ा न फटे। मर्दों के लिए साफ़ और इस्तरी की हुई क़मीज़ किसी भी लोगो से बढ़कर है।
+## कपड़े ज़्यादा चलें
+- कम धोएँ, हवा ज़्यादा दें; 30 डिग्री पर, उलटा करके।
+- साए में सुखाएँ ताकि रंग रहे।
+- बटन फ़ौरन टाँक दें।
+- भारी स्वेटर टाँगें नहीं, तह करें।
+- जूतों की मिट्टी साफ़ करें और उन्हें एक दिन आराम दें।
+## ज़मीर के साथ ख़रीदारी
+पूछें कि क़मीज़ 150 रुपये की कैसे हो सकती है और किसे कम मज़दूरी मिली। कम और अच्छा लें, हथकरघे का साथ दें, दोस्तों से कपड़े बदलें, और जो अच्छी हालत में हो उसे धोकर दे दें।
+! छूट इसी लिए होती है कि आप वह ख़रीदें जो ढूँढ नहीं रहे थे। सेल से पहले लिख लें कि क्या कम है और सिर्फ़ वही लें। और एक बार पहने जाने वाले शादी के कपड़ों के लिए किसी को क़र्ज़ नहीं लेना चाहिए।
+= कम कपड़े जो आपस में मेल खाएँ।
+= हर नया कपड़ा तीन पुराने के साथ चले।
+= अच्छा नाप हर ब्रांड से बढ़कर है।
+= ख़ूबसूरती हाँ, घमंड और फ़िज़ूलख़र्ची नहीं।
+= कपड़ों का ख़याल रखें और आगे दें।

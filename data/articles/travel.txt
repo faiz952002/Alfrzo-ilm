@@ -1,0 +1,88 @@
+cat: travel
+level: 1
+note: none
+date: 2026-12-28
+tags: safar, trip, packing, train, passport, visa, budget travel, umrah, tourism
+see: /prayer, /qibla, /dua
+@en
+# Travelling well: planning, packing and arriving safely
+~ A trip in five steps, saving money without saving on safety, a packing list, prayer on a journey, travelling with children and old people, and dealing with emergencies.
+% A journey begins at the kitchen table. With a good plan there is more time for what is beautiful on the way.
+[q 29:20]
+Travelling teaches what no book can: that people live differently and yet want the same. It does not have to be Switzerland. The old town forty kilometres away, seen with open eyes, is a journey too.
+[img 1]
+## Planning in five steps
+1. What for: rest, relatives, nature, history, Umrah?
+2. Budget: fare, bed, food, local travel, entry, and 15 percent for surprises.
+3. Season: hills in summer, Rajasthan and the coast in winter; look at the monsoon and the school holidays.
+4. Book: trains open for reservation some weeks in advance, so note the day; rooms with free cancellation.
+5. Plan at most two sights a day. The most beautiful things are rarely on the list.
+## Saving without taking risks
+- Travel by night train and save a night in a hotel.
+- Eat where the local people eat, freshly cooked and hot.
+- Travel in the week and outside the holidays.
+- Do not save on: helmet, seat belt, a registered taxi, clean water, travel insurance abroad.
+## The packing list
+? For four days one small bag is enough: 3 tops, 2 trousers or shalwar, underwear for 4 days, 1 warm piece, scarf, light prayer mat, slippers, toothbrush, soap, medicines with prescription, ORS, plasters, charger and power bank, ID with a copy, some cash in two places, water bottle. Lay everything out, then put a third back.
+[img 2]
+## Prayer on a journey
+A traveller prays two rak'ahs instead of four for Zuhr, Asr and Isha. The distance at which this begins is about 78 km according to many Hanafi scholars (others say 92) and about 80 to 90 km in the other schools; they also differ about combining prayers and how long one counts as a traveller. The compass and prayer times in this app work on the way too. This is the dua of the Prophet ﷺ when setting out:
+[h 6003]
+## With children and elderly people
+- Shorter stages, a break every two hours.
+- A favourite toy, a wet cloth, snacks without much sugar, a card with your telephone number in the child's pocket.
+- Medicines in the hand luggage, one more day than needed.
+- Order a wheelchair at the station or airport in advance; the service is usually free.
+## Safe on the way
+- Send your plan and live location to one person at home.
+- Copies of your papers in your e-mail or in DigiLocker.
+- No food or drink from strangers on the train.
+- Do not post photos of tickets, and post holiday pictures after you return.
+- Railway helpline 139, emergency 112, women 181.
+## A guest in another place
+Learn "hello" and "thank you" in the local language, ask before you photograph people, cover yourself in places of worship, take your rubbish with you, and buy directly from those who make things.
+! For journeys abroad: passport valid for at least six months more, visa only through the official site, and check vaccinations four to six weeks before. Never carry a parcel for anyone, however friendly the request.
+= Fifteen percent of the budget for surprises.
+= At most two sights a day.
+= Pack, then take out a third.
+= One person at home knows your plan.
+= Take nothing across a border for others.
+@hi
+# अच्छा सफ़र: योजना, सामान और महफ़ूज़ पहुँचना
+~ पाँच क़दम में सफ़र, हिफ़ाज़त पर कमी किए बिना बचत, सामान की सूची, सफ़र में नमाज़, बच्चों और बुज़ुर्गों के साथ सफ़र, और इमरजेंसी।
+% सफ़र रसोई की मेज़ से शुरू होता है। योजना अच्छी हो तो रास्ते की ख़ूबसूरती के लिए ज़्यादा वक़्त बचता है।
+सफ़र वह सिखाता है जो कोई किताब नहीं सिखा सकती: कि लोग अलग तरह जीते हैं और फिर भी एक जैसी चीज़ें चाहते हैं। स्विट्ज़रलैंड ज़रूरी नहीं। चालीस किलोमीटर दूर का पुराना शहर भी, खुली आँखों से देखा जाए, तो सफ़र है।
+## पाँच क़दम में योजना
+1. किसलिए: आराम, रिश्तेदार, क़ुदरत, इतिहास, उमरा?
+2. बजट: किराया, ठहरना, खाना, वहाँ का आना-जाना, टिकट, और 15 फ़ीसद अचानक ख़र्च के लिए।
+3. मौसम: गर्मी में पहाड़, सर्दी में राजस्थान और समुद्र; मानसून और स्कूल की छुट्टियाँ देखें।
+4. बुकिंग: ट्रेन की बुकिंग कुछ हफ़्ते पहले खुलती है, वह दिन लिख लें; कमरा ऐसा जिसे मुफ़्त रद्द कर सकें।
+5. दिन में ज़्यादा से ज़्यादा दो जगहें। सबसे ख़ूबसूरत चीज़ें अक्सर सूची में नहीं होतीं।
+## ख़तरा उठाए बिना बचत
+- रात की ट्रेन लें और होटल की एक रात बचाएँ।
+- वहाँ खाएँ जहाँ उस शहर के लोग खाते हैं, ताज़ा और गर्म।
+- हफ़्ते के बीच और छुट्टियों से बाहर जाएँ।
+- इन पर कमी न करें: हेलमेट, सीट बेल्ट, रजिस्टर्ड टैक्सी, साफ़ पानी, बाहर के सफ़र में बीमा।
+## सामान की सूची
+? चार दिन के लिए एक छोटा बैग काफ़ी है: 3 कुर्ते या टी-शर्ट, 2 पैंट या शलवार, 4 दिन के अंदर के कपड़े, 1 गर्म कपड़ा, दुपट्टा या स्कार्फ़, हल्की जानमाज़, चप्पल, टूथब्रश, साबुन, पर्ची के साथ दवाएँ, ORS, पट्टी, चार्जर और पावर बैंक, पहचान पत्र और उसकी कॉपी, दो जगह थोड़ा नक़द, पानी की बोतल। सब फैलाएँ, फिर एक तिहाई वापस रख दें।
+## सफ़र में नमाज़
+मुसाफ़िर ज़ुहर, अस्र और इशा में चार की जगह दो रकअत पढ़ता है। यह कितनी दूरी से शुरू होता है: बहुत से हनफ़ी उलमा के नज़दीक लगभग 78 किमी (कुछ 92 कहते हैं), बाक़ी मज़हबों में लगभग 80 से 90 किमी; नमाज़ें जमा करने और कितने दिन तक मुसाफ़िर रहते हैं इसमें भी इख़्तिलाफ़ है। इस ऐप का कंपास और नमाज़ के वक़्त रास्ते में भी काम करते हैं। सफ़र शुरू करते वक़्त नबी ﷺ की दुआ यह है:
+## बच्चों और बुज़ुर्गों के साथ
+- छोटे-छोटे हिस्से, हर दो घंटे पर वक़्फ़ा।
+- पसंद का खिलौना, गीला कपड़ा, कम चीनी का नाश्ता, बच्चे की जेब में आपके फ़ोन नंबर का कार्ड।
+- दवाएँ हाथ के सामान में, ज़रूरत से एक दिन ज़्यादा की।
+- स्टेशन या एयरपोर्ट पर व्हीलचेयर पहले से मँगवाएँ; यह आम तौर पर मुफ़्त है।
+## रास्ते की हिफ़ाज़त
+- अपनी योजना और लाइव लोकेशन घर के एक इंसान को भेजें।
+- काग़ज़ात की कॉपी ईमेल या डिजीलॉकर में।
+- ट्रेन में अजनबी से खाना या पानी न लें।
+- टिकट की तस्वीर न डालें, और घूमने की तस्वीरें लौटकर डालें।
+- रेलवे हेल्पलाइन 139, इमरजेंसी 112, महिला 181।
+## दूसरी जगह के मेहमान
+वहाँ की भाषा में "सलाम" और "शुक्रिया" सीखें, लोगों की तस्वीर लेने से पहले पूछें, इबादत की जगहों पर शरीर ढकें, अपना कूड़ा साथ ले जाएँ, और सीधे बनाने वालों से ख़रीदें।
+! बाहर के सफ़र के लिए: पासपोर्ट कम से कम छह महीने और चलता हो, वीज़ा सिर्फ़ सरकारी साइट से, और टीके चार से छह हफ़्ते पहले देख लें। किसी का पार्सल कभी न ले जाएँ, चाहे वह कितनी ही मुहब्बत से कहे।
+= बजट का पंद्रह फ़ीसद अचानक ख़र्च के लिए।
+= दिन में ज़्यादा से ज़्यादा दो जगहें।
+= सामान रखें, फिर एक तिहाई निकाल दें।
+= घर का एक इंसान आपकी योजना जानता हो।
+= सरहद पार किसी और का सामान न ले जाएँ।

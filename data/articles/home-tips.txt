@@ -1,0 +1,85 @@
+cat: home-tips
+level: 1
+note: none
+date: 2026-12-28
+tags: cleaning, stains, repair, kitchen tips, insects, laundry, ghar ke nuskhe, safai
+@en
+# Household tips that really work
+~ Cleaning with four cheap things, removing stains, against damp, ants and cockroaches, small repairs, a cleaning plan, and what must never be mixed.
+% Less scrubbing, fewer bottles, more free time: tried and tested help for kitchen, bathroom and laundry.
+The advertising shows a separate bottle for every corner. In truth washing-up liquid, vinegar or citric acid, baking soda and hot water are enough for almost everything in the house. That is cheaper, and easier on hands and water.
+[img 1]
+## Who does what?
+- Washing-up liquid dissolves grease: stove, tiles, plates.
+- Vinegar or citric acid dissolves limescale: taps, kettle, shower. Not on marble or natural stone!
+- Baking soda scours gently and takes away smells: fridge, dustbin, burnt pots.
+- Hot water with a little time does half of the work. Soak first, then wipe.
+Baking soda and vinegar together foam impressively, but they cancel each other out. Use them one after the other.
+## Removing stains
+Quickly, with cold water, dabbing from the outside to the inside, not rubbing.
+1. Turmeric: washing-up liquid, then dry in the sun. The light bleaches it.
+2. Oil: talcum powder or corn flour for 15 minutes, brush off, then washing-up liquid.
+3. Blood: cold water with salt, never hot.
+4. Tea: rinse at once, then lukewarm water with a little vinegar.
+5. Ballpoint pen: a cotton bud with hand sanitiser; test it on a hidden place.
+? Burnt pot: 2 cm of water, 2 spoons of baking soda, boil for 10 minutes, let it cool. The black layer comes off with a wooden spoon, without any steel wool.
+[img 2]
+## Against uninvited guests
+- Ants: wipe away the trail with vinegar water, seal the gap, close the sugar tightly.
+- Cockroaches: no dishes in the sink overnight, repair dripping taps, gel bait behind the fridge.
+- Mosquitoes: empty all standing water every week; net on the window; sleep under a net.
+- Moths in flour and rice: a dry bay leaf helps a little, tightly closed containers help a lot.
+## Damp and mould
+Air for ten minutes twice a day, move cupboards a hand's breadth from the wall, dry clothes outside. Small spots: wipe with 70 percent alcohol, with gloves and an open window. If it returns, there is a leak or a crack: repair the cause.
+## Small repairs
+- Dripping tap: close the main valve, replace the washer (10 rupees).
+- Blocked drain: hot water, a plunger, clean the trap; no strong chemicals.
+- Squeaking door: a drop of oil or a little candle wax.
+- For electricity: switch off the main switch, and for more than a bulb call an electrician.
+## A plan of 20 minutes a day
+Monday bathroom, Tuesday kitchen cupboards, Wednesday dusting, Thursday floors, Friday fridge, Saturday laundry, Sunday nothing. Everybody in the house takes a day.
+! Never mix bleach with toilet cleaner, vinegar or ammonia: the gas can kill. Keep cleaning agents locked away and never fill them into water bottles. If someone has swallowed something, do not make them vomit; go to a hospital with the bottle.
+= Four cheap things replace ten bottles.
+= Treat stains quickly, cold and by dabbing.
+= Remove the cause: water, crumbs, cracks.
+= Twenty minutes a day instead of a lost Sunday.
+= Never mix cleaning agents.
+@hi
+# घर के वे नुस्ख़े जो सच में काम करते हैं
+~ चार सस्ती चीज़ों से सफ़ाई, दाग़ छुड़ाना, सीलन, चींटी और कॉकरोच, छोटी मरम्मत, सफ़ाई की योजना, और क्या कभी न मिलाएँ।
+% कम रगड़ना, कम बोतलें, ज़्यादा ख़ाली वक़्त: रसोई, बाथरूम और कपड़ों के आज़माए हुए नुस्ख़े।
+इश्तिहार हर कोने के लिए अलग बोतल दिखाते हैं। असल में बर्तन धोने का लिक्विड, सिरका या नींबू का सत, खाने का सोडा और गर्म पानी घर की लगभग हर चीज़ के लिए काफ़ी हैं। यह सस्ता भी है और हाथों और पानी के लिए अच्छा भी।
+## कौन क्या करता है?
+- बर्तन का लिक्विड चिकनाई घोलता है: चूल्हा, टाइल, प्लेटें।
+- सिरका या नींबू का सत पानी के सफ़ेद दाग़ घोलता है: नल, केतली, शावर। संगमरमर या क़ुदरती पत्थर पर नहीं!
+- खाने का सोडा हल्के से घिसता है और बू दूर करता है: फ़्रिज, कूड़ेदान, जले बर्तन।
+- गर्म पानी और थोड़ा वक़्त आधा काम कर देता है। पहले भिगोएँ, फिर पोंछें।
+सोडा और सिरका साथ मिलकर ख़ूब झाग बनाते हैं, मगर एक-दूसरे का असर ख़त्म कर देते हैं। उन्हें एक के बाद एक इस्तेमाल करें।
+## दाग़ छुड़ाना
+जल्दी, ठंडे पानी से, बाहर से अंदर की तरफ़ थपथपाकर, रगड़कर नहीं।
+1. हल्दी: बर्तन का लिक्विड, फिर धूप में सुखाएँ। रोशनी रंग उड़ा देती है।
+2. तेल: टैल्कम पाउडर या कॉर्नफ़्लोर 15 मिनट, झाड़ दें, फिर बर्तन का लिक्विड।
+3. ख़ून: नमक वाला ठंडा पानी, गर्म कभी नहीं।
+4. चाय: फ़ौरन धोएँ, फिर गुनगुने पानी में थोड़ा सिरका।
+5. बॉल पेन: रुई पर हैंड सैनिटाइज़र; पहले छुपी जगह पर आज़माएँ।
+? जला हुआ बर्तन: 2 सेमी पानी, 2 चम्मच खाने का सोडा, 10 मिनट उबालें, ठंडा होने दें। काली परत लकड़ी के चम्मच से उतर जाती है, लोहे के तार के बिना।
+## बिन बुलाए मेहमान
+- चींटी: सिरके वाले पानी से रास्ता पोंछें, दरार बंद करें, चीनी का डिब्बा कसकर बंद।
+- कॉकरोच: रात को सिंक में बर्तन नहीं, टपकता नल ठीक करें, फ़्रिज के पीछे जेल।
+- मच्छर: हर हफ़्ते सारा खड़ा पानी फेंकें; खिड़की पर जाली; मच्छरदानी में सोएँ।
+- आटे-चावल के कीड़े: सूखा तेज़पत्ता थोड़ी मदद करता है, कसकर बंद डिब्बा बहुत ज़्यादा।
+## सीलन और फफूँदी
+दिन में दो बार दस मिनट हवा आने दें, अलमारी दीवार से एक हाथ दूर रखें, कपड़े बाहर सुखाएँ। छोटे धब्बे: 70 फ़ीसद अल्कोहल से पोंछें, दस्ताने पहनकर और खिड़की खोलकर। दोबारा आए तो कहीं रिसाव या दरार है: वजह ठीक करें।
+## छोटी मरम्मत
+- टपकता नल: बड़ा वॉल्व बंद करें, वॉशर बदलें (10 रुपये)।
+- बंद नाली: गर्म पानी, प्लंजर, ट्रैप साफ़ करें; तेज़ केमिकल नहीं।
+- चरमराता दरवाज़ा: एक बूँद तेल या थोड़ा मोम।
+- बिजली: मेन स्विच बंद करें, और बल्ब से ज़्यादा कुछ हो तो बिजली वाले को बुलाएँ।
+## रोज़ 20 मिनट की योजना
+सोमवार बाथरूम, मंगल रसोई की अलमारी, बुध झाड़-पोंछ, जुमेरात फ़र्श, जुमा फ़्रिज, सनीचर कपड़े, इतवार कुछ नहीं। घर का हर इंसान एक दिन ले।
+! ब्लीच को टॉयलेट क्लीनर, सिरके या अमोनिया के साथ कभी न मिलाएँ: गैस जान ले सकती है। सफ़ाई की चीज़ें ताले में रखें और पानी की बोतल में कभी न भरें। किसी ने निगल लिया हो तो उल्टी न कराएँ; बोतल साथ लेकर अस्पताल जाएँ।
+= चार सस्ती चीज़ें दस बोतलों की जगह लेती हैं।
+= दाग़ जल्दी, ठंडे पानी से और थपथपाकर।
+= वजह हटाएँ: पानी, चूरा, दरारें।
+= एक पूरे इतवार की जगह रोज़ बीस मिनट।
+= सफ़ाई की चीज़ें कभी न मिलाएँ।

@@ -1,0 +1,79 @@
+cat: smart-living
+level: 2
+note: none
+date: 2026-12-28
+tags: solar, recycling, save water, save energy, environment, smart home, rooftop solar, kachra
+@en
+# Living smartly: solar power, water, waste and useful technology
+~ Is a solar roof worth it, collecting rain, separating waste, compost on the balcony, which smart devices make sense, and getting around.
+% Smart does not mean having everything on the phone. It means reaching more with less electricity, water and rubbish.
+Living in a way that spares the environment is often said to be dear and tiresome. In fact many steps save money from the first month. This article arranges them by effect, so that you begin where it is worthwhile.
+[img 1]
+## Electricity from your own roof
+A house with a roof free of shade needs about 10 square metres for each kilowatt. One kilowatt produces roughly 4 units a day on average over the year.
+1. Look at the electricity bill: how many units a month?
+2. Look at the roof: south side, shade, strength.
+3. Compare three offers; ask for the guarantee on panels (usually 25 years for output) and inverter.
+4. Look at the government subsidy PM Surya Ghar at pmsuryaghar.gov.in; it is paid out through the official portal.
+? A family uses 300 units a month. A 3 kW system produces about 360. Price before the subsidy about 1.5 to 1.8 lakh. If it saves about 2,000 rupees a month, it has usually paid for itself after four to six years, faster with the subsidy, and it runs for 25. Prices and rates differ from state to state.
+No roof of your own? LED lamps, BLDC fans (about 30 watts instead of 75) and a five-star fridge bring the most.
+[img 2]
+## Water
+- On a roof of 100 square metres 80,000 litres of rain and more can be collected from 1,000 mm of rain. A pipe, a filter and a tank or a soakaway are enough.
+- An RO filter often wastes two to three litres for one litre of drinking water. Collect this water for wiping floors and flushing. Have the water tested first: with low TDS a UV filter is sufficient.
+- Aerators on the taps (50 rupees) halve the flow, and you hardly notice.
+## Waste: four containers
+1. Wet: vegetable peel, leftovers. Becomes compost.
+2. Dry: paper, plastic, glass, metal, rinsed. For the kabadiwala or the collection.
+3. Dangerous: batteries, lamps, medicines, paint. To the collection point.
+4. Electronic waste: old phones, cables. To the dealer; delete the data first.
+## Compost on the balcony
+A clay pot with holes, a layer of dry leaves, then peel, again leaves. Stir twice a week, keep it as damp as a squeezed-out cloth. If it smells, dry leaves are missing. After two to three months there is good earth for mint, chillies and coriander.
+## Which smart devices make sense?
+- Useful: a timer for the geyser and the pump, a motion sensor for the staircase light, a water tank alarm, a gas detector, a smoke detector.
+- Consider carefully: cameras and loudspeakers that listen. Change the password, install updates, never put a camera in bedrooms or bathrooms.
+- Superfluous: whatever solves a problem you do not have.
+## Getting around
+Up to two kilometres on foot, up to five by bicycle, otherwise bus, metro, sharing. If an electric scooter: look at the range in everyday use, the price of a new battery and where you can charge safely.
+! Never charge batteries of scooters and phones overnight on the bed or in the escape route, and use only the original charger. Have solar systems and earthing installed only by registered firms.
+= First use less, then produce your own.
+= Three offers and the official portal for solar power.
+= Rain, RO waste water and aerators save thousands of litres.
+= Separate four kinds of waste.
+= Buy only technology that solves a real problem.
+@hi
+# समझदारी से जीना: सोलर, पानी, कूड़ा और काम की टेक्नोलॉजी
+~ क्या सोलर छत फ़ायदे की है, बारिश का पानी, कूड़ा अलग करना, बालकनी में खाद, कौन सी स्मार्ट चीज़ें काम की हैं, और आना-जाना।
+% स्मार्ट होने का मतलब सब कुछ फ़ोन पर होना नहीं। मतलब है कम बिजली, पानी और कूड़े में ज़्यादा पाना।
+कहा जाता है कि क़ुदरत का ख़याल रखकर जीना महँगा और थकाऊ है। असल में बहुत से क़दम पहले महीने से पैसे बचाते हैं। यह लेख उन्हें असर के हिसाब से रखता है, ताकि शुरुआत वहाँ से हो जहाँ फ़ायदा है।
+## अपनी छत की बिजली
+जिस छत पर साया न हो उस पर हर किलोवाट के लिए लगभग 10 वर्ग मीटर जगह चाहिए। एक किलोवाट साल के औसत में रोज़ लगभग 4 यूनिट बनाता है।
+1. बिजली का बिल देखें: महीने में कितने यूनिट?
+2. छत देखें: दक्षिण का रुख़, साया, मज़बूती।
+3. तीन कंपनियों से दाम लें; पैनल (बिजली बनाने की आम तौर पर 25 साल) और इन्वर्टर की गारंटी पूछें।
+4. सरकारी सब्सिडी PM सूर्य घर pmsuryaghar.gov.in पर देखें; यह सरकारी पोर्टल से मिलती है।
+? एक घर महीने में 300 यूनिट ख़र्च करता है। 3 किलोवाट का सिस्टम लगभग 360 बनाता है। सब्सिडी से पहले दाम लगभग 1.5 से 1.8 लाख। महीने के लगभग 2,000 रुपये बचें तो आम तौर पर चार से छह साल में पैसा वसूल, सब्सिडी के साथ और जल्दी, और यह 25 साल चलता है। दाम और दरें हर राज्य में अलग हैं।
+अपनी छत नहीं? LED बल्ब, BLDC पंखे (75 की जगह लगभग 30 वाट) और पाँच स्टार फ़्रिज सबसे ज़्यादा फ़ायदा देते हैं।
+## पानी
+- 100 वर्ग मीटर की छत पर 1,000 मिमी बारिश से 80,000 लीटर से ज़्यादा पानी जमा हो सकता है। एक पाइप, एक फ़िल्टर और टंकी या सोख़्ता गड्ढा काफ़ी है।
+- RO एक लीटर पीने के पानी के लिए अक्सर दो-तीन लीटर बहा देता है। यह पानी पोंछे और फ़्लश के लिए जमा करें। पहले पानी जँचवाएँ: TDS कम हो तो UV फ़िल्टर काफ़ी है।
+- नल पर जाली वाला एरेटर (50 रुपये) बहाव आधा कर देता है, और पता भी नहीं चलता।
+## कूड़ा: चार डिब्बे
+1. गीला: सब्ज़ी के छिलके, बचा खाना। खाद बन जाता है।
+2. सूखा: काग़ज़, प्लास्टिक, शीशा, धातु, धुला हुआ। कबाड़ी या कूड़ा गाड़ी को।
+3. ख़तरनाक: बैटरी, बल्ब, दवाएँ, रंग। जमा करने की जगह पर।
+4. ई-कूड़ा: पुराने फ़ोन, तार। दुकानदार को; पहले डेटा मिटा दें।
+## बालकनी में खाद
+छेद वाला मिट्टी का घड़ा, सूखे पत्तों की एक तह, फिर छिलके, फिर पत्ते। हफ़्ते में दो बार चलाएँ, नमी निचोड़े हुए कपड़े जितनी रखें। बू आए तो सूखे पत्ते कम हैं। दो-तीन महीने में पुदीने, मिर्च और धनिए के लिए अच्छी मिट्टी तैयार।
+## कौन सी स्मार्ट चीज़ें काम की हैं?
+- काम की: गीज़र और मोटर का टाइमर, सीढ़ी की बत्ती का सेंसर, टंकी भरने का अलार्म, गैस और धुएँ का अलार्म।
+- सोच-समझकर: कैमरे और सुनने वाले स्पीकर। पासवर्ड बदलें, अपडेट डालें, सोने के कमरे या बाथरूम में कैमरा कभी नहीं।
+- फ़ुज़ूल: जो ऐसा मसला हल करे जो आपका है ही नहीं।
+## आना-जाना
+दो किलोमीटर तक पैदल, पाँच तक साइकिल, वरना बस, मेट्रो, साझा सवारी। इलेक्ट्रिक स्कूटर लेना हो तो रोज़ के इस्तेमाल में असली दूरी, नई बैटरी का दाम और महफ़ूज़ चार्जिंग की जगह देखें।
+! स्कूटर और फ़ोन की बैटरी रात भर बिस्तर पर या निकलने के रास्ते में चार्ज न करें, और सिर्फ़ असली चार्जर लगाएँ। सोलर और अर्थिंग सिर्फ़ रजिस्टर्ड कंपनी से लगवाएँ।
+= पहले कम ख़र्च करें, फिर अपनी बिजली बनाएँ।
+= सोलर के लिए तीन दाम और सरकारी पोर्टल।
+= बारिश, RO का पानी और एरेटर हज़ारों लीटर बचाते हैं।
+= चार तरह का कूड़ा अलग करें।
+= वही टेक्नोलॉजी लें जो सच्चा मसला हल करे।
