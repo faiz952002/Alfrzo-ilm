@@ -1,0 +1,72 @@
+cat: habits
+level: 1
+note: none
+date: 2026-12-28
+tags: good habits, bad habits, habit loop, change, addiction, mobile habit, aadat
+@en
+# Building habits: how small things become lasting ones
+~ How a habit works, four steps to a new one, how long it takes, getting rid of bad habits, tracking, and what to do after a gap.
+% We first make our habits, then our habits make us. Learn how to build the right ones.
+A large part of what we do each day happens without thinking: brushing our teeth, the way to work, the hand reaching for the phone. This is practical, because the head stays free. So whoever wants to change their life should not rely on willpower but change their habits.
+[img 1]
+## How a habit works
+Every habit has three parts: a cue (the phone vibrates), an action (picking it up) and a reward (something new). The brain connects them with each repetition. If you want to change something, look for the cue. It is usually a time, a place, a feeling, a person or the action before it.
+## A new habit in four steps
+1. Make it visible: the Quran on the pillow, the walking shoes at the door, the water bottle on the table.
+2. Make it easy: two minutes at the beginning. One page, five squats, one sentence.
+3. Tie it to something firm: "After the Fajr prayer ...", "When I have parked the car ...".
+4. Make it pleasant: afterwards a tick on the calendar, a good tea, a short "well done".
+? Aim: read more. Cue: teeth brushed in the evening. Action: read one page in bed, the phone is charging in the kitchen. Reward: a cross in the calendar. After three weeks it is ten pages without effort.
+[img 2]
+## How long does it take?
+The famous "21 days" are not proven. In a well-known study from London it took on average 66 days, and between 18 and 254 depending on person and habit. Missing one day hardly mattered. So do not count days, but go on.
+[b bukhari:6464]
+The Prophet ﷺ taught that the deeds dearest to Allah are the most constant ones, even if they are small.
+## Getting rid of bad habits
+- Make the cue disappear: no sweets in the house, delete the app, another way home.
+- Make it difficult: log out each time, keep the phone in another room, give the cards to somebody.
+- Replace instead of only stopping: when the hand reaches for a cigarette, chew cardamom; when bored, ten steps instead of scrolling.
+- Write down what it costs you in a year: money, hours, health.
+- Tell someone, and avoid the first situation in which it always happens.
+## A month on paper
+Draw a grid with 30 boxes and one line for each habit, at most three. Each evening a cross. Seeing the row grow motivates. If there are gaps, look at the cue: is it really firm?
+## After a gap
+Holidays, illness, a hard week: every row breaks once. The rule is: never twice in a row. Begin again with the smallest version, not with the full one.
+! With alcohol, drugs, tablets, gambling or an eating disorder habits and willpower are often not enough, and suddenly stopping alcohol or certain tablets can be dangerous. Get medical help. National drug helpline in India: 14446.
+= Look for the cue, then you can change the habit.
+= Visible, easy, tied, pleasant: four steps.
+= It takes weeks to months; a missed day does not matter.
+= Replace bad habits and make them difficult.
+= Never miss twice in a row.
+@hi
+# आदतें बनाना: छोटी चीज़ें टिकाऊ कैसे बनती हैं
+~ आदत कैसे काम करती है, नई आदत के चार क़दम, कितना वक़्त लगता है, बुरी आदत छोड़ना, निशान लगाना, और नाग़ा हो जाए तो क्या करें।
+% पहले हम आदतें बनाते हैं, फिर आदतें हमें बनाती हैं। सही आदतें बनाना सीखें।
+हम रोज़ जो करते हैं उसका बड़ा हिस्सा बिना सोचे होता है: दाँत साफ़ करना, काम का रास्ता, फ़ोन की तरफ़ जाता हाथ। यह काम की बात है, क्योंकि दिमाग़ ख़ाली रहता है। इसलिए जो ज़िंदगी बदलना चाहे वह इरादे की ताक़त पर नहीं, आदतें बदलने पर भरोसा करे।
+## आदत कैसे काम करती है
+हर आदत के तीन हिस्से हैं: इशारा (फ़ोन बजा), काम (उठाया) और इनाम (कुछ नया मिला)। दिमाग़ हर बार इन्हें और जोड़ता है। कुछ बदलना हो तो इशारा ढूँढें। वह आम तौर पर कोई वक़्त, जगह, एहसास, इंसान या उससे पहले का काम होता है।
+## नई आदत के चार क़दम
+1. सामने रखें: क़ुरआन तकिए के पास, जूते दरवाज़े पर, पानी की बोतल मेज़ पर।
+2. आसान करें: शुरू में दो मिनट। एक सफ़्हा, पाँच स्क्वाट, एक जुमला।
+3. किसी पक्की चीज़ से जोड़ें: "फ़ज्र के बाद ...", "गाड़ी खड़ी करते ही ..."।
+4. अच्छा बनाएँ: बाद में कैलेंडर पर निशान, अच्छी चाय, ख़ुद को "शाबाश"।
+? मक़सद: ज़्यादा पढ़ना। इशारा: रात को दाँत साफ़ हो गए। काम: बिस्तर में एक सफ़्हा, फ़ोन रसोई में चार्ज पर। इनाम: कैलेंडर में निशान। तीन हफ़्ते बाद बिना मेहनत दस सफ़्हे।
+## कितना वक़्त लगता है?
+मशहूर "21 दिन" साबित नहीं हैं। लंदन की एक जानी-मानी तहक़ीक़ में औसतन 66 दिन लगे, और इंसान और आदत के हिसाब से 18 से 254 तक। एक दिन छूटने से लगभग फ़र्क़ नहीं पड़ा। इसलिए दिन न गिनें, जारी रखें।
+नबी ﷺ ने सिखाया कि अल्लाह को सबसे प्यारे अमल वे हैं जो पाबंदी से हों, चाहे थोड़े हों।
+## बुरी आदत छोड़ना
+- इशारा हटाएँ: घर में मिठाई नहीं, ऐप हटा दें, घर का दूसरा रास्ता।
+- मुश्किल बनाएँ: हर बार लॉगआउट, फ़ोन दूसरे कमरे में, कार्ड किसी को दे दें।
+- सिर्फ़ रोकें नहीं, बदल दें: हाथ सिगरेट की तरफ़ जाए तो इलायची चबाएँ; ऊब हो तो स्क्रॉल की जगह दस क़दम।
+- लिखें कि साल भर में इसकी क़ीमत क्या है: पैसा, घंटे, सेहत।
+- किसी को बताएँ, और उस पहले मौक़े से बचें जहाँ यह हमेशा होता है।
+## काग़ज़ पर एक महीना
+30 ख़ानों की जाली बनाएँ और हर आदत के लिए एक लाइन, ज़्यादा से ज़्यादा तीन। हर शाम एक निशान। लाइन को बढ़ता देखना हौसला देता है। ख़ाली जगह रह जाए तो इशारा देखें: क्या वह सच में पक्का है?
+## नाग़ा हो जाए तो
+छुट्टियाँ, बीमारी, मुश्किल हफ़्ता: हर सिलसिला कभी टूटता है। क़ायदा यह है: लगातार दो बार कभी नहीं। दोबारा शुरुआत सबसे छोटी शक्ल से करें, पूरी से नहीं।
+! शराब, नशा, गोलियाँ, जुआ या खाने की बीमारी में आदत और इरादा अक्सर काफ़ी नहीं होते, और शराब या कुछ गोलियाँ अचानक छोड़ना ख़तरनाक हो सकता है। डॉक्टर की मदद लें। नशे की राष्ट्रीय हेल्पलाइन: 14446।
+= इशारा ढूँढें, फिर आदत बदल सकती है।
+= सामने, आसान, जुड़ी हुई, अच्छी: चार क़दम।
+= हफ़्तों से महीनों लगते हैं; एक दिन छूटने से फ़र्क़ नहीं।
+= बुरी आदत को बदलें और उसे मुश्किल बनाएँ।
+= लगातार दो बार नाग़ा कभी नहीं।

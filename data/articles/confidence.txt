@@ -1,0 +1,79 @@
+cat: confidence
+level: 1
+note: none
+date: 2026-12-28
+tags: self confidence, shyness, public speaking, fear, body language, self esteem, aitmad
+@en
+# Building self-confidence: courage grows by doing
+~ What confidence really is, a ladder of courage, changing the inner voice, speaking in front of others, posture and voice, and modesty without making yourself small.
+% Confidence is not the certainty that everything will work. It is the trust that you will manage, even if it does not.
+People who seem confident are often nervous as well. They have only learned that fear is no reason to stop. Confidence is not born, it is collected, one experience after another.
+[img 1]
+## The ladder of courage
+Write down what you are afraid of and break it into steps, from easy to hard. Example: speaking in front of people.
+1. Ask a question in a shop.
+2. Say one sentence in a group of friends.
+3. Tell a story to the family at dinner.
+4. Ask a question in class or in a meeting.
+5. Speak for two minutes about something you know well.
+6. Give a talk of ten minutes.
+Stay on one step until it becomes boring, then climb on. Whoever begins with step six and fails only confirms the fear.
+## The inner voice
+Many of us speak to ourselves in a way we would never speak to a friend. Write down the hard sentence and answer it as a friend would.
+? "I am too stupid for this." Answer: "You did not understand it after one try. With the driving licence it was the same, and now you drive. What exactly is unclear?"
+## Prepare well
+Half of all confidence is preparation. Whoever has practised five times aloud, knows the way and has a plan B is calmer. For a talk:
+- One main thought and three points, not ten.
+- Learn the first two sentences by heart.
+- Practise standing, with a clock.
+- Look at three friendly faces in different corners.
+- Pauses seem long to you; to the listeners they seem confident.
+[img 2]
+## Body and voice
+Stand on both feet, shoulders loose, look at people. Speak a little more slowly and to the end of the sentence. Breathe out before you begin. And smile when greeting. This is not acting; the body tells the head that there is no danger.
+## A list of what I have managed
+Write down twenty things you have achieved, small ones too: learned to cook, looked after a sick person, passed an exam at the second attempt, stood by someone. Read the list before difficult days.
+## Modest and confident
+Modesty does not mean making oneself small. It means knowing that abilities are a gift and that others have some too. When somebody praises you, say "Thank you, I am glad", without playing it down. Arrogance looks down on others; confidence does not need that.
+! If fear keeps you from school, work or people, if your heart races and you avoid more and more, it may be an anxiety disorder. It can be treated very well. Speak to a doctor or a psychologist; Tele-MANAS: 14416.
+= Courage is collected in small steps.
+= Speak to yourself as to a friend.
+= Preparation is half of confidence.
+= Stand upright, speak slowly, allow pauses.
+= Accept praise with a simple thank you.
+@hi
+# ख़ुद पर भरोसा: हिम्मत करने से बढ़ती है
+~ भरोसा असल में क्या है, हिम्मत की सीढ़ी, अंदर की आवाज़ बदलना, लोगों के सामने बोलना, खड़े होने और बोलने का अंदाज़, और ख़ुद को छोटा किए बिना आजिज़ी।
+% भरोसे का मतलब यह यक़ीन नहीं कि सब ठीक होगा। मतलब यह है कि न हुआ तब भी मैं सँभाल लूँगा।
+जो लोग बहुत भरोसे वाले दिखते हैं वे भी अक्सर घबराते हैं। उन्होंने बस यह सीख लिया है कि डर रुक जाने की वजह नहीं। भरोसा पैदाइशी नहीं होता, वह एक-एक तजुर्बे से जमा होता है।
+## हिम्मत की सीढ़ी
+जिस चीज़ से डर लगता है उसे लिखें और आसान से मुश्किल तक सीढ़ियों में बाँटें। मिसाल: लोगों के सामने बोलना।
+1. दुकान में एक सवाल पूछना।
+2. दोस्तों के बीच एक जुमला कहना।
+3. खाने पर घर वालों को एक क़िस्सा सुनाना।
+4. क्लास या मीटिंग में एक सवाल पूछना।
+5. जो अच्छी तरह आता हो उस पर दो मिनट बोलना।
+6. दस मिनट की तक़रीर।
+एक सीढ़ी पर तब तक रहें जब तक वह उबाऊ न लगे, फिर ऊपर चढ़ें। जो छठी से शुरू करके नाकाम हो वह डर को और पक्का कर लेता है।
+## अंदर की आवाज़
+हम में से बहुत से लोग ख़ुद से ऐसे बोलते हैं जैसे किसी दोस्त से कभी न बोलें। वह सख़्त जुमला लिखें और उसका जवाब दोस्त की तरह दें।
+? "मैं इसके लिए बहुत कमअक़्ल हूँ।" जवाब: "एक बार में समझ नहीं आया। ड्राइविंग में भी यही हुआ था, और अब तुम गाड़ी चलाते हो। ठीक-ठीक क्या समझ नहीं आ रहा?"
+## अच्छी तैयारी
+आधा भरोसा तैयारी है। जिसने पाँच बार ज़ोर से बोलकर देखा हो, रास्ता जानता हो और दूसरा रास्ता भी रखता हो वह सुकून से रहता है। तक़रीर के लिए:
+- एक अहम बात और तीन नुक़्ते, दस नहीं।
+- पहले दो जुमले ज़बानी याद करें।
+- खड़े होकर, घड़ी के साथ मश्क़ करें।
+- अलग-अलग कोनों में तीन हँसमुख चेहरे देखें।
+- ठहराव आपको लंबा लगता है; सुनने वालों को भरोसा लगता है।
+## शरीर और आवाज़
+दोनों पैरों पर खड़े हों, कंधे ढीले, लोगों की तरफ़ देखें। थोड़ा धीरे बोलें और जुमला पूरा करें। शुरू करने से पहले साँस छोड़ें। और मिलते वक़्त मुस्कुराएँ। यह अदाकारी नहीं; शरीर दिमाग़ को बताता है कि कोई ख़तरा नहीं।
+## जो मैंने किया उसकी सूची
+बीस चीज़ें लिखें जो आपने कीं, छोटी भी: खाना बनाना सीखा, बीमार की देखभाल की, दूसरी कोशिश में इम्तिहान पास किया, किसी का साथ दिया। मुश्किल दिनों से पहले यह सूची पढ़ें।
+## आजिज़ी भी, भरोसा भी
+आजिज़ी का मतलब ख़ुद को छोटा करना नहीं। मतलब यह जानना है कि सलाहियत अल्लाह की देन है और दूसरों के पास भी है। कोई तारीफ़ करे तो कहें "शुक्रिया, ख़ुशी हुई", उसे टालें नहीं। घमंड दूसरों को नीचा देखता है; भरोसे को इसकी ज़रूरत नहीं।
+! डर आपको स्कूल, काम या लोगों से रोके, दिल तेज़ धड़के और आप ज़्यादा से ज़्यादा चीज़ों से बचने लगें तो यह घबराहट की बीमारी हो सकती है। इसका बहुत अच्छा इलाज है। डॉक्टर या मनोवैज्ञानिक से बात करें; टेली-मानस: 14416।
+= हिम्मत छोटे क़दमों से जमा होती है।
+= ख़ुद से दोस्त की तरह बोलें।
+= तैयारी आधा भरोसा है।
+= सीधे खड़े हों, धीरे बोलें, ठहराव आने दें।
+= तारीफ़ पर बस शुक्रिया कहें।
