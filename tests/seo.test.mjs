@@ -244,6 +244,9 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   assert.match(q2, /<link rel="preload" as="fetch" href="\/data\/quran\/index\.json" crossorigin>/, 'surah page: the surah list starts at once');
   assert.match(q2, /<link rel="preload" as="fetch" href="\/data\/quran\/2\.json\.gz" crossorigin>/, 'surah page: the surah text starts at once');
   assert.ok(!/data\/quran\/\d+\.json\.gz" crossorigin>/.test(await (await fetch(base + '/quran/999')).text()), 'no preload for a bad surah number');
+  const art = await fetch(base + '/articles/namaz'), ah = await art.text(); assert.equal(art.status, 200);
+  assert.match(ah, /imagesrcset="\/img\/articles\/namaz-s\.webp 640w, \/img\/articles\/namaz\.webp 1024w"/); assert.match(ah, /<link rel="preload" as="fetch" href="\/data\/articles\/namaz\.json\.gz" crossorigin>/); assert.match(ah, /<meta property="og:type" content="article">/);
+  assert.ok(!/img\/articles/.test(await (await fetch(base + '/articles/no-such-article')).text()), 'nothing is loaded early for an unknown article');
   const book = await (await fetch(base + '/quran')).text();
   assert.match(book, /<link rel="preload" as="font" type="font\/ttf" href="\/fonts\/UthmanicHafs-v3\.ttf" crossorigin>/, 'the Mushaf: its font starts at once');
   assert.match(book, /<link rel="preload" as="fetch" href="\/data\/quran\/mushaf\/index\.json" crossorigin>/); assert.ok(!/rel="preload" as="image"/.test(book), 'and no picture before it');

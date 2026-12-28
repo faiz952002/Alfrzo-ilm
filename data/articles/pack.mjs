@@ -1,4 +1,4 @@
-// data/articles/<slug>.txt (one article in three languages, readable) -> public/data/articles/index.json (the list) and
+// data/articles/<slug>.txt (one article in three languages, readable) -> public/data/articles/index.json.gz (the list) and
 // public/data/articles/<slug>.json.gz (what the reader loads). Run after every change:  node data/articles/pack.mjs
 //
 //   cat: fiqh                 the category (slug) the article stands in
@@ -121,7 +121,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       writeFileSync(f, gzipSync(text, { level: 9 })); n++;
     } catch (e) { console.log(e.message); bad++; }
   }
-  writeFileSync(OUT + 'index.json', JSON.stringify(list));
-  for (const f of readdirSync(OUT)) if (f.endsWith('.json.gz') && !order.includes(f.slice(0, -8))) unlinkSync(OUT + f);
+  const ix = OUT + 'index.json.gz', all = JSON.stringify(list); if (!existsSync(ix) || gunzipSync(readFileSync(ix)).toString() !== all) writeFileSync(ix, gzipSync(all, { level: 9 }));
+  // who took the photos at the top of the category pages (group-<slug>, cat-<slug>)
+  const cr = OUT + 'credits.json.gz', heads = JSON.stringify(Object.fromEntries(Object.entries(photos).filter(([k]) => /^(group|cat)-/.test(k)).map(([k, [p]]) => [k, [p.by, p.url]]))); if (!existsSync(cr) || gunzipSync(readFileSync(cr)).toString() !== heads) writeFileSync(cr, gzipSync(heads, { level: 9 }));
+  for (const f of readdirSync(OUT)) if (f !== 'index.json.gz' && f !== 'credits.json.gz' && !order.includes(f.slice(0, -8))) unlinkSync(OUT + f);
   console.log(`${list.length} articles, ${n} written, ${bad} to do`); process.exitCode = bad ? 1 : 0;
 }

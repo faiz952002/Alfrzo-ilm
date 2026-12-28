@@ -1843,11 +1843,11 @@ html[lang=ar] .h9-rulings .h9-lb b{font-size:calc(20.5*var(--u)*var(--fs,1));lin
 .cat-head.lb-photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,10,28,.05) 25%,rgba(4,10,28,.86) 92%)}
 .cat-head.lb-photo:is(*,.qn-on *) :is(h1,p,.crumb){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75);opacity:1} .cat-head.lb-photo h1{font-size:calc(24px*var(--fs,1))}
 .cat-head.lb-photo .ci{background:rgba(255,255,255,.92)!important;width:56px;height:56px} .cat-head.lb-photo .ci img{max-width:44px;max-height:44px}
-.cat-acts{flex:none}
+.cat-acts{flex:none} .cat-by{margin:4px 4px 0;font-size:11px;line-height:1.4;color:var(--n-soft);text-align:end;min-height:1.4em} .cat-by[hidden]{display:block;visibility:hidden} .cat-by a{color:inherit}
 .lb-intro{margin:12px 2px 0;font-size:calc(15.5px*var(--fs,1));line-height:1.65;color:var(--n-ink)}
 .lb-sec{margin-top:6px} .lb-sec.lb-off{display:none} .lb-h{align-items:baseline} .lb-h h2::before{content:"";display:inline-block;width:5px;height:1.05em;margin-inline-end:9px;border-radius:4px;vertical-align:-.16em;background:linear-gradient(180deg,#ffb400,#ff6a3d 40%,#9b3df0 75%,#2f7bff)}
 .lb-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 2px}
-.lb-levels{margin:0;flex-wrap:wrap} .lb-levels .chip small{opacity:.75;font-weight:700} .lb-levels .chip[aria-pressed=true]{background:linear-gradient(180deg,#3f86ff,#1a55d8);border-color:#1a55d8;color:#fff}
+.lb-levels{margin:0;max-width:100%} @media(max-width:599px){.lb-levels{flex:1 1 100%;gap:6px} .lb-levels .chip{flex:1 0 auto;justify-content:center;gap:4px;padding:7px 8px;font-size:calc(12.5px*var(--fs,1))}} .lb-levels .chip small{opacity:.75;font-weight:700} .lb-levels .chip[aria-pressed=true]{background:linear-gradient(180deg,#3f86ff,#1a55d8);border-color:#1a55d8;color:#fff}
 .lb-langs{display:inline-flex;padding:3px;gap:2px;border-radius:999px;background:var(--n-2);border:1px solid var(--n-line)}
 .lb-langs button{min-height:36px;padding:4px 13px;border:0;border-radius:999px;background:none;color:var(--n-ink);font:700 calc(13px*var(--fs,1))/1.2 var(--font,inherit);font-family:inherit;cursor:pointer}
 .lb-langs button[aria-pressed=true]{background:linear-gradient(180deg,#ffe08a,#f0a91c);color:#2b1c00}

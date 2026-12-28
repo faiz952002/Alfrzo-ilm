@@ -12,8 +12,9 @@ const get = url => {
   if (!memo.has(url)) memo.set(url, fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { memo.delete(url); throw e; }));
   return memo.get(url);
 };
-export const loadLibrary = () => get('/data/articles/index.json');                 // [{ s slug, c category, l level, d date, m minutes, t title, x description, g tags }]
+export const loadLibrary = () => get('/data/articles/index.json.gz');                 // [{ s slug, c category, l level, d date, m minutes, t title, x description, g tags }]
 export const loadArticle = slug => get(`/data/articles/${slug}.json.gz`);
+export const loadCredits = () => get('/data/articles/credits.json.gz');               // { 'group-<slug>' / 'cat-<slug>': [photographer, address of the photo] }
 export const isSlug = s => /^[a-z0-9][a-z0-9-]{2,60}$/.test(s || '');
 
 // ---------------- settings of the reader ----------------

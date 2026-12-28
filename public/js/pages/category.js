@@ -7,7 +7,7 @@ import { fetchFeed, PAGE } from '../data.js';
 import { questionRow } from './feed.js';
 import { rememberCat, isSaved, toggleSaved } from '../catprefs.js';
 import { articlesSection } from '../articles.js';
-import { groupLibrary, topicLibrary } from '../catlibrary.js';
+import { groupLibrary, topicLibrary, headCredit } from '../catlibrary.js';
 
 // /c/<group>        a group's dashboard: its photo, search, topics, articles of the library by level, trending and latest questions
 // /c/<group>/<sub>  a topic's page: its photo and introduction, search, its articles, latest / popular / unanswered questions, related topics
@@ -101,7 +101,7 @@ export default async function category(view, ctx) {
       h('div.section-h', h('h2', t('cat.latest')), askBtn(null)), latest.el);
     const found = questionList(ctx, ids);
     view.append(pageTitle(t('cat.title'), true, h('a.iconbtn', { href: '/categories', 'aria-label': t('cats.all') }, icon('grid'))),
-      header(g, false), searchBox(catName(g), q => {
+      header(g, false), headCredit('group-' + g.slug), searchBox(catName(g), q => {
         clear(results);
         if (!q) { normal.hidden = false; return; }
         normal.hidden = true; const arts = lib.search(q); results.append(...(arts ? [arts] : []), h('div.section-h', h('h2', t('cat.results'))), found.el); found.load(q);
@@ -120,7 +120,7 @@ export default async function category(view, ctx) {
     tab = k; paint(); list.set({ tab: k === 'unanswered' ? 'latest' : k, status: k === 'unanswered' ? 'open' : '' }); list.load(term);
   } }, t(lk)))); };
   const related = subsOf(g).filter(c => c.id !== sub.id), lib = topicLibrary(ctx, g, sub), arts = h('div');
-  view.append(pageTitle(catName(g), true, askBtn(sub)), header(sub, true, g), lib.intro,
+  view.append(pageTitle(catName(g), true, askBtn(sub)), header(sub, true, g), headCredit('cat-' + sub.slug), lib.intro,
     searchBox(catName(sub), q => { term = q; const x = q ? lib.search(q) : null; arts.replaceChildren(...(x ? [x] : [])); lib.el.classList.toggle('lb-off', !!q); list.load(q); }), arts, lib.el,
     h('div.section-h.lb-q', h('h2', t('lb.questions'))), tabs, list.el,
     articlesSection(ctx, [sub.id], { limit: 5, writeCat: sub }),

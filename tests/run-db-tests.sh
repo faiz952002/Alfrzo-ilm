@@ -10,11 +10,11 @@ cd "$(dirname "$0")/.."
 export PATH="$PWD/tests/lib/shims:$PATH"
 bash tests/lib/db-guard.sh check
 
-ALL=(db db3 db4 db5 db6 db7 db8 db9 db11 db12 db13 db14 db15 db17 db18 db19 db20 db21 db22 db23 db24 db25 db26 db27)
+ALL=(db db3 db4 db5 db6 db7 db8 db9 db11 db12 db13 db14 db15 db17 db18 db19 db20 db21 db22 db23 db24 db25 db26 db27 db28)
 SEL=("$@"); [ ${#SEL[@]} -gt 0 ] || SEL=("${ALL[@]}")
 for t in "${SEL[@]}"; do
   case "$t" in
-    db|db3|db4|db5|db6|db7|db8|db9|db11|db12|db13|db14|db15|db17|db18|db19|db20|db21|db22|db23|db24|db25|db26|db27) bash tests/reset-db.sh main >/dev/null; node --test "tests/$t.test.mjs" ;;
+    db|db3|db4|db5|db6|db7|db8|db9|db11|db12|db13|db14|db15|db17|db18|db19|db20|db21|db22|db23|db24|db25|db26|db27|db28) bash tests/reset-db.sh main >/dev/null; node --test "tests/$t.test.mjs" ;;
     contact) bash tests/reset-db.sh main >/dev/null; node --test tests/contact.test.mjs ;;
     guard) node --test tests/guard.test.mjs ;;
     e1c) bash tests/reset-db.sh main >/dev/null; node --test tests/e1c.test.mjs ;;
@@ -32,6 +32,7 @@ for t in "${SEL[@]}"; do
     e2edaily) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/daily.test.mjs ;;   # /daily /prayer /calendar /tasbeeh + Home strip, fixed clock
     e2eprayer) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/prayer-reminders.test.mjs ;;   # prayer reminders (024): card, saved setting, server worker
     e2etasbeeh) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/tasbeeh-sync.test.mjs ;;   # tasbeeh counts with the account (025)
+    e2elibrary) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/library.test.mjs ;;   # the articles of every category: pages, reading tools, numbers of 028
     e2emarks) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/bookmarks-sync.test.mjs ;;   # Quran / hadith / dua bookmarks with the account (026)
     e2eqprogress) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/quran-progress.test.mjs ;;   # Quran reading progress with the account (027)
     e2ebundle) node --test tests/e2e/bundle.test.mjs ;;   # all JavaScript as one file: same exports per module, two JS requests per page (no database)

@@ -1,6 +1,6 @@
 cat: fiqh
 level: 3
-note: law
+note: islam
 date: 2026-12-28
 tags: nikah, talaq, khula, iddat, mehr, marriage, divorce, triple talaq, wali
 see: /ulama, /quran, /rulings

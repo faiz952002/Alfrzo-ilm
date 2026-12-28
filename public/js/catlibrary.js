@@ -5,11 +5,17 @@ import { t } from './i18n.js';
 import './i18n.library.js';
 import { h, icon, debounce } from './ui.js';
 import { empty, catIcon } from './components.js';
-import { loadLibrary, inCats, byDate, searchLibrary, loadReads, topBy, libGrid, libStrip, levelChips, langChips, history, libMarks, readLang, htmlLang } from './library.js';
+import { loadLibrary, inCats, byDate, searchLibrary, loadReads, topBy, libGrid, libStrip, levelChips, langChips, loadCredits, history, libMarks, readLang, htmlLang } from './library.js';
 
 const title = (key, ...right) => h('div.section-h.lb-h', h('h2', t(key)), ...right);
 const byTopic = (list, subs) => subs.flatMap(c => list.filter(a => a.c === c.slug));
 
+// who took the photo at the top of a category page ("group-<slug>" or "cat-<slug>")
+export function headCredit(key) {
+  const e = h('p.cat-by', { hidden: true });
+  loadCredits().then(c => { const x = c[key]; if (x) { e.append(h('a', { href: x[1], target: '_blank', rel: 'noopener' }, t('lb.photo', { by: x[0] })), ' · CC BY 2.0'); e.hidden = false; } }).catch(() => {});
+  return e;
+}
 // a section's articles. Returns { el, search(q) }: search gives the element with the articles found (or null)
 export function groupLibrary(ctx, g) {
   const el = h('section.lb-sec', { hidden: true }); let list = [], reads = null, level = 0;
@@ -17,7 +23,7 @@ export function groupLibrary(ctx, g) {
   const paint = () => {
     const x = level ? list.filter(a => a.l === level) : list, p = topBy(x, reads, 'now', 6), m = topBy(x, reads, 'all', 6);
     pop.replaceChildren(...(p.length ? [title('lb.popular'), libStrip(p)] : []));
-    latest.replaceChildren(...(x.length ? [title('lb.latest'), libStrip(byDate(x).slice(0, 6))] : [title('lb.latest'), h('p.muted.small', t('lb.noLevel'))]));
+    latest.replaceChildren(...(!x.length ? [title('lb.latest'), h('p.muted.small', t('lb.noLevel'))] : x.length > 4 ? [title('lb.latest'), libStrip(byDate([...x].reverse()).slice(0, 6))] : []));   // same day: the last one written first; a short list stands below anyway
     most.replaceChildren(...(m.length ? [title('lb.most'), libStrip(m, { reads })] : []));
     all.replaceChildren(...(x.length ? [title('lb.bySub', h('span.muted.small', t('lb.n', { n: x.length }))), libGrid(byTopic(x, subsOf(g)))] : []));
   };
