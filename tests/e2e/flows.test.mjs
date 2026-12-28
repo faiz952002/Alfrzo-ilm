@@ -402,7 +402,9 @@ test('private answer: the asker reads it, a visitor cannot, and it is not in any
   await go(v, '/q/' + qpriv); await v.waitForSelector('.empty'); assert.equal(await v.locator('article.ans').count(), 0);
   await go(v, '/qa'); await v.waitForSelector('.qrow'); assert.equal(await v.locator('.qrow').count(), 1, 'only the public question is listed');
   assert.ok(!/inheritance/i.test(await v.locator('main').innerText()), 'private question and answer never appear in the public list');
-  await go(v, '/search?q=inheritance'); await v.waitForSelector('main .empty, main a.card.q'); assert.equal(await v.locator('main a.card.q').count(), 0, 'search never finds the private question');
+  await go(v, '/search?q=inheritance'); await v.waitForSelector('main .lb-found, main .empty, main a.card.q');   // the library has an article about inheritance
+  assert.equal(await v.locator('main a.card.q').count(), 0, 'search never finds the private question');
+  await go(v, '/search?q=inheritance&tab=qa'); await v.waitForSelector('main .empty, main a.card.q'); assert.equal(await v.locator('main a.card.q').count(), 0, 'nor does its list of questions');
   await go(v, '/scholar/' + SCH); await v.waitForSelector('.sp-head h1'); await v.waitForSelector('.card.q');
   assert.equal(await v.locator('.card.q').count(), 1, 'only the public answer is listed on the scholar profile');
 });
