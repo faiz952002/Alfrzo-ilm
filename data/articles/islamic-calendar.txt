@@ -1,0 +1,99 @@
+cat: islamic-calendar
+level: 1
+note: islam
+date: 2026-12-28
+tags: hijri, moon, muharram, ramadan, shawwal, dhul hijjah, eid, ashura, shab e barat, months
+muslim: 1163=2755
+see: /calendar, /prayer
+@en
+# The Islamic calendar: twelve months, special days and moon sighting
+~ How the Hijri year works, the twelve months in order, the sacred months, which days have authentic virtues, and beliefs that have no basis.
+% The Hijri calendar follows the moon and sets the dates of Ramadan, Hajj and Eid. Learn the months and the days that are truly special.
+The Islamic calendar follows the moon. A month begins with the new crescent and has 29 or 30 days. The year has about 354 days, so it is some 11 days shorter than the solar year. That is why Ramadan comes a little earlier each year and passes through all the seasons in about 33 years.
+[q 9:36]
+In the time of Umar (may Allah be pleased with him), about the year 17 AH, the Companions agreed to count the years from the Hijrah of the Prophet ﷺ. A new day begins at sunset, not at midnight.
+[img 1]
+## The twelve months
+1. Muharram (sacred)
+2. Safar
+3. Rabi al-Awwal
+4. Rabi al-Akhir (Rabi as-Sani)
+5. Jumada al-Ula
+6. Jumada al-Akhirah
+7. Rajab (sacred)
+8. Shaban
+9. Ramadan
+10. Shawwal
+11. Dhul Qadah (sacred)
+12. Dhul Hijjah (sacred)
+In the four sacred months sin is graver and fighting was forbidden.
+## Days with authentic virtues
+- Muharram: voluntary fasts, above all on the 10th (Ashura) with a day before or after it.
+[h 11261]
+- Ramadan: the whole month, and the odd nights of the last ten days for Laylat al-Qadr.
+- 1 Shawwal: Eid al-Fitr. After it six voluntary fasts in Shawwal.
+- The first ten days of Dhul Hijjah: among the best days of the year for good deeds. The 9th is the day of Arafah, the 10th Eid al-Adha.
+- 11 to 13 Dhul Hijjah: the days of Tashriq, for eating, drinking and remembering Allah.
+- Every Friday, and the fasts on Mondays and Thursdays and in the middle of the month.
+## Days on which people differ
+- 12 Rabi al-Awwal: many Muslims remember the birth of the Prophet ﷺ on this day. Some scholars approve of gatherings with Quran, durood and seerah; others do not, because the Companions did not do it. Neither side should insult the other.
+- 27 Rajab: known as the night of Miraj, but the exact date is not proven.
+- 15 Shaban (Shab-e-Barat): there are narrations about forgiveness on this night. Many are weak, while some scholars accept a few of them together. Private worship is no problem. No special number of rakats is proven, and fireworks have nothing to do with religion.
+[img 2]
+## Moon sighting: why are there two Eids?
+"Fast when you see it and break the fast when you see it" (Bukhari 1909). Scholars differ on two points: whether a sighting in one country counts for all, and how far astronomical calculation may be used. The easiest way for a family is to follow the moon committee and scholars of its own area. Eid is a day of unity, not of argument.
+? The crescent is seen in Saudi Arabia on Thursday evening but not in India. Most scholars in India then keep to the Indian sighting, so Eid here may be a day later. Both are right in their own place.
+## Beliefs without a basis
+- "Safar is an unlucky month." The Prophet ﷺ rejected this himself (Bukhari 5707).
+- "You must not marry in Muharram, or between the two Eids." There is no authentic proof for this.
+- "Whoever is the first to tell others about Ramadan is saved from the Fire." This message comes around every year and is not a hadith.
+! Conversion tables on phones can be one day off, because the crescent decides. For Ramadan, Eid and Arafah go by the announcement in your area.
+= The Hijri year has 12 months and about 354 days.
+= A day begins at sunset, a month with the crescent.
+= Muharram, Rajab, Dhul Qadah and Dhul Hijjah are sacred.
+= No month or day is unlucky.
+= For Ramadan and Eid follow the local announcement.
+@hi
+# इस्लामी कैलेंडर: बारह महीने, ख़ास दिन और चाँद देखना
+~ हिजरी साल कैसे चलता है, बारह महीने तरतीब से, हुरमत वाले महीने, किन दिनों की फ़ज़ीलत साबित है, और कौन सी बातें बेबुनियाद हैं।
+% हिजरी कैलेंडर चाँद से चलता है और रमज़ान, हज और ईद की तारीख़ तय करता है। महीनों को और सच में ख़ास दिनों को जानें।
+इस्लामी कैलेंडर चाँद से चलता है। महीना नए चाँद से शुरू होता है और 29 या 30 दिन का होता है। साल लगभग 354 दिन का है, यानी सूरज वाले साल से क़रीब 11 दिन छोटा। इसीलिए रमज़ान हर साल थोड़ा पहले आता है और लगभग 33 साल में सारे मौसमों से गुज़र जाता है।
+हज़रत उमर (रज़ियल्लाहु अन्हु) के दौर में, लगभग 17 हिजरी में, सहाबा ने तय किया कि सालों की गिनती नबी ﷺ की हिजरत से हो। नया दिन सूरज डूबने से शुरू होता है, आधी रात से नहीं।
+## बारह महीने
+1. मुहर्रम (हुरमत वाला)
+2. सफ़र
+3. रबीउल अव्वल
+4. रबीउल आख़िर (रबीउस्सानी)
+5. जुमादल ऊला
+6. जुमादल आख़िरा
+7. रजब (हुरमत वाला)
+8. शाबान
+9. रमज़ान
+10. शव्वाल
+11. ज़ुलक़ादा (हुरमत वाला)
+12. ज़ुलहिज्जा (हुरमत वाला)
+चार हुरमत वाले महीनों में गुनाह ज़्यादा सख़्त है और इनमें लड़ाई मना थी।
+## जिन दिनों की फ़ज़ीलत साबित है
+- मुहर्रम: नफ़्ल रोज़े, ख़ास तौर पर 10 तारीख़ (आशूरा) का, एक दिन पहले या बाद के साथ।
+- रमज़ान: पूरा महीना, और लैलतुल क़द्र के लिए आख़िरी दस दिनों की ताक़ रातें।
+- 1 शव्वाल: ईदुल फ़ित्र। उसके बाद शव्वाल के छह नफ़्ल रोज़े।
+- ज़ुलहिज्जा के पहले दस दिन: नेक कामों के लिए साल के सबसे अच्छे दिनों में। 9 तारीख़ अरफ़ा का दिन है और 10 ईदुल अज़हा।
+- 11 से 13 ज़ुलहिज्जा: अय्याम-ए-तशरीक़, खाने, पीने और अल्लाह को याद करने के दिन।
+- हर जुमा, और सोमवार, जुमेरात और महीने के बीच के रोज़े।
+## जिन दिनों में इख़्तिलाफ़ है
+- 12 रबीउल अव्वल: बहुत से मुसलमान इस दिन नबी ﷺ की पैदाइश को याद करते हैं। कुछ उलमा क़ुरआन, दुरूद और सीरत की महफ़िल को अच्छा कहते हैं; दूसरे नहीं, क्योंकि सहाबा ने ऐसा नहीं किया। दोनों में से कोई दूसरे की बेइज़्ज़ती न करे।
+- 27 रजब: मेराज की रात के नाम से मशहूर, मगर सही तारीख़ साबित नहीं।
+- 15 शाबान (शब-ए-बराअत): इस रात की मग़फ़िरत के बारे में रिवायतें हैं। बहुत सी कमज़ोर हैं, जबकि कुछ उलमा चंद रिवायतों को मिलाकर मानते हैं। अकेले इबादत करने में हर्ज नहीं। रकअतों की कोई ख़ास गिनती साबित नहीं, और आतिशबाज़ी का दीन से कोई ताल्लुक़ नहीं।
+## चाँद देखना: दो ईदें क्यों होती हैं?
+"चाँद देखकर रोज़ा रखो और चाँद देखकर इफ़्तार करो" (बुख़ारी 1909)। उलमा का इख़्तिलाफ़ दो बातों में है: क्या एक मुल्क का चाँद सबके लिए माना जाए, और हिसाब से चाँद मालूम करने का कितना इस्तेमाल हो। घर वालों के लिए सबसे आसान रास्ता यह है कि अपने इलाक़े की रूयत-ए-हिलाल कमेटी और उलमा के साथ चलें। ईद एकता का दिन है, बहस का नहीं।
+? सऊदी अरब में जुमेरात की शाम चाँद दिख गया, मगर हिंदुस्तान में नहीं। तब यहाँ के ज़्यादातर उलमा हिंदुस्तान का चाँद मानते हैं, इसलिए ईद यहाँ एक दिन बाद हो सकती है। दोनों अपनी-अपनी जगह ठीक हैं।
+## बेबुनियाद बातें
+- "सफ़र मनहूस महीना है।" नबी ﷺ ने ख़ुद इसे रद्द किया (बुख़ारी 5707)।
+- "मुहर्रम में या दो ईदों के बीच शादी नहीं करनी चाहिए।" इसकी कोई सही दलील नहीं।
+- "जो सबसे पहले रमज़ान की ख़बर दे, उस पर जहन्नम हराम है।" यह मैसेज हर साल घूमता है और हदीस नहीं है।
+! फ़ोन के कैलेंडर में एक दिन का फ़र्क़ हो सकता है, क्योंकि फ़ैसला चाँद से होता है। रमज़ान, ईद और अरफ़ा के लिए अपने इलाक़े के एलान पर चलें।
+= हिजरी साल में 12 महीने और लगभग 354 दिन होते हैं।
+= दिन सूरज डूबने से और महीना चाँद से शुरू होता है।
+= मुहर्रम, रजब, ज़ुलक़ादा और ज़ुलहिज्जा हुरमत वाले हैं।
+= कोई महीना या दिन मनहूस नहीं।
+= रमज़ान और ईद के लिए मक़ामी एलान मानें।

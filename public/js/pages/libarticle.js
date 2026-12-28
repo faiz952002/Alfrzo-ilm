@@ -16,6 +16,9 @@ import { makeReader } from '../readaloud.js';
 const CC = 'https://creativecommons.org/licenses/by/2.0/';
 const TOOLS = { '/quran': 'qr.title', '/hadith': 'hd.title', '/dua': 'du.title', '/rulings': 'rl.title', '/prayer': 'pt.title', '/zakat': 'zk.title', '/calendar': 'hc.title', '/qibla': 'qb.title', '/tasbeeh': 'tb.title', '/asma-ul-husna': 'an.title', '/scholars': 'nav.scholars', '/ulama': 'ln.ask', '/qa': 'ln.qa' };
 
+const BOOK = { Bukhari: 'bukhari', Muslim: 'muslim', 'Abu Dawud': 'abudawud', Tirmidhi: 'tirmidhi', Tirmizi: 'tirmidhi', Nasai: 'nasai', 'Ibn Majah': 'ibnmajah', 'बुख़ारी': 'bukhari', 'मुस्लिम': 'muslim', 'अबू दाऊद': 'abudawud', 'तिरमिज़ी': 'tirmidhi', 'नसई': 'nasai', 'इब्न माजह': 'ibnmajah' };
+const CITED = new RegExp(`(${Object.keys(BOOK).join('|')}) \\(?(\\d+)\\)?`, 'g');
+
 async function share(title) {
   const url = location.href;
   try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
@@ -91,8 +94,9 @@ export default async function libArticle(view, ctx) {
   const tools = h('div.rd-tools', { role: 'toolbar', 'aria-label': t('lb.tools') }, h('div.rd-ts', dec, inc, reset), modes, ears,
     h('div.rd-ts', markBtn(slug, '.rd-t'), h('button.rd-t', { type: 'button', 'data-t': 'share', 'aria-label': t('lb.share'), title: t('lb.share'), onclick: () => share(a.t[readLang()]) }, icon('share'))));
 
-  // ---- the article itself, in the chosen language
-  const text = (tag, i, l, s, extra) => h(tag, { 'data-i': String(i), lang: htmlLang(l), dir: 'ltr', ...extra }, s);
+  // ---- the article itself, in the chosen language; "Bukhari 757" in the text opens that hadith
+  const linked = s => { const out = []; let at = 0; for (const m of s.matchAll(CITED)) { const to = a.refs[`${BOOK[m[1]]}:${m[2]}`]; if (to) { out.push(s.slice(at, m.index), h('a', { href: to }, m[0])); at = m.index + m[0].length; } } return [...out, s.slice(at)]; };
+  const text = (tag, i, l, s, extra) => h(tag, { 'data-i': String(i), lang: htmlLang(l), dir: 'ltr', ...extra }, linked(s));
   function body(l) {
     const out = []; let ul = null, ol = null; const keys = [];
     const heads = a.b.map((b, i) => (b.k === 'h' ? [i, b[l]] : null)).filter(Boolean);
@@ -102,7 +106,7 @@ export default async function libArticle(view, ctx) {
       if (b.k === 'h') out.push(text('h2', i, l, b[l], { id: 's-' + i }));
       else if (b.k === 'li') { if (!ul) out.push(ul = h('ul.rd-ul')); ul.append(text('li', i, l, b[l])); }
       else if (b.k === 'st') { if (!ol) out.push(ol = h('ol.rd-ol')); ol.append(text('li', i, l, b[l])); }
-      else if (b.k === 'im' || b.k === 'ex') out.push(h('aside.rd-' + b.k, { 'data-i': String(i) }, label(b.k === 'im' ? 'alert' : 'bulb', say(b.k === 'im' ? 'imp' : 'ex')), h('p', { lang: htmlLang(l), dir: 'ltr' }, b[l])));
+      else if (b.k === 'im' || b.k === 'ex') out.push(h('aside.rd-' + b.k, { 'data-i': String(i) }, label(b.k === 'im' ? 'alert' : 'bulb', say(b.k === 'im' ? 'imp' : 'ex')), h('p', { lang: htmlLang(l), dir: 'ltr' }, linked(b[l]))));
       else if (b.k === 'key') keys.push(text('li', i, l, b[l]));
       else if (b.k === 'img') out.push(photo(b.n));
       else if (b.k === 'q') { const e = verse(b, l, surahs); e.dataset.i = String(i); out.push(e); }

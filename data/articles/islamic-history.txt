@@ -1,0 +1,97 @@
+cat: islamic-history
+level: 2
+note: islam
+date: 2026-12-28
+tags: caliphs, umayyad, abbasid, ottoman, andalus, india, scholars, science, khilafat
+see: /calendar, /quran
+@en
+# Islamic history at a glance: from Madinah to the modern world
+~ The rightly guided caliphs, the Umayyads, Abbasids, al-Andalus and the Ottomans, Islam in India, great scholars, and how to read history fairly.
+% More than fourteen centuries of history in a clear order: the main periods, the great scholars and the story of Islam in India.
+In a hundred years after the Hijrah the message of Islam had travelled from Madinah to Spain in the west and Sindh in the east. The Quran invites us to look at the past and learn from it:
+[q 30:9]
+## A timeline
+- 632 to 661: the four rightly guided caliphs, Abu Bakr, Umar, Uthman and Ali (may Allah be pleased with them).
+- 661 to 750: the Umayyads, with Damascus as capital.
+- 750 to 1258: the Abbasids, with Baghdad as a great centre of learning. In 1258 the Mongols destroyed the city.
+- 711 to 1492: al-Andalus, Muslim rule in parts of Spain. The Alhambra in Granada still stands.
+- About 1299 to 1922: the Ottomans. Istanbul became their capital in 1453. The office of caliph ended in 1924.
+[img 1]
+## The four caliphs in short
+1. Abu Bakr (632 to 634): held the community together and had the Quran collected in one copy.
+2. Umar (634 to 644): organised the state, courts, the treasury and the Hijri calendar.
+3. Uthman (644 to 656): sent standard copies of the Quran to the main cities.
+4. Ali (656 to 661): known for his knowledge, courage and justice, in a time of painful civil conflict.
+Muslims do not all tell the story of these conflicts in the same way; Sunni and Shia views differ. Most Sunni scholars advise speaking of all the Companions with respect and leaving their disputes to Allah.
+## Knowledge and science
+Scholars translated Greek, Persian and Indian works into Arabic, examined them and went further.
+- Al-Khwarizmi (9th century): wrote the book from whose title the word "algebra" comes. The numerals he explained came from India.
+- Ibn al-Haytham (10th to 11th century): studied light and sight with careful experiments.
+- Ibn Sina (10th to 11th century): his Canon of Medicine was taught for centuries, in Europe too.
+- Al-Zahrawi (10th to 11th century): described surgical tools and operations.
+- Al-Biruni (10th to 11th century): measured the size of the earth and wrote a detailed book about India.
+- Fatima al-Fihri: by tradition the founder in 859 of the Qarawiyyin mosque in Fez, which grew into one of the oldest places of higher learning.
+? The word "algorithm", which we now hear with every app and AI, comes from the name al-Khwarizmi in its Latin form.
+[img 2]
+## Islam in India
+- Arab traders had known the coast of Kerala since before Islam, and Islam came there early with them. The Cheraman mosque in Kodungallur is by tradition the oldest; historians discuss its date.
+- 711 to 712: Muhammad bin Qasim reached Sindh.
+- 1206 to 1526: the Delhi Sultanate. The Qutb Minar was begun in this time.
+- 1526 to 1857: the Mughals, known for administration, gardens and buildings such as the Taj Mahal.
+- Sufi teachers such as Khwaja Moinuddin Chishti in Ajmer and Nizamuddin Auliya in Delhi won hearts with service and kindness.
+- In the freedom struggle many Muslims stood together with other Indians, among them Maulana Abul Kalam Azad, Khan Abdul Ghaffar Khan and Ashfaqulla Khan.
+## How to read history fairly
+1. Ask for the source, and how close it was to the event.
+2. Kings are not the religion. A ruler may have built mosques and still been unjust.
+3. Read more than one side before you judge.
+4. Do not use events of the past to hate people of today.
+! Messages that begin with "the hidden history" often leave out the source. If a claim makes you angry at once, check it twice before you share it.
+= 632 to 661: the four caliphs; then Umayyads, Abbasids and later the Ottomans.
+= Muslim scholars preserved, corrected and extended earlier knowledge.
+= Islam came to India through trade, scholars and Sufis as well as rulers.
+= History has light and shadow; justice means telling both.
+= Check the source before you share a story.
+@hi
+# इस्लामी तारीख़ एक नज़र में: मदीना से आज तक
+~ ख़ुलफ़ा-ए-राशिदीन, उमवी, अब्बासी, अंदलुस और उस्मानी दौर, हिंदुस्तान में इस्लाम, बड़े उलमा, और तारीख़ इंसाफ़ से कैसे पढ़ें।
+% चौदह सदियों से ज़्यादा की तारीख़ साफ़ तरतीब में: अहम दौर, बड़े उलमा और हिंदुस्तान में इस्लाम की कहानी।
+हिजरत के सौ साल के अंदर इस्लाम का पैग़ाम मदीना से पश्चिम में स्पेन और पूरब में सिंध तक पहुँच चुका था। क़ुरआन हमें गुज़रे हुए ज़माने को देखने और उससे सीखने की दावत देता है:
+## तारीख़ की तरतीब
+- 632 से 661: चार ख़ुलफ़ा-ए-राशिदीन, हज़रत अबू बक्र, हज़रत उमर, हज़रत उस्मान और हज़रत अली (रज़ियल्लाहु अन्हुम)।
+- 661 से 750: उमवी, राजधानी दमिश्क़।
+- 750 से 1258: अब्बासी, जिनका बग़दाद इल्म का बड़ा मरकज़ था। 1258 में मंगोलों ने शहर तबाह कर दिया।
+- 711 से 1492: अंदलुस, स्पेन के हिस्सों में मुसलमानों की हुकूमत। ग़रनाता का अल-हमरा आज भी खड़ा है।
+- लगभग 1299 से 1922: उस्मानी सल्तनत। 1453 में इस्तांबुल राजधानी बना। ख़िलाफ़त का मंसब 1924 में ख़त्म हुआ।
+## चारों ख़लीफ़ा मुख़्तसर में
+1. हज़रत अबू बक्र (632 से 634): उम्मत को जोड़े रखा और क़ुरआन को एक नुस्ख़े में जमा कराया।
+2. हज़रत उमर (634 से 644): हुकूमत, अदालत, बैतुल माल और हिजरी कैलेंडर का इंतज़ाम किया।
+3. हज़रत उस्मान (644 से 656): क़ुरआन के मेयारी नुस्ख़े बड़े शहरों में भेजे।
+4. हज़रत अली (656 से 661): इल्म, बहादुरी और इंसाफ़ के लिए मशहूर, आपसी लड़ाई के दर्दनाक दौर में।
+इन झगड़ों को सब मुसलमान एक ही तरह बयान नहीं करते; सुन्नी और शिया राय अलग हैं। ज़्यादातर सुन्नी उलमा कहते हैं कि तमाम सहाबा का ज़िक्र एहतिराम से करें और उनके इख़्तिलाफ़ अल्लाह पर छोड़ दें।
+## इल्म और साइंस
+उलमा ने यूनानी, फ़ारसी और हिंदुस्तानी किताबों का अरबी में तर्जुमा किया, उन्हें परखा और आगे बढ़ाया।
+- अल-ख़्वारिज़्मी (नौवीं सदी): उनकी किताब के नाम से "अलजेब्रा" लफ़्ज़ निकला। जो अंक उन्होंने समझाए वे हिंदुस्तान से आए थे।
+- इब्न अल-हैसम (दसवीं-ग्यारहवीं सदी): रोशनी और नज़र पर बारीकी से तजुर्बे किए।
+- इब्न सीना (दसवीं-ग्यारहवीं सदी): उनकी किताब अल-क़ानून सदियों तक पढ़ाई गई, यूरोप में भी।
+- अज़-ज़हरावी (दसवीं-ग्यारहवीं सदी): सर्जरी के औज़ार और ऑपरेशन बयान किए।
+- अल-बीरूनी (दसवीं-ग्यारहवीं सदी): ज़मीन का नाप निकाला और हिंदुस्तान पर तफ़सीली किताब लिखी।
+- फ़ातिमा अल-फ़िहरी: रिवायत के मुताबिक़ 859 में फ़ेज़ की क़रवीयीन मस्जिद की बुनियाद रखी, जो आगे चलकर दुनिया की सबसे पुरानी आला तालीमगाहों में से एक बनी।
+? "एल्गोरिदम" लफ़्ज़, जो आज हर ऐप और AI के साथ सुनाई देता है, अल-ख़्वारिज़्मी के नाम की लातीनी शक्ल से बना है।
+## हिंदुस्तान में इस्लाम
+- अरब ताजिर इस्लाम से पहले भी केरल के तट को जानते थे, और इस्लाम उनके साथ वहाँ जल्दी पहुँच गया। कोडुंगल्लूर की चेरामन मस्जिद रिवायत में सबसे पुरानी मानी जाती है; उसकी तारीख़ पर मुअर्रिख़ बहस करते हैं।
+- 711 से 712: मुहम्मद बिन क़ासिम सिंध पहुँचे।
+- 1206 से 1526: दिल्ली सल्तनत। क़ुतुब मीनार इसी दौर में शुरू हुआ।
+- 1526 से 1857: मुग़ल, जो इंतज़ाम, बाग़ों और ताजमहल जैसी इमारतों के लिए मशहूर हैं।
+- अजमेर के ख़्वाजा मुईनुद्दीन चिश्ती और दिल्ली के निज़ामुद्दीन औलिया जैसे सूफ़ियों ने ख़िदमत और मुहब्बत से दिल जीते।
+- आज़ादी की लड़ाई में बहुत से मुसलमान दूसरे हिंदुस्तानियों के साथ खड़े रहे, जैसे मौलाना अबुल कलाम आज़ाद, ख़ान अब्दुल ग़फ़्फ़ार ख़ान और अशफ़ाक़उल्ला ख़ान।
+## तारीख़ इंसाफ़ से कैसे पढ़ें
+1. पूछें कि हवाला क्या है और वह वाक़िए के कितना क़रीब का है।
+2. बादशाह दीन नहीं होते। किसी ने मस्जिदें बनवाई हों और फिर भी ज़ुल्म किया हो, ऐसा हो सकता है।
+3. फ़ैसला करने से पहले एक से ज़्यादा पहलू पढ़ें।
+4. गुज़रे हुए वाक़िआत को आज के लोगों से नफ़रत का बहाना न बनाएँ।
+! "छुपी हुई तारीख़" से शुरू होने वाले मैसेज में अक्सर हवाला नहीं होता। कोई बात पढ़ते ही ग़ुस्सा आए तो शेयर करने से पहले दो बार जाँचें।
+= 632 से 661: चार ख़ुलफ़ा; फिर उमवी, अब्बासी और बाद में उस्मानी।
+= मुसलमान उलमा ने पुराने इल्म को महफ़ूज़ रखा, सुधारा और आगे बढ़ाया।
+= इस्लाम हिंदुस्तान में हुक्मरानों के साथ-साथ तिजारत, उलमा और सूफ़ियों से भी आया।
+= तारीख़ में रोशनी भी है और साया भी; इंसाफ़ यह है कि दोनों बताएँ।
+= कोई क़िस्सा शेयर करने से पहले हवाला जाँचें।

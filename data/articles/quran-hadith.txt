@@ -1,0 +1,85 @@
+cat: quran-hadith
+level: 2
+note: islam
+date: 2026-12-28
+tags: sunnah, tafsir, bidah, evidence, study, context, understanding
+muslim: 686=1573
+see: /quran, /hadith, /ulama
+@en
+# How the Quran and hadith explain each other
+~ Four ways the Sunnah explains the Quran, how to avoid reading a verse out of context, what bidah means, and a weekly study plan.
+% The Quran and the Sunnah belong together. See how one explains the other and how to study both without mistakes.
+Some people ask: "If we have the Quran, why do we need hadith?" The Quran itself answers. It gave the Prophet ﷺ the task of explaining it:
+[q 16:44]
+So the first and best tafsir of the Quran is the life, the words and the practice of the Prophet ﷺ.
+[img 1]
+## Four ways the Sunnah explains the Quran
+1. It shows the method. The Quran says "establish prayer"; the Sunnah shows the times, the rakats and the words.
+2. It gives the detail. The Quran orders zakat; the Sunnah gives the nisab and the rate.
+3. It narrows a general verse. The Quran forbids carrion; the Sunnah explains that fish is an exception.
+4. It explains a word. When the verse about faith "not mixed with wrong" (6:82) came down, the Companions were worried: who has never done wrong? The Prophet ﷺ explained that here "wrong" means shirk (Bukhari 32).
+? A traveller reads in the Quran that he may shorten the prayer "if you fear" an attack (4:101). Is it allowed in peace too? Umar (may Allah be pleased with him) asked the same question, and the Prophet ﷺ answered that it is a gift from Allah, so accept His gift (Muslim 686). The hadith made the verse clear.
+## Reading a verse without its context
+A verse cut out of its place can seem to say the opposite of its meaning. Before you draw a conclusion ask:
+- What do the verses before and after it say?
+- When and why was it revealed?
+- What do other verses on the same subject say?
+- How did the Prophet ﷺ and the Companions act on it?
+- What do reliable books of tafsir say?
+Verses about fighting are an example. They speak about certain enemies who attacked and broke treaties. The same Quran orders kindness and justice towards those who live in peace (60:8).
+[img 2]
+## What is bidah?
+[h 66529]
+From this hadith scholars understood that adding something new to religion as if Allah had ordered it is a serious matter. New things in daily life, such as phones, cars, printed Qurans or microphones, are not meant.
+Scholars explain the word in two ways. Some call every new practice in worship a bidah. Others divide new things into good and bad, depending on whether they have a basis in the Quran and Sunnah. Many disputes among Muslims come from this difference in definition. Knowing this makes conversations softer.
+## A weekly plan
+1. Choose one short passage, for example five to ten verses.
+2. Read it in Arabic and in a reliable translation.
+3. Read a short tafsir of it.
+4. Look for one hadith on the same subject, with its grade.
+5. Write in one line: what will I do differently this week?
+6. Discuss it once with your family.
+Example for the first week: Surah Al-Hujurat 49:11 to 12 with the hadith about backbiting.
+! Do not take a ruling from a translation alone. If a verse or a hadith seems hard to understand or unfair, that is the moment to ask a scholar, not the moment to argue online.
+= The Sunnah is the living explanation of the Quran.
+= It shows the method, gives details, limits general words and explains meanings.
+= Context protects from wrong conclusions.
+= A bidah is something added to religion, not every new thing.
+= Small regular study with an action at the end is worth more than much reading.
+@hi
+# क़ुरआन और हदीस एक-दूसरे को कैसे समझाते हैं
+~ सुन्नत क़ुरआन को किन चार तरीक़ों से समझाती है, आयत को सियाक़ से काटकर पढ़ने से कैसे बचें, बिदअत का मतलब, और हफ़्ते भर की तरतीब।
+% क़ुरआन और सुन्नत साथ-साथ चलते हैं। देखें कि एक दूसरे को कैसे खोलता है और दोनों को ग़लती से बचकर कैसे पढ़ें।
+कुछ लोग पूछते हैं: "क़ुरआन है तो हदीस की क्या ज़रूरत?" इसका जवाब ख़ुद क़ुरआन देता है। उसने नबी ﷺ को इसे समझाने की ज़िम्मेदारी दी:
+यानी क़ुरआन की पहली और सबसे अच्छी तफ़सीर नबी ﷺ की ज़िंदगी, आपके अल्फ़ाज़ और आपका अमल है।
+## सुन्नत क़ुरआन को चार तरीक़ों से समझाती है
+1. तरीक़ा दिखाती है। क़ुरआन कहता है "नमाज़ क़ायम करो"; सुन्नत वक़्त, रकअत और अल्फ़ाज़ बताती है।
+2. तफ़सील देती है। क़ुरआन ज़कात का हुक्म देता है; सुन्नत निसाब और दर बताती है।
+3. आम हुक्म को ख़ास करती है। क़ुरआन मुर्दार को हराम करता है; सुन्नत बताती है कि मछली इससे अलग है।
+4. लफ़्ज़ का मतलब खोलती है। जब वह आयत उतरी जिसमें "ज़ुल्म से न मिले हुए" ईमान का ज़िक्र है (6:82), तो सहाबा परेशान हुए: किसने कभी ज़ुल्म नहीं किया? नबी ﷺ ने बताया कि यहाँ "ज़ुल्म" से मुराद शिर्क है (बुख़ारी 32)।
+? एक मुसाफ़िर क़ुरआन में पढ़ता है कि "अगर तुम्हें डर हो" तो नमाज़ क़स्र कर सकते हो (4:101)। क्या अम्न में भी जायज़ है? हज़रत उमर (रज़ियल्लाहु अन्हु) ने यही सवाल पूछा, और नबी ﷺ ने फ़रमाया कि यह अल्लाह का तोहफ़ा है, इसे क़बूल करो (मुस्लिम 686)। हदीस ने आयत को साफ़ कर दिया।
+## आयत को सियाक़ के बिना पढ़ना
+अपनी जगह से काटी हुई आयत कभी असल मतलब का उल्टा कहती लगती है। नतीजा निकालने से पहले पूछें:
+- इससे पहले और बाद की आयतें क्या कहती हैं?
+- यह कब और क्यों उतरी?
+- इसी मौज़ू की दूसरी आयतें क्या कहती हैं?
+- नबी ﷺ और सहाबा ने इस पर कैसे अमल किया?
+- भरोसेमंद तफ़सीरें क्या कहती हैं?
+जंग वाली आयतें इसकी मिसाल हैं। वे उन दुश्मनों के बारे में हैं जिन्होंने हमला किया और समझौते तोड़े। वही क़ुरआन अम्न से रहने वालों के साथ भलाई और इंसाफ़ का हुक्म देता है (60:8)।
+## बिदअत क्या है?
+इस हदीस से उलमा ने समझा कि दीन में कोई नई चीज़ इस तरह जोड़ना, जैसे अल्लाह ने उसका हुक्म दिया हो, बहुत गंभीर बात है। रोज़ की ज़िंदगी की नई चीज़ें, जैसे फ़ोन, गाड़ी, छपा हुआ क़ुरआन या माइक, इससे मुराद नहीं हैं।
+उलमा इस लफ़्ज़ को दो तरह समझाते हैं। कुछ इबादत के हर नए तरीक़े को बिदअत कहते हैं। दूसरे नई चीज़ों को अच्छी और बुरी में बाँटते हैं, यह देखकर कि उनकी बुनियाद क़ुरआन और सुन्नत में है या नहीं। मुसलमानों के बहुत से झगड़े इसी तारीफ़ के फ़र्क़ से निकलते हैं। यह बात मालूम हो तो बातचीत नरम हो जाती है।
+## हफ़्ते भर की तरतीब
+1. एक छोटा हिस्सा चुनें, मिसाल के तौर पर पाँच से दस आयतें।
+2. उसे अरबी में और भरोसेमंद तर्जुमे के साथ पढ़ें।
+3. उसकी मुख़्तसर तफ़सीर पढ़ें।
+4. उसी मौज़ू की एक हदीस उसके दर्जे के साथ तलाश करें।
+5. एक लाइन में लिखें: इस हफ़्ते मैं क्या अलग करूँगा?
+6. एक बार घर वालों से उस पर बात करें।
+पहले हफ़्ते की मिसाल: सूरह हुजुरात 49:11 से 12, और ग़ीबत वाली हदीस।
+! सिर्फ़ तर्जुमे से कोई मसला न निकालें। कोई आयत या हदीस समझने में मुश्किल या नाइंसाफ़ी जैसी लगे, तो वह आलिम से पूछने का वक़्त है, इंटरनेट पर बहस करने का नहीं।
+= सुन्नत क़ुरआन की जीती-जागती तशरीह है।
+= वह तरीक़ा दिखाती है, तफ़सील देती है, आम को ख़ास करती है और मतलब खोलती है।
+= सियाक़ ग़लत नतीजों से बचाता है।
+= बिदअत दीन में जोड़ी हुई चीज़ है, हर नई चीज़ नहीं।
+= थोड़ी पाबंद पढ़ाई, जिसके आख़िर में अमल हो, बहुत ज़्यादा पढ़ने से बेहतर है।

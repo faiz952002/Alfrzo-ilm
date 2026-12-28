@@ -1,0 +1,106 @@
+cat: namaz
+level: 1
+note: islam
+date: 2026-12-28
+tags: wudu, ablution, ghusl, bath, tayammum, taharat, purity, masah, najasat, janabat
+see: /rulings, /prayer
+@en
+# Wudu, ghusl and tayammum: purity made simple
+~ The farz acts of wudu, a complete method, what breaks it, when ghusl is required, how tayammum is done, and where the four schools differ.
+Without purity (taharah) the prayer is not valid. The rules look long at first, but they rest on one clear verse:
+[q 5:6]
+## The farz acts of wudu
+Four acts are named in the verse, and all scholars agree on them: washing the face, washing the arms up to and including the elbows, wiping the head, and washing the feet up to and including the ankles.
+- Hanafi: these four. Wiping a quarter of the head is enough.
+- Shafii: these four, with the intention and the order. Wiping a small part of the head is enough.
+- Maliki: the intention, rubbing the limbs and doing it without a long break are also farz; the whole head is wiped.
+- Hanbali: the order and doing it without a long break are farz; rinsing the mouth and nose belongs to washing the face; the whole head is wiped.
+[img 1]
+## The complete method
+1. Make the intention in your heart and say Bismillah.
+2. Wash both hands up to the wrists three times.
+3. Rinse the mouth three times and clean the teeth, with a miswak if you have one.
+4. Take water into the nose three times and clean it.
+5. Wash the whole face three times, from the hairline to below the chin and from ear to ear.
+6. Wash the right arm with the elbow three times, then the left.
+7. Wipe the head once with wet hands, then the ears.
+8. Wash the right foot with the ankle three times, then the left. Clean between the toes.
+9. At the end say the shahadah and make dua.
+[h 6263]
+! Water must reach every part. Nail polish, dried paint and thick glue keep water away and must be removed first. The colour of henna is no problem, because it leaves no layer.
+## What breaks wudu
+On these there is agreement: urine, stool or gas; deep sleep while lying down; and losing consciousness.
+On these the schools differ:
+- Flowing blood: it breaks wudu in the Hanafi school, but not in the Shafii and Maliki schools.
+- Touching the opposite sex: it breaks wudu in the Shafii school. In the Hanafi school a touch alone does not. The Maliki and Hanbali schools look at desire.
+- Touching one's private part with the bare hand: it breaks wudu in most schools, but not in the Hanafi school.
+? You had wudu and now you are not sure whether it broke. Certainty is not removed by doubt, so in most schools your wudu stands. If you are sure that it broke but not that you renewed it, make wudu.
+## When is ghusl required?
+- After marital relations, even if there was no discharge.
+- After a discharge of semen with desire, awake or in a dream.
+- When menstruation (haiz) or post-natal bleeding (nifas) ends.
+Ghusl is a recommended sunnat for the Friday prayer, both Eids and before putting on ihram.
+In the Hanafi school the farz acts of ghusl are three: rinsing the mouth thoroughly, rinsing the nose, and washing the whole body so that no spot stays dry. In the Shafii and Maliki schools rinsing the mouth and nose is sunnat, and the intention is farz. A good method is to wash the private parts first, then make wudu, then pour water over the head and the whole body.
+[img 2]
+## Tayammum: when there is no water
+If there is no water, or using it would harm a sick person, clean earth takes its place. This is a mercy from Allah.
+1. Make the intention to become pure.
+2. Strike clean earth, sand or stone lightly with both palms and blow off the dust.
+3. Wipe the whole face.
+4. Strike again and wipe both arms up to the elbows.
+This is the Hanafi and Shafii method. According to the Hanbali school one strike is enough for the face and the hands up to the wrists, and many hadith scholars prefer this. Tayammum ends when water becomes available and can be used.
+## Wiping over leather socks
+A person who put on leather socks (khuffain) after a complete wudu may wipe over them instead of washing the feet: one day and night at home, three days and nights on a journey. Scholars differ about thin cotton socks: most do not allow it, while some, especially Hanbali scholars, allow thick ones. Ask your scholar before you rely on it.
+= Face, arms, head and feet: these four acts are farz for everyone.
+= Water must touch the skin; remove anything that forms a layer.
+= Doubt does not break wudu.
+= Ghusl means that the whole body is washed and no spot stays dry.
+= Tayammum with clean earth is allowed when water is missing or harmful.
+@hi
+# वुज़ू, ग़ुस्ल और तयम्मुम: पाकी के आसान मसाइल
+~ वुज़ू के फ़र्ज़, पूरा तरीक़ा, किन चीज़ों से टूटता है, ग़ुस्ल कब फ़र्ज़ है, तयम्मुम कैसे करें, और चारों मज़हबों में फ़र्क़ कहाँ है।
+पाकी (तहारत) के बिना नमाज़ नहीं होती। मसाइल पहली नज़र में लंबे लगते हैं, मगर इनकी बुनियाद एक साफ़ आयत पर है:
+## वुज़ू के फ़र्ज़
+आयत में चार काम बताए गए हैं और उन पर सब उलमा एकमत हैं: चेहरा धोना, कोहनियों समेत हाथ धोना, सिर का मसह करना, और टख़नों समेत पैर धोना।
+- हनफ़ी: यही चार। सिर के चौथाई हिस्से का मसह काफ़ी है।
+- शाफ़ई: ये चार, साथ में नीयत और तरतीब। सिर के थोड़े से हिस्से का मसह काफ़ी है।
+- मालिकी: नीयत, अंगों को मलना और लगातार करना भी फ़र्ज़ है; पूरे सिर का मसह किया जाता है।
+- हंबली: तरतीब और लगातार करना फ़र्ज़ है; कुल्ली करना और नाक में पानी डालना चेहरा धोने में शामिल है; पूरे सिर का मसह किया जाता है।
+## पूरा तरीक़ा
+1. दिल में नीयत करें और बिस्मिल्लाह कहें।
+2. दोनों हाथ गट्टों तक तीन बार धोएँ।
+3. तीन बार कुल्ली करें और दाँत साफ़ करें, मिस्वाक हो तो उससे।
+4. तीन बार नाक में पानी डालें और साफ़ करें।
+5. पूरा चेहरा तीन बार धोएँ, बालों की जड़ से ठोड़ी के नीचे तक और एक कान से दूसरे कान तक।
+6. दायाँ हाथ कोहनी समेत तीन बार धोएँ, फिर बायाँ।
+7. गीले हाथों से एक बार सिर का मसह करें, फिर कानों का।
+8. दायाँ पैर टख़ने समेत तीन बार धोएँ, फिर बायाँ। उँगलियों के बीच भी पानी पहुँचाएँ।
+9. आख़िर में कलिमा-ए-शहादत पढ़ें और दुआ करें।
+! पानी हर हिस्से तक पहुँचना चाहिए। नेल पॉलिश, सूखा पेंट और मोटी गोंद पानी को रोकती है, इसलिए पहले हटाएँ। मेहँदी के रंग से कोई हर्ज नहीं, क्योंकि उसकी परत नहीं होती।
+## वुज़ू किन चीज़ों से टूटता है
+इन पर सब एकमत हैं: पेशाब, पाख़ाना या हवा निकलना; लेटकर गहरी नींद; और बेहोश हो जाना।
+इनमें मज़हबों का इख़्तिलाफ़ है:
+- बहता हुआ ख़ून: हनफ़ी मज़हब में वुज़ू टूट जाता है, शाफ़ई और मालिकी में नहीं।
+- ग़ैर-जिंस को छूना: शाफ़ई मज़हब में टूट जाता है। हनफ़ी मज़हब में सिर्फ़ छूने से नहीं टूटता। मालिकी और हंबली शहवत को देखते हैं।
+- शर्मगाह को नंगे हाथ से छूना: ज़्यादातर मज़हबों में टूट जाता है, हनफ़ी में नहीं।
+? आपका वुज़ू था और अब शक है कि टूटा या नहीं। यक़ीन शक से ख़त्म नहीं होता, इसलिए ज़्यादातर मज़हबों में वुज़ू बाक़ी है। अगर टूटने का यक़ीन हो और दोबारा करने का शक, तो वुज़ू कर लें।
+## ग़ुस्ल कब फ़र्ज़ होता है?
+- हमबिस्तरी के बाद, चाहे इंज़ाल न हुआ हो।
+- शहवत के साथ मनी निकलने पर, जागते हुए या ख़्वाब में।
+- हैज़ (माहवारी) या निफ़ास (बच्चे के बाद का ख़ून) ख़त्म होने पर।
+जुमे, दोनों ईदों और एहराम बाँधने से पहले ग़ुस्ल सुन्नत है।
+हनफ़ी मज़हब में ग़ुस्ल के तीन फ़र्ज़ हैं: अच्छी तरह कुल्ली करना, नाक में पानी डालना, और पूरे बदन पर इस तरह पानी बहाना कि कोई जगह सूखी न रहे। शाफ़ई और मालिकी मज़हब में कुल्ली और नाक में पानी डालना सुन्नत है, और नीयत फ़र्ज़ है। अच्छा तरीक़ा यह है कि पहले शर्मगाह धोएँ, फिर वुज़ू करें, फिर सिर और पूरे बदन पर पानी बहाएँ।
+## तयम्मुम: जब पानी न हो
+अगर पानी न मिले, या बीमार को पानी से नुक़सान का डर हो, तो पाक मिट्टी उसकी जगह ले लेती है। यह अल्लाह की रहमत है।
+1. पाक होने की नीयत करें।
+2. दोनों हथेलियाँ पाक मिट्टी, रेत या पत्थर पर हल्के से मारें और गर्द झाड़ दें।
+3. पूरे चेहरे पर फेरें।
+4. दोबारा हाथ मारें और कोहनियों तक दोनों हाथों पर फेरें।
+यह हनफ़ी और शाफ़ई तरीक़ा है। हंबली मज़हब में चेहरे और गट्टों तक हाथों के लिए एक ही बार हाथ मारना काफ़ी है, और बहुत से मुहद्दिसीन इसी को तरजीह देते हैं। जब पानी मिल जाए और इस्तेमाल हो सके तो तयम्मुम ख़त्म हो जाता है।
+## चमड़े के मोज़ों पर मसह
+जिसने पूरे वुज़ू के बाद चमड़े के मोज़े (ख़ुफ़्फ़ैन) पहने हों, वह पैर धोने की जगह उन पर मसह कर सकता है: घर पर एक दिन-रात, सफ़र में तीन दिन-रात। पतले सूती मोज़ों के बारे में इख़्तिलाफ़ है: ज़्यादातर उलमा इजाज़त नहीं देते, जबकि कुछ, ख़ास तौर पर हंबली, मोटे मोज़ों पर इजाज़त देते हैं। इस पर अमल से पहले अपने आलिम से पूछ लें।
+= चेहरा, हाथ, सिर और पैर: ये चार काम सबके नज़दीक फ़र्ज़ हैं।
+= पानी खाल तक पहुँचे; जो चीज़ परत बनाए उसे हटाएँ।
+= शक से वुज़ू नहीं टूटता।
+= ग़ुस्ल का मतलब है पूरा बदन धुल जाए और कोई जगह सूखी न रहे।
+= पानी न हो या नुक़सान करे तो पाक मिट्टी से तयम्मुम जायज़ है।

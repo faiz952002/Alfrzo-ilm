@@ -1,0 +1,100 @@
+cat: hajj
+level: 2
+note: islam
+date: 2026-12-28
+tags: umrah, ihram, tawaf, sai, arafat, mina, muzdalifah, qurbani, makkah, talbiyah
+muslim: 1297=3137, 1218=2951
+see: /calendar, /dua, /ulama
+@en
+# Hajj and Umrah step by step
+~ On whom Hajj is farz, the three kinds of Hajj, Umrah in four steps, the five days of Hajj one by one, and the mistakes to avoid.
+% Hajj is farz once in a lifetime for those who are able. Follow its days step by step and prepare your heart, your papers and your health.
+Hajj is the fifth pillar of Islam. It is farz once in a lifetime on every adult Muslim who has the health, the money and a safe way to make the journey, after leaving enough for the family at home.
+[q 3:97]
+[h 2758]
+[img 1]
+## Before the journey
+- Repent, return what belongs to others, pay debts or agree on them, and write a will.
+- Use lawful money. Avoid agents without a licence; in India pilgrims go through the Hajj Committee or registered private operators.
+- Get the required vaccinations, keep your medicines with their prescriptions, and practise walking for some weeks.
+- Learn the rites. The Prophet ﷺ told the people to learn the rites of Hajj from him (Muslim 1297).
+## The three kinds of Hajj
+- Tamattu: first Umrah in the months of Hajj, then leaving ihram, then a new ihram for Hajj. Most Indian pilgrims do this.
+- Qiran: Umrah and Hajj in one ihram.
+- Ifrad: only Hajj.
+For Tamattu and Qiran an animal sacrifice is wajib.
+## Umrah in four steps
+1. Ihram: before the miqat bathe, wear the ihram (men two unsewn sheets, women their normal modest clothes with the face uncovered), make the intention and say the talbiyah.
+2. Tawaf: seven rounds around the Kaaba, beginning at the Black Stone, with the Kaaba on your left; then two rakats, if possible behind Maqam Ibrahim.
+3. Sai: seven walks between Safa and Marwah.
+4. Men shave or shorten the hair, women cut about a fingertip's length. The Umrah is complete.
+This is the talbiyah:
+[h 4535]
+! In ihram do not use perfume, cut hair or nails, hunt, have marital relations or arrange a marriage. Men do not cover the head or wear sewn clothes. If you break one of these rules, ask at once what is due.
+[img 2]
+## The days of Hajj
+1. 8 Dhul Hijjah: put on ihram for Hajj and go to Mina. Pray Zuhr, Asr, Maghrib, Isha and Fajr there.
+2. 9 Dhul Hijjah, the day of Arafah: stand at Arafat from midday until sunset, in dua and repentance. This is the greatest pillar; whoever misses it has missed Hajj (Tirmidhi 889). After sunset go to Muzdalifah, pray Maghrib and Isha together and spend the night there.
+3. 10 Dhul Hijjah: throw seven pebbles at the large Jamrah, sacrifice, shave or shorten the hair, then make the tawaf of Ziyarah, which is farz, and the sai.
+4. 11 and 12 Dhul Hijjah: after midday throw seven pebbles at each of the three Jamarat. The tawaf of Ziyarah must be done before sunset on the 12th according to the Hanafi school.
+5. 13 Dhul Hijjah: whoever stays in Mina until its dawn throws pebbles on this day too.
+Before leaving Makkah make the farewell tawaf. Women in menstruation are excused from it. The Prophet's own Hajj is described from beginning to end in one long hadith (Muslim 1218).
+## What is farz and what is wajib?
+In the Hanafi school the farz acts are ihram, standing at Arafat and the tawaf of Ziyarah. Missing one of them means the Hajj is not complete. Among the wajib acts are Muzdalifah, the stoning, the sai, cutting the hair and the farewell tawaf; missing one of these without a valid reason calls for a sacrifice (dam). The other schools count sai as a pillar.
+? A woman begins to menstruate on the way to Hajj. She stays in ihram, goes to Mina, Arafat and Muzdalifah, makes dhikr and dua, and does everything except tawaf. She makes the tawaf when she is pure.
+## Common mistakes
+- Pushing others to touch the Black Stone. Pointing towards it from a distance is enough.
+- Leaving Arafat before sunset.
+- Throwing shoes or big stones at the Jamarat. Small pebbles are the sunnah.
+- Taking photos all the time and losing the peace of worship.
+- Thinking that Hajj wipes out debts and other people's rights. These must be returned.
+Visiting Madinah and praying in the Prophet's mosque is a great blessing, but it is not a part of the Hajj rites.
+= Hajj is farz once in a lifetime for whoever is able.
+= Umrah: ihram, tawaf, sai, cutting the hair.
+= Arafat on 9 Dhul Hijjah is the heart of Hajj.
+= Tawaf of Ziyarah is farz; do not go home without it.
+= Learn the rites before you travel and keep a scholar's number with you.
+@hi
+# हज और उमरा का पूरा तरीक़ा
+~ हज किस पर फ़र्ज़ है, हज की तीन क़िस्में, उमरा के चार क़दम, हज के पाँच दिन एक-एक करके, और किन ग़लतियों से बचें।
+% हज ज़िंदगी में एक बार उस पर फ़र्ज़ है जो जा सकता हो। इसके दिन तरतीब से समझें और दिल, काग़ज़ और सेहत की तैयारी करें।
+हज इस्लाम का पाँचवाँ रुक्न है। यह ज़िंदगी में एक बार हर उस बालिग़ मुसलमान पर फ़र्ज़ है जिसके पास सेहत, ख़र्च और सफ़र का महफ़ूज़ रास्ता हो, और पीछे घर वालों के लिए भी काफ़ी छोड़ जाए।
+## सफ़र से पहले
+- तौबा करें, दूसरों का हक़ लौटाएँ, क़र्ज़ अदा करें या उस पर बात तय करें, और वसीयत लिखें।
+- हलाल पैसा इस्तेमाल करें। बिना लाइसेंस वाले एजेंटों से बचें; हिंदुस्तान में हाजी हज कमेटी या रजिस्टर्ड प्राइवेट ऑपरेटर के ज़रिए जाते हैं।
+- ज़रूरी टीके लगवाएँ, दवाएँ पर्ची के साथ रखें, और कुछ हफ़्ते पैदल चलने की मश्क़ करें।
+- मनासिक सीखें। नबी ﷺ ने लोगों से फ़रमाया कि हज के तरीक़े मुझसे सीख लो (मुस्लिम 1297)।
+## हज की तीन क़िस्में
+- तमत्तो: हज के महीनों में पहले उमरा, फिर एहराम खोलना, फिर हज के लिए नया एहराम। हिंदुस्तान के ज़्यादातर हाजी यही करते हैं।
+- क़िरान: उमरा और हज एक ही एहराम में।
+- इफ़राद: सिर्फ़ हज।
+तमत्तो और क़िरान में क़ुर्बानी वाजिब है।
+## उमरा के चार क़दम
+1. एहराम: मीक़ात से पहले ग़ुस्ल करें, एहराम पहनें (मर्द दो बिना सिली चादरें, औरतें अपना आम बापर्दा लिबास, चेहरा खुला), नीयत करें और तल्बिया पढ़ें।
+2. तवाफ़: काबे के सात चक्कर, हजर-ए-अस्वद से शुरू, काबा बाईं तरफ़ रहे; फिर दो रकअत, हो सके तो मक़ाम-ए-इब्राहीम के पीछे।
+3. सई: सफ़ा और मरवा के बीच सात फेरे।
+4. मर्द सिर मुँडवाएँ या बाल छोटे कराएँ, औरतें उँगली के पोर के बराबर बाल काटें। उमरा पूरा हुआ।
+तल्बिया यह है:
+! एहराम में ख़ुशबू न लगाएँ, बाल और नाख़ुन न काटें, शिकार, हमबिस्तरी और निकाह न करें। मर्द सिर न ढकें और सिले कपड़े न पहनें। कोई पाबंदी टूट जाए तो फ़ौरन पूछें कि क्या लाज़िम है।
+## हज के दिन
+1. 8 ज़िलहिज्जा: हज का एहराम बाँधकर मिना जाएँ। वहाँ ज़ुहर, अस्र, मग़रिब, इशा और फ़ज्र पढ़ें।
+2. 9 ज़िलहिज्जा, अरफ़ा का दिन: दोपहर ढलने से सूरज डूबने तक अरफ़ात में ठहरें, दुआ और तौबा करते हुए। यही सबसे बड़ा रुक्न है; जिसका यह छूटा उसका हज छूट गया (तिरमिज़ी 889)। सूरज डूबने के बाद मुज़्दलिफ़ा जाएँ, मग़रिब और इशा मिलाकर पढ़ें और रात वहीं गुज़ारें।
+3. 10 ज़िलहिज्जा: बड़े जमरे को सात कंकरियाँ मारें, क़ुर्बानी करें, सिर मुँडवाएँ या बाल छोटे कराएँ, फिर तवाफ़-ए-ज़ियारत करें, जो फ़र्ज़ है, और सई करें।
+4. 11 और 12 ज़िलहिज्जा: दोपहर ढलने के बाद तीनों जमरात को सात-सात कंकरियाँ मारें। हनफ़ी मज़हब में तवाफ़-ए-ज़ियारत 12 तारीख़ को सूरज डूबने से पहले हो जाना चाहिए।
+5. 13 ज़िलहिज्जा: जो इसकी सुबह तक मिना में रुका रहे वह इस दिन भी कंकरियाँ मारे।
+मक्का छोड़ने से पहले तवाफ़-ए-विदा करें। हैज़ वाली औरत को यह माफ़ है। नबी ﷺ का अपना हज शुरू से आख़िर तक एक लंबी हदीस में बयान हुआ है (मुस्लिम 1218)।
+## फ़र्ज़ क्या है और वाजिब क्या?
+हनफ़ी मज़हब में फ़र्ज़ ये हैं: एहराम, अरफ़ात में ठहरना और तवाफ़-ए-ज़ियारत। इनमें से एक भी छूटे तो हज पूरा नहीं होता। वाजिब में मुज़्दलिफ़ा, कंकरियाँ मारना, सई, बाल कटवाना और तवाफ़-ए-विदा शामिल हैं; बिना उज़्र छूट जाएँ तो दम (क़ुर्बानी) देना होता है। दूसरे मज़हब सई को रुक्न मानते हैं।
+? एक औरत को हज के रास्ते में माहवारी शुरू हो गई। वह एहराम में ही रहेगी, मिना, अरफ़ात और मुज़्दलिफ़ा जाएगी, ज़िक्र और दुआ करेगी, और तवाफ़ के सिवा सब कुछ करेगी। तवाफ़ पाक होने पर करेगी।
+## आम ग़लतियाँ
+- हजर-ए-अस्वद छूने के लिए दूसरों को धक्का देना। दूर से इशारा करना काफ़ी है।
+- सूरज डूबने से पहले अरफ़ात छोड़ देना।
+- जमरात पर जूते या बड़े पत्थर मारना। छोटी कंकरी सुन्नत है।
+- हर वक़्त फ़ोटो खींचना और इबादत का सुकून खो देना।
+- यह समझना कि हज से क़र्ज़ और बंदों के हक़ माफ़ हो जाते हैं। वे लौटाने ही होंगे।
+मदीना की ज़ियारत और मस्जिद-ए-नबवी में नमाज़ बहुत बड़ी सआदत है, मगर यह हज के अरकान का हिस्सा नहीं।
+= हज ज़िंदगी में एक बार उस पर फ़र्ज़ है जो जा सके।
+= उमरा: एहराम, तवाफ़, सई, बाल कटवाना।
+= 9 ज़िलहिज्जा को अरफ़ात में ठहरना हज का दिल है।
+= तवाफ़-ए-ज़ियारत फ़र्ज़ है; इसके बिना घर न लौटें।
+= सफ़र से पहले मनासिक सीखें और किसी आलिम का नंबर साथ रखें।

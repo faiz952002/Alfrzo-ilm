@@ -1,0 +1,122 @@
+cat: namaz
+level: 1
+note: islam
+date: 2026-12-28
+tags: salah, salat, prayer, rakat, farz, wajib, sunnat, witr, sajda sahw, qasr, qaza, jamaat
+muslim: 397=885
+see: /prayer, /qibla, /rulings, /quran
+@en
+# Namaz step by step: times, rakats, method and common mistakes
+~ The five daily prayers explained for beginners: conditions, number of rakats, the full method, farz and wajib acts, and what to do if you forget.
+% Namaz is the second pillar of Islam and a daily meeting with Allah. Here you find its times, method and rulings in simple words.
+Namaz (salah) is the first duty after faith. It is farz on every adult, sane Muslim, five times a day. Women do not pray during menstruation and post-natal bleeding, and do not make those prayers up.
+[q 4:103]
+The Prophet ﷺ compared the five prayers to a river in which a person bathes every day:
+[h 4968]
+[img 1]
+## Before you begin: the conditions
+- The body, the clothes and the place are clean, and you have wudu (or ghusl when it is required).
+- The body is covered: for a man at least from the navel to the knee, for a woman the whole body except the face and hands. Scholars differ about her feet.
+- The time of the prayer has begun.
+- You face the qibla.
+- You have the intention in your heart. Saying it with the tongue is not a condition.
+## How many rakats?
+These are the farz rakats, on which there is no disagreement:
+- Fajr: 2, from dawn until sunrise.
+- Zuhr: 4, from just after midday until Asr.
+- Asr: 4, until sunset. Do not delay it until the sun turns yellow.
+- Maghrib: 3, from sunset until the twilight disappears.
+- Isha: 4, from the end of twilight; it is best before midnight.
+In addition there are regular sunnat prayers: 2 before Fajr, 4 before and 2 after Zuhr, 2 after Maghrib and 2 after Isha. This is the Hanafi count; other schools count 10 or 12 in a slightly different way. Witr after Isha is wajib in the Hanafi school and three rakats with one salam. In the other three schools it is a strongly recommended sunnat and may be prayed in other ways too.
+On Friday, men who are not travelling or ill pray 2 rakats of Jumuah in congregation in place of Zuhr, after the khutbah.
+## The method of two rakats
+1. Stand facing the qibla, raise both hands and say Allahu Akbar.
+2. Fold your hands. Read the opening praise (sana), then seek refuge in Allah and say Bismillah.
+3. Recite Surah Al-Fatihah, then another surah or some verses.
+4. Say Allahu Akbar and bow (ruku). Keep the back straight and say Subhana Rabbiyal Azeem three times.
+5. Rise saying Sami Allahu liman hamidah, stand straight and say Rabbana lakal hamd.
+6. Go into prostration (sajdah) with the forehead, nose, palms, knees and toes on the ground. Say Subhana Rabbiyal Ala three times.
+7. Sit calmly, then make the second sajdah. One rakat is complete.
+8. Stand and pray the second rakat in the same way, then sit and read the tashahhud (At-Tahiyyat).
+9. In the last sitting add durood and a dua, then turn the face to the right and the left with Assalamu alaikum wa rahmatullah.
+In a prayer of three or four rakats stand up after the first tashahhud. In the third and fourth farz rakat only Al-Fatihah is recited.
+! Do not rush. The Prophet ﷺ made a man repeat his prayer because he did not pause in ruku and sajdah (Bukhari 757, Muslim 397). Be still in every position before you move to the next.
+[img 2]
+## Farz, wajib and sunnat inside the prayer
+In the Hanafi school the farz acts are the opening takbir, standing, recitation, ruku, the two sajdahs and the last sitting. If one of them is missed, the prayer must be repeated.
+Wajib acts include reciting Al-Fatihah, adding a surah, the first sitting and the tashahhud. If a wajib act is missed by mistake, sajdah sahw makes up for it. The other schools divide these acts differently. In the Shafii school, for example, Al-Fatihah is a pillar in every rakat.
+? You forgot whether you prayed three or four rakats. Go by what you are surer of; if you cannot decide, count the smaller number, complete the prayer and make two sajdahs of forgetfulness at the end.
+## Where the schools differ
+You may see people pray in slightly different ways. All of these rest on evidence that their scholars weighed with care:
+- Raising the hands before and after ruku: Shafii and Hanbali scholars do it, Hanafi scholars do it only at the beginning.
+- Saying Ameen aloud or softly.
+- Folding the hands below the navel, above it or on the chest; many Malikis leave them at the sides.
+- Reading Al-Fatihah behind the imam: farz in the Shafii school, not read in the Hanafi school.
+These differences are no reason to quarrel. Follow the scholar you trust and respect others.
+## Travel, illness and missed prayers
+- A traveller prays the four-rakat farz as two. In the Hanafi school this is required, in the others allowed or better. The distance usually given is about 78 to 80 km or more.
+- A sick person who cannot stand prays sitting; who cannot sit prays lying down. The prayer is not dropped as long as the mind is clear.
+- If you slept through a prayer or forgot it, pray it as soon as you remember. Missed prayers should be made up, together with repentance.
+## Why congregation matters
+[h 3441]
+In the Hanafi and Shafii schools congregation is a stressed sunnat or a communal duty for men, and in the Hanbali school it is an individual duty. Women may pray in the mosque, and they have the full reward at home too.
+= Five prayers a day are farz; their farz rakats are 2, 4, 4, 3 and 4.
+= Clean body and clothes, wudu, covering, time, qibla and intention come first.
+= Calmness in ruku and sajdah is part of the prayer.
+= A forgotten wajib is repaired with sajdah sahw; a missed farz needs the prayer again.
+= Differences between the schools are based on evidence; respect them.
+@hi
+# नमाज़ का पूरा तरीक़ा: वक़्त, रकअत, अरकान और आम ग़लतियाँ
+~ पाँच वक़्त की नमाज़ शुरुआत करने वालों के लिए: शर्तें, रकअत की गिनती, पूरा तरीक़ा, फ़र्ज़ और वाजिब, और भूल हो जाए तो क्या करें।
+% नमाज़ इस्लाम का दूसरा रुक्न और अल्लाह से रोज़ की मुलाक़ात है। यहाँ इसके वक़्त, तरीक़ा और मसाइल आसान अल्फ़ाज़ में मिलेंगे।
+ईमान के बाद सबसे पहला फ़र्ज़ नमाज़ है। यह हर बालिग़ और होशमंद मुसलमान पर दिन में पाँच बार फ़र्ज़ है। औरतें हैज़ और निफ़ास के दिनों में नमाज़ नहीं पढ़तीं और उन नमाज़ों की क़ज़ा भी नहीं करतीं।
+नबी ﷺ ने पाँच नमाज़ों की मिसाल उस नहर से दी जिसमें इंसान रोज़ नहाता है:
+## शुरू करने से पहले: शर्तें
+- बदन, कपड़े और जगह पाक हों, और वुज़ू हो (या ज़रूरत हो तो ग़ुस्ल)।
+- बदन ढका हो: मर्द का कम से कम नाफ़ से घुटने तक, औरत का चेहरे और हथेलियों के सिवा सारा बदन। पैरों के बारे में उलमा की राय अलग-अलग है।
+- नमाज़ का वक़्त शुरू हो चुका हो।
+- चेहरा क़िबले की तरफ़ हो।
+- दिल में नीयत हो। ज़बान से कहना शर्त नहीं है।
+## कितनी रकअतें?
+ये फ़र्ज़ रकअतें हैं, इनमें कोई इख़्तिलाफ़ नहीं:
+- फ़ज्र: 2, सुबह-ए-सादिक़ से सूरज निकलने तक।
+- ज़ुहर: 4, दोपहर ढलते ही, अस्र तक।
+- अस्र: 4, सूरज डूबने तक। इतनी देर न करें कि धूप पीली पड़ जाए।
+- मग़रिब: 3, सूरज डूबने से शफ़क़ ख़त्म होने तक।
+- इशा: 4, शफ़क़ ख़त्म होने के बाद; आधी रात से पहले पढ़ना बेहतर है।
+इनके साथ सुन्नत-ए-मुअक्कदा भी हैं: फ़ज्र से पहले 2, ज़ुहर से पहले 4 और बाद में 2, मग़रिब के बाद 2 और इशा के बाद 2। यह हनफ़ी गिनती है; दूसरे मज़हबों में यह 10 या 12 है और थोड़ी अलग तरह गिनी जाती है। इशा के बाद वित्र हनफ़ी मज़हब में वाजिब है, तीन रकअत एक सलाम से। बाक़ी तीन मज़हबों में यह ताकीदी सुन्नत है और दूसरे तरीक़ों से भी पढ़ी जा सकती है।
+जुमे के दिन वे मर्द जो मुसाफ़िर या बीमार न हों, ज़ुहर की जगह ख़ुत्बे के बाद जमाअत से 2 रकअत जुमा पढ़ते हैं।
+## दो रकअत का तरीक़ा
+1. क़िबले की तरफ़ खड़े हों, दोनों हाथ उठाएँ और अल्लाहु अकबर कहें।
+2. हाथ बाँध लें। सना पढ़ें, फिर अऊज़ुबिल्लाह और बिस्मिल्लाह पढ़ें।
+3. सूरह फ़ातिहा पढ़ें, फिर कोई और सूरह या कुछ आयतें।
+4. अल्लाहु अकबर कहकर रुकू करें। पीठ सीधी रखें और तीन बार सुब्हान रब्बियल अज़ीम कहें।
+5. समिअल्लाहु लिमन हमिदह कहते हुए उठें, सीधे खड़े हों और रब्बना लकल हम्द कहें।
+6. सज्दे में जाएँ: माथा, नाक, हथेलियाँ, घुटने और पैर की उँगलियाँ ज़मीन पर हों। तीन बार सुब्हान रब्बियल आला कहें।
+7. इत्मीनान से बैठें, फिर दूसरा सज्दा करें। एक रकअत पूरी हुई।
+8. खड़े होकर दूसरी रकअत इसी तरह पढ़ें, फिर बैठकर तशह्हुद (अत्तहिय्यात) पढ़ें।
+9. आख़िरी बैठक में दुरूद और दुआ भी पढ़ें, फिर अस्सलामु अलैकुम व रहमतुल्लाह कहते हुए चेहरा दाएँ और बाएँ फेरें।
+तीन या चार रकअत वाली नमाज़ में पहले तशह्हुद के बाद खड़े हो जाएँ। फ़र्ज़ की तीसरी और चौथी रकअत में सिर्फ़ सूरह फ़ातिहा पढ़ी जाती है।
+! जल्दी न करें। नबी ﷺ ने एक शख़्स से नमाज़ दोबारा पढ़वाई, क्योंकि वह रुकू और सज्दे में ठहरता नहीं था (बुख़ारी 757, मुस्लिम 397)। हर रुक्न में सुकून से ठहरें, फिर अगले में जाएँ।
+## नमाज़ के अंदर फ़र्ज़, वाजिब और सुन्नत
+हनफ़ी मज़हब में फ़र्ज़ ये हैं: तकबीर-ए-तहरीमा, क़ियाम, क़िरात, रुकू, दोनों सज्दे और आख़िरी बैठक। इनमें से कोई छूट जाए तो नमाज़ दोबारा पढ़नी होगी।
+वाजिब में सूरह फ़ातिहा पढ़ना, साथ में सूरह मिलाना, पहली बैठक और तशह्हुद वग़ैरह शामिल हैं। वाजिब भूल से छूट जाए तो सज्दा-ए-सह्व से उसकी भरपाई हो जाती है। दूसरे मज़हब इन्हें अलग तरह बाँटते हैं। मिसाल के तौर पर शाफ़ई मज़हब में हर रकअत में फ़ातिहा रुक्न है।
+? आप भूल गए कि तीन रकअत पढ़ीं या चार। जिस तरफ़ दिल ज़्यादा जमे उसे मानें; अगर फ़ैसला न हो सके तो कम गिनती मानें, नमाज़ पूरी करें और आख़िर में सह्व के दो सज्दे करें।
+## मज़हबों में फ़र्क़ कहाँ है
+आप लोगों को थोड़े अलग तरीक़ों से नमाज़ पढ़ते देखेंगे। हर तरीक़े के पीछे दलीलें हैं, जिन पर उनके उलमा ने ग़ौर किया है:
+- रुकू से पहले और बाद में हाथ उठाना: शाफ़ई और हंबली उठाते हैं, हनफ़ी सिर्फ़ शुरू में।
+- आमीन ज़ोर से कहना या आहिस्ता।
+- हाथ नाफ़ के नीचे, ऊपर या सीने पर बाँधना; बहुत से मालिकी हाथ छोड़कर खड़े होते हैं।
+- इमाम के पीछे फ़ातिहा पढ़ना: शाफ़ई मज़हब में फ़र्ज़, हनफ़ी मज़हब में नहीं पढ़ी जाती।
+ये फ़र्क़ झगड़े की वजह नहीं हैं। जिस आलिम पर भरोसा हो उसकी पैरवी करें और दूसरों की इज़्ज़त करें।
+## सफ़र, बीमारी और छूटी हुई नमाज़
+- मुसाफ़िर चार रकअत वाली फ़र्ज़ नमाज़ दो पढ़ता है। हनफ़ी मज़हब में यह ज़रूरी है, बाक़ी में जायज़ या बेहतर। आम तौर पर दूरी लगभग 78 से 80 किलोमीटर या उससे ज़्यादा बताई जाती है।
+- जो बीमार खड़ा न हो सके वह बैठकर पढ़े; जो बैठ न सके वह लेटकर। जब तक होश क़ायम है, नमाज़ माफ़ नहीं होती।
+- सोने या भूलने से नमाज़ रह जाए तो याद आते ही पढ़ें। छूटी हुई नमाज़ों की क़ज़ा करनी चाहिए और साथ में तौबा भी।
+## जमाअत की अहमियत
+हनफ़ी और शाफ़ई मज़हब में मर्दों के लिए जमाअत ताकीदी सुन्नत या फ़र्ज़-ए-किफ़ाया है, और हंबली मज़हब में हर एक पर वाजिब। औरतें मस्जिद में नमाज़ पढ़ सकती हैं, और घर में पढ़ने पर भी उन्हें पूरा सवाब मिलता है।
+= दिन में पाँच नमाज़ें फ़र्ज़ हैं; फ़र्ज़ रकअतें 2, 4, 4, 3 और 4 हैं।
+= पाक बदन और कपड़े, वुज़ू, सत्र, वक़्त, क़िबला और नीयत पहले हैं।
+= रुकू और सज्दे में ठहरना नमाज़ का हिस्सा है।
+= छूटा हुआ वाजिब सज्दा-ए-सह्व से पूरा होता है; फ़र्ज़ छूटे तो नमाज़ दोबारा।
+= मज़हबों के फ़र्क़ दलीलों पर हैं; उनकी इज़्ज़त करें।

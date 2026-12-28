@@ -1,0 +1,89 @@
+cat: hadith
+level: 2
+note: islam
+date: 2026-12-28
+tags: sunnah, sanad, matn, sahih, zaif, hasan, bukhari, muslim, sihah sitta, narrator
+see: /hadith, /quran, /ulama
+@en
+# What is a hadith? Chain, grades and the great collections
+~ How hadith were preserved, what sahih, hasan, daif and mawdu mean, which books to know, and how to check a hadith before you share it.
+% A hadith is a report of what the Prophet ﷺ said, did or approved. Learn how hadith are graded and how to tell a sound one from a false one.
+A hadith is a report about the Prophet Muhammad ﷺ: what he said, what he did, what he approved by staying silent, or how he looked and lived. The Quran gives the command; the Sunnah shows how to carry it out. The Quran tells us to pray, for example, and the hadith show how the prayer is performed.
+[q 59:7]
+## The two parts of every hadith
+- Sanad (chain): the names of the people who passed the report on, one from another, up to the Prophet ﷺ.
+- Matn (text): the words of the report itself.
+Scholars examined both. For the chain they asked: Did these people really meet? Were they truthful? Was their memory good? For the text they asked: Does it contradict the Quran or stronger reports?
+? "Imam Bukhari heard from A, who heard from B, who heard from Ibn Umar, that the Prophet ﷺ said ..." Everything before the words "that the Prophet said" is the sanad. What comes after it is the matn.
+[img 1]
+## The grades in simple words
+- Sahih (authentic): an unbroken chain of truthful people with strong memory, with no hidden fault.
+- Hasan (good): like sahih, but a narrator's memory is slightly weaker. It is accepted as proof.
+- Daif (weak): a break in the chain or a weak narrator. It is not used to prove that something is farz or haram.
+- Mawdu (fabricated): invented and falsely attributed. It is not a hadith at all, and it may only be mentioned to warn people.
+Many scholars allowed a slightly weak hadith to be mentioned for the virtues of deeds already proven, with conditions. Others avoided it even there. Either way its weakness should be made clear.
+! Attributing false words to the Prophet ﷺ is a very grave sin. This warning has come down through many Companions:
+[b bukhari:107]
+## The books you will hear about
+- Sahih al-Bukhari and Sahih Muslim: the two most trusted collections. "Agreed upon" means that both have the hadith.
+- Sunan Abu Dawud, Jami at-Tirmidhi, Sunan an-Nasai and Sunan Ibn Majah: with the first two they are called the Six Books. They contain mostly accepted hadith, but also some weak ones.
+- Muwatta of Imam Malik: one of the oldest collections.
+- Riyad as-Salihin and the Forty Hadith of Imam Nawawi: short selections, very good for beginners.
+[img 2]
+## A hadith to begin with
+Many scholars placed this hadith at the start of their books, because it is the scale of every deed:
+[h 4560]
+## Did the hadith come only 200 years later?
+This is a common question. The great collections were written in the second and third centuries after the Hijrah, but hadith were being written and taught long before that. Some Companions, such as Abdullah ibn Amr (may Allah be pleased with him), kept written notes. Others taught what they had memorised to hundreds of students. The later books gathered and sorted this material; they did not begin it.
+## How to check a hadith before sharing it
+1. Look for the book and the number. "It is in a hadith" is not a reference.
+2. Look for the grade. Bukhari and Muslim are generally accepted as sahih; for the other books see what the scholars said.
+3. Read the whole hadith and its explanation, not one line cut out of it.
+4. If you find no source, do not forward it, however beautiful the words are.
+? "Seek knowledge even if it is in China" is often shared as a hadith. Many hadith scholars called it very weak or fabricated. The importance of knowledge is proven by sound hadith, so this one is not needed.
+## A hadith is not a ruling by itself
+Two sound hadith may seem to differ, because one is general and the other is for a special case, or because one came earlier. That is why the fiqh scholars look at all the hadith on a subject together. Reading hadith is a blessing; drawing rulings from a single hadith on your own can lead to mistakes.
+= Hadith preserve the words, actions and approvals of the Prophet ﷺ.
+= Every hadith has a chain (sanad) and a text (matn).
+= Sahih and hasan are accepted as proof; weak ones are not used for farz or haram; fabricated ones are rejected.
+= Never share a hadith without its book, number and grade.
+= For rulings, ask the scholars who know all the hadith on the subject.
+@hi
+# हदीस क्या है? सनद, दर्जे और मशहूर किताबें
+~ हदीसें कैसे महफ़ूज़ हुईं, सहीह, हसन, ज़ईफ़ और मौज़ू का मतलब, कौन सी किताबें जानें, और शेयर करने से पहले हदीस कैसे जाँचें।
+% हदीस उस ख़बर को कहते हैं जो नबी ﷺ के क़ौल, अमल या मंज़ूरी के बारे में हो। यहाँ जानें कि हदीसों के दर्जे क्या हैं और सही को झूठी से कैसे अलग करें।
+हदीस नबी मुहम्मद ﷺ के बारे में एक ख़बर है: आपने क्या फ़रमाया, क्या किया, किस बात पर ख़ामोश रहकर मंज़ूरी दी, या आपका हुलिया और रहन-सहन कैसा था। क़ुरआन हुक्म देता है और सुन्नत उस पर अमल का तरीक़ा दिखाती है। मिसाल के तौर पर क़ुरआन नमाज़ का हुक्म देता है, और हदीसें बताती हैं कि नमाज़ कैसे पढ़ी जाए।
+## हर हदीस के दो हिस्से
+- सनद: उन लोगों के नाम जिन्होंने यह बात एक-दूसरे से सुनकर आगे पहुँचाई, नबी ﷺ तक।
+- मतन: हदीस के अपने अल्फ़ाज़।
+उलमा ने दोनों को जाँचा। सनद के बारे में पूछा: क्या ये लोग सच में एक-दूसरे से मिले थे? क्या वे सच्चे थे? क्या उनकी याददाश्त मज़बूत थी? मतन के बारे में पूछा: क्या यह बात क़ुरआन या ज़्यादा मज़बूत हदीसों के ख़िलाफ़ तो नहीं?
+? "इमाम बुख़ारी ने फ़लाँ से सुना, उसने फ़लाँ से, उसने इब्न उमर से, कि नबी ﷺ ने फ़रमाया..." इसमें "कि नबी ने फ़रमाया" से पहले का सारा हिस्सा सनद है। उसके बाद जो आता है वह मतन है।
+## दर्जे आसान अल्फ़ाज़ में
+- सहीह: सनद जुड़ी हुई, बयान करने वाले सच्चे और मज़बूत याददाश्त वाले, और कोई छुपी ख़राबी नहीं।
+- हसन: सहीह जैसी, मगर किसी रावी की याददाश्त थोड़ी कम मज़बूत। यह दलील के तौर पर मानी जाती है।
+- ज़ईफ़ (कमज़ोर): सनद टूटी हुई या कोई रावी कमज़ोर। इससे किसी चीज़ का फ़र्ज़ या हराम होना साबित नहीं किया जाता।
+- मौज़ू (गढ़ी हुई): झूठी बात जो नबी ﷺ के नाम से जोड़ दी गई। यह हदीस है ही नहीं, और इसे सिर्फ़ लोगों को ख़बरदार करने के लिए बताया जा सकता है।
+बहुत से उलमा ने पहले से साबित नेक आमाल की फ़ज़ीलत में थोड़ी कमज़ोर हदीस बयान करने की इजाज़त शर्तों के साथ दी है। कुछ उलमा वहाँ भी इससे बचते थे। दोनों सूरतों में उसकी कमज़ोरी बता देनी चाहिए।
+! नबी ﷺ के नाम से झूठी बात कहना बहुत बड़ा गुनाह है। यह चेतावनी बहुत से सहाबा से पहुँची है:
+## वे किताबें जिनका नाम आप सुनेंगे
+- सहीह बुख़ारी और सहीह मुस्लिम: सबसे ज़्यादा भरोसेमंद दो किताबें। "मुत्तफ़क़ अलैह" का मतलब है कि हदीस दोनों में है।
+- सुनन अबू दाऊद, जामे तिरमिज़ी, सुनन नसई और सुनन इब्न माजह: पहली दो के साथ मिलाकर इन्हें छह किताबें (सिहाह सित्ता) कहते हैं। इनमें ज़्यादातर मानी हुई हदीसें हैं, मगर कुछ कमज़ोर भी हैं।
+- इमाम मालिक की मुवत्ता: सबसे पुरानी किताबों में से एक।
+- रियाज़ुस्सालिहीन और इमाम नववी की चालीस हदीसें: छोटे मजमूए, जो शुरुआत के लिए बहुत अच्छे हैं।
+## शुरुआत इस हदीस से करें
+बहुत से उलमा ने अपनी किताबों की शुरुआत इसी हदीस से की, क्योंकि यह हर अमल का तराज़ू है:
+## क्या हदीसें 200 साल बाद लिखी गईं?
+यह सवाल अक्सर पूछा जाता है। बड़ी किताबें हिजरत के बाद दूसरी और तीसरी सदी में तैयार हुईं, मगर हदीसें उससे बहुत पहले से लिखी और पढ़ाई जा रही थीं। कुछ सहाबा, जैसे हज़रत अब्दुल्लाह बिन अम्र (रज़ियल्लाहु अन्हु), लिखकर रखते थे। दूसरों ने अपनी याद की हुई हदीसें सैकड़ों शागिर्दों को सिखाईं। बाद की किताबों ने इस सामान को जमा किया और तरतीब दी; शुरुआत उनसे नहीं हुई।
+## शेयर करने से पहले हदीस कैसे जाँचें
+1. किताब का नाम और नंबर देखें। "हदीस में है" कोई हवाला नहीं होता।
+2. दर्जा देखें। बुख़ारी और मुस्लिम की हदीसें आम तौर पर सहीह मानी जाती हैं; बाक़ी किताबों के लिए देखें कि उलमा ने क्या कहा।
+3. पूरी हदीस और उसकी शरह पढ़ें, बीच से काटी हुई एक लाइन नहीं।
+4. हवाला न मिले तो आगे न भेजें, चाहे अल्फ़ाज़ कितने ही ख़ूबसूरत हों।
+? "इल्म हासिल करो चाहे चीन जाना पड़े" अक्सर हदीस कहकर शेयर किया जाता है। बहुत से मुहद्दिसीन ने इसे बहुत कमज़ोर या गढ़ा हुआ कहा है। इल्म की अहमियत सही हदीसों से साबित है, इसलिए इसकी ज़रूरत नहीं।
+## एक हदीस अपने आप में फ़तवा नहीं
+कभी दो सही हदीसें अलग-अलग लगती हैं, क्योंकि एक आम हुक्म है और दूसरी किसी ख़ास हालत के लिए, या एक पहले की है। इसीलिए फ़ुक़हा एक मौज़ू की सारी हदीसें साथ रखकर देखते हैं। हदीस पढ़ना बरकत है; मगर एक हदीस देखकर ख़ुद मसला निकालना ग़लती की तरफ़ ले जा सकता है।
+= हदीसों ने नबी ﷺ के क़ौल, अमल और मंज़ूरी को महफ़ूज़ रखा।
+= हर हदीस की एक सनद और एक मतन होता है।
+= सहीह और हसन दलील मानी जाती हैं; कमज़ोर से फ़र्ज़ या हराम साबित नहीं होता; गढ़ी हुई रद्द है।
+= किताब, नंबर और दर्जे के बिना हदीस कभी शेयर न करें।
+= मसलों के लिए उन उलमा से पूछें जो उस मौज़ू की सारी हदीसें जानते हैं।

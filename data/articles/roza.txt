@@ -1,0 +1,109 @@
+cat: roza
+level: 1
+note: islam
+date: 2026-12-28
+tags: ramadan, ramzan, fasting, sehri, iftar, taraweeh, kaffara, fidya, qaza, itikaf
+muslim: 1164=2758, 1162=2746
+see: /prayer, /calendar, /dua
+@en
+# Fasting in Ramadan: rules, what breaks the fast and how to make it up
+~ Who must fast, sehri and iftar, what breaks a fast and what does not, medicine and injections, qaza, kaffarah and fidya, and the voluntary fasts.
+% Fasting trains the heart in taqwa. Here are its rules, its easements and answers to the questions that come up every Ramadan.
+Fasting (sawm, roza) means leaving food, drink and marital relations from dawn until sunset, for the sake of Allah. In the month of Ramadan it is farz and one of the five pillars.
+[q 2:183]
+The aim is taqwa: the awareness of Allah that stays when nobody is watching.
+[h 4196]
+[img 1]
+## Who must fast?
+Every adult, sane Muslim who is able to. There are easements for:
+- The sick, if fasting would harm them or delay recovery.
+- The traveller, who may fast if it is easy.
+- Pregnant and breastfeeding women who fear harm to themselves or the child.
+- Women in menstruation or post-natal bleeding: they do not fast and make the days up later.
+- The very old and those with an illness that will not heal: they feed a poor person for each day (fidya).
+[q 2:185]
+## Sehri, intention and iftar
+1. Eat something at sehri, even a little. There is blessing in it, and it is better to have it late.
+2. Stop at dawn (subh sadiq), not at the end of the adhan. Follow a reliable timetable.
+3. Make the intention in the heart. For Ramadan the Hanafi school accepts it until before midday; the other schools ask for it before dawn.
+4. Break the fast as soon as the sun has set, with dates or water if you can.
+[h 4438]
+## What breaks the fast
+- Eating, drinking or smoking on purpose.
+- Marital relations.
+- Vomiting on purpose, a full mouth according to the Hanafi school.
+- The start of menstruation, even just before sunset.
+- Taking medicine by mouth, and nourishing drips according to most scholars of today.
+## What does not break it
+- Eating or drinking because you forgot. Complete the fast; Allah has fed you (Bukhari 1933).
+- Injections that do not nourish, vaccines and blood tests, according to most scholars of today.
+- Miswak, bathing, kohl, perfume and swallowing saliva.
+- A wet dream, or vomiting that comes by itself.
+There are different views about eye drops, ear drops and inhalers. Ask a scholar, and never stop a medicine without your doctor.
+! If you have diabetes, a heart or kidney disease, or if you are pregnant, talk to your doctor before Ramadan. Islam does not ask you to harm yourself; a fast can be made up, health sometimes cannot.
+[img 2]
+## Qaza, kaffarah and fidya
+- Qaza: one fast later for each fast missed for a valid reason.
+- Kaffarah: for deliberately breaking a Ramadan fast through marital relations, freeing a slave, or fasting sixty days in a row, or feeding sixty poor people (Bukhari 1936). The Hanafi and Maliki schools include deliberate eating and drinking; the Shafii and Hanbali schools ask only for qaza and repentance there.
+- Fidya: food for one poor person per day, for those who can never make up the fast.
+? A woman missed six days because of menstruation and two because of travel. She makes up eight fasts before the next Ramadan. They need not be one after another.
+## More than hunger
+The Prophet ﷺ warned that Allah has no need of a person's giving up food and drink if he does not give up false speech and acting on it (Bukhari 1903). Use the month for the Quran, taraweeh, charity, forgiving people and searching for Laylat al-Qadr in the odd nights of the last ten days. Taraweeh is prayed as 20 rakats in the four schools; some scholars prefer 8. Both groups are praying, so there is no reason to quarrel.
+## Voluntary fasts through the year
+- Six days in Shawwal after Ramadan (Muslim 1164).
+- The day of Arafah (9 Dhul Hijjah) for those not on Hajj, and Ashura (10 Muharram) with one day before or after it (Muslim 1162).
+- Mondays and Thursdays, and the 13th, 14th and 15th of each lunar month.
+Fasting is not allowed on the two Eid days and on the three days after Eid al-Adha.
+= Fasting from dawn to sunset in Ramadan is farz on every able adult.
+= Illness, travel, pregnancy and menstruation have easements; qaza comes later.
+= Forgetful eating does not break the fast.
+= Kaffarah is only for breaking the fast on purpose.
+= Guard the tongue as well as the stomach.
+@hi
+# रमज़ान के रोज़े: मसाइल, रोज़ा किन चीज़ों से टूटता है और क़ज़ा कैसे करें
+~ रोज़ा किस पर फ़र्ज़ है, सहरी और इफ़्तार, क्या चीज़ रोज़ा तोड़ती है और क्या नहीं, दवा और इंजेक्शन, क़ज़ा, कफ़्फ़ारा, फ़िदया और नफ़्ल रोज़े।
+% रोज़ा दिल को तक़वा सिखाता है। यहाँ उसके मसाइल, आसानियाँ और हर रमज़ान में उठने वाले सवालों के जवाब हैं।
+रोज़े का मतलब है अल्लाह के लिए सुबह-ए-सादिक़ से सूरज डूबने तक खाने, पीने और हमबिस्तरी से रुकना। रमज़ान के महीने में यह फ़र्ज़ है और इस्लाम के पाँच अरकान में से एक है।
+मक़सद तक़वा है: अल्लाह का वह ध्यान जो तब भी बाक़ी रहे जब कोई देख न रहा हो।
+## रोज़ा किस पर फ़र्ज़ है?
+हर बालिग़, होशमंद मुसलमान पर जो रख सकता हो। इन लोगों के लिए आसानी है:
+- बीमार, अगर रोज़े से नुक़सान हो या ठीक होने में देर लगे।
+- मुसाफ़िर; आसान हो तो रख भी सकता है।
+- हामिला और दूध पिलाने वाली औरत, जिसे अपने या बच्चे के नुक़सान का डर हो।
+- हैज़ और निफ़ास वाली औरत: वह रोज़ा नहीं रखती और बाद में क़ज़ा करती है।
+- बहुत बूढ़े और ऐसे बीमार जिनके ठीक होने की उम्मीद न हो: वे हर दिन के बदले एक मिस्कीन को खाना खिलाते हैं (फ़िदया)।
+## सहरी, नीयत और इफ़्तार
+1. सहरी में कुछ ज़रूर खाएँ, चाहे थोड़ा ही हो। इसमें बरकत है, और देर से करना बेहतर है।
+2. सुबह-ए-सादिक़ पर रुक जाएँ, अज़ान ख़त्म होने पर नहीं। भरोसेमंद टाइम-टेबल देखें।
+3. दिल में नीयत करें। रमज़ान के लिए हनफ़ी मज़हब दोपहर से पहले तक नीयत मान लेता है; दूसरे मज़हब सुबह-ए-सादिक़ से पहले माँगते हैं।
+4. सूरज डूबते ही इफ़्तार करें, हो सके तो खजूर या पानी से।
+## रोज़ा किन चीज़ों से टूटता है
+- जान-बूझकर खाना, पीना या सिगरेट पीना।
+- हमबिस्तरी।
+- जान-बूझकर उल्टी करना; हनफ़ी मज़हब में मुँह भर कर।
+- माहवारी शुरू होना, चाहे सूरज डूबने से थोड़ा ही पहले हो।
+- मुँह से दवा लेना, और आज के ज़्यादातर उलमा के नज़दीक ताक़त वाली ड्रिप।
+## रोज़ा किन चीज़ों से नहीं टूटता
+- भूल से खाना या पीना। रोज़ा पूरा करें; अल्लाह ने आपको खिलाया है (बुख़ारी 1933)।
+- वे इंजेक्शन जो ग़िज़ा न हों, टीका और ख़ून की जाँच, आज के ज़्यादातर उलमा के नज़दीक।
+- मिस्वाक, नहाना, सुरमा, ख़ुशबू और थूक निगलना।
+- एहतिलाम, या अपने आप आई हुई उल्टी।
+आँख की दवा, कान की दवा और इनहेलर के बारे में अलग-अलग राय हैं। आलिम से पूछें, और डॉक्टर के बिना कोई दवा कभी बंद न करें।
+! शुगर, दिल या गुर्दे की बीमारी हो, या हमल हो, तो रमज़ान से पहले डॉक्टर से बात करें। इस्लाम ख़ुद को नुक़सान पहुँचाने को नहीं कहता; रोज़े की क़ज़ा हो सकती है, सेहत की कभी-कभी नहीं।
+## क़ज़ा, कफ़्फ़ारा और फ़िदया
+- क़ज़ा: जो रोज़ा जायज़ वजह से छूटा, उसके बदले बाद में एक रोज़ा।
+- कफ़्फ़ारा: रमज़ान का रोज़ा जान-बूझकर हमबिस्तरी से तोड़ने पर एक ग़ुलाम आज़ाद करना, या लगातार साठ रोज़े, या साठ मिस्कीनों को खाना (बुख़ारी 1936)। हनफ़ी और मालिकी मज़हब में जान-बूझकर खाने-पीने पर भी यही है; शाफ़ई और हंबली मज़हब में उस पर सिर्फ़ क़ज़ा और तौबा है।
+- फ़िदया: हर दिन के बदले एक मिस्कीन का खाना, उनके लिए जो कभी क़ज़ा नहीं कर सकते।
+? एक औरत के छह रोज़े माहवारी की वजह से और दो सफ़र की वजह से छूटे। वह अगले रमज़ान से पहले आठ रोज़ों की क़ज़ा करेगी। लगातार रखना ज़रूरी नहीं।
+## सिर्फ़ भूख नहीं
+नबी ﷺ ने ख़बरदार किया कि जो झूठी बात और उस पर अमल न छोड़े, अल्लाह को उसके खाना-पीना छोड़ने की कोई ज़रूरत नहीं (बुख़ारी 1903)। इस महीने को क़ुरआन, तरावीह, सदक़े, लोगों को माफ़ करने और आख़िरी दस दिनों की ताक़ रातों में लैलतुल क़द्र तलाश करने में लगाएँ। चारों मज़हबों में तरावीह 20 रकअत है; कुछ उलमा 8 को तरजीह देते हैं। दोनों नमाज़ ही पढ़ रहे हैं, इसलिए झगड़े की कोई वजह नहीं।
+## साल भर के नफ़्ल रोज़े
+- रमज़ान के बाद शव्वाल के छह रोज़े (मुस्लिम 1164)।
+- अरफ़ा का दिन (9 ज़िलहिज्जा) उनके लिए जो हज पर न हों, और आशूरा (10 मुहर्रम) उससे एक दिन पहले या बाद के साथ (मुस्लिम 1162)।
+- सोमवार और जुमेरात, और हर चाँद महीने की 13, 14 और 15 तारीख़।
+दोनों ईदों के दिन और ईदुल अज़हा के बाद के तीन दिन रोज़ा रखना जायज़ नहीं।
+= रमज़ान में सुबह-ए-सादिक़ से सूरज डूबने तक रोज़ा हर उस बालिग़ पर फ़र्ज़ है जो रख सके।
+= बीमारी, सफ़र, हमल और माहवारी में आसानी है; क़ज़ा बाद में।
+= भूल से खाने पर रोज़ा नहीं टूटता।
+= कफ़्फ़ारा सिर्फ़ जान-बूझकर तोड़ने पर है।
+= पेट के साथ ज़बान का भी रोज़ा रखें।

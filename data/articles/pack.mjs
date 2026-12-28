@@ -7,6 +7,8 @@
 //   date: 2026-12-28          the day it was published
 //   tags: wuzu, ghusl         more words the search finds it by
 //   see: /hadith, /dua        pages of the app that go with it
+//   muslim: 397=885           Sahih Muslim: the usual number (Abdul Baqi) = the number in our data; needed for every "Muslim 397"
+//                             in the text (names with a number - Bukhari 757 - become links to the hadith)
 //   @en / @hi                 the same article in English and Hindi (Roman Hindi is made from the Hindi by roman.mjs):
 //     # title     ~ short description     % introduction of the category (one line)     ## heading     - list item     1. step     ! important     ? example     = key point
 //     a plain line is a paragraph; a line starting with [ stands in the English part only and is put at the same place in
@@ -75,7 +77,17 @@ export function parse(text, slug = '?') {
   if (![1, 2, 3].includes(level)) fail('level'); if (!NOTES.includes(note)) fail('note'); if (!/^[a-z0-9-]+$/.test(meta.cat || '')) fail('cat'); if (!/^\d{4}-\d\d-\d\d$/.test(meta.date || '')) fail('date');
   const list = x => (x || '').split(',').map(s => s.trim()).filter(Boolean);
   if (LANGS.some(l => !lang[l].intro !== !lang.en.intro)) fail('introduction not in all languages');
-  return { slug, cat: meta.cat, level, note, date: meta.date, tags: list(meta.tags), see: list(meta.see), lang };
+  return { slug, cat: meta.cat, level, note, date: meta.date, tags: list(meta.tags), see: list(meta.see), muslim: Object.fromEntries(list(meta.muslim).map(x => x.split('='))), lang };
+}
+// "Bukhari 757" in the text -> the page of that hadith on this site: { 'bukhari:757': '/hadith/bukhari/10#h-757' }
+const BOOKS = { Bukhari: 'bukhari', Muslim: 'muslim', 'Abu Dawud': 'abudawud', Tirmidhi: 'tirmidhi', Nasai: 'nasai', 'Ibn Majah': 'ibnmajah' };
+function references(a) {
+  const out = {};
+  for (const [, x] of [['', a.lang.en.title], ...a.lang.en.b]) for (const m of x.matchAll(/(Bukhari|Muslim|Abu Dawud|Tirmidhi|Nasai|Ibn Majah) (?=\(?\d)\(?(\d+)/g)) {
+    const c = BOOKS[m[1]], n = c === 'muslim' ? a.muslim[m[2]] : m[2]; if (!n) throw new Error(`${a.slug}: Muslim ${m[2]} has no "muslim: ${m[2]}=..." in the head`);
+    const h = collected(`${c}:${n}`); out[`${c}:${m[2]}`] = `/hadith/${c}/${h.book}#h-${h.n}`;
+  }
+  return out;
 }
 const words = o => o.b.reduce((n, x) => n + x[1].split(/\s+/).length, 0);
 export function build(a, photos) {
@@ -92,7 +104,7 @@ export function build(a, photos) {
   const min = Object.fromEntries(LANGS.map(l => [l, Math.max(1, Math.round((words(a.lang[l]) + blocks.reduce((n, b) => n + (b.k === 'q' ? 40 * (b.to - b.from + 1) : b.k === 'he' ? 70 : 0), 0)) / 180))]));
   const each = k => Object.fromEntries(LANGS.map(l => [l, a.lang[l][k]]));
   const item = { s: a.slug, c: a.cat, l: a.level, d: a.date, m: min, t: each('title'), x: each('desc'), g: a.tags }; if (a.lang.en.intro) item.i = each('intro');
-  return { item, page: { ...item, note: a.note, see: a.see, pics: pics.map(p => ({ by: p.by, url: p.url, w: p.w, h: p.h })), b: blocks } };
+  return { item, page: { ...item, note: a.note, see: a.see, refs: references(a), pics: pics.map(p => ({ by: p.by, url: p.url, w: p.w, h: p.h })), b: blocks } };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
