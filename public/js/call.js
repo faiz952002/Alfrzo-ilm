@@ -476,10 +476,17 @@ async function pollIncoming(n = 0) {
   for (const [id, shut] of boxes) if (!(r.data || []).some(c => c.call_id === id)) shut();   // answered on another device, or the caller hung up
   for (const c of r.data || []) if (!shown.has(c.call_id)) { shown.add(c.call_id); incomingBox(c); }
 }
+// the page is closed during a one-to-one call: tell the database, or both people would count as "on another call". A browser
+// often drops the last request of a page that has a service worker: the worker, which stays, sends it as well (twice is harmless)
+function hangupLast(id) {
+  const token = S.sb.getToken(); if (!token) return;
+  try { navigator.serviceWorker?.controller?.postMessage({ leave: id, token }); } catch { /* no worker */ }
+  try { fetch('/api/v1/calls/leave', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ call_id: id }) }).catch(() => {}); } catch { /* the page is going away */ }
+}
 // started once after login; only when LiveKit calls are on
 export function initCalls() {
   if (!callsOn() || pollId) return;
   let n = 0; const ask = x => { pollIncoming(x).catch(() => {}); };
   pollId = setInterval(() => ask(++n), 4000); ask(0); askWhen(() => ask(0)); readyToRing();
-  window.addEventListener('pagehide', () => { if (cur) cleanup(); });
+  window.addEventListener('pagehide', () => { if (!cur) return; if (!cur.group) hangupLast(cur.id); cleanup(); });
 }

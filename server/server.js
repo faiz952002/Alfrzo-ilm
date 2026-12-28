@@ -159,7 +159,7 @@ export function createServer(cfg = loadConfig(), log = console) {
       if (!limiter.take('ip:' + ip, 120, 60_000)) return json(res, 429, { error: 'Too many requests' });
       if (p === '/api/health') return json(res, 200, { ok: true, supabase: cfg.supabaseReady, payments: cfg.paymentsReady });
       if (p.startsWith('/api/v1/calls/')) {
-        const ep = { '/api/v1/calls/token': 'token', '/api/v1/calls/end': 'end', '/api/v1/calls/remove': 'remove', '/api/v1/calls/fallback': 'fallback', '/api/v1/calls/ring': 'ring' }[p];
+        const ep = { '/api/v1/calls/token': 'token', '/api/v1/calls/end': 'end', '/api/v1/calls/remove': 'remove', '/api/v1/calls/fallback': 'fallback', '/api/v1/calls/ring': 'ring', '/api/v1/calls/leave': 'leave' }[p];
         if (!ep) return json(res, 404, { error: 'Not found' });
         if (!callApi) return json(res, 503, { error: 'calls off' });
         return callApi[ep](req, res, ip);

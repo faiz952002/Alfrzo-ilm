@@ -610,6 +610,31 @@ test('call now: a declined request tells the member to try later', async () => {
        update consultations set status = 'confirmed' where id = '${K}'`);
 });
 
+test('call now again: a short call does not block the scholar for the rest of the hour (029); before 029 the app uses the open time', async () => {
+  const C = uid('callclient@example.org'), H = uid('callscholar@example.org'), sp = scholar.page, cp = client.page;
+  sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active'); update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'; delete from call_requests`);
+  sql(`update calls set created_at = created_at - interval '1 hour'`);   // the tests above used up the 6 calls a person may start in 10 minutes
+  const calls = () => sql(`select count(*) from calls where consultation_id in (select consultation_id from call_requests where user_id = '${C}')`), last = () => sql(`select status from calls order by created_at desc limit 1`);
+  const askNow = async () => { await go(cp, `/scholar/${H}`); await cp.waitForSelector('button.sp-callnow'); await cp.click('button.sp-callnow'); await cp.click('.sheet [data-cn-send]'); };
+  const until = async (f, want, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end && f() !== want) await new Promise(r => setTimeout(r, 150)); return f(); };
+  await go(sp, '/dashboard'); await askNow(); await cp.waitForSelector('.sheet [data-cn-state="waiting"]');
+  await sp.click('.cn-in [data-answer="accept"]', { timeout: 15000 }); await sp.click('.call-in button:has-text("Accept")', { timeout: 15000 });
+  await cp.waitForSelector('[role=dialog] [data-mic]'); assert.equal(await until(last, 'active'), 'active');
+  assert.equal(await until(() => sql(`select count(*) from call_participants where seen_at is not null and status = 'joined'`), '2'), '2', 'the database sees both apps in the call');
+  // the member closes the page in the middle of the call: the call ends for both
+  await cp.goto(stack.url + '/robots.txt'); assert.equal(await until(last, 'ended'), 'ended', 'closing the page ends the call'); await sp.waitForFunction(() => !document.querySelector('[role=dialog] [data-mic]'), null, { timeout: 12000 });
+  // with 029: the scholar can be asked again at once
+  await askNow(); await cp.waitForSelector('.sheet [data-cn-state="waiting"]'); assert.equal(sql(`select count(*) from call_requests where user_id = '${C}' and status = 'pending'`), '1'); await cp.click('.sheet button:has-text("Cancel")');
+  // a database without 029 still says BUSY: the app calls again in the time that is open
+  await cp.route(/\/rpc\/call_request_create$/, r => r.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"code":"P0001","message":"BUSY: the scholar is in another consultation"}' }));
+  assert.equal(calls(), '1'); await askNow(); assert.equal(await until(calls, '2'), '2', 'the same consultation is used again');
+  await sp.waitForSelector('.call-in', { timeout: 15000 }); await cp.waitForSelector('[role=dialog] [data-mic]'); await cp.click('[role=dialog] button:has-text("Leave")'); await cp.waitForFunction(() => !document.querySelector('[role=dialog] [data-mic]'));
+  // no open time of my own: the scholar really is taken, and the message says so
+  sql(`update consultations set status = 'completed' where user_id = '${C}' and status = 'confirmed'`); await askNow(); await cp.waitForFunction(() => /in another consultation/.test(document.querySelector('.sheet .err')?.textContent)); await cp.unroute(/\/rpc\/call_request_create$/);
+  await sp.waitForFunction(() => !document.querySelector('.call-in'), null, { timeout: 12000 });
+  sql(`delete from call_requests; update consultations set status = 'confirmed' where id = '${K}'`);
+});
+
 test('calls off (default config): the same booking shows the unchanged Jitsi link, /calls says off, no library loaded', async () => {
   // the new server runs on another port (another browser origin): carry the signed-in session over
   const session = await client.page.evaluate(() => localStorage.getItem('askdeen.session.v1'));

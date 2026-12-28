@@ -25,6 +25,7 @@ addStrings({
   'cn.err.service': 'यह आलिम इस तरह की कॉल नहीं लेते',
   'cn.err.waiting': 'आपकी एक रिक्वेस्ट पहले से इंतज़ार में है',
   'cn.err.busy': 'आलिम अभी दूसरी बातचीत में हैं',
+  'cn.again': 'आपकी पिछली कॉल का वक़्त अभी बाक़ी है, दोबारा कॉल लग रही है…',
   'cn.err.self': 'आप ख़ुद को कॉल नहीं कर सकते',
   'cn.login': 'कॉल करने के लिए लॉग इन करें',
   // scholar side
@@ -81,6 +82,7 @@ addStrings({
   'cn.err.service': 'This scholar does not take this type of call',
   'cn.err.waiting': 'You already have a request waiting',
   'cn.err.busy': 'The scholar is in another consultation',
+  'cn.again': 'The time of your last call is still open. Calling again…',
   'cn.err.self': 'You cannot call yourself',
   'cn.login': 'Log in to call',
   'cn.in.title': 'Call request',

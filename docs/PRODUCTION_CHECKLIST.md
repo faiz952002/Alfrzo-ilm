@@ -33,6 +33,7 @@ Owner = you. Claude = the coding assistant (repository, tests, read-only checks)
 | 19 | Bookmarks sync: migration **026** in the SQL Editor (after 025; without it Quran / hadith / dua bookmarks simply stay on the device), then the health check (37/38 with the new file until 027 runs) | owner | done (2026-12-20; checked: RLS on, 2 policies, members only, visitors refused) |
 | 20 | Quran progress sync: migration **027** in the SQL Editor (after 026; without it "continue reading" and the khatam progress simply stay on the device), then the health check **38/38** | owner | done (2026-12-20; checked: RLS on, 2 policies, members only, visitors refused) |
 | 21 | Popular / most read articles: migration **028** in the SQL Editor (after 027; without it the site simply shows no such lists), then the health check **39/39** | owner | open |
+| 22 | "The scholar is in another consultation" although the call is over: migration **029** in the SQL Editor (after 028), then the health check **40/40**. Without it the app helps only the same person (it calls again in the time that is still open); others wait until the hour is over | owner | open |
 
 ## 3. Reels: the first audit's "broken reel" was a false alarm
 

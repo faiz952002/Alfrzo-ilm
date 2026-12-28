@@ -84,6 +84,13 @@ async function callAlert(title, o, until) {
   await dropOld();
 }
 
+// a page that was closed during a call: hang up for it (public/js/call.js); the login token is used once and not kept
+self.addEventListener('message', event => {
+  const { leave, token } = event.data || {};
+  if (!/^[0-9a-f-]{36}$/.test(String(leave)) || typeof token !== 'string') return;
+  event.waitUntil(fetch('/api/v1/calls/leave', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ call_id: leave }) }).catch(() => {}));
+});
+
 self.addEventListener('push', event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = {}; }
