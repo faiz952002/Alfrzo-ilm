@@ -1,0 +1,87 @@
+cat: fitness
+level: 1
+note: health
+date: 2026-12-28
+tags: exercise, walking, workout, strength, yoga, home workout, gym, steps
+@en
+# Fitness at home: a simple plan for beginners
+~ How much exercise you need, a four-week plan without machines, correct form for five basic exercises, how to warm up, and when to stop.
+% Fitness means having strength and breath for daily life. You can begin today, at home and without machines.
+Being fit does not mean looking like a model. It means climbing stairs without gasping, lifting a gas cylinder without back pain, and playing with children without getting tired at once.
+[img 1]
+## How much is enough?
+The World Health Organization advises adults:
+- 150 to 300 minutes of moderate movement a week, for example 30 minutes of brisk walking on five days. Moderate means that you can talk but not sing.
+- Strength exercises for all large muscles on two or more days.
+- Less sitting. Stand up for two minutes every hour.
+Something is better than nothing. Ten minutes also count.
+## Five basic exercises
+1. Squat: feet shoulder-wide, sit back as if onto a chair, knees in line with the toes, heels on the floor.
+2. Wall or floor push-up: body in one straight line; begin at the wall if the floor is too hard.
+3. Bridge: lie on your back, bend the knees and lift the hips. Good for the lower back.
+4. Plank: on forearms and knees or toes, belly tight, breathe normally.
+5. Row with a bottle or bag: bend forward with a straight back and pull the weight to the waist.
+## A four-week plan
+- Week 1: walk 15 minutes on 5 days; on 2 days all five exercises, 8 times each (plank 10 seconds), one round.
+- Week 2: walk 20 minutes; two rounds.
+- Week 3: walk 25 minutes with some faster minutes; two rounds, 10 times each.
+- Week 4: walk 30 minutes; three rounds, plank 20 to 30 seconds.
+Warm up for five minutes with easy walking and arm circles, and stretch slowly at the end. Rest one day between strength days; muscles grow while you rest.
+? Farah has two small children and no time for the gym. She does one round while the tea is boiling, one after the noon prayer and one in the evening. That is 15 minutes a day, and after two months the stairs no longer bother her.
+[img 2]
+## Staying with it
+- Fix the time and the place, not only the wish.
+- Tell a friend or walk together.
+- Mark each day on a calendar.
+- After a missed day continue on the next. Do not begin again from zero.
+! Stop at once with chest pain, dizziness, unusual breathlessness or a racing, irregular heartbeat, and see a doctor. If you are over 40 and have not exercised for years, are pregnant, or have a heart, joint or sugar problem, talk to your doctor before you begin.
+## Common mistakes
+- Too much in the first week, then pain and a break.
+- Holding the breath while lifting. Breathe out when you push.
+- Only stomach exercises to lose belly fat. Fat goes from the whole body, and food matters most.
+- Buying supplements without need. Most beginners get enough protein from food.
+= 30 minutes of brisk walking on five days is the foundation.
+= Add strength twice a week, with your own body weight.
+= Increase slowly; form comes before number.
+= Regular beats hard.
+= Chest pain or dizziness means stop and see a doctor.
+@hi
+# घर पर फ़िटनेस: शुरुआत करने वालों के लिए आसान प्लान
+~ कितनी कसरत काफ़ी है, बिना मशीन के चार हफ़्ते का प्लान, पाँच बुनियादी कसरतों का सही तरीक़ा, वार्म-अप, और कब रुक जाएँ।
+% फ़िटनेस का मतलब है रोज़ की ज़िंदगी के लिए ताक़त और दम होना। आप आज ही, घर पर, बिना मशीन के शुरू कर सकते हैं।
+फ़िट होने का मतलब मॉडल जैसा दिखना नहीं है। मतलब यह है कि सीढ़ी चढ़ते हुए दम न फूले, गैस सिलेंडर उठाने में कमर न दुखे, और बच्चों के साथ खेलते ही थकान न हो।
+## कितनी कसरत काफ़ी है?
+विश्व स्वास्थ्य संगठन बड़ों को सलाह देता है:
+- हफ़्ते में 150 से 300 मिनट दरमियानी मेहनत, जैसे पाँच दिन 30 मिनट तेज़ चाल से टहलना। दरमियानी यानी आप बात कर सकें, मगर गाना न गा सकें।
+- दो या ज़्यादा दिन सभी बड़ी मांसपेशियों की ताक़त वाली कसरत।
+- कम बैठना। हर घंटे दो मिनट के लिए खड़े हों।
+कुछ न करने से थोड़ा करना अच्छा है। दस मिनट भी गिने जाते हैं।
+## पाँच बुनियादी कसरतें
+1. स्क्वाट: पैर कंधों जितने खुले, जैसे कुर्सी पर बैठ रहे हों वैसे पीछे बैठें, घुटने पंजों की सीध में, एड़ियाँ ज़मीन पर।
+2. दीवार या ज़मीन पर पुश-अप: बदन एक सीधी लाइन में; ज़मीन पर मुश्किल हो तो दीवार से शुरू करें।
+3. ब्रिज: पीठ के बल लेटें, घुटने मोड़ें और कूल्हे ऊपर उठाएँ। कमर के लिए अच्छा है।
+4. प्लैंक: कोहनियों और घुटनों या पंजों पर, पेट कसा हुआ, साँस चलती रहे।
+5. बोतल या थैले से रो: सीधी पीठ के साथ आगे झुकें और वज़न को कमर तक खींचें।
+## चार हफ़्ते का प्लान
+- हफ़्ता 1: 5 दिन 15 मिनट टहलें; 2 दिन पाँचों कसरतें, 8-8 बार (प्लैंक 10 सेकंड), एक चक्कर।
+- हफ़्ता 2: 20 मिनट टहलें; दो चक्कर।
+- हफ़्ता 3: 25 मिनट, बीच में कुछ मिनट तेज़; दो चक्कर, 10-10 बार।
+- हफ़्ता 4: 30 मिनट टहलें; तीन चक्कर, प्लैंक 20 से 30 सेकंड।
+पाँच मिनट हल्की चाल और हाथ घुमाकर वार्म-अप करें, और आख़िर में धीरे-धीरे स्ट्रेच करें। ताक़त वाले दो दिनों के बीच एक दिन आराम दें; मांसपेशी आराम में ही बनती है।
+? फ़राह के दो छोटे बच्चे हैं और जिम का वक़्त नहीं। वे एक चक्कर चाय उबलते वक़्त करती हैं, एक ज़ुहर के बाद और एक शाम को। कुल 15 मिनट रोज़, और दो महीने बाद सीढ़ियाँ परेशान नहीं करतीं।
+## इसे जारी कैसे रखें
+- सिर्फ़ इरादा नहीं, वक़्त और जगह भी तय करें।
+- किसी दोस्त को बताएँ या साथ टहलें।
+- हर दिन कैलेंडर पर निशान लगाएँ।
+- एक दिन छूटे तो अगले दिन जारी रखें। शुरू से शुरू न करें।
+! सीने में दर्द, चक्कर, अजीब तरह से साँस फूलना या दिल की बेतरतीब तेज़ धड़कन हो तो फ़ौरन रुकें और डॉक्टर को दिखाएँ। उम्र 40 से ज़्यादा हो और सालों से कसरत न की हो, गर्भवती हों, या दिल, जोड़ या शुगर की बीमारी हो तो शुरू करने से पहले डॉक्टर से बात करें।
+## आम ग़लतियाँ
+- पहले हफ़्ते में बहुत ज़्यादा, फिर दर्द और छुट्टी।
+- वज़न उठाते वक़्त साँस रोकना। ज़ोर लगाते वक़्त साँस छोड़ें।
+- पेट घटाने के लिए सिर्फ़ पेट की कसरत। चर्बी पूरे बदन से जाती है, और सबसे ज़्यादा असर खाने का है।
+- बिना ज़रूरत सप्लीमेंट ख़रीदना। शुरू में ज़्यादातर लोगों को खाने से ही काफ़ी प्रोटीन मिल जाता है।
+= पाँच दिन 30 मिनट तेज़ चाल से टहलना बुनियाद है।
+= हफ़्ते में दो बार अपने बदन के वज़न से ताक़त की कसरत जोड़ें।
+= धीरे-धीरे बढ़ाएँ; गिनती से पहले सही तरीक़ा।
+= लगातार करना ज़ोर से करने से बेहतर है।
+= सीने में दर्द या चक्कर हो तो रुकें और डॉक्टर को दिखाएँ।

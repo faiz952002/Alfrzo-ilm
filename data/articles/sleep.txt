@@ -1,0 +1,83 @@
+cat: sleep
+level: 1
+note: health
+date: 2026-12-28
+tags: insomnia, nind, rest, bedtime, snoring, screen time, apnea
+@en
+# Better sleep: simple steps for a full night's rest
+~ How many hours each age needs, a bedtime routine, what to do when you lie awake, naps, shift work, and snoring that needs a doctor.
+% Sleep repairs body and mind. See how much you need and how to build a routine that works.
+During sleep the brain sorts memories, the muscles recover and the body balances hormones, including those of hunger. Too little sleep over a long time raises the risk of high blood pressure, diabetes, accidents and low mood.
+[img 1]
+## How much sleep?
+- School children (6 to 12 years): 9 to 12 hours.
+- Teenagers: 8 to 10 hours.
+- Adults: 7 to 9 hours.
+- Older people: 7 to 8 hours, often lighter and with breaks.
+You sleep enough if you wake up fairly fresh and do not feel sleepy during the day.
+## A routine that works
+1. Get up at the same time every day, on Sunday too. This is the strongest step.
+2. Get daylight in the first hour after waking up.
+3. No tea or coffee in the six hours before bed.
+4. Eat dinner two to three hours before sleeping.
+5. Put the phone away 45 minutes before bed and charge it outside the bedroom.
+6. Dim the lights, take a warm bath, read, pray or listen to something calm.
+7. Keep the room dark, quiet and slightly cool.
+? If Isha and dinner end late, move the fixed point: choose a waking time and count seven hours back. When you know that you must sleep at 11, it is easier to put the phone away at 10.15.
+## When you lie awake
+- If you are still awake after about 20 minutes, get up. Do something quiet in dim light and go back when you are sleepy.
+- Do not look at the clock.
+- Write down whatever keeps going round in your head and promise yourself to deal with it tomorrow.
+- Breathe slowly: four seconds in, six seconds out.
+[img 2]
+## Naps and shift work
+A nap of 15 to 25 minutes before three in the afternoon refreshes you. Longer or later naps steal the night's sleep. If you work at night, sleep in a dark room, use earplugs, wear sunglasses on the way home and keep the same sleeping time on as many days as possible.
+## When to see a doctor
+- You cannot fall asleep or stay asleep on three or more nights a week for over three months.
+- Loud snoring with pauses in breathing, or you wake up choking. This can be sleep apnea, which can be treated.
+- You fall asleep while driving or working.
+- Restless legs, or low mood together with poor sleep.
+! Do not take sleeping pills from friends or from the chemist without a prescription. They can cause dependence, falls and dangerous breathing, above all together with alcohol. The first treatment for long-lasting insomnia is usually a change in habits with a therapist, not a tablet.
+= Adults need 7 to 9 hours.
+= A fixed waking time is the strongest habit.
+= Phone, caffeine and late dinners are the usual thieves of sleep.
+= After 20 minutes awake get up for a while.
+= Snoring with pauses in breathing needs a doctor.
+@hi
+# अच्छी नींद: पूरी रात के आराम के आसान तरीक़े
+~ किस उम्र में कितने घंटे, सोने से पहले की तरतीब, नींद न आए तो क्या करें, झपकी, रात की ड्यूटी, और कौन से ख़र्राटे डॉक्टर को दिखाएँ।
+% नींद शरीर और दिमाग़ की मरम्मत करती है। जानें कि आपको कितनी चाहिए और अच्छी तरतीब कैसे बनाएँ।
+नींद में दिमाग़ यादें सँजोता है, मांसपेशियाँ ठीक होती हैं और शरीर हार्मोन को बराबर करता है, भूख वाले हार्मोन भी। लंबे वक़्त तक कम नींद से हाई ब्लड प्रेशर, शुगर, हादसे और उदासी का ख़तरा बढ़ता है।
+## कितनी नींद?
+- स्कूल के बच्चे (6 से 12 साल): 9 से 12 घंटे।
+- नौजवान लड़के-लड़कियाँ: 8 से 10 घंटे।
+- बड़े: 7 से 9 घंटे।
+- बुज़ुर्ग: 7 से 8 घंटे, अक्सर हल्की और टूटी हुई।
+अगर आप उठकर ताज़ा महसूस करें और दिन में नींद न सताए तो नींद पूरी है।
+## काम आने वाली तरतीब
+1. रोज़ एक ही वक़्त पर उठें, इतवार को भी। यह सबसे असरदार क़दम है।
+2. उठने के पहले घंटे में दिन की रोशनी लें।
+3. सोने से छह घंटे पहले से चाय-कॉफ़ी नहीं।
+4. रात का खाना सोने से दो-तीन घंटे पहले खाएँ।
+5. सोने से 45 मिनट पहले फ़ोन रख दें और कमरे से बाहर चार्ज करें।
+6. रोशनी कम करें, गुनगुने पानी से नहाएँ, पढ़ें, नमाज़ या दुआ करें, या कोई सुकून वाली चीज़ सुनें।
+7. कमरा अँधेरा, ख़ामोश और थोड़ा ठंडा रखें।
+? इशा और खाना देर से ख़त्म हो तो उलटा हिसाब लगाएँ: उठने का वक़्त चुनें और सात घंटे पीछे गिनें। जब मालूम हो कि 11 बजे सोना है, तो सवा दस बजे फ़ोन रखना आसान हो जाता है।
+## जब नींद न आए
+- लगभग 20 मिनट बाद भी जाग रहे हों तो उठ जाएँ। हल्की रोशनी में कोई ख़ामोश काम करें और नींद आने पर लौटें।
+- घड़ी न देखें।
+- जो बात दिमाग़ में घूम रही हो उसे लिख लें और तय करें कि कल देखेंगे।
+- धीरे साँस लें: चार सेकंड अंदर, छह सेकंड बाहर।
+## झपकी और रात की ड्यूटी
+दोपहर तीन बजे से पहले 15 से 25 मिनट की झपकी ताज़ा कर देती है। लंबी या देर की झपकी रात की नींद चुरा लेती है। रात में काम करते हों तो अँधेरे कमरे में सोएँ, कान में प्लग लगाएँ, घर लौटते वक़्त धूप का चश्मा पहनें और ज़्यादातर दिनों में सोने का वक़्त एक रखें।
+## डॉक्टर को कब दिखाएँ
+- तीन महीने से ज़्यादा से हफ़्ते में तीन या ज़्यादा रातें नींद न आए या बार-बार टूटे।
+- ज़ोर के ख़र्राटे जिनमें साँस रुकती हो, या दम घुटने से जागना। यह स्लीप एपनिया हो सकता है, जिसका इलाज है।
+- गाड़ी चलाते या काम करते हुए सो जाना।
+- पैरों में बेचैनी, या ख़राब नींद के साथ उदासी।
+! नींद की गोली किसी दोस्त से या बिना पर्ची मेडिकल स्टोर से न लें। इनसे लत, गिरना और साँस का ख़तरा हो सकता है, ख़ास तौर पर शराब के साथ। लंबी चलने वाली नींद की परेशानी का पहला इलाज आम तौर पर थेरेपिस्ट के साथ आदतें बदलना है, गोली नहीं।
+= बड़ों को 7 से 9 घंटे चाहिए।
+= उठने का तय वक़्त सबसे असरदार आदत है।
+= फ़ोन, कैफ़ीन और देर का खाना नींद के आम चोर हैं।
+= 20 मिनट तक नींद न आए तो थोड़ी देर के लिए उठ जाएँ।
+= साँस रुकने वाले ख़र्राटे डॉक्टर को दिखाएँ।

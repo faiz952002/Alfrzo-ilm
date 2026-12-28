@@ -1,0 +1,82 @@
+cat: financial-planning
+level: 3
+note: money
+date: 2026-12-28
+tags: goals, retirement, will, inheritance, nps, education fund, life plan, net worth
+see: /zakat, /calendar
+@en
+# Financial planning for a lifetime: goals, old age and inheritance
+~ Your net worth in ten minutes, goals with prices, a plan for each stage of life, saving for old age, a will, and a yearly check.
+% A financial plan connects today's decisions with the life you want in ten and thirty years.
+Planning does not mean knowing the future. It means being ready for several futures. You need three things: where you stand, where you want to go, and a simple way between the two.
+[img 1]
+## Where do I stand?
+Write in two columns what you own (accounts, gold, property, money lent) and what you owe (loans, cards, private debts). The difference is your net worth. Repeat this once a year on the same day. It is less important how large the number is than whether it grows.
+## Goals with a price and a date
+? "Good education for my daughter" is a wish. "In 12 years 8 lakh rupees in today's prices" is a goal. If education becomes 7 percent dearer each year, it will cost about 18 lakh then. With an assumed return of 9 percent you would have to put aside roughly 7,000 rupees a month from now on. If you begin only in six years it would be about 19,000.
+Sort your goals: up to 3 years (safe and quickly available), 3 to 7 years (mixed), more than 7 years (growth is possible).
+## Each stage of life
+- In your twenties: learn, build an emergency fund, begin with small amounts. Time is your greatest wealth.
+- Marriage and children: health and term insurance, a joint budget, nominees, an education fund.
+- Forties: pay off debts, save the most, check the house and the old age plan.
+- Fifties and later: reduce risk step by step, plan monthly income and care, arrange the papers.
+[img 2]
+## Saving for old age
+Life expectancy is rising, and not every child can support its parents. Many people need 25 to 30 times their yearly expenses when they stop working. Building blocks in India are EPF, NPS, PPF, the Atal Pension Yojana, rent and investments. Begin with whatever is possible and raise it by 10 percent each year.
+Children's education and your own old age compete with each other. There may be scholarships and loans for studies, but there are none for old age. Take care of both.
+## A will and inheritance
+- Without a will the law decides, and families often quarrel.
+- Write down in clear words who gets what, date it, sign it in front of two witnesses, and tell someone where it is.
+- For Muslims the shares are fixed in the Quran (4:11 to 12), and a will may cover at most a third, for people who are not heirs. Give daughters and widows their full share. Go to a mufti and a lawyer for the calculation.
+- Gifts during your lifetime should be fair among the children.
+## The yearly check
+Choose a date, for example the first Sunday of the new year:
+1. Net worth and goals: on the way?
+2. Insurance: does the cover still fit?
+3. Loans: can one be ended early?
+4. Investments: is the mixture still right?
+5. Papers and nominees: up to date after marriage, birth or death?
+6. Zakat and giving: planned?
+! A plan is only as good as the people you trust with it. An adviser should be registered with SEBI and tell you how he earns his money. Never sign empty forms.
+= Net worth once a year shows the direction.
+= Give every goal a price and a date.
+= Beginning early beats a large amount later.
+= Plan old age as seriously as your children's education.
+= A clear will is the last gift to the family.
+@hi
+# ज़िंदगी भर की माली योजना: मक़सद, बुढ़ापा और विरासत
+~ दस मिनट में अपनी कुल दौलत, क़ीमत वाले मक़सद, उम्र के हर दौर की योजना, बुढ़ापे की बचत, वसीयत, और साल की जाँच।
+% माली योजना आज के फ़ैसलों को उस ज़िंदगी से जोड़ती है जो आप दस और तीस साल बाद चाहते हैं।
+योजना का मतलब आने वाला कल जान लेना नहीं है। मतलब है कई तरह के कल के लिए तैयार रहना। तीन चीज़ें चाहिए: आप कहाँ हैं, कहाँ जाना है, और बीच का एक सादा रास्ता।
+## मैं कहाँ खड़ा हूँ?
+दो ख़ानों में लिखें कि आपके पास क्या है (खाते, सोना, जायदाद, दिया हुआ उधार) और आप पर क्या है (लोन, कार्ड, लोगों का क़र्ज़)। दोनों का फ़र्क़ आपकी असल दौलत है। हर साल उसी तारीख़ को दोहराएँ। नंबर कितना बड़ा है इससे ज़्यादा अहम यह है कि वह बढ़ रहा है या नहीं।
+## क़ीमत और तारीख़ वाले मक़सद
+? "बेटी की अच्छी पढ़ाई" एक ख़्वाहिश है। "12 साल में आज की क़ीमत के 8 लाख रुपये" एक मक़सद है। पढ़ाई हर साल 7 फ़ीसद महँगी हो तो उस वक़्त लगभग 18 लाख लगेंगे। 9 फ़ीसद फ़ायदा मान लें तो अभी से लगभग 7,000 रुपये महीना रखना होगा। छह साल बाद शुरू करें तो लगभग 19,000।
+मक़सद छाँटें: 3 साल तक (महफ़ूज़ और फ़ौरन मिलने वाला), 3 से 7 साल (मिला-जुला), 7 साल से ज़्यादा (बढ़त की गुंजाइश)।
+## उम्र का हर दौर
+- बीस से तीस: सीखें, इमरजेंसी फ़ंड बनाएँ, छोटी रक़म से शुरू करें। वक़्त आपकी सबसे बड़ी दौलत है।
+- शादी और बच्चे: हेल्थ और टर्म इंश्योरेंस, साझा बजट, नॉमिनी, पढ़ाई का फ़ंड।
+- चालीस के बाद: क़र्ज़ उतारें, सबसे ज़्यादा बचाएँ, घर और बुढ़ापे की योजना जाँचें।
+- पचास और आगे: जोखिम धीरे-धीरे घटाएँ, महीने की आमदनी और देखभाल की योजना, काग़ज़ात दुरुस्त।
+## बुढ़ापे के लिए बचत
+उम्र लंबी हो रही है, और हर औलाद माँ-बाप का ख़र्च नहीं उठा सकती। काम छोड़ते वक़्त बहुत से लोगों को साल भर के ख़र्च का 25 से 30 गुना चाहिए होता है। भारत में इसके रास्ते हैं EPF, NPS, PPF, अटल पेंशन योजना, किराया और निवेश। जितना हो सके उससे शुरू करें और हर साल 10 फ़ीसद बढ़ाएँ।
+बच्चों की पढ़ाई और अपना बुढ़ापा आपस में टकराते हैं। पढ़ाई के लिए वज़ीफ़े और लोन मिल सकते हैं, बुढ़ापे के लिए नहीं। दोनों का ख़याल रखें।
+## वसीयत और विरासत
+- वसीयत न हो तो क़ानून फ़ैसला करता है, और घरों में अक्सर झगड़ा होता है।
+- साफ़ लिखें कि किसे क्या मिलेगा, तारीख़ डालें, दो गवाहों के सामने दस्तख़त करें, और किसी को बताएँ कि वह कहाँ रखी है।
+- मुसलमानों के लिए हिस्से क़ुरआन में तय हैं (4:11 से 12), और वसीयत ज़्यादा से ज़्यादा एक तिहाई की हो सकती है, उनके लिए जो वारिस नहीं हैं। बेटियों और बेवा को उनका पूरा हिस्सा दें। हिसाब के लिए मुफ़्ती और वकील के पास जाएँ।
+- ज़िंदगी में दिए तोहफ़ों में औलाद के बीच इंसाफ़ रखें।
+## साल की जाँच
+एक तारीख़ चुनें, जैसे नए साल का पहला इतवार:
+1. असल दौलत और मक़सद: रास्ते पर हैं?
+2. बीमा: कवर अब भी काफ़ी है?
+3. लोन: कोई जल्दी ख़त्म हो सकता है?
+4. निवेश: मिलावट अब भी ठीक है?
+5. काग़ज़ और नॉमिनी: शादी, पैदाइश या इंतक़ाल के बाद बदले गए?
+6. ज़कात और मदद: तय है?
+! योजना उतनी ही अच्छी है जितने वे लोग जिन पर आप भरोसा करते हैं। सलाहकार SEBI में रजिस्टर्ड हो और बताए कि उसकी कमाई कहाँ से है। ख़ाली फ़ॉर्म पर कभी दस्तख़त न करें।
+= साल में एक बार असल दौलत का हिसाब दिशा दिखाता है।
+= हर मक़सद को क़ीमत और तारीख़ दें।
+= जल्दी शुरू करना बाद की बड़ी रक़म से बेहतर है।
+= बुढ़ापे की योजना बच्चों की पढ़ाई जितनी संजीदगी से बनाएँ।
+= साफ़ वसीयत घर वालों को आख़िरी तोहफ़ा है।

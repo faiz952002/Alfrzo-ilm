@@ -1,0 +1,69 @@
+cat: budgeting
+level: 1
+note: money
+date: 2026-12-28
+tags: budget, 50 30 20, envelope, expenses, monthly plan, household, kharcha
+@en
+# Making a budget that you will actually keep
+~ The 50-30-20 rule and its limits, budgeting in five steps, yearly costs, irregular income, the envelope method, and what to do when it fails.
+% A budget is not a prison. It is permission to spend money on what matters to you.
+A budget answers one question: what should my money do this month? Without an answer advertising and habit decide. With an answer you decide. Twenty minutes a month are enough.
+[img 1]
+## Five steps
+1. Write down the net income, that is, what really reaches your account.
+2. List the fixed costs: rent, instalments, school, electricity, phone.
+3. Divide yearly costs by twelve: festivals, insurance, clothes, repairs, weddings. This is the step most people forget.
+4. Decide on the amount you save and transfer it at once.
+5. What remains is for food, travel and wishes. Divide it by the weeks of the month.
+## The 50-30-20 rule
+Half for needs, 30 percent for wishes, 20 percent for saving and paying off debts. It is a good compass, but in a big city or with a small income needs can take 70 percent. Then 70-15-15 is honest and good. The rule serves you, not the other way round.
+? Income 35,000 rupees. Needs 22,000 (rent, food, school, travel). Yearly costs 36,000, so 3,000 a month in a separate pot. Saving 5,000. Left for wishes: 5,000, that is about 1,150 a week. When Eid or Diwali comes, the money is already there.
+[img 2]
+## Three methods; choose one
+- Envelopes: cash for food, travel and wishes in separate envelopes. An empty envelope means a pause until next week. Very good for beginners.
+- Two accounts: all fixed costs and savings leave the main account on the first day; only the rest goes to the second account that you pay with every day.
+- App or notebook: write every expense and look at it on Sunday evening for five minutes.
+## When the income is irregular
+Daily workers, drivers, shopkeepers and freelancers have good months and bad ones. Take the average of the weakest three months as your "salary" and pay yourself this amount every month. Everything above it goes into a buffer that fills the weak months.
+## When it does not work
+- You are over the limit every month in the same place: the number was not realistic. Raise it and lower another one.
+- Your partner does not join in: plan together and give each person a small amount about which nobody asks.
+- Surprises all the time: your pot for yearly costs is too small.
+- You gave up after ten days: start again on day eleven, not next January.
+! If your instalments take more than 40 percent of your income, a budget alone will not be enough. Talk to the bank about a longer term, take no new loans, and see the article on loans.
+= Give every rupee a task at the beginning of the month.
+= Divide yearly costs by twelve.
+= 50-30-20 is a compass, not a law.
+= With irregular income live from the average of the weak months.
+= Correct the numbers instead of giving up.
+@hi
+# ऐसा बजट जो सच में निभे
+~ 50-30-20 का उसूल और उसकी हद, पाँच क़दम में बजट, साल भर के ख़र्च, बेतरतीब आमदनी, लिफ़ाफ़े का तरीक़ा, और न निभे तो क्या करें।
+% बजट क़ैद नहीं है। यह उस चीज़ पर ख़र्च करने की इजाज़त है जो आपके लिए अहम है।
+बजट एक सवाल का जवाब है: इस महीने मेरा पैसा क्या करे? जवाब न हो तो इश्तिहार और आदत फ़ैसला करते हैं। जवाब हो तो आप करते हैं। महीने में बीस मिनट काफ़ी हैं।
+## पाँच क़दम
+1. हाथ में आने वाली आमदनी लिखें, यानी जो सच में खाते में पहुँचती है।
+2. बँधे हुए ख़र्च लिखें: किराया, क़िस्तें, स्कूल, बिजली, फ़ोन।
+3. साल भर के ख़र्च को बारह से बाँटें: त्योहार, बीमा, कपड़े, मरम्मत, शादियाँ। ज़्यादातर लोग यही क़दम भूलते हैं।
+4. बचत की रक़म तय करें और फ़ौरन अलग कर दें।
+5. जो बचे वह खाने, आने-जाने और ख़्वाहिश के लिए है। उसे महीने के हफ़्तों में बाँट दें।
+## 50-30-20 का उसूल
+आधा ज़रूरत पर, 30 फ़ीसद ख़्वाहिश पर, 20 फ़ीसद बचत और क़र्ज़ चुकाने पर। यह अच्छा रास्ता दिखाता है, मगर बड़े शहर में या कम आमदनी में ज़रूरतें 70 फ़ीसद ले सकती हैं। तब 70-15-15 सच्चा और अच्छा है। उसूल आपके लिए है, आप उसूल के लिए नहीं।
+? आमदनी 35,000 रुपये। ज़रूरतें 22,000 (किराया, खाना, स्कूल, आना-जाना)। साल भर के ख़र्च 36,000, यानी 3,000 महीना अलग खाते में। बचत 5,000। ख़्वाहिश के लिए बचे 5,000, यानी लगभग 1,150 हफ़्ते के। ईद या दीवाली आए तो पैसा पहले से मौजूद है।
+## तीन तरीक़े; एक चुन लें
+- लिफ़ाफ़े: खाने, आने-जाने और ख़्वाहिश का नक़द अलग-अलग लिफ़ाफ़ों में। लिफ़ाफ़ा ख़ाली यानी अगले हफ़्ते तक रुकें। शुरुआत के लिए बहुत अच्छा।
+- दो खाते: सारे बँधे ख़र्च और बचत पहली तारीख़ को बड़े खाते से निकल जाएँ; बाक़ी दूसरे खाते में, जिससे रोज़ का ख़र्च करें।
+- ऐप या कॉपी: हर ख़र्च लिखें और इतवार की शाम पाँच मिनट देखें।
+## जब आमदनी बेतरतीब हो
+दिहाड़ी मज़दूर, ड्राइवर, दुकानदार और फ़्रीलांसर के अच्छे महीने भी होते हैं और कमज़ोर भी। सबसे कमज़ोर तीन महीनों का औसत अपनी "तनख़्वाह" मानें और हर महीने ख़ुद को उतना ही दें। उससे ऊपर का सब कुछ ऐसे खाते में जाए जो कमज़ोर महीनों को भर दे।
+## जब बजट न चले
+- हर महीने एक ही जगह हद पार होती है: गिनती असली नहीं थी। उसे बढ़ाएँ और किसी और को घटाएँ।
+- घर में साथ न मिले: मिलकर बनाएँ और हर एक को थोड़ी रक़म दें जिसका कोई हिसाब न पूछे।
+- हर वक़्त अचानक ख़र्च: साल भर के ख़र्च वाला खाता छोटा है।
+- दस दिन बाद छोड़ दिया: ग्यारहवें दिन से फिर शुरू करें, अगली जनवरी से नहीं।
+! अगर क़िस्तें आमदनी के 40 फ़ीसद से ज़्यादा ले रही हैं तो सिर्फ़ बजट काफ़ी नहीं होगा। बैंक से मुद्दत बढ़ाने की बात करें, नया लोन न लें, और लोन वाला लेख देखें।
+= महीने के शुरू में हर रुपये को एक काम दें।
+= साल भर के ख़र्च बारह से बाँटें।
+= 50-30-20 रास्ता दिखाता है, क़ानून नहीं है।
+= आमदनी बेतरतीब हो तो कमज़ोर महीनों के औसत पर जिएँ।
+= छोड़ने की जगह गिनती ठीक करें।

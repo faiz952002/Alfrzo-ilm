@@ -1,0 +1,79 @@
+cat: banking
+level: 1
+note: money
+date: 2026-12-28
+tags: bank account, upi, atm, cheque, net banking, kyc, nominee, savings, fraud
+@en
+# Banking without worry: accounts, UPI, cards and safety
+~ Which account suits whom, UPI and card rules, reading a statement, KYC and nominee, charges to avoid, and what to do when something goes wrong.
+% A bank account is the door to salary, savings and government help. Use it with confidence and keep it safe.
+Today most money moves without paper. That saves time and also creates new risks. Whoever knows a few rules can use the bank and UPI calmly, at any age.
+[img 1]
+## Which account?
+- Savings account: for salary and daily life. Look at the minimum balance and the fees.
+- Basic account (BSBDA, Jan Dhan): no minimum balance, few or no fees.
+- Current account: for businesses, no interest.
+- Fixed deposit: money stays for a fixed time at a fixed rate.
+- Interest-free wish: a current account, or give away the interest as your scholar advises.
+You need Aadhaar and PAN or a substitute form, and a photo. The process is called KYC and may be repeated every few years.
+## UPI and cards: rules
+1. Check the name on the screen before you pay.
+2. A PIN is for sending. If someone says "enter the PIN to receive money", end the call.
+3. A QR code is for paying, never for receiving.
+4. Use a separate account with a small balance for daily UPI payments.
+5. Set limits for card, ATM and online payments in the bank app; switch off foreign payments.
+6. Cover the keypad at the ATM and count the money before you leave.
+? Sunita receives a call: "I sent you 10,000 instead of 1,000 by mistake, please send it back." She does not look at the SMS but opens the bank app: nothing arrived. The SMS was fake. She sends nothing and blocks the number.
+[img 2]
+## Look at the statement once a month
+Five minutes: Do I know every payment? Are there charges for SMS, card, minimum balance or insurance I did not ask for? Is there a subscription I no longer use? Unknown payments should be reported at once. If you report a fraud within three working days and it was not your fault, the rules of the RBI protect you far better than later.
+## Nominee and joint account
+Enter a nominee for every account and deposit. Otherwise the family may need months and court papers after a death. In a joint account look at the wording: "either or survivor" allows each person to use it alone.
+## When something goes wrong
+- Card lost: block it in the app or by phone at once.
+- Money debited but not paid out by the ATM: note time and machine and complain to your bank. The amount must be returned within the set days.
+- Wrong UPI transfer: complain in the app and at your bank, and ask the receiver.
+- The bank does not answer for 30 days: complain to the RBI Ombudsman at cms.rbi.org.in, free of charge.
+- Fraud: call 1930.
+! Never give your account, card or SIM to others for a "commission". Such mule accounts are used for crimes, and the owner of the account is arrested.
+= A PIN is only for sending money.
+= Look into the app, not at the SMS.
+= Check your statement once a month.
+= Report fraud at once: bank and 1930.
+= Enter a nominee everywhere.
+@hi
+# बेफ़िक्र बैंकिंग: खाता, UPI, कार्ड और हिफ़ाज़त
+~ किसके लिए कौन सा खाता, UPI और कार्ड के उसूल, स्टेटमेंट पढ़ना, KYC और नॉमिनी, किन चार्ज से बचें, और कुछ गड़बड़ हो तो क्या करें।
+% बैंक खाता तनख़्वाह, बचत और सरकारी मदद का दरवाज़ा है। इसे भरोसे से इस्तेमाल करें और महफ़ूज़ रखें।
+आज ज़्यादातर पैसा बिना काग़ज़ के चलता है। इससे वक़्त बचता है और नए ख़तरे भी आते हैं। चंद उसूल जान लें तो हर उम्र का इंसान बैंक और UPI सुकून से चला सकता है।
+## कौन सा खाता?
+- बचत खाता: तनख़्वाह और रोज़ के काम के लिए। कम से कम बैलेंस और चार्ज देखें।
+- बेसिक खाता (BSBDA, जन धन): कम से कम बैलेंस की शर्त नहीं, चार्ज कम या नहीं।
+- चालू खाता: कारोबार के लिए, ब्याज नहीं।
+- फ़िक्स्ड डिपॉज़िट: पैसा तय मुद्दत के लिए तय दर पर।
+- ब्याज से बचना हो: चालू खाता, या अपने आलिम की सलाह के मुताबिक़ ब्याज दे दें।
+आधार और PAN या उसकी जगह का फ़ॉर्म, और एक फ़ोटो चाहिए। इसे KYC कहते हैं और यह कुछ साल बाद दोबारा माँगा जा सकता है।
+## UPI और कार्ड के उसूल
+1. पैसे भेजने से पहले स्क्रीन पर नाम देखें।
+2. PIN भेजने के लिए है। कोई कहे "पैसा पाने के लिए PIN डालें" तो फ़ोन काट दें।
+3. QR कोड पैसा देने के लिए है, लेने के लिए कभी नहीं।
+4. रोज़ के UPI के लिए अलग खाता रखें जिसमें थोड़ा पैसा हो।
+5. बैंक ऐप में कार्ड, ATM और ऑनलाइन भुगतान की हद तय करें; विदेशी भुगतान बंद रखें।
+6. ATM पर कीपैड ढकें और निकलने से पहले पैसे गिनें।
+? सुनीता को फ़ोन आया: "ग़लती से 1,000 की जगह 10,000 भेज दिए, वापस कर दीजिए।" उन्होंने SMS नहीं, बैंक ऐप खोला: कुछ नहीं आया था। SMS नक़ली था। उन्होंने कुछ नहीं भेजा और नंबर ब्लॉक कर दिया।
+## महीने में एक बार स्टेटमेंट देखें
+पाँच मिनट: क्या मैं हर भुगतान को पहचानता हूँ? SMS, कार्ड, कम बैलेंस या बिना माँगे बीमे का चार्ज तो नहीं? कोई सब्सक्रिप्शन जो अब काम का नहीं? अनजान भुगतान फ़ौरन बताएँ। धोखे की ख़बर तीन कामकाजी दिनों में दें और ग़लती आपकी न हो तो RBI के नियम आपकी कहीं बेहतर हिफ़ाज़त करते हैं।
+## नॉमिनी और जॉइंट खाता
+हर खाते और डिपॉज़िट में नॉमिनी दर्ज कराएँ। वरना इंतक़ाल के बाद घर वालों को महीनों और अदालती काग़ज़ लग सकते हैं। जॉइंट खाते में लिखावट देखें: "either or survivor" में हर एक अकेले भी चला सकता है।
+## जब कुछ गड़बड़ हो
+- कार्ड खो गया: ऐप या फ़ोन से फ़ौरन ब्लॉक करें।
+- खाते से कटा मगर ATM से नहीं निकला: वक़्त और मशीन लिखें और बैंक में शिकायत करें। पैसा तय दिनों में वापस आना चाहिए।
+- UPI ग़लत जगह गया: ऐप और बैंक में शिकायत करें, और पाने वाले से भी कहें।
+- बैंक 30 दिन जवाब न दे: cms.rbi.org.in पर RBI लोकपाल से मुफ़्त शिकायत करें।
+- ठगी: 1930 पर कॉल करें।
+! "कमीशन" के लिए अपना खाता, कार्ड या सिम किसी को न दें। ऐसे खाते जुर्म में इस्तेमाल होते हैं और पकड़ा खाते का मालिक जाता है।
+= PIN सिर्फ़ पैसा भेजने के लिए है।
+= SMS नहीं, ऐप में देखें।
+= महीने में एक बार स्टेटमेंट जाँचें।
+= धोखे की ख़बर फ़ौरन दें: बैंक और 1930।
+= हर जगह नॉमिनी दर्ज कराएँ।

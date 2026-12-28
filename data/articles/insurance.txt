@@ -1,0 +1,79 @@
+cat: insurance
+level: 2
+note: money
+date: 2026-12-28
+tags: health insurance, term plan, premium, claim, ayushman, takaful, car insurance, bima
+@en
+# Insurance made clear: what you need and what you do not
+~ Health, term life, accident and vehicle insurance, how much cover, reading the small print, making a claim, and mixed policies to avoid.
+% Insurance is for blows you could not bear alone. See which ones belong in a family plan and which are only expensive.
+Insurance means that many people pay a small amount so that the few who are hit by misfortune do not break under it. A cracked phone you can pay for yourself. A heart operation or the death of the only earner you cannot. Insure the big risks and leave the small ones.
+[img 1]
+## In the right order
+1. Health insurance for the whole family. One stay in hospital can cost several lakhs. Check first whether you are entitled to Ayushman Bharat (PM-JAY) or ESI.
+2. Term life insurance, only if others live on your income. Cover of 10 to 15 times the yearly income, until the children stand on their own feet.
+3. Accident and disability cover, above all for drivers and people with physical work. The government plan PMSBY costs only a few rupees a year.
+4. Vehicle: third-party cover is required by law. Own-damage cover makes sense for newer vehicles.
+5. House and shop: against fire and flood, where the risk exists.
+## Term plan or "insurance with money back"?
+Endowment and many money-back policies mix insurance with saving. They usually give low cover and low return, and leaving early costs a lot.
+? Two offers for Arif, aged 30. Policy A: 50,000 rupees a year, cover 10 lakh, "money back". Term plan B: about 12,000 a year, cover 1 crore, nothing back. With B his family is really protected, and he can save or invest the other 38,000 himself. The amounts are examples; ask for your own offers.
+[img 2]
+## Reading the small print
+- Waiting period: existing illnesses are often covered only after 2 to 3 years.
+- Room rent limit: if you choose a dearer room, the whole bill can be cut.
+- Co-payment: the share you pay yourself.
+- Exclusions: what is never paid.
+- Claim settlement ratio of the company and hospitals nearby where no advance is needed.
+You may return a new policy within the free-look period, usually 30 days.
+## Tell the truth
+Mention smoking, illnesses and earlier operations in the form, even if the agent says it is not necessary. Hidden facts are the most common reason for refused claims.
+## Making a claim
+1. Inform the insurer at once, for a planned operation some days before.
+2. Keep all bills, reports and the discharge paper in the original.
+3. Note the claim number and the names of the people you speak to.
+4. If it is refused, ask for the reason in writing. Then complain to the company, to IRDAI Bima Bharosa, and to the Insurance Ombudsman.
+! Do not buy a policy on the phone because of a "bonus" or because the bank connects it with a loan. Tell your family where the policies are and who the nominee is.
+## The Islamic view
+Many scholars see conventional insurance as problematic because of uncertainty and interest, and prefer takaful, in which the members help one another from a common fund. In India takaful is hardly available. For compulsory insurance, and for health cover in real need, many scholars see room. Ask one you trust.
+= Insure what would ruin you, not what annoys you.
+= Health first, then term life, then accident.
+= Keep saving and insurance apart.
+= Be honest in the form, otherwise the claim will fail.
+= The family must know the policies and the nominee.
+@hi
+# बीमा साफ़-साफ़: क्या ज़रूरी है और क्या नहीं
+~ हेल्थ, टर्म लाइफ़, हादसा और गाड़ी का बीमा, कितना कवर, बारीक शर्तें पढ़ना, क्लेम करना, और किन मिली-जुली पॉलिसियों से बचें।
+% बीमा उस चोट के लिए है जो आप अकेले न सह सकें। देखें कि घर के लिए कौन सा ज़रूरी है और कौन सा सिर्फ़ महँगा।
+बीमे का मतलब है कि बहुत से लोग थोड़ा-थोड़ा देते हैं ताकि जिन चंद पर मुसीबत आए वे टूट न जाएँ। टूटा हुआ फ़ोन आप ख़ुद बनवा सकते हैं। दिल का ऑपरेशन या इकलौते कमाने वाले की मौत का बोझ नहीं उठा सकते। बड़े ख़तरों का बीमा लें और छोटे छोड़ दें।
+## सही तरतीब
+1. पूरे घर का हेल्थ इंश्योरेंस। अस्पताल में एक बार भर्ती होने पर कई लाख लग सकते हैं। पहले देखें कि आप आयुष्मान भारत (PM-JAY) या ESI के हक़दार तो नहीं।
+2. टर्म लाइफ़ इंश्योरेंस, सिर्फ़ तब जब दूसरे आपकी कमाई पर जीते हों। सालाना आमदनी का 10 से 15 गुना कवर, जब तक बच्चे अपने पैरों पर खड़े न हो जाएँ।
+3. हादसे और माज़ूरी का कवर, ख़ास तौर पर ड्राइवरों और मेहनत का काम करने वालों के लिए। सरकारी योजना PMSBY साल के चंद रुपयों में है।
+4. गाड़ी: थर्ड पार्टी बीमा क़ानूनन ज़रूरी है। अपनी गाड़ी के नुक़सान का कवर नई गाड़ियों के लिए सही है।
+5. घर और दुकान: आग और बाढ़ से, जहाँ ख़तरा हो।
+## टर्म प्लान या "पैसा वापस" वाला बीमा?
+एंडोमेंट और बहुत सी मनी-बैक पॉलिसियाँ बीमे को बचत से मिला देती हैं। इनमें आम तौर पर कवर भी कम होता है और फ़ायदा भी, और बीच में छोड़ना महँगा पड़ता है।
+? 30 साल के आरिफ़ के लिए दो ऑफ़र। पॉलिसी A: साल के 50,000 रुपये, कवर 10 लाख, "पैसा वापस"। टर्म प्लान B: साल के लगभग 12,000, कवर 1 करोड़, कुछ वापस नहीं। B में घर वाले सच में महफ़ूज़ हैं, और बाक़ी 38,000 वे ख़ुद बचा या निवेश कर सकते हैं। रक़में मिसाल के लिए हैं; अपने लिए ऑफ़र ख़ुद माँगें।
+## बारीक शर्तें पढ़ना
+- वेटिंग पीरियड: पुरानी बीमारियाँ अक्सर 2 से 3 साल बाद कवर होती हैं।
+- कमरे के किराए की हद: महँगा कमरा लिया तो पूरा बिल कट सकता है।
+- को-पेमेंट: वह हिस्सा जो आप ख़ुद देते हैं।
+- एक्सक्लूज़न: जो कभी नहीं दिया जाता।
+- कंपनी का क्लेम देने का रिकॉर्ड, और पास के वे अस्पताल जहाँ पहले पैसा नहीं देना पड़ता।
+नई पॉलिसी फ़्री-लुक पीरियड में, आम तौर पर 30 दिन के अंदर, वापस कर सकते हैं।
+## सच बताएँ
+फ़ॉर्म में सिगरेट, बीमारियाँ और पुराने ऑपरेशन लिखें, चाहे एजेंट कहे कि ज़रूरत नहीं। क्लेम रद्द होने की सबसे आम वजह छुपाई हुई बातें हैं।
+## क्लेम करना
+1. कंपनी को फ़ौरन बताएँ; तय ऑपरेशन हो तो कुछ दिन पहले।
+2. सारे बिल, रिपोर्ट और डिस्चार्ज का असली काग़ज़ रखें।
+3. क्लेम नंबर और बात करने वालों के नाम लिखें।
+4. रद्द हो तो वजह लिखकर माँगें। फिर कंपनी, IRDAI के बीमा भरोसा और बीमा लोकपाल से शिकायत करें।
+! फ़ोन पर "बोनस" सुनकर या इसलिए पॉलिसी न लें कि बैंक उसे लोन से जोड़ रहा है। घर वालों को बताएँ कि पॉलिसियाँ कहाँ हैं और नॉमिनी कौन है।
+## इस्लामी नज़रिया
+बहुत से उलमा आम बीमे को अनिश्चितता और सूद की वजह से दुरुस्त नहीं समझते और तकाफ़ुल को तरजीह देते हैं, जिसमें मेंबर साझा फ़ंड से एक-दूसरे की मदद करते हैं। भारत में तकाफ़ुल लगभग मौजूद नहीं। जो बीमा क़ानूनन ज़रूरी है, और सच्ची ज़रूरत में हेल्थ कवर, उसमें बहुत से उलमा गुंजाइश देखते हैं। अपने भरोसे के आलिम से पूछें।
+= उसका बीमा लें जो बर्बाद कर दे, उसका नहीं जो बस परेशान करे।
+= पहले हेल्थ, फिर टर्म लाइफ़, फिर हादसा।
+= बचत और बीमा अलग रखें।
+= फ़ॉर्म में सच लिखें, वरना क्लेम रद्द होगा।
+= घर वालों को पॉलिसी और नॉमिनी मालूम हों।

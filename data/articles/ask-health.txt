@@ -1,0 +1,95 @@
+cat: ask-health
+level: 1
+note: health
+date: 2026-12-28
+tags: doctor, medicine, prescription, first aid, report, second opinion, telemedicine, online
+@en
+# Asking about your health the right way: doctor, medicine and internet
+~ How to prepare for a doctor's visit, questions to ask, reading a prescription, checking health claims online, home first aid, and useful numbers.
+% A good question is half of the treatment. Learn how to use a short visit well and how to check what you read online.
+In a busy clinic you often have only a few minutes. People who come prepared get better answers. And between two visits the internet can help or confuse. This article shows how to use both well.
+[img 1]
+## Before the visit
+Write on one page:
+1. The main problem in one sentence, and since when.
+2. What makes it better or worse.
+3. All medicines, also vitamins and herbal ones, with the dose.
+4. Allergies, earlier illnesses and operations.
+5. Your two most important questions.
+Take old reports with you. Bring a relative if you are nervous.
+## Questions to ask the doctor
+- What do I have, and how sure is that?
+- What are the options, and what happens if we wait?
+- How do I take the medicine, for how long, and which side effects should I know?
+- What should make me come back at once?
+Repeat the plan in your own words at the end. This finds misunderstandings immediately.
+? "So: one tablet after breakfast for five days, even if I feel better, and if the fever is still there on Thursday I come back. Is that right?"
+## Reading a prescription
+- OD: once a day. BD: twice. TDS: three times. SOS: only when needed.
+- AC: before food. PC: after food. HS: at bedtime.
+- 1-0-1 means morning and night, none at noon.
+Buy medicine with a bill, check the expiry date, and ask for the generic name. In Jan Aushadhi shops the same substances often cost much less.
+[img 2]
+## Checking health information online
+- Who wrote it? Better: WHO, AIIMS, ICMR, government sites, large hospitals.
+- Do they want to sell you something?
+- "Doctors hide this", "100 percent cure", "no side effects": leave it.
+- One person's experience is not proof.
+- A search engine or an AI can help you to form questions. It has not examined you and can be wrong.
+## A small first-aid box
+- ORS packets, paracetamol, bandages, antiseptic, thermometer, gloves, scissors.
+- Loose motions: ORS in small sips. A child who is sleepy, has sunken eyes or does not pass urine must go to a hospital.
+- Burns: cool under running water for 20 minutes. No toothpaste, no ice, no oil.
+- Heavy bleeding: press firmly with a clean cloth and call for help.
+- Snake bite: keep the person still and go to a hospital. Do not cut, suck or tie the wound.
+! Do not send reports, photos of your body or your Aadhaar number to unknown people or groups. For a consultation by video choose a registered doctor; ask for the registration number. Emergency numbers in India: 112 for everything, 108 for an ambulance.
+Questions about general health can be asked in this app too. Answers here are for learning and cannot replace an examination.
+= Come with one page: problem, medicines, two questions.
+= Repeat the plan in your own words.
+= Know what OD, BD, SOS and 1-0-1 mean.
+= Trust sources that do not sell anything.
+= In an emergency call 112 or 108 and do not search online first.
+@hi
+# सेहत के सवाल सही तरीक़े से पूछें: डॉक्टर, दवा और इंटरनेट
+~ डॉक्टर के पास जाने की तैयारी, क्या पूछें, पर्ची कैसे पढ़ें, ऑनलाइन दावे कैसे जाँचें, घर की फ़र्स्ट एड, और काम के नंबर।
+% अच्छा सवाल आधा इलाज है। थोड़े वक़्त की मुलाक़ात का पूरा फ़ायदा उठाना और ऑनलाइन पढ़ी बात को जाँचना सीखें।
+भीड़ वाले क्लिनिक में अक्सर चंद मिनट ही मिलते हैं। जो तैयारी से आते हैं उन्हें बेहतर जवाब मिलते हैं। और दो मुलाक़ातों के बीच इंटरनेट मदद भी कर सकता है और उलझा भी सकता है। यह लेख बताता है कि दोनों का अच्छा इस्तेमाल कैसे करें।
+## जाने से पहले
+एक काग़ज़ पर लिखें:
+1. असल परेशानी एक जुमले में, और कब से है।
+2. किससे आराम मिलता है और किससे बढ़ती है।
+3. सारी दवाएँ, विटामिन और देसी भी, मात्रा के साथ।
+4. एलर्जी, पुरानी बीमारियाँ और ऑपरेशन।
+5. आपके दो सबसे ज़रूरी सवाल।
+पुरानी रिपोर्ट साथ ले जाएँ। घबराहट हो तो किसी अपने को साथ रखें।
+## डॉक्टर से क्या पूछें
+- मुझे क्या है, और यह कितना पक्का है?
+- इलाज के रास्ते क्या हैं, और रुकें तो क्या होगा?
+- दवा कैसे और कितने दिन लेनी है, और कौन से साइड इफ़ेक्ट मालूम होने चाहिए?
+- किस बात पर फ़ौरन वापस आऊँ?
+आख़िर में पूरी बात अपने अल्फ़ाज़ में दोहराएँ। इससे ग़लतफ़हमी फ़ौरन पकड़ में आ जाती है।
+? "यानी नाश्ते के बाद एक गोली, पाँच दिन, चाहे आराम आ जाए, और जुमेरात तक बुख़ार रहे तो वापस आऊँ। ठीक है?"
+## पर्ची पढ़ना
+- OD: दिन में एक बार। BD: दो बार। TDS: तीन बार। SOS: सिर्फ़ ज़रूरत पर।
+- AC: खाने से पहले। PC: खाने के बाद। HS: सोते वक़्त।
+- 1-0-1 का मतलब है सुबह और रात, दोपहर में नहीं।
+दवा बिल के साथ लें, एक्सपायरी देखें और जेनेरिक नाम पूछें। जन औषधि की दुकानों पर वही दवा अक्सर बहुत सस्ती मिलती है।
+## ऑनलाइन जानकारी जाँचें
+- किसने लिखा है? बेहतर हैं WHO, AIIMS, ICMR, सरकारी साइट, बड़े अस्पताल।
+- क्या वे आपको कुछ बेचना चाहते हैं?
+- "डॉक्टर यह छुपाते हैं", "100 फ़ीसद इलाज", "कोई साइड इफ़ेक्ट नहीं": छोड़ दें।
+- एक इंसान का तजुर्बा सबूत नहीं होता।
+- सर्च या AI सवाल बनाने में मदद कर सकता है। उसने आपकी जाँच नहीं की और वह ग़लत हो सकता है।
+## घर की छोटी फ़र्स्ट एड
+- ORS के पैकेट, पैरासिटामोल, पट्टी, एंटीसेप्टिक, थर्मामीटर, दस्ताने, क़ैंची।
+- दस्त: ORS छोटे-छोटे घूँट में। जो बच्चा सुस्त हो, आँखें धँसी हों या पेशाब न कर रहा हो उसे अस्पताल ले जाएँ।
+- जलना: 20 मिनट बहते पानी में ठंडा करें। न टूथपेस्ट, न बर्फ़, न तेल।
+- ज़्यादा ख़ून बहना: साफ़ कपड़े से ज़ोर से दबाएँ और मदद बुलाएँ।
+- साँप का काटना: मरीज़ को हिलने न दें और अस्पताल ले जाएँ। न काटें, न चूसें, न बाँधें।
+! अपनी रिपोर्ट, बदन की तस्वीर या आधार नंबर अनजान लोगों या ग्रुप में न भेजें। वीडियो पर सलाह के लिए रजिस्टर्ड डॉक्टर चुनें और रजिस्ट्रेशन नंबर पूछें। भारत के इमरजेंसी नंबर: हर चीज़ के लिए 112, एंबुलेंस के लिए 108।
+आम सेहत के सवाल इस ऐप में भी पूछ सकते हैं। यहाँ के जवाब सीखने के लिए हैं और जाँच की जगह नहीं ले सकते।
+= एक काग़ज़ लेकर जाएँ: परेशानी, दवाएँ, दो सवाल।
+= बताई हुई बात अपने अल्फ़ाज़ में दोहराएँ।
+= OD, BD, SOS और 1-0-1 का मतलब जानें।
+= उन ज़रियों पर भरोसा करें जो कुछ बेचते नहीं।
+= इमरजेंसी में पहले ऑनलाइन न ढूँढें, 112 या 108 पर कॉल करें।

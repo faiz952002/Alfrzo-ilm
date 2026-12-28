@@ -1,0 +1,82 @@
+cat: investing
+level: 2
+note: money
+date: 2026-12-28
+tags: mutual fund, sip, shares, gold, risk, return, inflation, halal investment, sebi
+see: /zakat
+@en
+# Investing for beginners: risk, time and the power of compounding
+~ When to begin, the main kinds of investment, how compounding works, spreading risk, costs, halal options, and how to recognise a scheme.
+% Investing means letting money work for a goal that lies years ahead. Learn the basics before you invest the first rupee.
+Saving protects money; investing tries to let it grow faster than prices rise. If prices rise by 6 percent a year, 100 rupees buy only about half as much after 12 years. But growth is never free: whoever wants more return must bear more ups and downs.
+[img 1]
+## Are you ready?
+Begin only when you have an emergency fund, no expensive debts and health insurance. Do not invest money that you will need in the next three to five years in shares.
+## The main kinds
+- Bank deposit, post office schemes, PPF: low risk, fixed return.
+- Government bonds: low risk.
+- Gold: protection in crises, but it pays no income. Digital forms save making charges.
+- Mutual funds: many people's money in many companies. An index fund simply follows the market and has low costs.
+- Single shares: high chance and high risk; only with knowledge and a small part of your money.
+- Land and houses: large sums, slow to sell, papers must be checked.
+## The power of time
+Compounding means that the growth itself grows.
+? 3,000 rupees a month at an assumed 10 percent a year. After 10 years about 6 lakh (paid in 3.6 lakh). After 20 years about 23 lakh (paid in 7.2 lakh). After 30 years about 68 lakh (paid in 10.8 lakh). The last ten years bring the most. The rate is only an example; real returns change every year and can also be negative.
+## Five principles
+1. Goal first: for what, how much, by when?
+2. Spread your money over several kinds of investment.
+3. Invest a fixed amount every month (SIP) instead of guessing the best moment.
+4. Look at costs. A fund with 1.5 percent higher fees can take away a large part of the result over 25 years.
+5. Stay calm when the market falls. Whoever sells in panic turns a paper loss into a real one.
+[img 2]
+## For those who want to invest halal
+Many scholars allow shares and funds under conditions: the business must not live from alcohol, interest, gambling or the like, debts and interest income must stay under certain limits, and a small forbidden share is given away. In India there are funds and indices with a Shariah check. Fixed interest is not allowed according to the great majority of scholars. Ask a scholar who knows finance.
+## Recognise a scheme
+- "Guaranteed" high returns, for example 3 percent a month.
+- Pressure: "Only today."
+- You earn for bringing new people.
+- Tips in Telegram or WhatsApp groups, screenshots of profits.
+- The company is not registered with SEBI or RBI.
+! Most private people who trade in futures and options lose money; SEBI's own studies show about nine out of ten. Do not borrow money to invest, and do not trade with what your family needs.
+= First the safety net, then investing.
+= Time and regularity matter more than the perfect moment.
+= Spread the risk and watch the costs.
+= Guaranteed high return is a warning sign.
+= Check registration with SEBI before you pay.
+@hi
+# निवेश की शुरुआत: जोखिम, वक़्त और चक्रवृद्धि की ताक़त
+~ कब शुरू करें, निवेश की बड़ी क़िस्में, चक्रवृद्धि कैसे काम करती है, जोखिम बाँटना, ख़र्च, हलाल रास्ते, और धोखे वाली स्कीम कैसे पहचानें।
+% निवेश का मतलब है पैसे को ऐसे मक़सद के लिए काम पर लगाना जो सालों दूर हो। पहला रुपया लगाने से पहले बुनियादी बातें सीखें।
+बचत पैसे को बचाती है; निवेश उसे महँगाई से तेज़ बढ़ाने की कोशिश करता है। क़ीमतें साल में 6 फ़ीसद बढ़ें तो 12 साल बाद 100 रुपये से लगभग आधी चीज़ें आएँगी। मगर बढ़त मुफ़्त नहीं होती: जो ज़्यादा फ़ायदा चाहे उसे ज़्यादा उतार-चढ़ाव भी सहना होगा।
+## क्या आप तैयार हैं?
+तभी शुरू करें जब इमरजेंसी फ़ंड हो, महँगा क़र्ज़ न हो और हेल्थ इंश्योरेंस हो। जो पैसा अगले तीन से पाँच साल में चाहिए उसे शेयर में न लगाएँ।
+## बड़ी क़िस्में
+- बैंक डिपॉज़िट, पोस्ट ऑफ़िस की स्कीम, PPF: कम जोखिम, तय फ़ायदा।
+- सरकारी बॉन्ड: कम जोखिम।
+- सोना: मुश्किल वक़्त में सहारा, मगर कोई आमदनी नहीं देता। डिजिटल शक्ल में बनवाई नहीं लगती।
+- म्यूचुअल फ़ंड: बहुत से लोगों का पैसा बहुत सी कंपनियों में। इंडेक्स फ़ंड बस बाज़ार के साथ चलता है और उसका ख़र्च कम होता है।
+- अकेले शेयर: ज़्यादा मौक़ा और ज़्यादा जोखिम; सिर्फ़ समझ के साथ और पैसे के छोटे हिस्से से।
+- ज़मीन और मकान: बड़ी रक़म, बिकने में देर, काग़ज़ जाँचने ज़रूरी।
+## वक़्त की ताक़त
+चक्रवृद्धि का मतलब है कि बढ़त ख़ुद भी बढ़ती है।
+? 3,000 रुपये महीना, साल का 10 फ़ीसद मान लें। 10 साल बाद लगभग 6 लाख (जमा 3.6 लाख)। 20 साल बाद लगभग 23 लाख (जमा 7.2 लाख)। 30 साल बाद लगभग 68 लाख (जमा 10.8 लाख)। सबसे ज़्यादा आख़िरी दस साल देते हैं। यह दर सिर्फ़ मिसाल है; असल फ़ायदा हर साल बदलता है और घाटा भी हो सकता है।
+## पाँच उसूल
+1. पहले मक़सद: किसलिए, कितना, कब तक?
+2. पैसा कई क़िस्म के निवेश में बाँटें।
+3. सही मौक़े का अंदाज़ा लगाने की जगह हर महीने तय रक़म लगाएँ (SIP)।
+4. ख़र्च देखें। 1.5 फ़ीसद ज़्यादा फ़ीस वाला फ़ंड 25 साल में नतीजे का बड़ा हिस्सा खा सकता है।
+5. बाज़ार गिरे तो घबराएँ नहीं। जो डरकर बेचता है वह काग़ज़ी घाटे को असली घाटा बना लेता है।
+## जो हलाल निवेश चाहते हैं
+बहुत से उलमा शेयर और फ़ंड की इजाज़त शर्तों के साथ देते हैं: कारोबार शराब, सूद, जुए वग़ैरह का न हो, क़र्ज़ और सूद की आमदनी तय हद से कम हो, और जो थोड़ा नाजायज़ हिस्सा आए वह दे दिया जाए। भारत में शरीअत की जाँच वाले फ़ंड और इंडेक्स मौजूद हैं। तय ब्याज ज़्यादातर उलमा के नज़दीक जायज़ नहीं। ऐसे आलिम से पूछें जो फ़ाइनेंस जानते हों।
+## धोखे वाली स्कीम पहचानें
+- "गारंटी" के साथ बड़ा फ़ायदा, जैसे महीने का 3 फ़ीसद।
+- दबाव: "सिर्फ़ आज।"
+- नए लोग लाने पर कमाई।
+- टेलीग्राम या व्हाट्सऐप ग्रुप में टिप्स, मुनाफ़े के स्क्रीनशॉट।
+- कंपनी SEBI या RBI में रजिस्टर्ड नहीं।
+! फ़्यूचर्स और ऑप्शन में ट्रेड करने वाले ज़्यादातर आम लोग पैसा गँवाते हैं; SEBI की अपनी तहक़ीक़ के मुताबिक़ लगभग दस में से नौ। निवेश के लिए क़र्ज़ न लें, और उस पैसे से ट्रेड न करें जिसकी घर को ज़रूरत है।
+= पहले सहारा, फिर निवेश।
+= वक़्त और पाबंदी सही मौक़े के अंदाज़े से ज़्यादा अहम हैं।
+= जोखिम बाँटें और ख़र्च पर नज़र रखें।
+= गारंटी वाला बड़ा फ़ायदा ख़तरे की निशानी है।
+= पैसा देने से पहले SEBI का रजिस्ट्रेशन देखें।
