@@ -1,0 +1,83 @@
+cat: womens-health
+level: 2
+note: health
+date: 2026-12-28
+tags: periods, menstruation, pcos, anaemia, pregnancy, menopause, breast, cervical cancer
+@en
+# Women's health: periods, iron, pregnancy and the checks that save lives
+~ What is normal in the menstrual cycle, warning signs, anaemia, PCOS in short, care in pregnancy, menopause, and important screening tests.
+% From the first period to menopause a woman's body changes many times. Knowing what is normal makes it easier to notice what is not.
+Many women put their own health last. Yet a large number of problems, from tiredness to infections, can be solved early and at low cost. Talking about them is no shame.
+[img 1]
+## The monthly cycle: what is normal?
+- A cycle of 21 to 35 days; in teenagers it is often irregular in the first years.
+- Bleeding for 2 to 7 days.
+- Mild pain that improves with warmth, movement or a simple painkiller.
+Change a pad every 4 to 6 hours, wash with plain water, and dry cloth pads in the sun. Bathing, exercise and touching food are no problem during a period; there is no medical reason for such bans.
+## See a doctor if
+- You soak a pad every hour for several hours, or bleed longer than 7 days.
+- There is bleeding between periods, after sex or after menopause.
+- Pain keeps you from school or work.
+- Periods stop for three months and you are not pregnant.
+- Discharge smells bad or itches, or burns when you pass urine.
+## Anaemia: the silent tiredness
+More than half of the women in India have too little haemoglobin. Signs are tiredness, pale eyelids, breathlessness on the stairs and hair loss. Get a blood test. Eat dal, green leaves, ragi, eggs or meat together with lemon or amla, and drink tea at least an hour after meals. Iron tablets are given free at government centres; take them for as long as the doctor says.
+? Shabana thought she was simply lazy. Her haemoglobin was 8.2. After three months of tablets and better food it was 11.8, and the tiredness was gone.
+## PCOS in short
+Irregular periods, acne, unwanted hair and weight gain together can mean PCOS. It is common and can be managed. Losing even five percent of the weight, regular movement and less sugar often bring the cycle back. A gynaecologist decides on tests and medicine.
+[img 2]
+## Pregnancy
+1. Begin folic acid before pregnancy or as early as possible, as your doctor advises.
+2. Register early and go to all check-ups: blood pressure, blood, urine, ultrasound.
+3. No tobacco, no alcohol, no medicine without asking.
+4. Plan the birth in a hospital and keep the ambulance number 102 or 108 ready.
+5. Notice the baby's movements every day in the last months.
+! Heavy bleeding, severe headache, blurred vision, swelling of the face, fits, fever or fewer movements of the baby are emergencies in pregnancy. Go to a hospital at once.
+## Checks that save lives
+- Breasts: get to know how yours look and feel. Show a doctor any lump, dimple or bloody discharge. Ask about mammography from the age of 40 to 50, earlier if a close relative had breast cancer.
+- Cervix: a screening test from the age of 30, at the interval your doctor advises. The HPV vaccine protects best when it is given between 9 and 14 years.
+- Bones: calcium, sunlight and strength exercises, above all after menopause.
+Menopause usually comes between 45 and 55. Hot flushes, bad sleep and mood changes are common and can be treated.
+= Know your cycle; heavy, long or unusual bleeding needs a check.
+= Constant tiredness: test the haemoglobin.
+= In pregnancy go to every check-up and give birth in a hospital.
+= Screening for breast and cervical cancer saves lives.
+= Pain that stops your daily life is not something to simply bear.
+@hi
+# महिलाओं की सेहत: माहवारी, आयरन, गर्भावस्था और जान बचाने वाली जाँचें
+~ माहवारी में क्या सामान्य है, ख़तरे की निशानियाँ, ख़ून की कमी, पीसीओएस मुख़्तसर में, गर्भावस्था की देखभाल, मेनोपॉज़, और ज़रूरी जाँचें।
+% पहली माहवारी से मेनोपॉज़ तक औरत का शरीर कई बार बदलता है। जो सामान्य है उसे जान लें तो जो नहीं है वह आसानी से पकड़ में आता है।
+बहुत सी औरतें अपनी सेहत को सबसे आख़िर में रखती हैं। हालाँकि थकान से लेकर इन्फ़ेक्शन तक बहुत सी परेशानियाँ जल्दी और कम ख़र्च में ठीक हो सकती हैं। इनके बारे में बात करने में कोई शर्म नहीं।
+## माहवारी: क्या सामान्य है?
+- 21 से 35 दिन का चक्र; लड़कियों में शुरू के सालों में अक्सर बेतरतीब होता है।
+- 2 से 7 दिन ख़ून आना।
+- हल्का दर्द जो सेंक, चलने-फिरने या मामूली दर्द की दवा से कम हो जाए।
+पैड हर 4 से 6 घंटे में बदलें, सादे पानी से धोएँ, और कपड़े के पैड धूप में सुखाएँ। इन दिनों नहाने, कसरत करने या खाना छूने में कोई हर्ज नहीं; ऐसी पाबंदियों की कोई डॉक्टरी वजह नहीं है।
+## डॉक्टर को कब दिखाएँ
+- कई घंटों तक हर घंटे पैड भर जाए, या 7 दिन से ज़्यादा ख़ून आए।
+- दो माहवारी के बीच, सोहबत के बाद या मेनोपॉज़ के बाद ख़ून आए।
+- दर्द की वजह से स्कूल या काम छूट जाए।
+- तीन महीने माहवारी न आए और गर्भ न हो।
+- बदबूदार या खुजली वाला पानी आए, या पेशाब में जलन हो।
+## ख़ून की कमी: ख़ामोश थकान
+भारत में आधी से ज़्यादा औरतों में हीमोग्लोबिन कम है। निशानियाँ हैं थकान, पलकों के अंदर का पीलापन, सीढ़ी पर साँस फूलना और बाल झड़ना। ख़ून की जाँच कराएँ। दाल, हरी पत्तियाँ, रागी, अंडा या गोश्त नींबू या आँवले के साथ खाएँ, और चाय खाने के कम से कम एक घंटे बाद पिएँ। सरकारी केंद्रों पर आयरन की गोली मुफ़्त मिलती है; जितने दिन डॉक्टर कहें उतने दिन लें।
+? शबाना समझती थीं कि वे बस सुस्त हैं। हीमोग्लोबिन 8.2 निकला। तीन महीने गोली और अच्छे खाने के बाद 11.8 हो गया और थकान चली गई।
+## पीसीओएस मुख़्तसर में
+बेतरतीब माहवारी, मुँहासे, अनचाहे बाल और बढ़ता वज़न साथ हों तो पीसीओएस हो सकता है। यह आम है और सँभाला जा सकता है। वज़न सिर्फ़ पाँच फ़ीसद घटने, पाबंदी से चलने-फिरने और कम चीनी से चक्र अक्सर ठीक होने लगता है। जाँच और दवा का फ़ैसला महिला रोग विशेषज्ञ करते हैं।
+## गर्भावस्था
+1. फ़ोलिक एसिड गर्भ से पहले या जितनी जल्दी हो सके, डॉक्टर की सलाह से शुरू करें।
+2. जल्दी रजिस्ट्रेशन कराएँ और हर जाँच पर जाएँ: ब्लड प्रेशर, ख़ून, पेशाब, अल्ट्रासाउंड।
+3. तंबाकू नहीं, शराब नहीं, बिना पूछे कोई दवा नहीं।
+4. पैदाइश अस्पताल में तय करें और एंबुलेंस नंबर 102 या 108 पास रखें।
+5. आख़िरी महीनों में बच्चे की हलचल रोज़ महसूस करें।
+! बहुत ख़ून आना, तेज़ सिरदर्द, धुँधला दिखना, चेहरे पर सूजन, दौरे, बुख़ार या बच्चे की हलचल कम होना गर्भावस्था में इमरजेंसी है। फ़ौरन अस्पताल जाएँ।
+## जान बचाने वाली जाँचें
+- स्तन: अपने स्तन की आम हालत जानें। कोई गाँठ, गड्ढा या ख़ून जैसा पानी हो तो डॉक्टर को दिखाएँ। 40 से 50 की उम्र से मैमोग्राफ़ी के बारे में पूछें, क़रीबी रिश्तेदार को स्तन कैंसर रहा हो तो पहले से।
+- बच्चेदानी का मुँह: 30 साल की उम्र से जाँच, डॉक्टर के बताए वक़्फ़े पर। एचपीवी का टीका 9 से 14 साल की उम्र में सबसे अच्छा असर करता है।
+- हड्डियाँ: कैल्शियम, धूप और ताक़त की कसरत, ख़ास तौर पर मेनोपॉज़ के बाद।
+मेनोपॉज़ आम तौर पर 45 से 55 साल के बीच आता है। अचानक गर्मी लगना, ख़राब नींद और मिज़ाज का बदलना आम है और इनका इलाज हो सकता है।
+= अपना चक्र जानें; बहुत ज़्यादा, लंबा या अजीब ख़ून आए तो जाँच कराएँ।
+= हमेशा थकान रहे तो हीमोग्लोबिन की जाँच कराएँ।
+= गर्भावस्था में हर जाँच पर जाएँ और पैदाइश अस्पताल में हो।
+= स्तन और बच्चेदानी के मुँह की जाँच जान बचाती है।
+= जो दर्द रोज़ का काम रोक दे वह चुपचाप सहने की चीज़ नहीं।

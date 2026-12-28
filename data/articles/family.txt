@@ -1,0 +1,76 @@
+cat: family
+level: 1
+note: none
+date: 2026-12-28
+tags: family life, home, quarrel, joint family, meals, respect, communication, ghar
+@en
+# A family that holds together: small habits with a large effect
+~ What strong families do, the table as a meeting place, speaking and listening, quarrelling fairly, joint family and nuclear family, and when help is needed.
+% Families are not strong because they never quarrel but because they find their way back to each other.
+Nobody chooses the family into which he is born, and yet it forms him more than school or friends. Good families are not perfect ones. They are those in which people feel safe, are listened to and can say sorry.
+[img 1]
+## Five habits of strong families
+1. They eat together at least once a day, without a screen.
+2. They greet and say goodbye properly, also on a bad day.
+3. They thank each other for everyday things: the food, the washing, the lift.
+4. They have customs of their own: Sunday breakfast, a walk after Friday prayer, a story at bedtime.
+5. They speak about others in the family with respect, above all in front of the children.
+[h 4939]
+## Talking so that the other one listens
+- Say "I" instead of "you always": "I was worried when nobody called" works better than "You never think of us".
+- One subject at a time, and not at the door or late at night.
+- Listen to the end, then repeat briefly what you have understood.
+- Ask: "Do you want advice, or should I just listen?"
+? The son comes home at eleven. Not: "Is this a hotel?" But: "I was afraid that something had happened. What time can I count on next time, and will you send a message if it gets later?" The next day, not in the night, both agree on a rule.
+## Quarrelling fairly
+- No insults, no old stories, no threats, no hands.
+- If it gets too hot: a break of 20 minutes, then go on talking.
+- Children do not have to take sides or carry messages.
+- The first to apologise loses nothing. "I was wrong when I shouted" is enough, without a "but".
+[img 2]
+## Joint family or on your own?
+Both can go well. In a joint family it helps to settle openly who pays what, who decides in the kitchen and how the children are brought up, and to give every couple a door that closes. Whoever lives apart should plan contact: a fixed evening for a call, visits, help in illness. The daughter-in-law and the son-in-law are family members, not guests on probation.
+## Sharing the work
+Write down all the work in the house for one week. Most families are surprised at how much one person does. Divide it according to time and strength, not according to sex; children from the age of four can lay the table, from ten cook a simple dish.
+## When help is needed
+Some things a family cannot solve alone: addiction, violence, constant humiliation, a deep depression. Bringing in a trusted elder, a counsellor or a doctor is not betrayal.
+! If somebody in the house is beaten or threatened, safety comes first. Women's helpline 181, children's helpline 1098, emergency 112.
+= One meal a day together, without a screen.
+= Speak about yourself instead of accusing.
+= Take a break in a quarrel and apologise without a "but".
+= Share out the housework visibly and fairly.
+= Get help early in case of violence or addiction.
+@hi
+# जो घर जुड़ा रहे: छोटी आदतें, बड़ा असर
+~ मज़बूत घराने क्या करते हैं, दस्तरख़्वान पर मुलाक़ात, बोलना और सुनना, झगड़े में इंसाफ़, साझा घर और अलग घर, और मदद कब लें।
+% घराने इसलिए मज़बूत नहीं होते कि कभी झगड़ते नहीं, बल्कि इसलिए कि एक-दूसरे तक लौटने का रास्ता ढूँढ लेते हैं।
+कोई अपना घराना चुनकर पैदा नहीं होता, फिर भी घर इंसान को स्कूल और दोस्तों से ज़्यादा बनाता है। अच्छे घर बेऐब नहीं होते। अच्छे घर वे हैं जहाँ लोग महफ़ूज़ महसूस करें, उनकी सुनी जाए और वे माफ़ी माँग सकें।
+## मज़बूत घरों की पाँच आदतें
+1. दिन में कम से कम एक बार साथ खाते हैं, बिना स्क्रीन के।
+2. ठीक से सलाम और अलविदा करते हैं, बुरे दिन में भी।
+3. रोज़ की चीज़ों पर शुक्रिया कहते हैं: खाना, कपड़े, छोड़ने जाना।
+4. उनके अपने छोटे रिवाज होते हैं: इतवार का नाश्ता, जुमे के बाद टहलना, सोते वक़्त कहानी।
+5. घर वालों का ज़िक्र इज़्ज़त से करते हैं, ख़ास तौर पर बच्चों के सामने।
+## ऐसे बोलें कि सामने वाला सुने
+- "तुम हमेशा" की जगह "मैं" कहें: "किसी का फ़ोन नहीं आया तो मुझे फ़िक्र हुई", यह "तुम्हें हमारी परवाह ही नहीं" से बेहतर काम करता है।
+- एक वक़्त में एक बात, और दरवाज़े पर या देर रात नहीं।
+- पूरी बात सुनें, फिर मुख़्तसर दोहराएँ कि आप क्या समझे।
+- पूछें: "सलाह चाहिए, या बस सुन लूँ?"
+? बेटा रात ग्यारह बजे आया। यह नहीं: "यह होटल है क्या?" बल्कि: "मुझे डर लगा कि कुछ हो न गया हो। अगली बार किस वक़्त तक आओगे, और देर हो तो मैसेज कर दोगे?" क़ायदा दोनों अगले दिन तय करते हैं, रात में नहीं।
+## इंसाफ़ वाला झगड़ा
+- न गाली, न पुरानी बातें, न धमकी, न हाथ उठाना।
+- बात गर्म हो जाए तो 20 मिनट का वक़्फ़ा, फिर बात आगे बढ़ाएँ।
+- बच्चों को न किसी का साथ देना पड़े, न पैग़ाम पहुँचाना।
+- जो पहले माफ़ी माँगे वह कुछ नहीं खोता। "मैंने चिल्लाकर ग़लत किया" काफ़ी है, "मगर" के बिना।
+## साझा घर या अलग घर?
+दोनों अच्छे चल सकते हैं। साझा घर में खुलकर तय करना मदद करता है कि कौन क्या ख़र्च देगा, रसोई में किसकी चलेगी और बच्चों की तरबियत कैसे होगी, और हर जोड़े को एक ऐसा कमरा मिले जिसका दरवाज़ा बंद हो सके। जो अलग रहते हैं वे मिलना-जुलना तय रखें: फ़ोन की एक शाम, आना-जाना, बीमारी में मदद। बहू और दामाद घर के लोग हैं, इम्तिहान पर आए मेहमान नहीं।
+## काम बाँटना
+एक हफ़्ते तक घर के सारे काम लिखें। ज़्यादातर घर हैरान रह जाते हैं कि एक इंसान कितना करता है। काम वक़्त और ताक़त के हिसाब से बाँटें, मर्द-औरत के हिसाब से नहीं; चार साल का बच्चा दस्तरख़्वान लगा सकता है, दस साल का एक सादा खाना बना सकता है।
+## जब मदद चाहिए
+कुछ बातें घर अकेले हल नहीं कर सकता: नशा, मारपीट, लगातार ज़लील करना, गहरी उदासी। किसी भरोसे के बुज़ुर्ग, काउंसलर या डॉक्टर को बीच में लाना ग़द्दारी नहीं है।
+! घर में किसी को मारा या धमकाया जाए तो पहले हिफ़ाज़त। महिला हेल्पलाइन 181, बच्चों की हेल्पलाइन 1098, इमरजेंसी 112।
+= दिन में एक खाना साथ, बिना स्क्रीन के।
+= इल्ज़ाम देने की जगह अपनी बात कहें।
+= झगड़े में वक़्फ़ा लें और "मगर" के बिना माफ़ी माँगें।
+= घर का काम सबके सामने और इंसाफ़ से बाँटें।
+= मारपीट या नशे में जल्दी मदद लें।

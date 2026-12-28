@@ -1,0 +1,67 @@
+cat: mens-health
+level: 1
+note: health
+date: 2026-12-28
+tags: heart, prostate, testosterone, smoking, belly, checkup, men
+@en
+# Men's health: the heart, habits and checks men tend to avoid
+~ Why men go to the doctor late, belly fat and the heart, tobacco and alcohol, prostate and testicles, mental health, and a check plan by age.
+% Men often wait until something hurts. A few checks and honest habits prevent most of the serious trouble.
+On average men live shorter lives than women, and a part of the reason is behaviour: more tobacco and alcohol, more risk on the road, fewer visits to a doctor. All of this can be changed.
+[img 1]
+## Heart first
+Heart disease is the most common cause of death among men, and in India it often strikes ten years earlier than in Western countries. The main risks are tobacco, high blood pressure, diabetes, high cholesterol, too little movement and fat around the belly.
+- Measure your waist at the navel. For Indian men more than 90 cm means a higher risk.
+- Walk briskly for 30 minutes on five days and use your muscles on two.
+- If your father or brother had a heart attack before 55, tell your doctor.
+! Pressure or pain in the chest, pain in the left arm, jaw or upper belly, cold sweat, breathlessness: call 112 or 108 at once. Do not drive yourself and do not wait to see whether it is "only gas".
+## Tobacco and alcohol
+Within a day after the last cigarette the heart already works more easily, and after about a year the risk of heart disease has dropped by nearly half. Set a date, tell your family, avoid the usual places and get help: the national quitline is 1800-11-2356. Gutka and khaini cause mouth cancer; show a doctor any white patch or sore in the mouth that does not heal in two weeks. As for alcohol, no amount is really good for health.
+? Imran smoked ten cigarettes a day. Instead of saying "I will stop some day" he chose a Friday, threw away the lighter, chewed fennel when the craving came and walked during the tea break. He slipped twice and began again. A year later he had saved more than 60,000 rupees.
+[img 2]
+## Subjects men do not talk about
+- Difficulties with erection: common, often an early sign of diabetes, blood pressure or stress. See a doctor, not an advertisement on a wall.
+- Testicles: a painless lump needs a check within days. Sudden strong pain is an emergency.
+- Prostate: from the age of 50 a weak stream or getting up at night to urinate should be looked at.
+- Low mood in men often shows itself as anger, drinking or silence. Asking for help is strength. Tele-MANAS: 14416.
+## A plan by age
+1. 20 to 30: blood pressure once a year, blood sugar if overweight, helmet and seat belt always.
+2. 30 to 40: add blood sugar and cholesterol, eyes and teeth.
+3. 40 to 50: a yearly check-up with ECG if the doctor advises it.
+4. From 50: talk to your doctor about prostate and bowel screening.
+Do not take testosterone, steroids or "strength" powders without tests and a doctor. They can harm the heart, the liver and fertility.
+= Keep an eye on waist, blood pressure and sugar.
+= Stopping tobacco is the biggest single gain.
+= Chest pressure with sweating: call for help at once.
+= Lumps, erection problems and low mood belong with a doctor.
+= Check yourself once a year, on a fixed date such as your birthday.
+@hi
+# पुरुषों की सेहत: दिल, आदतें और वे जाँचें जो मर्द टाल देते हैं
+~ मर्द डॉक्टर के पास देर से क्यों जाते हैं, तोंद और दिल, तंबाकू और शराब, प्रोस्टेट, मानसिक सेहत, और उम्र के हिसाब से जाँच।
+% मर्द अक्सर तब तक रुकते हैं जब तक कुछ दुखने न लगे। चंद जाँचें और सच्ची आदतें ज़्यादातर बड़ी परेशानियाँ रोक देती हैं।
+औसतन मर्दों की उम्र औरतों से कम होती है, और इसकी एक वजह बर्ताव है: ज़्यादा तंबाकू और शराब, सड़क पर ज़्यादा ख़तरा, डॉक्टर के पास कम जाना। यह सब बदला जा सकता है।
+## सबसे पहले दिल
+मर्दों में मौत की सबसे आम वजह दिल की बीमारी है, और भारत में यह अक्सर पश्चिमी मुल्कों से दस साल पहले आ जाती है। बड़े ख़तरे हैं तंबाकू, हाई ब्लड प्रेशर, शुगर, ज़्यादा कोलेस्ट्रॉल, कम चलना और पेट की चर्बी।
+- नाभि पर कमर नापें। हिंदुस्तानी मर्दों में 90 सेमी से ज़्यादा का मतलब ज़्यादा ख़तरा है।
+- पाँच दिन 30 मिनट तेज़ चाल से टहलें और दो दिन ताक़त की कसरत करें।
+- वालिद या भाई को 55 से पहले दिल का दौरा पड़ा हो तो डॉक्टर को बताएँ।
+! सीने में दबाव या दर्द, बाएँ हाथ, जबड़े या पेट के ऊपर दर्द, ठंडा पसीना, साँस फूलना: फ़ौरन 112 या 108 पर कॉल करें। ख़ुद गाड़ी न चलाएँ और यह देखने के लिए न रुकें कि "शायद गैस हो"।
+## तंबाकू और शराब
+आख़िरी सिगरेट के एक दिन के अंदर दिल का काम आसान होने लगता है, और लगभग एक साल बाद दिल की बीमारी का ख़तरा क़रीब आधा रह जाता है। एक तारीख़ तय करें, घर वालों को बताएँ, पुरानी जगहों से बचें और मदद लें: राष्ट्रीय क्विटलाइन 1800-11-2356 है। गुटखा और खैनी से मुँह का कैंसर होता है; मुँह में सफ़ेद दाग़ या ऐसा छाला जो दो हफ़्ते में न भरे, डॉक्टर को दिखाएँ। शराब की कोई भी मात्रा सेहत के लिए सच में अच्छी नहीं।
+? इमरान रोज़ दस सिगरेट पीते थे। "किसी दिन छोड़ दूँगा" कहने की जगह उन्होंने एक जुमा चुना, लाइटर फेंका, तलब आने पर सौंफ़ चबाई और चाय के वक़्त टहले। दो बार फिसले और फिर शुरू किया। एक साल में 60,000 रुपये से ज़्यादा बचे।
+## जिन बातों पर मर्द चुप रहते हैं
+- तनाव (इरेक्शन) में दिक़्क़त: आम है, अक्सर शुगर, ब्लड प्रेशर या फ़िक्र की शुरुआती निशानी। डॉक्टर को दिखाएँ, दीवार के इश्तिहार को नहीं।
+- अंडकोष: बिना दर्द की गाँठ हो तो कुछ ही दिनों में जाँच कराएँ। अचानक तेज़ दर्द इमरजेंसी है।
+- प्रोस्टेट: 50 की उम्र से पेशाब की पतली धार या रात में बार-बार उठना जाँच माँगता है।
+- मर्दों में उदासी अक्सर ग़ुस्से, नशे या ख़ामोशी की शक्ल में दिखती है। मदद माँगना हिम्मत है। टेली-मानस: 14416।
+## उम्र के हिसाब से
+1. 20 से 30: साल में एक बार ब्लड प्रेशर, वज़न ज़्यादा हो तो शुगर, हेलमेट और सीट बेल्ट हमेशा।
+2. 30 से 40: शुगर और कोलेस्ट्रॉल, आँख और दाँत भी।
+3. 40 से 50: हर साल पूरी जाँच, डॉक्टर कहें तो ईसीजी भी।
+4. 50 से आगे: प्रोस्टेट और आँत की जाँच के बारे में डॉक्टर से बात करें।
+टेस्टोस्टेरोन, स्टेरॉयड या "ताक़त" वाले पाउडर बिना जाँच और डॉक्टर के न लें। ये दिल, जिगर और औलाद की सलाहियत को नुक़सान पहुँचा सकते हैं।
+= कमर, ब्लड प्रेशर और शुगर पर नज़र रखें।
+= तंबाकू छोड़ना सबसे बड़ा फ़ायदा है।
+= सीने में दबाव के साथ पसीना आए तो फ़ौरन मदद बुलाएँ।
+= गाँठ, इरेक्शन की दिक़्क़त और उदासी डॉक्टर का काम है।
+= साल में एक बार तय तारीख़ पर जाँच कराएँ, जैसे सालगिरह पर।

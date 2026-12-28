@@ -68,6 +68,8 @@ const ACTS = KINDS.flatMap(({ k }) => JSON.parse(gunzipSync(readFileSync(new URL
 const RULINGS = { farz: ['फ़र्ज़', 'Farz'], wajib: ['वाजिब', 'Wajib'], sunnat: ['सुन्नत', 'Sunnat'], mustahab: ['मुस्तहब और नफ़्ल', 'Mustahab and nafl'], halal: ['हलाल और जायज़', 'Halal'], makruh: ['मकरूह', 'Makruh'], haram: ['हराम', 'Haram'] };
 STATIC['/rulings'] = ['फ़र्ज़, वाजिब, सुन्नत, हलाल, हराम · Farz, Wajib, Sunnat, Halal, Haram', 'कौन सा काम फ़र्ज़, वाजिब, सुन्नत, मुस्तहब, हलाल, मकरूह या हराम है - तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ। Which act is farz, wajib, sunnat, halal, makruh or haram, in pictures with references (Hanafi fiqh).'];
 for (const [k, [hi, en]] of Object.entries(RULINGS)) STATIC['/rulings/' + k] = [`${hi} काम तस्वीरों में · ${en} acts in pictures`, `${hi} काम तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ, फ़िक़्ह हनफ़ी के मुताबिक़। ${en} acts in pictures, named in Hindi, Urdu and English, with references (Hanafi fiqh).`];
+// the articles of the library (data/articles, packed into public/data/articles): one page each, Hindi and English
+export const LIBRARY = new Map(JSON.parse(gunzipSync(readFileSync(new URL('../public/data/articles/index.json.gz', import.meta.url)))).map(a => [a.s, a]));
 const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), ...ACTS.map(a => `/rulings/${a.k}/${a.id}`), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
 class TtlCache {
@@ -185,6 +187,13 @@ export function seo(cfg, sb) {
           dateCreated: q.created_at, answerCount: answers.length, author: author(q.asker_name), suggestedAnswer: answers.length ? answers : undefined } }] };
     }
     if ((m = /^\/articles\/([^/]+)$/.exec(p))) {
+      const l = LIBRARY.get(m[1]);
+      if (l) {
+        const image = `${origin}/img/articles/${l.s}.webp`;
+        return { title: `${l.t.hi} · ${l.t.en}`, desc: clip(`${l.x.hi} ${l.x.en}`, 300), type: 'article', image: [image, 1024, 576],
+          data: [{ '@context': 'https://schema.org', '@type': 'Article', headline: clip(l.t.hi, 110), alternativeHeadline: clip(l.t.en, 110), description: clip(l.x.en, 300), inLanguage: ['hi', 'en'],
+            datePublished: l.d, dateModified: l.d, keywords: l.g.join(', '), author: { '@type': 'Organization', name: SITE, url: origin + '/' }, publisher: org, mainEntityOfPage: url, image }] };
+      }
       if (!UUID.test(m[1])) return { noindex: true };   // never a real page
       if (!ready()) return {};
       const a = await article(m[1]);
@@ -220,13 +229,13 @@ export function seo(cfg, sb) {
     const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
     const d = await describe(p, origin, known);
     const title = d.title ? `${d.title} · ${SITE}` : DEFAULT_TITLE, desc = d.desc || DEFAULT_DESC;
-    const url = origin + p, image = origin + '/img/og.jpg';
+    const url = origin + p, [image, w, ht] = d.image || [origin + '/img/og.jpg', 1200, 630];
     const block = ['<!--seo:start-->', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(desc)}">`,
       d.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">`,
       `<meta property="og:type" content="${d.type || 'website'}">`, `<meta property="og:site_name" content="${SITE}">`,
       `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(clip(desc, 200))}">`,
       `<meta property="og:url" content="${esc(url)}">`, `<meta property="og:image" content="${esc(image)}">`,
-      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
+      `<meta property="og:image:width" content="${w}"><meta property="og:image:height" content="${ht}">`,
       `<meta property="og:image:alt" content="${SITE}">`, '<meta property="og:locale" content="hi_IN"><meta property="og:locale:alternate" content="en_IN">',
       '<meta name="twitter:card" content="summary_large_image">',
       ...(d.noindex ? [] : (d.data || []).map(ld)), '<!--seo:end-->'].join('\n');
@@ -258,7 +267,7 @@ export function seo(cfg, sb) {
       }
     }
     const u = (loc, last) => `<url><loc>${esc(origin + loc)}</loc>${last ? `<lastmod>${esc(String(last).slice(0, 10))}</lastmod>` : ''}</url>`;
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...SITEMAP_STATIC, ...hadithBookPages()].map(p => u(p)).join('\n')}\n${dyn.map(([p, l]) => u(p, l)).join('\n')}\n</urlset>\n`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...SITEMAP_STATIC, ...hadithBookPages()].map(p => u(p)).join('\n')}\n${[...LIBRARY.values()].map(a => u('/articles/' + a.s, a.d)).join('\n')}\n${dyn.map(([p, l]) => u(p, l)).join('\n')}\n</urlset>\n`;
   }
 
   return { head, sitemap };

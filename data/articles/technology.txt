@@ -1,0 +1,85 @@
+cat: technology
+level: 2
+note: none
+date: 2026-12-28
+tags: computer, internet, ai, artificial intelligence, mobile, cyber safety, password, privacy
+@en
+# Understanding technology: internet, AI and your safety
+~ How a message travels, what the cloud is, what AI can and cannot do, passwords and privacy, recognising deepfakes, and technology that serves you.
+% You do not need to be an engineer. But whoever understands the basics uses technology and is not used by it.
+We send pictures around the world in a second and speak to machines. For our grandparents this would have been a miracle. Behind it there is no magic but many simple steps that happen very quickly.
+[img 1]
+## How a message travels
+1. Your phone turns the text into zeros and ones and cuts them into small packets.
+2. If there is end-to-end encryption, they are locked so that only the receiver's phone has the key.
+3. By radio they go to the next mast or router, then through glass fibre cables, often across the ocean floor.
+4. The receiver's phone puts the packets together again.
+All this takes a fraction of a second. About 95 percent or more of the traffic between the continents runs through cables in the sea, not through satellites.
+## What is "the cloud"?
+Not a cloud in the sky, but the computers of other people in large halls. Practical, because your photos survive when the phone breaks. But ask: who has the key, and what happens if I no longer pay?
+## AI in plain words
+A language AI has learned from huge amounts of text which word probably follows. So it writes fluently, explains, translates, programmes and finds patterns. But:
+- It can state wrong things with full confidence.
+- It takes over prejudices from its data.
+- It knows nothing about your real situation unless you tell it.
+? Good: "Explain compound interest to a 12-year-old with an example." Good: "Find mistakes in my letter." Bad: "Which dose of this medicine should I take?" or "Is this fatwa correct?" Such questions belong with a doctor and a scholar.
+[img 2]
+## Your safety in seven steps
+1. A different password for each important account, at least 12 characters; three or four words that do not belong together are easy to remember.
+2. Use a password manager.
+3. Switch on two-step login for e-mail, bank and social media.
+4. Install updates, because they close holes.
+5. Apps only from the official store; check which permissions they want. A torch does not need your contacts.
+6. Make a second copy of your photos and papers.
+7. Before you sell the phone: back up, sign out, reset to factory settings.
+## Real or fake?
+With AI one can imitate faces and voices. If "your son" calls from an unknown number and needs money at once, hang up and call his usual number. Agree on a family password. With pictures look at hands, letters, shadows, and above all: does a reliable source report it as well?
+## Privacy
+Free of charge often means that you pay with data. Do not post tickets, school names or your location. Check once a year in the settings what is stored about you and delete old accounts.
+## Technology that serves you
+Decide what the device is for: learning, work, contact, joy. Remove everything else from the first page. Teach your parents one step at a time and let them press the buttons themselves.
+! If an account has been hacked: change the password from another device, end all other sessions, warn your contacts, and in case of money loss call 1930.
+= Messages travel in packets, mostly by cable.
+= AI writes fluently but may be wrong: check it.
+= Long, different passwords and two-step login.
+= In case of an urgent call for money: hang up and call back.
+= Give apps only the permissions they need.
+@hi
+# टेक्नोलॉजी को समझना: इंटरनेट, AI और आपकी हिफ़ाज़त
+~ मैसेज कैसे सफ़र करता है, क्लाउड क्या है, AI क्या कर सकता है और क्या नहीं, पासवर्ड और निजी बातें, नक़ली वीडियो पहचानना, और टेक्नोलॉजी जो आपके काम आए।
+% इंजीनियर होना ज़रूरी नहीं। मगर जो बुनियादी बातें समझता है वह टेक्नोलॉजी का इस्तेमाल करता है, टेक्नोलॉजी उसका नहीं।
+हम एक सेकंड में दुनिया भर में तस्वीरें भेजते हैं और मशीनों से बातें करते हैं। हमारे दादा-दादी के लिए यह करिश्मा होता। इसके पीछे जादू नहीं, बहुत से सादे क़दम हैं जो बहुत तेज़ी से होते हैं।
+## मैसेज कैसे सफ़र करता है
+1. आपका फ़ोन लिखावट को शून्य और एक में बदलता है और छोटे पैकेट बना देता है।
+2. एंड-टू-एंड एन्क्रिप्शन हो तो उन पर ताला लग जाता है जिसकी चाबी सिर्फ़ पाने वाले के फ़ोन में होती है।
+3. वे रेडियो से पास के टावर या राउटर तक जाते हैं, फिर शीशे के तारों से, अक्सर समुद्र की तह से होकर।
+4. पाने वाले का फ़ोन पैकेट दोबारा जोड़ देता है।
+यह सब एक सेकंड से भी कम में होता है। महाद्वीपों के बीच का लगभग 95 फ़ीसद या उससे ज़्यादा ट्रैफ़िक समुद्र के तारों से चलता है, सैटेलाइट से नहीं।
+## "क्लाउड" क्या है?
+आसमान का बादल नहीं, बल्कि बड़े हॉल में रखे दूसरों के कंप्यूटर। काम की चीज़ है, क्योंकि फ़ोन टूटे तो तस्वीरें बच जाती हैं। मगर पूछें: चाबी किसके पास है, और पैसा देना बंद करूँ तो क्या होगा?
+## AI आसान अल्फ़ाज़ में
+भाषा वाले AI ने बहुत सारी लिखावट से सीखा है कि किस लफ़्ज़ के बाद कौन सा लफ़्ज़ आ सकता है। इसलिए वह रवानी से लिखता है, समझाता है, तर्जुमा करता है, प्रोग्राम बनाता है और नमूने पहचानता है। मगर:
+- वह ग़लत बात भी पूरे यक़ीन से कह सकता है।
+- जिस डेटा से सीखा उसके तअस्सुब भी ले लेता है।
+- आपकी असली हालत के बारे में कुछ नहीं जानता, जब तक आप न बताएँ।
+? अच्छा: "12 साल के बच्चे को चक्रवृद्धि ब्याज मिसाल से समझाओ।" अच्छा: "मेरे ख़त में ग़लतियाँ ढूँढो।" ग़लत: "इस दवा की कितनी मात्रा लूँ?" या "क्या यह फ़तवा सही है?" ऐसे सवाल डॉक्टर और आलिम के लिए हैं।
+## सात क़दम में हिफ़ाज़त
+1. हर अहम खाते का अलग पासवर्ड, कम से कम 12 अक्षर; तीन-चार बेमेल अल्फ़ाज़ याद रखना आसान है।
+2. पासवर्ड मैनेजर इस्तेमाल करें।
+3. ईमेल, बैंक और सोशल मीडिया पर दो क़दम वाला लॉगिन चालू करें।
+4. अपडेट डालें, क्योंकि वे कमज़ोर जगहें बंद करते हैं।
+5. ऐप सिर्फ़ सरकारी स्टोर से; देखें कि वे कौन सी इजाज़त माँगते हैं। टॉर्च को आपके कॉन्टैक्ट नहीं चाहिए।
+6. तस्वीरों और काग़ज़ात की दूसरी कॉपी रखें।
+7. फ़ोन बेचने से पहले: बैकअप, साइन आउट, फ़ैक्टरी रीसेट।
+## असली या नक़ली?
+AI से चेहरे और आवाज़ें नक़ल हो सकती हैं। "आपका बेटा" अनजान नंबर से फ़ोन करके फ़ौरन पैसा माँगे तो फ़ोन रखें और उसके पुराने नंबर पर कॉल करें। घर का एक ख़ुफ़िया लफ़्ज़ तय कर लें। तस्वीरों में हाथ, अक्षर और साए देखें, और सबसे अहम: क्या कोई भरोसेमंद ज़रिया भी यह बता रहा है?
+## निजी बातें
+मुफ़्त का मतलब अक्सर यह होता है कि आप डेटा से क़ीमत देते हैं। टिकट, स्कूल का नाम या अपनी जगह न डालें। साल में एक बार सेटिंग में देखें कि आपके बारे में क्या जमा है और पुराने खाते मिटा दें।
+## टेक्नोलॉजी जो आपके काम आए
+तय करें कि फ़ोन किसलिए है: सीखना, काम, राब्ता, ख़ुशी। बाक़ी सब पहले पन्ने से हटा दें। अपने माँ-बाप को एक वक़्त में एक क़दम सिखाएँ और बटन ख़ुद उन्हें दबाने दें।
+! खाता हैक हो जाए तो: दूसरे डिवाइस से पासवर्ड बदलें, बाक़ी सब जगह से साइन आउट करें, अपने लोगों को ख़बर दें, और पैसा गया हो तो 1930 पर कॉल करें।
+= मैसेज पैकेट में चलते हैं, ज़्यादातर तार से।
+= AI रवानी से लिखता है मगर ग़लत हो सकता है: जाँचें।
+= लंबे, अलग-अलग पासवर्ड और दो क़दम वाला लॉगिन।
+= फ़ोन पर फ़ौरी पैसों की माँग हो: रखें और वापस कॉल करें।
+= ऐप को सिर्फ़ ज़रूरी इजाज़त दें।

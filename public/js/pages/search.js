@@ -6,6 +6,8 @@ import { fetchFeed, decorate } from '../data.js';
 import { avatarEl } from '../avatar.js';
 import { stars } from '../ulama.js';
 import { articleCard } from '../articles.js';
+import { loadLibrary } from '../library.js';
+import { found } from '../catlibrary.js';
 import { has021, cities, recent, remember, forget, highlight, attachSuggest, catLabel, catUrl } from '../gsearch.js';
 import { INDIA_STATES } from '../i18n.search.js';
 
@@ -122,8 +124,10 @@ export default async function search(view, ctx) {
     results.append(h('a.card.row.gs-quran', { href: `/quran?q=${encodeURIComponent(st.q)}` }, icon('book'), h('span.grow', t('gs.inQuran', { q: st.q })), h('span', '›')));
     // Arabic words: also in the hadith books (their text is Arabic only)
     if (/[\u0621-\u064A]/.test(st.q)) results.append(h('a.card.row.gs-hadith', { href: `/hadith?q=${encodeURIComponent(st.q)}` }, icon('book'), h('span.grow', t('gs.inHadith', { q: st.q })), h('span', '›')));
+    const lib = await loadLibrary().then(l => found(l, st.q, 6), () => null); if (my !== seq || !ctx.alive()) return;   // articles of the library
+    if (lib) results.append(lib);
     const total = d.scholars_n + d.questions_n + d.refs_n + d.articles_n + d.categories_n;
-    if (!total) { results.append(empty('search', t('gs.none'), h('a.btn.sm', { href: '/ask' }, t('home.ask')))); return; }
+    if (!total) { if (!lib) results.append(empty('search', t('gs.none'), h('a.btn.sm', { href: '/ask' }, t('home.ask')))); return; }
     const sec = (k, n, els) => n ? [h('div.section-h', h('h2', tabLabel(k)), n > els.length ? h('button.linkbtn', { type: 'button', onclick: () => { st.tab = k; tabsBar(); run(); } }, t('gs.seeall', { n })) : null), ...els] : [];
     results.append(...sec('cats', d.categories_n, [h('div.gs-wrap.gs-catchips', d.categories.map(catChip))]),
       ...sec('scholars', d.scholars_n, d.scholars.map(scholarRow)),
@@ -184,6 +188,9 @@ export default async function search(view, ctx) {
     if (!ok) return;
     clear(results);
     results.append(toolbar(countEl));
+    const lib = tab === 'articles' ? await loadLibrary().then(l => found(l, st.q), () => null) : null; if (my !== seq || !ctx.alive()) return;
+    if (lib) results.append(lib);
+    if (!total && lib) return;
     if (!total) results.append(empty('search', t('gs.none.tab'), nf() ? h('button.btn.sm.ghost', { type: 'button', onclick: () => { st.f = {}; run(); } }, t('gs.reset')) : null));
     else results.append(...[tab === 'refs' ? h('p.small.muted.gs-note', t('gs.refs.note')) : null, list, more].filter(Boolean));
   }

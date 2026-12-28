@@ -1,0 +1,85 @@
+cat: business-finance
+level: 3
+note: money
+date: 2026-12-28
+tags: shop, startup, profit, cash flow, pricing, udyam, mudra, gst, small business, karobar
+@en
+# Money in a small business: price, profit and cash flow
+~ Keeping business and private money apart, setting a price, break-even, why profitable shops run out of cash, credit sales, registration and support.
+% Many small businesses fail not for lack of customers but for lack of overview. Learn the few numbers that matter.
+A shop can be full of customers and still lose money. A tailor can have work until midnight and still be unable to pay the rent. The reason is almost always hidden in the figures. You need no degree for them, only a notebook and an hour a week.
+[img 1]
+## Separate accounts
+Open an account only for the business. Pay yourself a fixed monthly amount from it. Whoever takes money from the cash box whenever he needs some never knows whether the business earns or eats up savings.
+## Setting the price
+1. Direct cost per piece: material, packing, delivery, payment fees.
+2. Fixed costs a month: rent, wages, electricity, phone, instalments, and your own wage.
+3. Expected number of pieces a month.
+4. Price = direct cost + (fixed costs / pieces) + profit.
+Then compare with the market. If your price is much higher, lower the costs or offer something others do not have. Do not simply sell below cost.
+? A tiffin costs 62 rupees (food 50, packing 7, delivery 5). Fixed costs are 30,000 a month. At a price of 90 each tiffin leaves 28. 30,000 / 28 is about 1,072: only after 1,072 tiffins a month, or 42 on each of 26 working days, does the profit begin. That is the break-even point.
+## Profit is not cash
+You sell goods for 1 lakh on credit and pay the supplier today. On paper you have a profit, but the cash box is empty. So write a simple cash plan every week for the next eight weeks: what comes in, what goes out, what is left.
+- Agree on advance payment, at least a part.
+- Send the bill on the same day, remind politely after the agreed date.
+- Do not buy more stock than you sell in a month or two.
+- Keep a reserve of two to three months of fixed costs.
+[img 2]
+## Selling on credit
+Set a limit for each customer, write everything down and let them sign. A friend is also a customer. Whoever already owes you money gets nothing new until he has paid.
+## Papers and support in India
+- Udyam registration: free, online, opens the door to loans and schemes for small businesses.
+- FSSAI for food, shop licence from the municipality, GST above the turnover limit.
+- PM Mudra loans for small businesses without collateral, PM SVANidhi for street vendors. Apply at the bank or on the official portal, not through agents who ask for a fee in advance.
+- Partners need a written agreement: money, work, profit, exit.
+## The five figures for every Sunday
+1. Sales of the week.
+2. Money received.
+3. Open bills: who owes how much, since when?
+4. Stock that does not move.
+5. Money in the account and what must be paid in the next 14 days.
+! Do not grow with borrowed money before one unit earns money. If you lose 5 rupees on each piece, a hundred new customers only mean more loss. For contracts, taxes and larger loans get advice from an accountant.
+= Separate business and private money from the first day.
+= Know your cost per piece and your break-even point.
+= Profit on paper does not pay the rent; watch the cash.
+= Limit credit sales and write them down.
+= Five figures a week keep you in control.
+@hi
+# छोटे कारोबार का हिसाब: दाम, मुनाफ़ा और नक़दी
+~ कारोबार और घर का पैसा अलग रखना, दाम तय करना, ब्रेक-ईवन, मुनाफ़े वाली दुकान में नक़द क्यों ख़त्म होता है, उधार, रजिस्ट्रेशन और सरकारी मदद।
+% बहुत से छोटे कारोबार ग्राहक की कमी से नहीं, हिसाब की कमी से बंद होते हैं। वे चंद नंबर सीखें जो सच में अहम हैं।
+दुकान ग्राहकों से भरी हो और फिर भी घाटा हो सकता है। दर्ज़ी के पास आधी रात तक काम हो और फिर भी किराया न निकले। वजह लगभग हमेशा हिसाब में छुपी होती है। इसके लिए डिग्री नहीं, एक कॉपी और हफ़्ते में एक घंटा चाहिए।
+## अलग खाता
+सिर्फ़ कारोबार के लिए एक खाता खोलें। उसमें से अपने लिए हर महीने तय रक़म लें। जो ज़रूरत पड़ते ही गल्ले से निकाल लेता है उसे कभी पता नहीं चलता कि कारोबार कमा रहा है या बचत खा रहा है।
+## दाम तय करना
+1. एक नग का सीधा ख़र्च: सामान, पैकिंग, डिलीवरी, भुगतान की फ़ीस।
+2. महीने के बँधे ख़र्च: किराया, मज़दूरी, बिजली, फ़ोन, क़िस्तें, और आपकी अपनी तनख़्वाह।
+3. महीने में कितने नग बिकेंगे, इसका अंदाज़ा।
+4. दाम = सीधा ख़र्च + (बँधे ख़र्च / नग) + मुनाफ़ा।
+फिर बाज़ार से मिलाएँ। आपका दाम बहुत ज़्यादा हो तो ख़र्च घटाएँ या ऐसी चीज़ दें जो दूसरों के पास न हो। लागत से नीचे बेचना हल नहीं।
+? एक टिफ़िन 62 रुपये में पड़ता है (खाना 50, पैकिंग 7, डिलीवरी 5)। बँधे ख़र्च महीने के 30,000 हैं। 90 के दाम पर हर टिफ़िन से 28 बचते हैं। 30,000 / 28 लगभग 1,072: यानी महीने के 1,072 टिफ़िन के बाद, या 26 दिनों में रोज़ 42, तब मुनाफ़ा शुरू होता है। इसी को ब्रेक-ईवन कहते हैं।
+## मुनाफ़ा नक़द नहीं होता
+आपने 1 लाख का माल उधार बेचा और सप्लायर को आज ही पैसा दे दिया। काग़ज़ पर मुनाफ़ा है, मगर गल्ला ख़ाली है। इसलिए हर हफ़्ते अगले आठ हफ़्तों का सादा नक़द हिसाब लिखें: क्या आएगा, क्या जाएगा, क्या बचेगा।
+- पेशगी तय करें, कम से कम कुछ हिस्सा।
+- बिल उसी दिन भेजें, तय तारीख़ के बाद नरमी से याद दिलाएँ।
+- उतना ही माल लें जितना एक-दो महीने में बिक जाए।
+- दो से तीन महीने के बँधे ख़र्च अलग रखें।
+## उधार पर बेचना
+हर ग्राहक की हद तय करें, सब लिखें और दस्तख़त लें। दोस्त भी ग्राहक है। जिस पर पहले से बाक़ी है उसे चुकाने तक नया माल नहीं।
+## भारत में काग़ज़ और मदद
+- उद्यम रजिस्ट्रेशन: मुफ़्त, ऑनलाइन, छोटे कारोबार के लोन और योजनाओं का दरवाज़ा खोलता है।
+- खाने के काम के लिए FSSAI, नगर निगम से दुकान का लाइसेंस, बिक्री की हद से ऊपर GST।
+- छोटे कारोबार के लिए बिना ज़मानत PM मुद्रा लोन, रेहड़ी वालों के लिए PM स्वनिधि। अर्ज़ी बैंक में या सरकारी पोर्टल पर दें, पहले फ़ीस माँगने वाले एजेंट के ज़रिए नहीं।
+- साझेदारी हो तो लिखा हुआ समझौता: पैसा, काम, मुनाफ़ा, अलग होना।
+## हर इतवार के पाँच नंबर
+1. हफ़्ते की बिक्री।
+2. कितना पैसा सच में आया।
+3. बाक़ी बिल: किस पर कितना और कब से?
+4. वह माल जो नहीं बिक रहा।
+5. खाते में पैसा और अगले 14 दिनों में क्या देना है।
+! जब तक एक नग पर कमाई न हो, क़र्ज़ लेकर कारोबार न बढ़ाएँ। हर नग पर 5 रुपये घाटा हो तो सौ नए ग्राहक सिर्फ़ घाटा बढ़ाते हैं। समझौतों, टैक्स और बड़े लोन के लिए अकाउंटेंट से सलाह लें।
+= पहले दिन से कारोबार और घर का पैसा अलग रखें।
+= एक नग की लागत और ब्रेक-ईवन जानें।
+= काग़ज़ी मुनाफ़े से किराया नहीं निकलता; नक़दी पर नज़र रखें।
+= उधार की हद रखें और लिखें।
+= हफ़्ते के पाँच नंबर कारोबार आपके हाथ में रखते हैं।

@@ -1,0 +1,105 @@
+cat: fiqh
+level: 3
+note: islam
+date: 2026-12-28
+tags: nikah, talaq, khula, iddat, mehr, marriage, divorce, triple talaq, wali
+see: /ulama, /quran, /rulings
+@en
+# Nikah and talaq: conditions, rights and the correct way
+~ The pillars of nikah, mehr, rights of husband and wife, how a dispute is settled, the sunnah way of talaq, khula, iddah, and the views on three talaqs.
+Marriage is a strong covenant, and talaq is allowed as the last way out. A wrong word spoken in anger can break a home, so these rulings should be learned before they are needed.
+[q 30:21]
+## The conditions of nikah
+- Offer and acceptance (ijab and qabul), in one sitting and in clear words.
+- The free consent of the man and the woman. A forced marriage is an injustice.
+- Two Muslim witnesses who hear it.
+- The mehr: a gift that belongs to the wife alone. It is wajib even if it was not mentioned.
+- The wali (guardian): in the Shafii, Maliki and Hanbali schools a woman's nikah needs him. In the Hanafi school an adult woman may give her own consent, although doing it with the family is better.
+[h 58066]
+The Hanafi scholars understand this hadith in the light of others, such as the one that gives a woman more right over herself than her guardian (HadeethEnc 58068).
+? Write a nikahnama with the full names, the mehr, what has been paid and what is still due, and the signatures of the witnesses. In India also register the marriage; it protects both of them, especially the wife and the children.
+[img 1]
+## Rights on both sides
+- The husband provides food, clothing and a home according to his means, and lives with his wife in kindness.
+- The wife protects the home, his property and their private matters.
+- Both have a right to respect, faithfulness, loving company and a say in the affairs of the home.
+[q 4:19]
+Violence, insults, keeping back expenses and dowry demands are not "rights". Demanding dowry is against the teaching of Islam and a crime under Indian law.
+! If there is violence at home, first go to a safe place. In India the women's helpline is 181 and the emergency number 112. Patience does not mean suffering harm in silence.
+## When there is a dispute
+1. Talk calmly, at a good time, without bringing up old matters.
+2. Take some days of distance, but do not leave the wife without support.
+3. Choose one sensible person from each family as arbiters.
+[q 4:35]
+4. Get help from a counsellor or a scholar before a decision is made.
+## The sunnah way of talaq
+If nothing helps, the correct way is one talaq, spoken once, in a period of purity in which there has been no intimacy. Ibn Umar (may Allah be pleased with them) had given talaq during menstruation, and the Prophet ﷺ was displeased and told him to take his wife back and to wait (HadeethEnc 5827).
+- After one or two talaqs the husband may take his wife back during the iddah. After the iddah they need a new nikah with her consent.
+- After the third talaq he cannot take her back.
+[q 2:229]
+[img 2]
+## Three talaqs at once
+Saying talaq three times in one sitting is a sin according to the great majority. What happens then is a well-known disagreement:
+- The four schools: all three count and the marriage is over.
+- Some scholars, among them Ibn Taymiyyah and Ibn al-Qayyim, and the Ahl-e-Hadith: it counts as one.
+- The law in India: since the Act of 2019 instant triple talaq is void and a punishable offence.
+Nobody should give or take a fatwa on this from the internet. Take the exact words and circumstances to a qualified mufti, and also get legal advice.
+The sentence "The most hated of lawful things to Allah is talaq" is found in Abu Dawud 2178. Many hadith scholars called its chain weak or said that it ends with a Successor. The meaning, that talaq is not a small matter, is accepted.
+## Khula and faskh
+A wife who cannot continue may ask for khula: separation by agreement, usually by returning the mehr. If the husband is cruel, missing or does not provide, she may ask a qazi or a court to dissolve the marriage. In India the Dissolution of Muslim Marriages Act of 1939 gives her this right.
+## Iddah
+- After talaq: three periods for a woman who menstruates (three times of purity in the Shafii and Maliki schools); three months for one who does not.
+- If she is pregnant: until the birth.
+- After the husband's death: four months and ten days, or until the birth if she is pregnant.
+During the iddah after a revocable talaq the husband must provide a home and expenses. The mehr that is still due must be paid. The children's expenses stay the father's duty.
+= Nikah: offer, acceptance, consent, witnesses and mehr.
+= Kindness and support are duties, not favours.
+= Talk, arbitration and counselling come before talaq.
+= The sunnah way is one talaq in a time of purity.
+= For a real case go to a mufti and a lawyer, not to the internet.
+@hi
+# निकाह और तलाक़: शर्तें, हुक़ूक़ और सही तरीक़ा
+~ निकाह के अरकान, मेहर, मियाँ-बीवी के हुक़ूक़, झगड़ा कैसे सुलझाएँ, तलाक़ का सुन्नत तरीक़ा, ख़ुला, इद्दत और तीन तलाक़ पर उलमा की राय।
+निकाह एक मज़बूत अहद है, और तलाक़ आख़िरी रास्ते के तौर पर जायज़ है। ग़ुस्से में निकला एक ग़लत लफ़्ज़ घर तोड़ सकता है, इसलिए ये मसाइल ज़रूरत पड़ने से पहले सीख लेने चाहिए।
+## निकाह की शर्तें
+- ईजाब और क़बूल, एक ही मजलिस में और साफ़ अल्फ़ाज़ में।
+- मर्द और औरत दोनों की आज़ाद रज़ामंदी। ज़बरदस्ती की शादी ज़ुल्म है।
+- दो मुसलमान गवाह जो इसे सुनें।
+- मेहर: वह तोहफ़ा जो सिर्फ़ बीवी का है। ज़िक्र न हुआ हो तब भी वाजिब है।
+- वली (सरपरस्त): शाफ़ई, मालिकी और हंबली मज़हब में औरत के निकाह के लिए ज़रूरी है। हनफ़ी मज़हब में बालिग़ औरत ख़ुद रज़ामंदी दे सकती है, हालाँकि घर वालों के साथ करना बेहतर है।
+हनफ़ी उलमा इस हदीस को दूसरी हदीसों की रोशनी में समझते हैं, जैसे वह हदीस जो औरत को अपने बारे में उसके वली से ज़्यादा हक़ देती है (HadeethEnc 58068)।
+? निकाहनामा लिखवाएँ जिसमें पूरे नाम, मेहर, कितना अदा हुआ और कितना बाक़ी है, और गवाहों के दस्तख़त हों। हिंदुस्तान में शादी रजिस्टर भी कराएँ; इससे दोनों की हिफ़ाज़त होती है, ख़ास तौर पर बीवी और बच्चों की।
+## दोनों तरफ़ के हुक़ूक़
+- शौहर अपनी हैसियत के मुताबिक़ खाना, कपड़ा और घर दे, और बीवी के साथ अच्छे सुलूक से रहे।
+- बीवी घर, शौहर के माल और उनकी निजी बातों की हिफ़ाज़त करे।
+- दोनों का हक़ है: इज़्ज़त, वफ़ादारी, मुहब्बत का साथ और घर के मामलों में मशवरा।
+मारपीट, गाली, ख़र्च रोकना और दहेज माँगना कोई "हक़" नहीं है। दहेज माँगना इस्लाम की तालीम के ख़िलाफ़ है और हिंदुस्तानी क़ानून में जुर्म है।
+! घर में मारपीट हो तो पहले महफ़ूज़ जगह जाएँ। हिंदुस्तान में औरतों की हेल्पलाइन 181 और इमरजेंसी नंबर 112 है। सब्र का मतलब चुपचाप ज़ुल्म सहना नहीं है।
+## जब झगड़ा हो
+1. सुकून से, अच्छे वक़्त पर बात करें और पुरानी बातें न निकालें।
+2. कुछ दिन की दूरी रखें, मगर बीवी को बेसहारा न छोड़ें।
+3. दोनों ख़ानदानों से एक-एक समझदार शख़्स को सुलह के लिए चुनें।
+4. फ़ैसले से पहले किसी काउंसलर या आलिम से मदद लें।
+## तलाक़ का सुन्नत तरीक़ा
+जब कोई रास्ता न बचे तो सही तरीक़ा है एक तलाक़, एक बार, पाकी के ऐसे दिनों में जिनमें हमबिस्तरी न हुई हो। हज़रत इब्न उमर (रज़ियल्लाहु अन्हुमा) ने माहवारी में तलाक़ दे दी थी; नबी ﷺ नाराज़ हुए और फ़रमाया कि बीवी को लौटा लें और इंतज़ार करें (HadeethEnc 5827)।
+- एक या दो तलाक़ के बाद शौहर इद्दत के अंदर रुजू कर सकता है। इद्दत के बाद बीवी की मर्ज़ी से नया निकाह करना होगा।
+- तीसरी तलाक़ के बाद रुजू नहीं हो सकता।
+## एक साथ तीन तलाक़
+एक ही मजलिस में तीन बार तलाक़ कहना ज़्यादातर उलमा के नज़दीक गुनाह है। इसके बाद क्या होता है, इसमें मशहूर इख़्तिलाफ़ है:
+- चारों मज़हब: तीनों हो जाती हैं और निकाह ख़त्म हो जाता है।
+- कुछ उलमा, जैसे इब्न तैमिया और इब्न क़य्यिम, और अहले-हदीस: एक ही गिनी जाती है।
+- हिंदुस्तान का क़ानून: 2019 के क़ानून के बाद फ़ौरी तीन तलाक़ बेअसर है और सज़ा वाला जुर्म है।
+इस मामले में इंटरनेट से न फ़तवा दें, न लें। सही अल्फ़ाज़ और हालात लेकर किसी क़ाबिल मुफ़्ती के पास जाएँ और क़ानूनी सलाह भी लें।
+"हलाल चीज़ों में अल्लाह को सबसे नापसंद तलाक़ है", यह बात अबू दाऊद 2178 में है। बहुत से मुहद्दिसीन ने इसकी सनद को कमज़ोर कहा है या कहा है कि यह ताबिई पर रुक जाती है। मतलब, कि तलाक़ मामूली बात नहीं, सबने माना है।
+## ख़ुला और फ़स्ख़
+जो बीवी साथ न रह सके वह ख़ुला माँग सकती है: आपसी रज़ामंदी से अलग होना, आम तौर पर मेहर लौटाकर। शौहर ज़ालिम हो, लापता हो या ख़र्च न दे तो वह क़ाज़ी या अदालत से निकाह ख़त्म करने की दरख़्वास्त कर सकती है। हिंदुस्तान में 1939 का मुस्लिम विवाह विच्छेद क़ानून उसे यह हक़ देता है।
+## इद्दत
+- तलाक़ के बाद: जिसे माहवारी आती हो उसके लिए तीन हैज़ (शाफ़ई और मालिकी मज़हब में तीन तुह्र); जिसे न आती हो उसके लिए तीन महीने।
+- हामिला हो तो बच्चे की पैदाइश तक।
+- शौहर की वफ़ात के बाद: चार महीने दस दिन, या हामिला हो तो पैदाइश तक।
+रुजू वाली तलाक़ की इद्दत में शौहर को घर और ख़र्च देना होता है। बाक़ी मेहर अदा करना ज़रूरी है। बच्चों का ख़र्च बाप की ज़िम्मेदारी रहता है।
+= निकाह: ईजाब, क़बूल, रज़ामंदी, गवाह और मेहर।
+= अच्छा सुलूक और ख़र्च फ़र्ज़ हैं, एहसान नहीं।
+= तलाक़ से पहले बातचीत, सुलह और काउंसलिंग।
+= सुन्नत तरीक़ा है पाकी के दिनों में एक तलाक़।
+= असली मामले में मुफ़्ती और वकील के पास जाएँ, इंटरनेट पर नहीं।

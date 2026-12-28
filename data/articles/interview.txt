@@ -1,0 +1,81 @@
+cat: interview
+level: 2
+note: none
+date: 2026-12-28
+tags: job interview, questions, tell me about yourself, salary negotiation, video interview, hr
+@en
+# Job interviews: prepare, answer, negotiate
+~ Preparing in one evening, the six most common questions with sample answers, the STAR method, video interviews, talking about salary, and the day after.
+% An interview is a conversation in which both sides check whether they fit. Preparation takes away most of the fear.
+Whoever is invited has already convinced on paper. Now the company wants to know three things: Can you do the work? Do you want to do it? Will we get along with you?
+[img 1]
+## One evening of preparation
+1. Read the advertisement again and mark five requirements. Find one example from your life for each.
+2. Look at the company: what does it sell, to whom, what is new?
+3. Prepare two or three questions of your own.
+4. Lay out clean, simple clothes and your papers. Check the route; be there ten minutes early.
+5. Say the answers aloud, best of all with a friend. Do not learn them by heart.
+## Common questions
+- "Tell me about yourself." One minute: where I come from professionally, what I can do, why this job.
+- "Why do you want to work here?" Name something real about the company.
+- "What are your strengths?" Two, each with an example.
+- "What is a weakness?" A real one, and what you do about it.
+- "Why did you leave your last job?" Short and polite, never speak badly of others.
+- "Where do you see yourself in three years?" Show that you want to learn and stay.
+? Weakness: "I used to find it hard to speak in front of groups. For six months I have been presenting our weekly figures. I still get nervous, but I do it."
+## The STAR method for examples
+Situation: what was going on? Task: what was your job? Action: what did you do? Result: what came of it? Four sentences are often enough. Most of the time belongs to your own action.
+[img 2]
+## By video
+Test sound, camera and link an hour before. Light from the front, quiet room, camera at eye level. Look into the camera when you speak, and keep a phone number ready in case the line breaks.
+## Talking about salary
+Find out the usual range before. Wait until the company raises the subject. Name a range whose lower end you can live with: "From my research and experience I am thinking of 28,000 to 32,000." Think of the whole: working hours, travel, provident fund, insurance, learning. Ask for the offer in writing before you resign elsewhere.
+## Your questions at the end
+- What should I have achieved after three months?
+- How does a normal day look?
+- What are the next steps, and when will I hear from you?
+## The day after
+Write a short thank-you message. If you are rejected, ask politely for one hint. Many people have got the next vacancy because of a friendly answer.
+! You do not have to answer questions about marriage plans, pregnancy, religion or caste. A polite way: "That does not affect my work. I would like to tell you how I would do this job."
+= Five requirements, five examples: that is the best preparation.
+= Answer in one or two minutes, with an example.
+= Never speak badly of earlier employers.
+= Know the usual salary and name a range.
+= A thank-you message sets you apart.
+@hi
+# जॉब इंटरव्यू: तैयारी, जवाब और तनख़्वाह की बात
+~ एक शाम में तैयारी, छह सबसे आम सवाल नमूने के जवाब के साथ, STAR तरीक़ा, वीडियो इंटरव्यू, तनख़्वाह पर बात, और अगला दिन।
+% इंटरव्यू एक बातचीत है जिसमें दोनों तरफ़ वाले देखते हैं कि मेल है या नहीं। तैयारी से ज़्यादातर डर चला जाता है।
+जिसे बुलाया गया वह काग़ज़ पर पहले ही पसंद आ चुका है। अब कंपनी तीन बातें जानना चाहती है: क्या आप काम कर सकते हैं? क्या करना चाहते हैं? क्या हमारी आपसे बनेगी?
+## एक शाम की तैयारी
+1. इश्तिहार दोबारा पढ़ें और पाँच ज़रूरी बातें निशान लगाएँ। हर एक के लिए अपनी ज़िंदगी से एक मिसाल ढूँढें।
+2. कंपनी को देखें: क्या बेचती है, किसको, नया क्या है?
+3. अपने दो-तीन सवाल तैयार करें।
+4. साफ़ और सादे कपड़े और काग़ज़ निकाल लें। रास्ता देख लें; दस मिनट पहले पहुँचें।
+5. जवाब ज़ोर से बोलकर देखें, बेहतर है किसी दोस्त के साथ। रटें नहीं।
+## आम सवाल
+- "अपने बारे में बताइए।" एक मिनट: काम में मैं कहाँ से आया, क्या कर सकता हूँ, यह नौकरी क्यों।
+- "यहाँ क्यों काम करना चाहते हैं?" कंपनी की कोई सच्ची बात बताएँ।
+- "आपकी ख़ूबियाँ?" दो, हर एक मिसाल के साथ।
+- "कोई कमज़ोरी?" एक सच्ची, और आप उसके लिए क्या कर रहे हैं।
+- "पिछली नौकरी क्यों छोड़ी?" छोटा और अदब से, किसी की बुराई नहीं।
+- "तीन साल बाद ख़ुद को कहाँ देखते हैं?" दिखाएँ कि सीखना और टिकना चाहते हैं।
+? कमज़ोरी: "पहले मुझे लोगों के सामने बोलने में दिक़्क़त थी। छह महीने से मैं हर हफ़्ते के आँकड़े पेश कर रहा हूँ। अब भी घबराहट होती है, मगर करता हूँ।"
+## मिसाल के लिए STAR तरीक़ा
+हालत (Situation): क्या चल रहा था? ज़िम्मेदारी (Task): आपका काम क्या था? क़दम (Action): आपने क्या किया? नतीजा (Result): क्या निकला? अक्सर चार जुमले काफ़ी हैं। सबसे ज़्यादा वक़्त अपने क़दम को दें।
+## वीडियो पर
+एक घंटा पहले आवाज़, कैमरा और लिंक जाँचें। रोशनी सामने से, ख़ामोश कमरा, कैमरा आँख की ऊँचाई पर। बोलते वक़्त कैमरे में देखें, और लाइन कटने के लिए फ़ोन नंबर पास रखें।
+## तनख़्वाह की बात
+पहले से मालूम करें कि आम तौर पर कितना मिलता है। इंतज़ार करें कि बात कंपनी छेड़े। ऐसी हद बताएँ जिसके नीचे वाले सिरे पर भी आप राज़ी हों: "मेरी मालूमात और तजुर्बे के हिसाब से 28,000 से 32,000।" पूरी तस्वीर देखें: काम के घंटे, आना-जाना, पीएफ़, बीमा, सीखने का मौक़ा। दूसरी जगह इस्तीफ़ा देने से पहले ऑफ़र लिखकर लें।
+## आख़िर में आपके सवाल
+- तीन महीने बाद मुझसे क्या उम्मीद होगी?
+- एक आम दिन कैसा होता है?
+- आगे क्या होगा, और मुझे कब तक ख़बर मिलेगी?
+## अगला दिन
+शुक्रिया का छोटा मैसेज भेजें। इनकार हो तो अदब से एक सलाह माँगें। बहुत से लोगों को अगली जगह इसी अच्छे जवाब की वजह से मिली है।
+! शादी के इरादे, हमल, मज़हब या ज़ात के सवालों का जवाब देना ज़रूरी नहीं। अदब से कहें: "इसका मेरे काम पर कोई असर नहीं। मैं बताना चाहूँगा कि यह काम कैसे करूँगा।"
+= पाँच ज़रूरी बातें, पाँच मिसालें: यही सबसे अच्छी तैयारी है।
+= एक-दो मिनट में, मिसाल के साथ जवाब दें।
+= पुराने मालिक की बुराई कभी न करें।
+= आम तनख़्वाह जानें और एक हद बताएँ।
+= शुक्रिया का मैसेज आपको अलग बनाता है।

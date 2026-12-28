@@ -1,0 +1,82 @@
+cat: daily-routine
+level: 1
+note: none
+date: 2026-12-28
+tags: morning routine, evening routine, fajr, schedule, din ki shuruaat, shift work, routine
+see: /prayer
+@en
+# A good daily routine: morning, midday and evening
+~ Why routines relieve us, finding your own rhythm, a morning in three sizes, the low after lunch, an evening that prepares sleep, and shift work.
+% A good routine is like a rail: it carries you even on days when you have no strength.
+Every decision costs a little energy: what to wear, what to eat, when to begin? A routine makes these decisions once and for all. That leaves the head free for what really needs thinking.
+[img 1]
+## Find your rhythm first
+Some people are awake at five, others only at nine. This is partly inherited and changes with age. Observe for a week when you are clear in your head and when you are tired. Put difficult things into the clear hours and simple things into the others. For those who pray, the prayer times already give the day a natural frame, with a pause at every change of light.
+## A morning in three sizes
+- Small (10 minutes): make the bed, a glass of water, open the window, name one aim for the day.
+- Medium (30 minutes): in addition ten minutes of movement and a quiet breakfast.
+- Large (60 minutes): in addition Quran or a book, and the plan for the day.
+On good days the large one, on bad days the small one. So the chain does not break. And no phone during this time: whoever begins with messages begins with the wishes of others.
+? Salma, two small children: large mornings do not work. Her small one takes place before the children wake: Fajr, water, five minutes on the roof, one line in the notebook. "These fifteen minutes belong to me, and I am more patient afterwards."
+[img 2]
+## Midday
+- Eat at about the same time, sitting down, without a screen.
+- Afterwards ten minutes on foot; this keeps you awake better than tea.
+- A short nap of 10 to 20 minutes before three o'clock refreshes. Longer makes many people groggy.
+- In the afternoon low do simple tasks: calls, tidying, filing.
+## The end of work
+Write down in two minutes what is still open and what comes first tomorrow. Then say aloud: "Finished for today." This small sign helps the head to let go. Those who work at home put the laptop into a drawer.
+## The evening
+1. Eat two to three hours before going to bed.
+2. Prepare tomorrow: clothes, bag, breakfast.
+3. An hour with people, a book or a hobby.
+4. Dim the lights, phone out of the room.
+5. The same time in bed, also at the weekend, give or take an hour.
+How to sleep better is explained in the article on sleep.
+## Shift work
+Keep the same order even if the times change: after the shift a snack, a shower, a dark room, earplugs. Sunglasses on the way home after the night shift. If possible rotate forwards (early, late, night). Protect one meal a day with the family.
+## A routine for children
+Pictures instead of a clock: brush teeth, get dressed, breakfast, bag. Children who know what comes next argue less.
+! A routine should serve you. If it breaks down because of illness, a baby or grief, that is no failure; go back to the small version. If you are tired for weeks in spite of enough sleep, have it checked by a doctor.
+= Do the hard things in your clear hours.
+= Have a small version for bad days.
+= The phone does not open the day.
+= End work with a sign.
+= The same sleeping time is the anchor for everything.
+@hi
+# दिन की अच्छी तरतीब: सुबह, दोपहर और शाम
+~ तरतीब बोझ क्यों हल्का करती है, अपना वक़्त पहचानना, तीन नाप की सुबह, दोपहर की सुस्ती, नींद की तैयारी वाली शाम, और शिफ़्ट का काम।
+% अच्छी तरतीब पटरी जैसी है: वह उन दिनों भी आगे ले जाती है जब ताक़त न हो।
+हर फ़ैसला थोड़ी ताक़त लेता है: क्या पहनूँ, क्या खाऊँ, कब शुरू करूँ? तरतीब ये फ़ैसले एक बार में हमेशा के लिए कर देती है। फिर दिमाग़ उस काम के लिए ख़ाली रहता है जिसमें सच में सोचना हो।
+## पहले अपना वक़्त पहचानें
+कुछ लोग पाँच बजे ताज़ा होते हैं, कुछ नौ बजे के बाद। यह कुछ हद तक पैदाइशी है और उम्र के साथ बदलता है। एक हफ़्ता देखें कि दिमाग़ कब साफ़ चलता है और कब थकता है। मुश्किल काम साफ़ घंटों में रखें और आसान बाक़ी में। नमाज़ पढ़ने वालों के दिन को नमाज़ के वक़्त पहले ही एक क़ुदरती चौखटा देते हैं, रोशनी के हर बदलाव पर एक ठहराव।
+## तीन नाप की सुबह
+- छोटी (10 मिनट): बिस्तर ठीक करें, एक गिलास पानी, खिड़की खोलें, दिन का एक मक़सद तय करें।
+- दरमियानी (30 मिनट): साथ में दस मिनट चलना-फिरना और सुकून का नाश्ता।
+- बड़ी (60 मिनट): साथ में क़ुरआन या किताब, और दिन की योजना।
+अच्छे दिन बड़ी, बुरे दिन छोटी। इस तरह सिलसिला नहीं टूटता। और इस वक़्त फ़ोन नहीं: जो मैसेज से दिन शुरू करता है वह दूसरों की ख़्वाहिशों से शुरू करता है।
+? सलमा के दो छोटे बच्चे हैं: बड़ी सुबह नहीं हो पाती। उनकी छोटी सुबह बच्चों के उठने से पहले है: फ़ज्र, पानी, पाँच मिनट छत पर, कॉपी में एक लाइन। "ये पंद्रह मिनट मेरे हैं, और इनके बाद मुझमें ज़्यादा सब्र होता है।"
+## दोपहर
+- लगभग एक ही वक़्त पर, बैठकर, बिना स्क्रीन के खाएँ।
+- इसके बाद दस मिनट पैदल; यह चाय से बेहतर जगाता है।
+- तीन बजे से पहले 10 से 20 मिनट की झपकी ताज़ा कर देती है। ज़्यादा सोने से बहुत से लोग सुस्त हो जाते हैं।
+- सुस्ती के वक़्त आसान काम: फ़ोन, समेटना, काग़ज़।
+## काम का ख़ात्मा
+दो मिनट में लिखें कि क्या बाक़ी है और कल सबसे पहले क्या होगा। फिर ज़ोर से कहें: "आज का काम ख़त्म।" इस छोटी सी निशानी से दिमाग़ काम छोड़ पाता है। घर से काम करने वाले लैपटॉप दराज़ में रख दें।
+## शाम
+1. सोने से दो-तीन घंटे पहले खा लें।
+2. कल की तैयारी: कपड़े, बैग, नाश्ता।
+3. एक घंटा लोगों, किताब या शौक़ के साथ।
+4. रोशनी कम, फ़ोन कमरे से बाहर।
+5. एक ही वक़्त पर बिस्तर, छुट्टी के दिन भी, एक घंटा इधर-उधर।
+बेहतर नींद कैसे आए, यह नींद वाले लेख में है।
+## शिफ़्ट का काम
+वक़्त बदले तब भी तरतीब वही रखें: शिफ़्ट के बाद हल्का खाना, नहाना, अँधेरा कमरा, कान में प्लग। रात की शिफ़्ट के बाद घर जाते हुए धूप का चश्मा। हो सके तो शिफ़्ट आगे की तरफ़ बदले (सुबह, शाम, रात)। दिन का एक खाना घर वालों के साथ बचाकर रखें।
+## बच्चों की तरतीब
+घड़ी की जगह तस्वीरें: दाँत साफ़, कपड़े, नाश्ता, बैग। जिन बच्चों को पता हो कि आगे क्या है वे कम बहस करते हैं।
+! तरतीब आपके लिए है। बीमारी, नए बच्चे या ग़म की वजह से टूट जाए तो यह नाकामी नहीं; छोटी शक्ल पर लौट आएँ। पूरी नींद के बावजूद हफ़्तों थकान रहे तो डॉक्टर से जाँच कराएँ।
+= मुश्किल काम अपने साफ़ घंटों में करें।
+= बुरे दिनों के लिए छोटी शक्ल रखें।
+= दिन फ़ोन से शुरू न हो।
+= काम को एक निशानी के साथ ख़त्म करें।
+= सोने का एक वक़्त पूरे दिन का लंगर है।

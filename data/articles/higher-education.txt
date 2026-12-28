@@ -1,0 +1,77 @@
+cat: higher-education
+level: 2
+note: none
+date: 2026-12-28
+tags: college, university, admission, scholarship, cuet, degree, study abroad, education loan
+@en
+# College and university: choosing, paying and making the most of it
+~ How to compare colleges, entrance exams, the full cost, scholarships, education loans, studying abroad, and what to do in the first year.
+% A degree costs years and money. Choose with facts, look for scholarships early, and use the time well.
+After class 12 brochures and agents arrive. They show buildings and smiling faces. What matters is something else: good teaching, recognition, honest results, and a price that does not burden the family for ten years.
+[img 1]
+## Compare with facts
+1. Recognition: UGC for universities, AICTE for technical courses, NMC for medicine, BCI for law, NCTE for teaching.
+2. Accreditation (NAAC, NBA) and the NIRF ranking as a first hint, not as the final word.
+3. How many students finish, and where do they work one year later? Ask for the middle salary, not for the highest one.
+4. Talk to students of the third year without the staff listening.
+5. Visit library, laboratory, hostel and toilets. They show how a college treats its students.
+## Entrance exams
+CUET for many central universities, JEE for engineering, NEET for medicine, CLAT for law; many states have their own. Dates and rules change every year, so read only the official website and note all last dates in one list.
+## The full cost
+? Tuition 60,000 a year looks cheap. Add hostel and food 84,000, travel 12,000, books and laptop 15,000, exam fees 6,000. That makes 1,77,000 a year, and 5,31,000 for three years. Compare this figure, not the tuition fee.
+[img 2]
+## Scholarships
+- National Scholarship Portal (scholarships.gov.in): central and state schemes for low income, SC, ST, OBC, minorities, girls and students with disabilities.
+- Scholarships of the state, the university and foundations.
+- Have income, caste and domicile certificates and a bank account linked with Aadhaar ready in time. Most applications are in the months after admission.
+Apply for several. Many places stay empty because nobody applied.
+## Education loan
+Borrow only for a course with good prospects, and at most as much as you will probably earn in the first year of work. Compare interest, the time until repayment begins, and collateral. Government schemes help with interest for low incomes.
+## Studying abroad
+Calculate tuition, rent, insurance and visa for the whole time. Check whether the degree is valid in India. Agents often receive a commission from certain universities; ask the university directly.
+## The first year decides much
+- Attend from the first day; gaps grow quickly.
+- Get to know two teachers personally.
+- Learn a skill beside the course and look for an internship from the second year.
+- Find friends who also want something.
+! Ragging is a crime. The national helpline is 1800-180-5522, free, day and night. Never give original certificates to a college permanently; by the rules of the UGC it may not keep them.
+= Check recognition before anything else.
+= Compare the full cost of all years.
+= Apply for scholarships early and for several.
+= Limit the loan to the first year's expected salary.
+= Use the first year for good habits and contacts.
+@hi
+# कॉलेज और यूनिवर्सिटी: चुनना, ख़र्च और पूरा फ़ायदा
+~ कॉलेज कैसे मिलाएँ, एंट्रेंस, पूरा ख़र्च, वज़ीफ़े, एजुकेशन लोन, बाहर पढ़ना, और पहले साल में क्या करें।
+% डिग्री में साल और पैसे दोनों लगते हैं। हक़ीक़त देखकर चुनें, वज़ीफ़े जल्दी ढूँढें, और वक़्त का अच्छा इस्तेमाल करें।
+बारहवीं के बाद ब्रोशर और एजेंट आने लगते हैं। वे इमारतें और मुस्कुराते चेहरे दिखाते हैं। अहम कुछ और है: अच्छी पढ़ाई, मान्यता, सच्चे नतीजे, और ऐसा ख़र्च जो घर पर दस साल बोझ न बने।
+## हक़ीक़त से मिलाएँ
+1. मान्यता: यूनिवर्सिटी के लिए UGC, तकनीकी कोर्स के लिए AICTE, डॉक्टरी के लिए NMC, वकालत के लिए BCI, टीचिंग के लिए NCTE।
+2. NAAC, NBA का दर्जा और NIRF रैंकिंग पहला इशारा है, आख़िरी बात नहीं।
+3. कितने छात्र कोर्स पूरा करते हैं, और एक साल बाद कहाँ काम करते हैं? सबसे ऊँची नहीं, बीच की तनख़्वाह पूछें।
+4. तीसरे साल के छात्रों से बात करें, जब स्टाफ़ न सुन रहा हो।
+5. लाइब्रेरी, लैब, हॉस्टल और बाथरूम देखें। इनसे पता चलता है कि कॉलेज छात्रों की कितनी क़द्र करता है।
+## एंट्रेंस इम्तिहान
+बहुत सी केंद्रीय यूनिवर्सिटियों के लिए CUET, इंजीनियरिंग के लिए JEE, डॉक्टरी के लिए NEET, वकालत के लिए CLAT; बहुत से राज्यों के अपने इम्तिहान हैं। तारीख़ें और नियम हर साल बदलते हैं, इसलिए सिर्फ़ सरकारी साइट पढ़ें और सारी आख़िरी तारीख़ें एक सूची में लिखें।
+## पूरा ख़र्च
+? साल की फ़ीस 60,000 सस्ती लगती है। हॉस्टल और खाना 84,000, आना-जाना 12,000, किताबें और लैपटॉप 15,000, इम्तिहान फ़ीस 6,000 जोड़ें। साल के 1,77,000 और तीन साल के 5,31,000 हुए। फ़ीस नहीं, यह रक़म मिलाएँ।
+## वज़ीफ़े
+- नेशनल स्कॉलरशिप पोर्टल (scholarships.gov.in): कम आमदनी, SC, ST, OBC, अक़लियत, लड़कियों और माज़ूर छात्रों के लिए केंद्र और राज्य की योजनाएँ।
+- राज्य, यूनिवर्सिटी और फ़ाउंडेशन के वज़ीफ़े।
+- आमदनी, जाति और निवास के सर्टिफ़िकेट और आधार से जुड़ा बैंक खाता वक़्त पर तैयार रखें। ज़्यादातर अर्ज़ियाँ दाख़िले के बाद के महीनों में होती हैं।
+कई जगह अर्ज़ी दें। बहुत से वज़ीफ़े इसलिए रह जाते हैं कि किसी ने अर्ज़ी ही नहीं दी।
+## एजुकेशन लोन
+लोन सिर्फ़ अच्छे मौक़े वाले कोर्स के लिए लें, और ज़्यादा से ज़्यादा उतना जितना काम के पहले साल में शायद कमाएँगे। ब्याज, चुकाना कब शुरू होगा और ज़मानत मिलाएँ। कम आमदनी वालों को सरकारी योजनाएँ ब्याज में मदद देती हैं।
+## बाहर पढ़ना
+पूरे वक़्त की फ़ीस, किराया, बीमा और वीज़ा गिनें। देखें कि डिग्री भारत में मान्य है या नहीं। एजेंटों को अक्सर कुछ यूनिवर्सिटियों से कमीशन मिलता है; सीधे यूनिवर्सिटी से पूछें।
+## पहला साल बहुत कुछ तय करता है
+- पहले दिन से जाएँ; पीछे छूटा हुआ जल्दी बढ़ता है।
+- दो उस्तादों से अच्छी पहचान बनाएँ।
+- कोर्स के साथ एक हुनर सीखें और दूसरे साल से इंटर्नशिप ढूँढें।
+- ऐसे दोस्त बनाएँ जो ख़ुद भी कुछ करना चाहते हों।
+! रैगिंग जुर्म है। राष्ट्रीय हेल्पलाइन 1800-180-5522 है, मुफ़्त, दिन-रात। असली सर्टिफ़िकेट हमेशा के लिए कॉलेज को न दें; UGC के नियम से वह उन्हें रख नहीं सकता।
+= सबसे पहले मान्यता जाँचें।
+= सारे सालों का पूरा ख़र्च मिलाएँ।
+= वज़ीफ़े के लिए जल्दी और कई जगह अर्ज़ी दें।
+= लोन पहले साल की उम्मीद वाली तनख़्वाह तक रखें।
+= पहले साल को अच्छी आदतों और पहचान के लिए इस्तेमाल करें।

@@ -1,0 +1,72 @@
+cat: loans
+level: 2
+note: money
+date: 2026-12-28
+tags: emi, interest, credit card, cibil, home loan, personal loan, debt, loan app, karz
+@en
+# Loans and debt: borrow wisely, get out of debt
+~ When a loan makes sense, the true cost of an EMI, credit score, comparing offers, two ways out of debt, loan apps, and the Islamic view of interest.
+% A loan is income of the future spent today. Know its full price before you sign.
+A loan can open a door, for example to education or a house. It can also eat up the income of many years. The difference lies in three questions: What is it for? What does it really cost? Can I still pay if things go badly?
+[img 1]
+## Useful and harmful loans
+- May make sense: education with good prospects, a house within your means, tools or stock for a business that already earns.
+- Better avoided: weddings, phones, holidays, shares, or paying one loan with another that is just as expensive.
+Rule of thumb: all instalments together at most 30 to 40 percent of the net income.
+## What does an EMI really cost?
+? A loan of 1,00,000 rupees at 14 percent for 3 years: EMI about 3,420, total about 1,23,000. The same loan for 5 years: EMI about 2,330, total about 1,39,600. The small instalment looks friendly but costs 16,600 rupees more.
+Always ask for the APR, which includes all fees, and for the Key Facts Statement that lenders have to give you. "Flat rate 8 percent" is in reality about 14 to 15 percent, because you keep paying interest on the full amount although you are paying it back.
+## Your credit score
+It ranges from 300 to 900; above 750 opens better offers. Pay on time, use less than a third of your card limit, do not apply everywhere at once, and check your report once a year free of charge. Correct mistakes in writing.
+[img 2]
+## The way out of debt
+1. List all debts: amount, rate, instalment, last date.
+2. Take no new loans. Put the card in a drawer.
+3. Pay the minimum on all of them, and everything extra on one.
+4. Avalanche: first the one with the highest rate; this saves the most money. Snowball: first the smallest; this gives quick success. Choose the one you will stick to.
+5. Talk to the bank early about a longer term, a lower rate or a break. Silence makes everything worse.
+6. Sell what you do not need and look for extra income for a limited time.
+Credit cards often cost 36 to 45 percent a year. Whoever pays only the minimum pays for years.
+## Loan apps and harassment
+Take loans only from banks and NBFCs that are registered with the RBI. Illegal apps give small sums for a few days, read your contacts and then threaten you. Recovery agents may not abuse you, publish your photos or call at night. Collect proof, complain to the lender and the RBI, call 1930, and go to the police in case of threats.
+! No debt is worth a life. If the pressure becomes too much, speak to someone today: Tele-MANAS 14416, free, day and night.
+## The Islamic view
+Taking and giving interest is haram according to the consensus of the scholars. The alternatives are an interest-free loan (qard hasan) from family or a society, buying in instalments at a fixed total price, or partnership. For a house loan in a country without Islamic banks scholars differ in cases of real need; ask a mufti about your own situation. Writing down every debt is a command of the Quran:
+[q 2:282]
+= Ask for the total cost, not for the EMI.
+= Instalments at most 30 to 40 percent of the income.
+= Clear the most expensive debt first, or the smallest for motivation.
+= Speak to the lender early.
+= Never use loan apps that are not registered.
+@hi
+# लोन और क़र्ज़: समझदारी से लें, क़र्ज़ से बाहर निकलें
+~ लोन कब सही है, EMI की असली क़ीमत, क्रेडिट स्कोर, ऑफ़र मिलाना, क़र्ज़ से निकलने के दो रास्ते, लोन ऐप, और सूद पर इस्लामी नज़रिया।
+% लोन आने वाले कल की कमाई है जो आज ख़र्च होती है। दस्तख़त से पहले उसकी पूरी क़ीमत जान लें।
+लोन एक दरवाज़ा खोल सकता है, जैसे पढ़ाई या घर का। वह कई साल की कमाई खा भी सकता है। फ़र्क़ तीन सवालों में है: किसलिए है? असल में कितने का पड़ेगा? हालात बिगड़ें तो क्या तब भी चुका पाऊँगा?
+## काम के और नुक़सान वाले लोन
+- सही हो सकता है: अच्छे मौक़े वाली पढ़ाई, अपनी हैसियत का घर, चलते हुए कारोबार के औज़ार या माल।
+- बचना बेहतर: शादी, फ़ोन, घूमना, शेयर, या एक लोन को उतने ही महँगे दूसरे लोन से चुकाना।
+मोटा हिसाब: सारी क़िस्तें मिलाकर हाथ में आने वाली आमदनी के 30 से 40 फ़ीसद से ज़्यादा न हों।
+## EMI असल में कितने की पड़ती है?
+? 1,00,000 रुपये का लोन, 14 फ़ीसद पर, 3 साल: EMI लगभग 3,420, कुल लगभग 1,23,000। वही लोन 5 साल: EMI लगभग 2,330, कुल लगभग 1,39,600। छोटी क़िस्त अच्छी लगती है मगर 16,600 रुपये ज़्यादा लेती है।
+हमेशा APR पूछें, जिसमें सारी फ़ीस शामिल होती है, और वह Key Facts Statement माँगें जो देना लोन देने वाले पर लाज़िम है। "फ़्लैट रेट 8 फ़ीसद" असल में लगभग 14 से 15 फ़ीसद होता है, क्योंकि आप पैसा लौटाते रहते हैं और ब्याज पूरी रक़म पर लगता रहता है।
+## क्रेडिट स्कोर
+यह 300 से 900 तक होता है; 750 से ऊपर बेहतर ऑफ़र मिलते हैं। वक़्त पर चुकाएँ, कार्ड की हद का एक तिहाई से कम इस्तेमाल करें, एक साथ हर जगह अर्ज़ी न दें, और साल में एक बार अपनी रिपोर्ट मुफ़्त देखें। ग़लती हो तो लिखकर ठीक कराएँ।
+## क़र्ज़ से बाहर का रास्ता
+1. सारे क़र्ज़ लिखें: रक़म, दर, क़िस्त, आख़िरी तारीख़।
+2. नया लोन न लें। कार्ड दराज़ में रख दें।
+3. सब पर कम से कम रक़म दें, और जो ज़्यादा हो वह किसी एक पर।
+4. पहला तरीक़ा: सबसे ऊँची दर वाला पहले; इससे पैसा सबसे ज़्यादा बचता है। दूसरा तरीक़ा: सबसे छोटा पहले; इससे जल्दी कामयाबी दिखती है। वह चुनें जिस पर टिके रहें।
+5. बैंक से जल्दी बात करें: लंबी मुद्दत, कम दर या कुछ मोहलत। चुप रहने से सब बिगड़ता है।
+6. जिसकी ज़रूरत नहीं वह बेचें और कुछ वक़्त के लिए अलग कमाई ढूँढें।
+क्रेडिट कार्ड अक्सर साल का 36 से 45 फ़ीसद लेता है। जो सिर्फ़ मिनिमम भरता है वह सालों तक भरता रहता है।
+## लोन ऐप और धमकियाँ
+लोन सिर्फ़ RBI में रजिस्टर्ड बैंक और NBFC से लें। ग़ैर-क़ानूनी ऐप चंद दिनों के लिए छोटी रक़म देते हैं, आपके कॉन्टैक्ट पढ़ते हैं और फिर धमकाते हैं। वसूली वाले न गाली दे सकते हैं, न तस्वीरें फैला सकते हैं, न रात में फ़ोन कर सकते हैं। सबूत जमा करें, लोन देने वाले और RBI से शिकायत करें, 1930 पर कॉल करें, और धमकी मिले तो पुलिस के पास जाएँ।
+! कोई क़र्ज़ जान से बढ़कर नहीं। दबाव हद से बढ़ जाए तो आज ही किसी से बात करें: टेली-मानस 14416, मुफ़्त, दिन-रात।
+## इस्लामी नज़रिया
+सूद लेना और देना उलमा के इज्मा से हराम है। दूसरे रास्ते हैं घर वालों या किसी सोसाइटी से बिना ब्याज क़र्ज़ (क़र्ज़-ए-हसना), तय कुल क़ीमत पर क़िस्तों में ख़रीदना, या साझेदारी। जिस मुल्क में इस्लामी बैंक न हों वहाँ सच्ची ज़रूरत में होम लोन पर उलमा का इख़्तिलाफ़ है; अपनी हालत मुफ़्ती से पूछें। हर क़र्ज़ को लिखना क़ुरआन का हुक्म है:
+= EMI नहीं, कुल क़ीमत पूछें।
+= क़िस्तें आमदनी के 30 से 40 फ़ीसद से ज़्यादा नहीं।
+= सबसे महँगा क़र्ज़ पहले उतारें, या हौसले के लिए सबसे छोटा।
+= लोन देने वाले से जल्दी बात करें।
+= जो लोन ऐप रजिस्टर्ड न हो उसे कभी इस्तेमाल न करें।

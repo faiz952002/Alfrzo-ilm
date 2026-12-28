@@ -1,8 +1,8 @@
 // Service worker for Alfrzo Ilm (registered by js/app.js).
 // Kept small, so nobody can ever be stuck on old app code or stale data:
 //   * everything is fetched from the network first; a copy is used ONLY when there is no internet;
-//   * reading offline: the Quran, hadith, dua and 99 Names pages (and the app code they need) keep a copy of what was
-//     opened, so a surah or book read once can be read again without internet. Nothing else is kept: no API answers,
+//   * reading offline: the Quran, hadith, dua and 99 Names pages and the articles of the library (and the app code they need)
+//     keep a copy of what was opened, so a surah, book or article read once can be read again without internet. Nothing else is kept: no API answers,
 //     no personal data, nothing from other sites;
 //   * the daily tools that work on the phone alone (prayer times, Hijri calendar, tasbeeh, Qibla, zakat) open offline
 //     too: they need only the app page and its code, kept the same way;
@@ -12,8 +12,8 @@
 const OFFLINE = 'alfrzo-offline-v2';
 const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=3'];
 const READ = 'alfrzo-read-v1';
-const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;   // pages that work offline
-const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings|lang)\/|img\/(rulings|quran|qibla)\/|fonts\/|js\/|css\/)/;      // what they need (code, styles, texts)
+const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)|^\/articles\/[a-z][a-z-]*$/;   // pages that work offline
+const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings|lang|articles)\/|img\/(rulings|quran|qibla|articles)\/|fonts\/|js\/|css\/)/;      // what they need (code, styles, texts)
 const SHELL = '/__read-shell';                                              // the app page itself (the same for every route)
 
 self.addEventListener('install', event => {

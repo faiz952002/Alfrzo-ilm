@@ -1,0 +1,80 @@
+cat: household-finance
+level: 1
+note: money
+date: 2026-12-28
+tags: household budget, grocery, electricity bill, monthly ration, ghar ka kharcha, kitchen budget
+@en
+# Running the household with little money: groceries, bills and planning
+~ The monthly ration list, shopping cleverly, a week of menus, lower bills for electricity and gas, hidden leaks, and doing the accounts together.
+% The household is the business we run every day. With a plan the same money lasts for noticeably longer.
+[q 25:67]
+Between stinginess and waste lies the middle way. In most homes a tenth of the food ends in the dustbin and some money every month in things nobody notices. That is exactly where one can save without anybody going without.
+[img 1]
+## The ration list
+1. Write down for one month what is really used up: rice, atta, dal, oil, sugar, tea, soap.
+2. Make a fixed list out of it with quantities. Stick it inside the cupboard door.
+3. Buy dry goods once a month, vegetables twice a week.
+4. Before every purchase look into the cupboard and the fridge.
+## Buying cleverly
+- Compare the price per kilo or litre; it is printed small on the shelf label.
+- Buy vegetables and fruit in season, in the evening at the market they are cheaper.
+- Large packs only of what does not spoil.
+- Look at the lower and upper shelves; the dear things are at eye level.
+- Ration card and Jan Aushadhi shop: use what you are entitled to.
+? For 4 people a menu for the week with 2,000 rupees: Monday rajma rice, Tuesday vegetables and roti, Wednesday egg curry, Thursday khichdi with curd, Friday chicken biryani (one kilo is enough for two meals), Saturday chana, Sunday leftovers in a new form: rice becomes tahari, roti becomes chilla rolls. Prices differ from place to place; the principle stays the same.
+[img 2]
+## Lower bills
+- Fridge: do not open it all the time, clean the seal, a hand's breadth from the wall.
+- AC at 26 degrees with a fan feels like 23. Each degree higher saves about 6 percent.
+- LED instead of old lamps; geyser off after 15 minutes.
+- When buying appliances look at the BEE stars: the dearer five-star device is often cheaper after some years.
+- Gas: soak dal and rice, use the pressure cooker, lid on, flame no wider than the pot.
+- Water: repair a dripping tap; wash vegetables in a bowl and water the plants with it.
+## Looking for leaks
+Go through the bank statement once: subscriptions nobody uses, twice insured, charges for a low balance, daily online deliveries. 60 rupees a day for delivery and snacks are 21,900 rupees a year.
+## Doing it together
+Once a month 20 minutes at the table, tea included. What did we plan, what was it really, what do we change? Children may see the electricity bill and help to find ideas. Housework that is not paid also has a value: the person who runs the house should have money of their own at their disposal, without having to ask each time.
+## An envelope for the unexpected
+Put 500 to 1,000 rupees a month aside only for things such as a broken mixer, a visit to the doctor, a wedding gift. Then they do not upset the month.
+! Do not save on medicine, on food for children and pregnant women, or on old gas hoses. If money is lacking for food, ask for the ration card (NFSA), the Anganwadi and the mosque or community fund; that is no shame.
+= A fixed list prevents most wrong purchases.
+= Look at the price per kilo and at the season.
+= Plan leftovers as a meal of their own.
+= Small daily sums are large yearly sums.
+= Twenty minutes together each month.
+@hi
+# कम पैसों में घर चलाना: राशन, बिल और योजना
+~ महीने के राशन की सूची, होशियार ख़रीदारी, हफ़्ते का मेनू, बिजली और गैस के कम बिल, छुपे हुए ख़र्च, और मिलकर हिसाब।
+% घर वह कारोबार है जो हम रोज़ चलाते हैं। योजना हो तो वही पैसा काफ़ी ज़्यादा दिन चलता है।
+कंजूसी और फ़िज़ूलख़र्ची के बीच का रास्ता है। ज़्यादातर घरों में खाने का दसवाँ हिस्सा कूड़े में जाता है और हर महीने कुछ पैसा ऐसी चीज़ों में जिन पर किसी की नज़र नहीं। बचत ठीक यहीं हो सकती है, बिना किसी को कमी महसूस कराए।
+## राशन की सूची
+1. एक महीना लिखें कि सच में क्या ख़र्च होता है: चावल, आटा, दाल, तेल, चीनी, चाय, साबुन।
+2. उससे मात्रा के साथ पक्की सूची बनाएँ। अलमारी के दरवाज़े के अंदर चिपका दें।
+3. सूखा सामान महीने में एक बार लें, सब्ज़ी हफ़्ते में दो बार।
+4. हर ख़रीदारी से पहले अलमारी और फ़्रिज में झाँक लें।
+## होशियार ख़रीदारी
+- एक किलो या लीटर का दाम मिलाएँ; वह शेल्फ़ पर छोटे अक्षरों में लिखा होता है।
+- सब्ज़ी और फल मौसम के लें; शाम को बाज़ार में सस्ते मिलते हैं।
+- बड़ा पैकेट सिर्फ़ उस चीज़ का जो ख़राब न हो।
+- नीचे और ऊपर की शेल्फ़ भी देखें; महँगी चीज़ें आँख के सामने रखी जाती हैं।
+- राशन कार्ड और जन औषधि की दुकान: जिसका हक़ है वह लें।
+? 4 लोगों का हफ़्ते का मेनू 2,000 रुपये में: सोमवार राजमा-चावल, मंगल सब्ज़ी-रोटी, बुध अंडा करी, जुमेरात खिचड़ी-दही, जुमा चिकन बिरयानी (एक किलो दो वक़्त चलता है), सनीचर चने, इतवार बचा हुआ नई शक्ल में: चावल की तहरी, रोटी के रोल। दाम हर जगह अलग हैं; उसूल वही रहता है।
+## कम बिल
+- फ़्रिज: बार-बार न खोलें, रबड़ साफ़ रखें, दीवार से एक हाथ दूर।
+- AC 26 डिग्री पर और साथ में पंखा 23 जैसा लगता है। हर एक डिग्री बढ़ाने से लगभग 6 फ़ीसद बचत।
+- पुराने बल्ब की जगह LED; गीज़र 15 मिनट बाद बंद।
+- मशीन लेते वक़्त BEE के स्टार देखें: महँगी पाँच स्टार मशीन कुछ साल में अक्सर सस्ती पड़ती है।
+- गैस: दाल-चावल भिगोएँ, प्रेशर कुकर लें, ढक्कन रखें, आँच बर्तन से चौड़ी न हो।
+- पानी: टपकता नल ठीक करें; सब्ज़ी कटोरे में धोएँ और वही पानी पौधों को दें।
+## छुपे हुए ख़र्च ढूँढें
+एक बार बैंक का स्टेटमेंट पढ़ें: सब्सक्रिप्शन जो कोई नहीं देखता, दो बार बीमा, कम बैलेंस का चार्ज, रोज़ की ऑनलाइन डिलीवरी। डिलीवरी और नाश्ते के रोज़ 60 रुपये साल में 21,900 होते हैं।
+## मिलकर हिसाब
+महीने में एक बार 20 मिनट मेज़ पर, चाय के साथ। क्या सोचा था, असल में क्या हुआ, क्या बदलें? बच्चे भी बिजली का बिल देखें और तरकीबें ढूँढें। घर का वह काम जिसकी तनख़्वाह नहीं मिलती उसकी भी क़ीमत है: घर चलाने वाले के पास अपनी मर्ज़ी से ख़र्च करने के लिए कुछ पैसा हो, हर बार माँगे बिना।
+## अचानक ख़र्च का लिफ़ाफ़ा
+हर महीने 500 से 1,000 रुपये सिर्फ़ ऐसी चीज़ों के लिए रखें: ख़राब मिक्सर, डॉक्टर, शादी का तोहफ़ा। फिर इनसे महीना नहीं बिगड़ता।
+! दवा, बच्चों और हामिला औरतों के खाने और पुराने गैस पाइप पर बचत न करें। खाने के लिए पैसे कम पड़ें तो राशन कार्ड (NFSA), आँगनवाड़ी और मस्जिद या बिरादरी के फ़ंड से मदद लें; इसमें कोई शर्म नहीं।
+= पक्की सूची ज़्यादातर ग़लत ख़रीदारी रोक देती है।
+= एक किलो का दाम और मौसम देखें।
+= बचे हुए खाने को भी मेनू में रखें।
+= रोज़ की छोटी रक़म साल में बड़ी हो जाती है।
+= हर महीने बीस मिनट साथ बैठें।

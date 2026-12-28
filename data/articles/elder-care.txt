@@ -1,0 +1,83 @@
+cat: elder-care
+level: 2
+note: none
+date: 2026-12-28
+tags: parents, old age, dementia, falls, caregiver, senior citizen, buzurg, walidain
+@en
+# Caring for elderly parents: with respect and without burning out
+~ What old people really wish for, a safe home, medicines, falls and memory, money and papers, sharing the care, and looking after the carer.
+% Those who once held our hand now need ours. How to help so that dignity remains and nobody breaks under it.
+[q 17:23-24]
+Most elderly people are not afraid of death as much as of being a burden. So the first question is not "What do I have to do for you?" but "How do you want to live, and what should I take off your hands?" Whatever they can still do themselves, let them do, even if it takes longer.
+[h 3718]
+## A daily rhythm with dignity
+- Greet them first when you come in, sit down, ask and listen. Ten minutes of full attention are worth more than an hour beside the television.
+- Ask for their advice and their stories; write down or record the family's history.
+- Speak facing them, slowly and clearly, not loudly and not as to a child.
+- Knock before entering, and ask before helping with washing.
+[img 1]
+## A safe home
+Falls are among the most frequent causes of serious injuries in old age. Half an hour of work prevents many:
+1. Remove loose carpets and cables.
+2. A handle at the toilet and in the bath, a non-slip mat, a plastic chair for washing.
+3. A night light on the way to the toilet.
+4. Firm shoes instead of loose slippers.
+5. Eyes and ears checked once a year.
+6. Daily walking and getting up from the chair ten times keep the legs strong.
+## Medicines
+? A box with compartments for morning, noon and evening costs 100 rupees. On Sunday the grandson fills it together with his grandmother, using the list on the fridge: name, dose, what for. At each visit to the doctor the list comes along, and the question: "Can one of them be stopped?"
+[img 2]
+## Forgetfulness
+Looking for keys is normal. It is not normal if someone gets lost in a street they know, asks the same thing every few minutes, can no longer handle money or changes in character. Have it examined, because sometimes a lack of vitamin B12, the thyroid or a depression is behind it. With dementia arguing does not help. Agree, distract, keep fixed times, and put a card with a telephone number in the pocket. Elder helpline in India: 14567.
+## Money and papers
+Talk early, together with brothers and sisters: pension, health insurance (Ayushman Bharat covers people from 70 years), bank with nominee, will, wishes for treatment. Protect them against telephone fraud: agree that they never pay anything without calling you first. By Indian law (2007) children must support parents who cannot support themselves.
+## Sharing the care
+Very often one daughter-in-law or daughter does everything. Sit down together: who gives time, who gives money, who takes the nights, who takes the visits to the doctor? Whoever lives far away can pay, call daily and come for two weeks so that the others may rest.
+## Looking after the carer
+- One free half day a week is a necessity.
+- Talk to others who care for someone.
+- Bad conscience and anger are normal feelings; speak about them.
+- Hire help for a few hours if possible.
+! A sudden crooked mouth, a weak arm or unclear speech: this is a stroke, every minute counts, call 108. Sudden confusion, too, is an emergency. If you notice that you become rough while caring, get help at once.
+= Ask what they want, and leave them what they can do.
+= Make bath, light and floor safe today.
+= A list and a box for the medicines.
+= Share time, money and nights in the family.
+= Whoever cares needs breaks.
+@hi
+# बुज़ुर्ग माँ-बाप की देखभाल: इज़्ज़त के साथ, ख़ुद टूटे बिना
+~ बुज़ुर्ग सच में क्या चाहते हैं, महफ़ूज़ घर, दवाएँ, गिरना और भूलना, पैसे और काग़ज़, देखभाल बाँटना, और देखभाल करने वाले का ख़याल।
+% जिन्होंने कभी हमारा हाथ थामा, आज उन्हें हमारे हाथ की ज़रूरत है। मदद ऐसे करें कि इज़्ज़त बनी रहे और कोई टूटे नहीं।
+ज़्यादातर बुज़ुर्ग मौत से उतना नहीं डरते जितना बोझ बनने से। इसलिए पहला सवाल यह नहीं कि "मुझे आपके लिए क्या करना है?" बल्कि यह कि "आप कैसे रहना चाहते हैं, और कौन सा काम मैं ले लूँ?" जो वे ख़ुद कर सकते हैं करने दें, चाहे देर लगे।
+## इज़्ज़त वाला दिन
+- आते ही पहले उन्हें सलाम करें, बैठें, पूछें और सुनें। पूरे ध्यान के दस मिनट टीवी के सामने के एक घंटे से बढ़कर हैं।
+- उनसे मशवरा और क़िस्से पूछें; घराने की कहानी लिखें या रिकॉर्ड करें।
+- सामने बैठकर धीरे और साफ़ बोलें, ऊँची आवाज़ में नहीं और बच्चों की तरह नहीं।
+- अंदर जाने से पहले दस्तक दें, और नहलाने में मदद से पहले पूछें।
+## महफ़ूज़ घर
+बुढ़ापे में गंभीर चोट की सबसे आम वजहों में गिरना है। आधे घंटे का काम बहुत कुछ रोक देता है:
+1. ढीले क़ालीन और तार हटाएँ।
+2. शौचालय और नहाने की जगह पर हैंडल, न फिसलने वाली चटाई, नहाने के लिए प्लास्टिक की कुर्सी।
+3. शौचालय के रास्ते में रात की बत्ती।
+4. ढीली चप्पल की जगह मज़बूत जूते।
+5. साल में एक बार आँख और कान की जाँच।
+6. रोज़ टहलना और कुर्सी से दस बार उठना टाँगें मज़बूत रखता है।
+## दवाएँ
+? सुबह, दोपहर और शाम के ख़ानों वाला डिब्बा 100 रुपये का आता है। इतवार को पोता दादी के साथ मिलकर उसे भरता है, फ़्रिज पर लगी सूची देखकर: नाम, मात्रा, किसलिए। डॉक्टर के पास हर बार सूची साथ जाती है, और यह सवाल: "क्या इनमें से कोई बंद हो सकती है?"
+## भूलना
+चाबी ढूँढना आम बात है। यह आम नहीं कि कोई जानी-पहचानी गली में खो जाए, हर कुछ मिनट पर वही पूछे, पैसे न सँभाल सके या मिज़ाज बदल जाए। जाँच कराएँ, क्योंकि कभी-कभी वजह विटामिन B12 की कमी, थायरॉइड या उदासी होती है। डिमेंशिया में बहस से फ़ायदा नहीं। हाँ में हाँ मिलाएँ, ध्यान बदलें, वक़्त तय रखें, और जेब में फ़ोन नंबर वाला कार्ड रखें। बुज़ुर्गों की हेल्पलाइन: 14567।
+## पैसे और काग़ज़
+भाई-बहन मिलकर जल्दी बात करें: पेंशन, हेल्थ इंश्योरेंस (आयुष्मान भारत में 70 साल से ऊपर के लोग शामिल हैं), नॉमिनी वाला बैंक खाता, वसीयत, इलाज के बारे में उनकी मर्ज़ी। फ़ोन की ठगी से बचाएँ: तय करें कि वे आपको फ़ोन किए बिना कभी कोई भुगतान नहीं करेंगे। भारत के क़ानून (2007) के मुताबिक़ जो माँ-बाप अपना ख़र्च न उठा सकें उनका ख़र्च औलाद पर है।
+## देखभाल बाँटना
+अक्सर एक ही बहू या बेटी सब करती है। साथ बैठें: वक़्त कौन देगा, पैसा कौन, रातें कौन, डॉक्टर के पास कौन ले जाएगा? जो दूर रहता है वह पैसे दे सकता है, रोज़ फ़ोन कर सकता है और दो हफ़्ते आकर दूसरों को आराम दे सकता है।
+## देखभाल करने वाले का ख़याल
+- हफ़्ते में आधा दिन छुट्टी ज़रूरत है।
+- उन लोगों से बात करें जो ख़ुद किसी की देखभाल करते हैं।
+- दिल में मलाल और ग़ुस्सा आना आम है; इस पर बात करें।
+- हो सके तो कुछ घंटों के लिए मदद रखें।
+! अचानक मुँह टेढ़ा हो जाए, बाज़ू कमज़ोर पड़े या बोली साफ़ न रहे: यह स्ट्रोक है, हर मिनट क़ीमती है, 108 पर कॉल करें। अचानक होश उलझ जाए तो वह भी इमरजेंसी है। देखभाल करते हुए आप सख़्त होने लगें तो फ़ौरन मदद लें।
+= पूछें कि वे क्या चाहते हैं, और जो कर सकते हैं करने दें।
+= नहाने की जगह, रोशनी और फ़र्श आज ही महफ़ूज़ करें।
+= दवाओं के लिए एक सूची और एक डिब्बा।
+= वक़्त, पैसा और रातें घर में बाँटें।
+= देखभाल करने वाले को भी आराम चाहिए।

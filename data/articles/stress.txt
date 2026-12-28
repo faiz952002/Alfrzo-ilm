@@ -1,0 +1,83 @@
+cat: stress
+level: 2
+note: health
+date: 2026-12-28
+tags: tension, burnout, relaxation, breathing, work pressure, worry, calm
+@en
+# Handling stress: calm the body, sort the problem
+~ What stress does to the body, quick relief in five minutes, the circle of control, protecting yourself at work, and signs of burnout.
+% A little pressure helps us act; constant pressure makes us ill. Learn to calm the body first and then sort the problem.
+Stress is the body's alarm. The heart beats faster, the muscles tighten and attention becomes narrow. In danger this is useful. If the alarm rings for months because of debt, exams, work or quarrels, it wears out the body and the mood.
+[img 1]
+## Notice your own signs
+- Body: headache, tight neck, stomach trouble, bad sleep.
+- Mind: worry, forgetfulness, thoughts going in circles.
+- Behaviour: snapping at others, too much phone, tea or cigarettes, eating too much or too little.
+Most people have two or three signs that always come first. Know yours and you can act early.
+## Five minutes of quick relief
+1. Breathe out longer than you breathe in, ten times.
+2. Drop the shoulders and unclench the jaw.
+3. Wash your face and hands with cold water, or make wudu.
+4. Name five things you can see and four you can hear.
+5. Walk around the block once.
+These steps do not solve the problem. They give you back a clear head for solving it.
+## Sort the problem
+Write down everything that weighs on you and divide it into three groups:
+- I can change it: choose the smallest next step and a time for it.
+- I can influence it: speak to someone, ask, agree.
+- I cannot change it: practise letting go. Prayer, talking and time help here.
+? List: "Loan instalment, mother's illness, exam in ten days, news about the war." Loan: call the bank on Monday at 11. Mother: go to the doctor with her on Wednesday and share the nights with my brother. Exam: two hours daily from 6 a.m. News: once a day for ten minutes. The load is the same, but now it has an order.
+[img 2]
+## Less pressure at work and at home
+- Do the hardest task first, before messages.
+- Do one thing at a time. Switching costs time and nerves.
+- Say no politely: "I can do this by Thursday, not today."
+- Agree on hours without work messages.
+- Share housework openly. Silent expectations create quarrels.
+- Plan rest like an appointment.
+## Protective habits
+Movement is one of the best ways to work off stress. Regular sleep, real meals, time with friends, nature and faith make you more resistant. Alcohol and tobacco seem to calm for a moment and make it worse afterwards.
+! Burnout is more than tiredness: complete exhaustion for weeks, coldness towards your work and the feeling of achieving nothing. If rest does not help, if you have panic attacks or thoughts of harming yourself, see a doctor. In India you can call Tele-MANAS at 14416 free of charge.
+= Stress is an alarm; useful for minutes, harmful for months.
+= Calm the body first, then think.
+= Separate what you can change from what you cannot.
+= One small next step takes away more pressure than long worrying.
+= Exhaustion that does not go away needs a doctor.
+@hi
+# तनाव को सँभालना: पहले शरीर को शांत करें, फिर मसला सुलझाएँ
+~ तनाव शरीर के साथ क्या करता है, पाँच मिनट में राहत, क्या हमारे बस में है, काम पर अपना बचाव, और बर्नआउट की निशानियाँ।
+% थोड़ा दबाव काम कराता है; हर वक़्त का दबाव बीमार करता है। पहले शरीर को शांत करना और फिर मसला सुलझाना सीखें।
+तनाव शरीर का अलार्म है। दिल तेज़ धड़कता है, मांसपेशियाँ कस जाती हैं और ध्यान सिमट जाता है। ख़तरे में यह काम की चीज़ है। मगर क़र्ज़, इम्तिहान, काम या झगड़ों की वजह से अलार्म महीनों बजता रहे तो शरीर और मिज़ाज दोनों थक जाते हैं।
+## अपनी निशानियाँ पहचानें
+- शरीर: सिरदर्द, अकड़ी गर्दन, पेट की गड़बड़, ख़राब नींद।
+- मन: फ़िक्र, भूलना, एक ही बात का बार-बार घूमना।
+- बर्ताव: बात-बात पर झुँझलाना, फ़ोन, चाय या सिगरेट ज़्यादा, खाना बहुत ज़्यादा या बहुत कम।
+ज़्यादातर लोगों में दो-तीन निशानियाँ हमेशा सबसे पहले आती हैं। अपनी पहचान लें तो वक़्त पर क़दम उठा सकते हैं।
+## पाँच मिनट में राहत
+1. साँस जितनी देर अंदर लें उससे ज़्यादा देर में छोड़ें, दस बार।
+2. कंधे ढीले छोड़ें और जबड़ा खोलें।
+3. ठंडे पानी से मुँह-हाथ धोएँ, या वुज़ू करें।
+4. पाँच चीज़ों के नाम लें जो दिख रही हैं और चार जो सुनाई दे रही हैं।
+5. बाहर एक चक्कर टहल आएँ।
+इन क़दमों से मसला हल नहीं होता। इनसे हल करने के लिए साफ़ दिमाग़ वापस मिलता है।
+## मसले को बाँटें
+जो कुछ बोझ बना हुआ है सब लिख लें और तीन हिस्सों में बाँटें:
+- जो मैं बदल सकता हूँ: सबसे छोटा अगला क़दम और उसका वक़्त चुनें।
+- जिस पर असर डाल सकता हूँ: किसी से बात करें, पूछें, तय करें।
+- जो मेरे बस में नहीं: छोड़ना सीखें। दुआ, बातचीत और वक़्त यहाँ मदद करते हैं।
+? सूची: "लोन की क़िस्त, अम्मी की बीमारी, दस दिन में इम्तिहान, जंग की ख़बरें।" लोन: सोमवार 11 बजे बैंक को फ़ोन। अम्मी: बुधवार को साथ डॉक्टर के पास, रातें भाई के साथ बाँटनी हैं। इम्तिहान: सुबह 6 बजे से रोज़ दो घंटे। ख़बरें: दिन में एक बार दस मिनट। बोझ वही है, मगर अब तरतीब में है।
+## काम और घर का दबाव कम करें
+- सबसे मुश्किल काम पहले करें, मैसेज देखने से पहले।
+- एक वक़्त में एक काम। बार-बार बदलने से वक़्त और दिमाग़ दोनों जाते हैं।
+- नरमी से मना करें: "यह मैं जुमेरात तक कर सकता हूँ, आज नहीं।"
+- तय करें कि किन घंटों में काम के मैसेज नहीं देखेंगे।
+- घर का काम खुलकर बाँटें। मन में रखी उम्मीदें झगड़ा बनती हैं।
+- आराम को भी मुलाक़ात की तरह तय करें।
+## बचाने वाली आदतें
+चलना-फिरना तनाव निकालने के सबसे अच्छे तरीक़ों में है। पाबंद नींद, ठीक से खाना, दोस्तों के साथ वक़्त, क़ुदरत और ईमान मज़बूत बनाते हैं। शराब और तंबाकू पल भर के लिए राहत देते लगते हैं और बाद में हाल और ख़राब करते हैं।
+! बर्नआउट थकान से ज़्यादा है: हफ़्तों तक पूरी तरह टूट जाना, काम से बेज़ारी और यह एहसास कि कुछ हासिल नहीं हो रहा। आराम से फ़र्क़ न पड़े, घबराहट के दौरे आएँ या ख़ुद को नुक़सान पहुँचाने का ख़याल आए तो डॉक्टर को दिखाएँ। भारत में टेली-मानस 14416 पर मुफ़्त कॉल कर सकते हैं।
+= तनाव एक अलार्म है; मिनटों के लिए काम का, महीनों के लिए नुक़सानदेह।
+= पहले शरीर को शांत करें, फिर सोचें।
+= जो बदल सकते हैं उसे उससे अलग करें जो नहीं बदल सकते।
+= लंबी फ़िक्र से ज़्यादा राहत एक छोटे अगले क़दम से मिलती है।
+= जो थकावट न जाए उसके लिए डॉक्टर को दिखाएँ।

@@ -1,0 +1,81 @@
+cat: saving
+level: 1
+note: money
+date: 2026-12-28
+tags: save money, emergency fund, goals, shopping, spending, piggy, thrift, bachat
+@en
+# Saving money that really stays: a practical guide
+~ How much to save, where to keep it, automatic saving, cutting costs without feeling poor, saving on a low income, and saving traps.
+% Saving is not about being stingy. It is about giving your money a task before it disappears.
+Most people try to save what is left at the end of the month. Usually nothing is left. The trick is to turn the order around: save first, then spend the rest without a bad conscience.
+[img 1]
+## How much?
+- Beginning: 5 percent of the income, however small it is.
+- Good: 10 to 20 percent.
+- Before big goals or with few duties: more.
+The habit is more important than the amount. Whoever saves 500 rupees a month reliably will also save 5,000 when he earns more.
+## Where should the money go?
+1. Emergency fund: a separate savings account without a card in your purse.
+2. Goals within three years: savings account, recurring or fixed deposit, or an interest-free form if you avoid interest.
+3. Goals later than five years: see the article on investing.
+Give every pot a name. "Fridge, August" is touched less often than "savings".
+? Goal: 24,000 rupees for school fees in June. It is September, so nine months remain. 24,000 divided by 9 is about 2,670 rupees a month, or 90 rupees a day. A standing instruction on the 2nd of each month does the work.
+## Cutting costs without feeling poor
+- Food: plan the week, buy with a list, never shop hungry, cook double and freeze or keep half for the next day.
+- Electricity: LED lamps, AC at 24 to 26 degrees, switch off devices at the socket.
+- Phone and streaming: check once a year what you really use.
+- Clothes: two good pieces rather than five cheap ones.
+- Compare prices per kilo, not per packet.
+- Repair first, then buy second-hand, then new.
+[img 2]
+## Saving on a low income
+If there is only enough for food and rent, the answer is not more discipline but more income and lower fixed costs: a second skill, government schemes you are entitled to, a shared room, a cheaper loan. A committee (bisi) among trusted people can help you to save regularly, but it rests on trust alone; keep the group small and write everything down.
+## Saving traps
+- Sales: 50 percent off something you do not need is 50 percent wasted.
+- "Buy now, pay later" and zero-cost EMI make you spend more than you planned.
+- Buying in bulk what then goes bad.
+- Saving on health, tyres, helmets or insurance.
+- Keeping large amounts of cash at home.
+! Do not give your savings to a person or a company because someone you know did. Deposits in Indian banks are insured up to 5 lakh rupees per person and bank. Private schemes are not.
+= Save first, spend the rest.
+= Start with 5 percent and raise it with your income.
+= Separate, named pots protect against yourself.
+= Large fixed costs save more than giving up tea.
+= Never save on safety and health.
+@hi
+# बचत जो सच में बचे: अमली गाइड
+~ कितना बचाएँ, कहाँ रखें, अपने आप होने वाली बचत, तंगी महसूस किए बिना ख़र्च घटाना, कम आमदनी में बचत, और बचत के जाल।
+% बचत कंजूसी नहीं है। यह पैसे के ग़ायब होने से पहले उसे एक काम सौंप देना है।
+ज़्यादातर लोग महीने के आख़िर में जो बचे उसे बचाने की कोशिश करते हैं। आम तौर पर कुछ बचता ही नहीं। तरकीब यह है कि तरतीब उलट दें: पहले बचाएँ, फिर बाक़ी बेफ़िक्र होकर ख़र्च करें।
+## कितना बचाएँ?
+- शुरुआत: आमदनी का 5 फ़ीसद, चाहे आमदनी कितनी ही कम हो।
+- अच्छा: 10 से 20 फ़ीसद।
+- बड़े मक़सद से पहले या ज़िम्मेदारी कम हो तो: और ज़्यादा।
+रक़म से ज़्यादा आदत अहम है। जो हर महीने पाबंदी से 500 रुपये बचाता है, वह ज़्यादा कमाने पर 5,000 भी बचाएगा।
+## पैसा कहाँ रखें?
+1. इमरजेंसी फ़ंड: अलग बचत खाता, जिसका कार्ड पर्स में न हो।
+2. तीन साल के अंदर के मक़सद: बचत खाता, आवर्ती या फ़िक्स्ड डिपॉज़िट, या ब्याज से बचते हों तो बिना ब्याज वाली शक्ल।
+3. पाँच साल से आगे के मक़सद: निवेश वाला लेख देखें।
+हर हिस्से को नाम दें। "फ़्रिज, अगस्त" को इंसान "बचत" से कम छेड़ता है।
+? मक़सद: जून में स्कूल की फ़ीस के लिए 24,000 रुपये। अभी सितंबर है, यानी नौ महीने बाक़ी। 24,000 को 9 से बाँटें तो लगभग 2,670 रुपये महीना, या 90 रुपये रोज़। हर महीने की 2 तारीख़ को अपने आप ट्रांसफ़र लगा दें, काम हो जाएगा।
+## तंगी महसूस किए बिना ख़र्च घटाएँ
+- खाना: हफ़्ते की योजना बनाएँ, सूची लेकर ख़रीदें, भूखे पेट ख़रीदारी न करें, दुगना पकाकर आधा अगले दिन के लिए रखें।
+- बिजली: LED बल्ब, AC 24 से 26 डिग्री पर, चीज़ें सॉकेट से बंद करें।
+- फ़ोन और स्ट्रीमिंग: साल में एक बार देखें कि सच में क्या इस्तेमाल होता है।
+- कपड़े: पाँच सस्ते की जगह दो अच्छे।
+- दाम पैकेट का नहीं, किलो का मिलाएँ।
+- पहले मरम्मत, फिर पुराना, फिर नया।
+## कम आमदनी में बचत
+अगर कमाई बस खाने और किराए भर की है तो हल और सख़्ती नहीं, बल्कि ज़्यादा आमदनी और कम बँधे ख़र्च हैं: एक और हुनर, वे सरकारी योजनाएँ जिनके आप हक़दार हैं, साझा कमरा, सस्ता लोन। भरोसे के लोगों की कमेटी (बीसी) पाबंदी से बचाने में मदद करती है, मगर वह सिर्फ़ भरोसे पर टिकी है; लोग कम रखें और सब कुछ लिखें।
+## बचत के जाल
+- सेल: जिस चीज़ की ज़रूरत नहीं उस पर 50 फ़ीसद छूट 50 फ़ीसद बर्बादी है।
+- "अभी लो, बाद में दो" और ज़ीरो-कॉस्ट EMI से इरादे से ज़्यादा ख़र्च होता है।
+- थोक में ऐसी चीज़ लेना जो ख़राब हो जाए।
+- सेहत, टायर, हेलमेट या बीमे पर बचत।
+- घर में बड़ी रक़म नक़द रखना।
+! अपनी बचत किसी शख़्स या कंपनी को सिर्फ़ इसलिए न दें कि किसी जानने वाले ने दी है। भारत के बैंकों में जमा रक़म हर बैंक में हर शख़्स की 5 लाख रुपये तक बीमित है। निजी स्कीमें नहीं हैं।
+= पहले बचाएँ, बाक़ी ख़र्च करें।
+= 5 फ़ीसद से शुरू करें और आमदनी के साथ बढ़ाएँ।
+= अलग और नाम वाले खाते ख़ुद से बचाते हैं।
+= चाय छोड़ने से ज़्यादा बचत बड़े बँधे ख़र्च घटाने से होती है।
+= हिफ़ाज़त और सेहत पर कभी बचत न करें।

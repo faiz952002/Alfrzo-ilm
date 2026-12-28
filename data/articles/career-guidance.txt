@@ -1,0 +1,69 @@
+cat: career-guidance
+level: 1
+note: none
+date: 2026-12-28
+tags: career, stream, after 10th, after 12th, choose career, aptitude, vocational, iti, future
+@en
+# Choosing a career: a clear way through many options
+~ Know your strengths, look at real working days, compare options with a simple table, choices after class 10 and 12, and when to change direction.
+% A career is chosen step by step, not in one night. This guide helps students, parents and people who want a change.
+"What should I become?" is a hard question because it sounds final. An easier one is: "What is the next good step, and what can I learn from it?" Most people today change their work several times. So nobody has to find the one perfect job at 16.
+[img 1]
+## Three questions about yourself
+1. What do I do gladly and for a long time without being told? (Interest)
+2. What do others ask me for help with? (Strength)
+3. What is important to me: safety, income, helping people, freedom, being near home? (Values)
+Write down the answers, then ask a teacher and a friend. Others often see strengths that we take for granted.
+## Look at the working day, not at the title
+A job name says little. Speak to three people who do the work. Ask: What did you do yesterday from morning to evening? What is tiring? What did you earn in the first years? What would you advise your younger self? If possible, spend a few days there.
+? Nadia wants to become a doctor "to help people". After a week at a clinic she notices that she likes explaining and planning, but not blood and night duty. She compares nursing management, public health and physiotherapy, and applies for physiotherapy.
+## After class 10
+- Science, commerce or arts: choose by interest and marks in the subjects, not by what is considered respectable.
+- Diploma at a polytechnic (usually 3 years) or ITI (6 months to 2 years): practical, quick entry into work, study later is possible.
+## After class 12
+- Degree course, professional course, paramedical training, design, teaching, defence, government exams, apprenticeship with pay.
+- Check that the college is recognised (UGC, AICTE or the council of the subject), what the whole course costs, and where last year's students are working now.
+[img 2]
+## A table helps to decide
+Write the options side by side and give 1 to 5 points for: interest, strength, cost, time until the first income, chances in your region, and family situation. The table does not decide for you. But it shows what you are really hesitating about.
+## Family and pressure
+Parents want safety for their children. Instead of quarrelling, show them facts: a plan, the costs, a person who does this work, and a plan B. Parents: a child who is forced often finishes neither your dream nor its own.
+## Changing direction later
+A change at 30 or 40 is possible. Do not resign first. Learn in the evening, take small orders, build a reserve of three to six months and then move. Your experience comes with you.
+! Be careful with agents who promise a job or an admission for money. Real employers do not take money for a job.
+= Look for the next good step, not for the perfect one.
+= Interest, strength and values together make a good choice.
+= Talk to people who do the job.
+= Check recognition, full cost and results of a college.
+= Always have a plan B, and never pay for a job.
+@hi
+# करियर कैसे चुनें: बहुत से रास्तों में एक साफ़ राह
+~ अपनी ख़ूबियाँ पहचानें, काम का असली दिन देखें, सादी तालिका से मिलाएँ, दसवीं और बारहवीं के बाद के रास्ते, और दिशा कब बदलें।
+% करियर एक रात में नहीं, क़दम-क़दम पर चुना जाता है। यह गाइड छात्रों, माँ-बाप और बदलाव चाहने वालों के लिए है।
+"मुझे क्या बनना चाहिए?" मुश्किल सवाल है, क्योंकि यह आख़िरी फ़ैसला लगता है। आसान सवाल यह है: "अगला अच्छा क़दम क्या है, और मैं उससे क्या सीखूँगा?" आज ज़्यादातर लोग ज़िंदगी में कई बार काम बदलते हैं। इसलिए 16 की उम्र में किसी को वह एक सही नौकरी ढूँढ निकालने की ज़रूरत नहीं।
+## अपने बारे में तीन सवाल
+1. मैं क्या ख़ुशी से और देर तक करता हूँ, बिना किसी के कहे? (दिलचस्पी)
+2. लोग मुझसे किस काम में मदद माँगते हैं? (ख़ूबी)
+3. मेरे लिए क्या अहम है: सुरक्षा, आमदनी, लोगों की मदद, आज़ादी, घर के पास रहना? (क़द्रें)
+जवाब लिखें, फिर किसी उस्ताद और दोस्त से पूछें। दूसरे अक्सर वे ख़ूबियाँ देख लेते हैं जिन्हें हम मामूली समझते हैं।
+## नाम नहीं, काम का दिन देखें
+काम के नाम से कम पता चलता है। उस काम के तीन लोगों से बात करें। पूछें: कल सुबह से शाम तक क्या किया? थकाने वाली बात क्या है? शुरू के सालों में कितना मिला? अपने छोटे भाई को क्या सलाह देंगे? हो सके तो कुछ दिन वहाँ गुज़ारें।
+? नादिया "लोगों की मदद" के लिए डॉक्टर बनना चाहती थी। क्लिनिक में एक हफ़्ता रहकर उसे पता चला कि उसे समझाना और योजना बनाना पसंद है, ख़ून और रात की ड्यूटी नहीं। उसने नर्सिंग मैनेजमेंट, पब्लिक हेल्थ और फ़िज़ियोथेरेपी को मिलाकर देखा और फ़िज़ियोथेरेपी में दाख़िला लिया।
+## दसवीं के बाद
+- साइंस, कॉमर्स या आर्ट्स: दिलचस्पी और उन विषयों के नंबर देखकर चुनें, यह देखकर नहीं कि लोग किसे इज़्ज़त वाला मानते हैं।
+- पॉलिटेक्निक का डिप्लोमा (आम तौर पर 3 साल) या ITI (6 महीने से 2 साल): अमली, जल्दी काम मिलता है, आगे की पढ़ाई बाद में भी हो सकती है।
+## बारहवीं के बाद
+- डिग्री, प्रोफ़ेशनल कोर्स, पैरामेडिकल, डिज़ाइन, टीचिंग, फ़ौज, सरकारी इम्तिहान, तनख़्वाह के साथ अप्रेंटिसशिप।
+- देखें कि कॉलेज मान्यता वाला है या नहीं (UGC, AICTE या उस विषय की काउंसिल), पूरे कोर्स का ख़र्च कितना है, और पिछले साल के छात्र अब कहाँ काम कर रहे हैं।
+## फ़ैसले में तालिका मदद करती है
+रास्तों को साथ-साथ लिखें और 1 से 5 तक नंबर दें: दिलचस्पी, ख़ूबी, ख़र्च, पहली कमाई तक का वक़्त, अपने इलाक़े में मौक़े, और घर के हालात। तालिका आपकी जगह फ़ैसला नहीं करती। मगर वह दिखा देती है कि आप असल में किस बात पर रुके हुए हैं।
+## घर वाले और दबाव
+माँ-बाप औलाद की सुरक्षा चाहते हैं। झगड़ने की जगह उन्हें हक़ीक़त दिखाएँ: योजना, ख़र्च, उस काम का कोई इंसान, और दूसरा रास्ता। माँ-बाप के लिए: जिस बच्चे पर ज़ोर डाला जाए वह अक्सर न आपका सपना पूरा करता है न अपना।
+## बाद में दिशा बदलना
+30 या 40 की उम्र में भी बदलाव हो सकता है। पहले इस्तीफ़ा न दें। शाम को सीखें, छोटे काम लें, तीन से छह महीने का ख़र्च जमा करें, फिर क़दम उठाएँ। आपका तजुर्बा आपके साथ जाता है।
+! ऐसे एजेंटों से होशियार रहें जो पैसे लेकर नौकरी या दाख़िले का वादा करें। असली कंपनी नौकरी के लिए पैसे नहीं लेती।
+= सबसे सही नहीं, अगला अच्छा क़दम ढूँढें।
+= दिलचस्पी, ख़ूबी और क़द्रें मिलकर अच्छा फ़ैसला बनाती हैं।
+= उस काम को करने वालों से बात करें।
+= कॉलेज की मान्यता, पूरा ख़र्च और नतीजे जाँचें।
+= दूसरा रास्ता हमेशा रखें, और नौकरी के लिए कभी पैसे न दें।

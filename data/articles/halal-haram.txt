@@ -1,0 +1,94 @@
+cat: halal-haram
+level: 1
+note: islam
+date: 2026-12-28
+tags: food, meat, zabiha, alcohol, gelatin, e-code, income, job, interest, doubtful
+muslim: 1955=5055, 1598=4093
+see: /rulings, /hadith, /ulama
+@en
+# Halal and haram in daily life: food, drink and income
+~ The simple principle, meat and slaughter, alcohol, ingredients on the label, halal income, doubtful things and what necessity allows.
+% Halal and haram protect faith, body and society. Learn the main rule first, then apply it to food, drink and income.
+Halal is what Allah has allowed; haram is what He has forbidden. Between them stand things about which many people are not sure. This hadith is the key to the whole subject:
+[h 66515]
+## The first principle: things are allowed
+In food, drink, clothing and business everything is allowed until there is evidence against it. So nobody may call something haram from his own feeling. Forbidding what Allah allowed is as wrong as allowing what He forbade.
+[q 16:116]
+[img 1]
+## Food: what is forbidden
+[q 2:173]
+From this verse and from hadith the scholars list:
+- Pork and everything made from it.
+- Animals that died by themselves, and flowing blood.
+- Animals slaughtered in a name other than Allah's.
+- Beasts of prey with fangs and birds with claws, such as dogs, cats, lions and eagles.
+Fish is halal without slaughter. The Hanafi school allows only fish from the sea; other schools allow most sea animals, prawns included. Many Hanafi scholars also allow prawns, because they count them as fish.
+## Slaughter
+The animal must be alive, the one who slaughters a sane Muslim (or one of the People of the Book, with conditions), the name of Allah is said, and the veins of the neck are cut with a sharp knife. Kindness is part of the rule: the blade is sharpened out of the animal's sight and it is not frightened (Muslim 1955).
+Scholars differ about machine slaughter and about stunning before it. This is why reliable halal certificates matter.
+## Alcohol and drugs
+Everything that intoxicates is haram, in small amounts too, whatever its name is:
+[q 5:90]
+[h 58259]
+This includes beer, wine and all drugs taken to get high. Medicine that contains a little alcohol, when no other is available, has its own ruling; ask a doctor and a scholar.
+[img 2]
+## Reading the label
+- Gelatin (E441): halal from fish or from halal-slaughtered animals. If it comes from pigs it is haram according to most scholars.
+- Animal fat, lard, shortening: ask for the source. "100% vegetable" is safe.
+- E471 and similar emulsifiers can come from plants or animals.
+- In India the green dot means that the food has no meat, fish or egg. It does not tell you anything about alcohol in flavours.
+? Bread with E471 and a green dot: the emulsifier is from plants, so there is no problem. A foreign sweet with gelatin and no halal mark: the source is not known, so it is better to leave it.
+## Halal income
+- Forbidden: interest (riba), gambling, bribes, cheating, theft, selling alcohol or pork, and wages held back from workers. The Prophet ﷺ cursed the one who takes interest, the one who pays it, the one who writes it down and its two witnesses (Muslim 1598).
+- Allowed: every honest trade and every honest job.
+- Mixed: jobs in banks, insurance, films or delivery. The ruling depends on the work itself. Put your own situation before a scholar and do not decide out of fear or pressure.
+## When something is doubtful
+1. Find out: read the label, ask the seller.
+2. If the doubt stays, leave it: "Leave what makes you doubt for what does not make you doubt" (Tirmidhi 2518).
+3. But do not live in suspicion. When a Muslim gives you food, you do not have to question every bite.
+! In real necessity, when life is in danger and nothing else can be found, a small amount of what is forbidden becomes allowed. The Quran itself says so at the end of the verse above. Wishes and convenience are not necessity.
+= Everything is allowed until evidence forbids it.
+= Pork, carrion, blood, alcohol and what is slaughtered in another name are haram.
+= Income must be halal as well as food.
+= Leave the doubtful, but do not accuse others.
+= Ask a scholar before you call something haram.
+@hi
+# रोज़ की ज़िंदगी में हलाल और हराम: खाना, पीना और कमाई
+~ आसान उसूल, गोश्त और ज़बीहा, शराब, पैकेट पर लिखे सामान, हलाल कमाई, शक वाली चीज़ें और मजबूरी में क्या जायज़ है।
+% हलाल और हराम ईमान, बदन और समाज की हिफ़ाज़त करते हैं। पहले बुनियादी उसूल समझें, फिर उसे खाने, पीने और कमाई पर लागू करें।
+हलाल वह है जिसकी अल्लाह ने इजाज़त दी; हराम वह है जिससे उसने मना किया। दोनों के बीच कुछ चीज़ें हैं जिनके बारे में बहुत से लोगों को यक़ीन नहीं होता। यह हदीस इस पूरे मौज़ू की चाबी है:
+## पहला उसूल: चीज़ें असल में जायज़ हैं
+खाने, पीने, लिबास और कारोबार में हर चीज़ जायज़ है जब तक उसके ख़िलाफ़ दलील न हो। इसलिए कोई अपने मन से किसी चीज़ को हराम नहीं कह सकता। अल्लाह की हलाल की हुई चीज़ को हराम कहना भी उतना ही ग़लत है जितना हराम को हलाल कहना।
+## खाना: क्या मना है
+इस आयत और हदीसों से उलमा ये चीज़ें बताते हैं:
+- सुअर और उससे बनी हर चीज़।
+- अपने आप मरा हुआ जानवर, और बहता हुआ ख़ून।
+- वह जानवर जो अल्लाह के सिवा किसी और के नाम पर ज़बह किया गया।
+- नुकीले दाँत वाले शिकारी जानवर और पंजे वाले परिंदे, जैसे कुत्ता, बिल्ली, शेर और चील।
+मछली बिना ज़बह के हलाल है। हनफ़ी मज़हब में समुद्र से सिर्फ़ मछली जायज़ है; दूसरे मज़हब ज़्यादातर समुद्री जानवरों को जायज़ कहते हैं, झींगा समेत। बहुत से हनफ़ी उलमा भी झींगे को जायज़ कहते हैं, क्योंकि वे उसे मछली में गिनते हैं।
+## ज़बीहा
+जानवर ज़िंदा हो, ज़बह करने वाला होशमंद मुसलमान हो (या शर्तों के साथ अहले-किताब), अल्लाह का नाम लिया जाए, और तेज़ छुरी से गले की रगें काटी जाएँ। रहम भी इसी हुक्म का हिस्सा है: छुरी जानवर के सामने तेज़ न करें और उसे डराएँ नहीं (मुस्लिम 1955)।
+मशीन से ज़बह और उससे पहले बेहोश करने के बारे में उलमा की राय अलग-अलग है। इसीलिए भरोसेमंद हलाल सर्टिफ़िकेट की अहमियत है।
+## शराब और नशा
+हर नशा लाने वाली चीज़ हराम है, थोड़ी मिक़दार में भी, चाहे उसका नाम कुछ भी हो:
+इसमें बियर, वाइन और नशे के लिए ली जाने वाली हर ड्रग शामिल है। जिस दवा में थोड़ा अल्कोहल हो और दूसरी न मिले, उसका अपना हुक्म है; डॉक्टर और आलिम से पूछें।
+## पैकेट पर लिखा कैसे पढ़ें
+- जिलेटिन (E441): मछली या हलाल ज़बीहे से हो तो हलाल। सुअर से हो तो ज़्यादातर उलमा के नज़दीक हराम।
+- जानवर की चर्बी, लार्ड, शॉर्टनिंग: पूछें कि किस चीज़ से बनी है। "100% vegetable" में कोई हर्ज नहीं।
+- E471 और ऐसे दूसरे इमल्सिफ़ायर पौधे से भी बन सकते हैं और जानवर से भी।
+- हिंदुस्तान में हरे निशान का मतलब है कि खाने में गोश्त, मछली या अंडा नहीं। वह फ़्लेवर में अल्कोहल के बारे में कुछ नहीं बताता।
+? ब्रेड में E471 है और हरा निशान भी: इमल्सिफ़ायर पौधे से है, इसलिए कोई हर्ज नहीं। बाहर की मिठाई में जिलेटिन है और हलाल का निशान नहीं: असल मालूम नहीं, इसलिए छोड़ देना बेहतर है।
+## हलाल कमाई
+- मना है: ब्याज (सूद), जुआ, रिश्वत, धोखा, चोरी, शराब या सुअर बेचना, और मज़दूर की मज़दूरी रोकना। नबी ﷺ ने सूद लेने वाले, देने वाले, लिखने वाले और उसके दोनों गवाहों पर लानत की (मुस्लिम 1598)।
+- जायज़ है: हर ईमानदारी का कारोबार और हर ईमानदारी की नौकरी।
+- मिला-जुला: बैंक, इंश्योरेंस, फ़िल्म या डिलीवरी की नौकरी। हुक्म काम की असल शक्ल पर है। अपना मामला आलिम के सामने रखें, डर या दबाव में फ़ैसला न करें।
+## जब किसी चीज़ में शक हो
+1. पता करें: पैकेट पढ़ें, बेचने वाले से पूछें।
+2. शक बाक़ी रहे तो छोड़ दें: "जो चीज़ शक में डाले उसे छोड़कर वह लो जिसमें शक न हो" (तिरमिज़ी 2518)।
+3. मगर वहम में न जिएँ। कोई मुसलमान खाना खिलाए तो हर लुक़्मे की पूछताछ ज़रूरी नहीं।
+! सच्ची मजबूरी में, जब जान का ख़तरा हो और कुछ और न मिले, मना की हुई चीज़ थोड़ी मिक़दार में जायज़ हो जाती है। क़ुरआन ने ऊपर वाली आयत के आख़िर में ख़ुद यही कहा है। ख़्वाहिश और आसानी मजबूरी नहीं है।
+= हर चीज़ जायज़ है जब तक दलील उसे मना न करे।
+= सुअर, मुर्दार, ख़ून, शराब और ग़ैरुल्लाह के नाम का ज़बीहा हराम है।
+= खाने की तरह कमाई भी हलाल होनी चाहिए।
+= शक वाली चीज़ छोड़ दें, मगर दूसरों पर इल्ज़ाम न लगाएँ।
+= किसी चीज़ को हराम कहने से पहले आलिम से पूछें।

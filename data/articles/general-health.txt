@@ -1,0 +1,77 @@
+cat: general-health
+level: 1
+note: health
+date: 2026-12-28
+tags: blood pressure, sugar, checkup, vaccination, water, warning signs, bp, bmi
+@en
+# Everyday health: seven habits and the checks that matter
+~ The habits that prevent most common illness, which health checks to do at which age, what the numbers mean, and signs that need a doctor today.
+% Small daily habits protect health better than any miracle cure. Start with the basics here.
+Many long-term illnesses, such as type 2 diabetes, high blood pressure and heart disease, build up quietly over years. The good news is that daily habits have a large effect on them. Nothing in this list costs much.
+[img 1]
+## Seven habits
+1. Move for about 30 minutes on most days. Brisk walking counts.
+2. Fill half the plate with vegetables and fruit, a quarter with dal, eggs, fish or other protein, and a quarter with grain.
+3. Keep salt below one teaspoon a day in all food together, and sugar low.
+4. Drink clean water through the day; more in the heat and with fever or loose motions.
+5. Sleep 7 to 9 hours.
+6. No tobacco in any form, neither smoked nor chewed.
+7. Wash hands with soap before eating and after the toilet.
+## Checks and what the numbers mean
+- Blood pressure: once a year from the age of 18, more often if it is high. Below 120/80 is ideal. 140/90 or more on different days is high and needs a doctor.
+- Blood sugar: from the age of 30, or earlier with overweight or diabetes in the family. Fasting below 100 mg/dL is normal, 100 to 125 is a warning, 126 or more on two tests means diabetes.
+- Haemoglobin: especially girls, women and people who are always tired.
+- Eyes and teeth: once a year.
+- Screening for mouth, breast and cervical cancer: from the age of 30 government health centres in India offer it.
+? Ramesh is 42 and feels well. A free check at the health centre shows 150/95. He repeats it twice in two weeks and it stays high. With less salt, a daily walk and the medicine his doctor chose it falls to 128/82. Without the check he would not have known.
+## Vaccines are for adults too
+Keep children's vaccines up to date according to the national schedule. Adults should ask their doctor about tetanus boosters, influenza and hepatitis B, and pregnant women about the vaccines recommended for them.
+[img 2]
+## See a doctor today, not next week
+- Pain or pressure in the chest, pain that spreads to the arm or jaw, sudden sweating.
+- Sudden weakness of the face, an arm or a leg, or trouble speaking.
+- Trouble breathing.
+- Fever for more than three days, or fever with a stiff neck, a rash or confusion.
+- Blood in stool, urine or cough.
+- Weight loss without a reason, or a lump that grows.
+! Do not take antibiotics on your own or stop them early. They do not work against viruses such as the common cold, and wrong use makes germs resistant.
+= Walk, eat plants, less salt and sugar, sleep, no tobacco.
+= Know your blood pressure and your blood sugar.
+= High blood pressure usually gives no warning.
+= Chest pain, one-sided weakness and breathlessness are emergencies.
+= Take antibiotics only from a doctor and finish the course.
+@hi
+# रोज़ की सेहत: सात आदतें और ज़रूरी जाँचें
+~ वे आदतें जो ज़्यादातर आम बीमारियों से बचाती हैं, किस उम्र में कौन सी जाँच कराएँ, नंबरों का मतलब, और कब आज ही डॉक्टर को दिखाएँ।
+% रोज़ की छोटी आदतें किसी भी चमत्कारी इलाज से बेहतर सेहत की हिफ़ाज़त करती हैं। बुनियादी बातें यहाँ से शुरू करें।
+टाइप 2 डायबिटीज़, हाई ब्लड प्रेशर और दिल की बीमारी जैसी लंबी बीमारियाँ सालों तक चुपचाप बनती रहती हैं। अच्छी बात यह है कि रोज़ की आदतों का इन पर बड़ा असर होता है। इस सूची की किसी चीज़ में ज़्यादा ख़र्च नहीं।
+## सात आदतें
+1. हफ़्ते के ज़्यादातर दिनों में लगभग 30 मिनट चलें-फिरें। तेज़ चाल से टहलना भी काफ़ी है।
+2. आधी प्लेट सब्ज़ी और फल, एक चौथाई दाल, अंडा, मछली या दूसरा प्रोटीन, और एक चौथाई अनाज रखें।
+3. दिन भर के सारे खाने में नमक एक छोटे चम्मच से कम रखें, और चीनी भी कम।
+4. दिन भर साफ़ पानी पिएँ; गर्मी, बुख़ार या दस्त में ज़्यादा।
+5. 7 से 9 घंटे सोएँ।
+6. तंबाकू किसी शक्ल में नहीं, न पीने वाला न चबाने वाला।
+7. खाने से पहले और शौच के बाद साबुन से हाथ धोएँ।
+## जाँचें और नंबरों का मतलब
+- ब्लड प्रेशर: 18 साल की उम्र से साल में एक बार, ज़्यादा हो तो जल्दी-जल्दी। 120/80 से कम सबसे अच्छा है। अलग-अलग दिनों में 140/90 या ज़्यादा हो तो यह हाई है और डॉक्टर को दिखाना चाहिए।
+- ब्लड शुगर: 30 साल की उम्र से, या वज़न ज़्यादा हो या घर में डायबिटीज़ हो तो पहले से। ख़ाली पेट 100 mg/dL से कम सामान्य है, 100 से 125 चेतावनी है, और दो जाँचों में 126 या ज़्यादा डायबिटीज़ है।
+- हीमोग्लोबिन: ख़ास तौर पर लड़कियों, औरतों और हमेशा थके रहने वालों का।
+- आँख और दाँत: साल में एक बार।
+- मुँह, स्तन और बच्चेदानी के मुँह के कैंसर की जाँच: 30 साल की उम्र से सरकारी स्वास्थ्य केंद्रों पर होती है।
+? रमेश 42 साल के हैं और ख़ुद को ठीक महसूस करते हैं। स्वास्थ्य केंद्र की मुफ़्त जाँच में 150/95 निकला। दो हफ़्तों में दो बार और नापा, फिर भी ज़्यादा रहा। कम नमक, रोज़ की सैर और डॉक्टर की दी हुई दवा से यह 128/82 पर आ गया। जाँच न होती तो उन्हें पता ही न चलता।
+## टीके बड़ों के लिए भी हैं
+बच्चों के टीके सरकारी सूची के हिसाब से पूरे रखें। बड़े लोग टिटनेस, फ़्लू और हेपेटाइटिस बी के टीके के बारे में डॉक्टर से पूछें, और गर्भवती महिलाएँ अपने लिए बताए गए टीकों के बारे में।
+## अगले हफ़्ते नहीं, आज ही डॉक्टर को दिखाएँ
+- सीने में दर्द या दबाव, दर्द जो हाथ या जबड़े तक जाए, अचानक पसीना।
+- चेहरे, हाथ या पैर में अचानक कमज़ोरी, या बोलने में दिक़्क़त।
+- साँस लेने में तकलीफ़।
+- तीन दिन से ज़्यादा बुख़ार, या बुख़ार के साथ गर्दन अकड़ना, दाने या बेसुधी।
+- पाख़ाने, पेशाब या खाँसी में ख़ून।
+- बिना वजह वज़न घटना, या कोई गाँठ जो बढ़ रही हो।
+! एंटीबायोटिक न अपने आप लें, न बीच में छोड़ें। ये ज़ुकाम जैसे वायरस पर काम नहीं करतीं, और ग़लत इस्तेमाल से कीटाणुओं पर दवा का असर ख़त्म होने लगता है।
+= टहलें, सब्ज़ी-फल खाएँ, नमक-चीनी कम, पूरी नींद, तंबाकू नहीं।
+= अपना ब्लड प्रेशर और शुगर जानें।
+= हाई ब्लड प्रेशर अक्सर कोई चेतावनी नहीं देता।
+= सीने का दर्द, एक तरफ़ की कमज़ोरी और साँस फूलना इमरजेंसी है।
+= एंटीबायोटिक सिर्फ़ डॉक्टर से लें और कोर्स पूरा करें।

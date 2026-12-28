@@ -1,0 +1,81 @@
+cat: arts-culture
+level: 1
+note: none
+date: 2026-12-28
+tags: art, craft, calligraphy, painting, music, weaving, heritage, museum, festival
+@en
+# Art and culture: the beauty in everyday things
+~ Looking at a work of art, India's crafts, the arts of the Islamic world, recognising real handwork, the GI tag, and becoming creative yourself.
+% Culture is not only in the museum. It is in the pattern of a scarf, in a song and in the way we lay the table.
+A clay pot could simply be round and brown. Somebody has given it a line of white flowers. Why? Because people everywhere want more than the useful. Culture is this "more", and it connects us with those who lived before us.
+[img 1]
+## Looking at a work of art in three minutes
+1. The first minute: only look. What do you see? Colours, lines, light, people.
+2. The second: How is it made? Material, tool, time.
+3. The third: What does it do to you, and what might it have meant to the maker?
+Only then read the label. You need no previous knowledge to be moved.
+## India's crafts: a small selection
+- Banarasi: silk with gold and silver thread, Varanasi.
+- Chikankari: fine white embroidery, Lucknow.
+- Madhubani: paintings with double lines and natural colours, Bihar.
+- Pashmina: the wool of the mountain goats of Ladakh, woven in Kashmir.
+- Blue Pottery: Jaipur, with Persian roots.
+- Bidri: silver in black metal, Bidar.
+- Warli: white figures on earth-coloured ground, Maharashtra.
+Many of these crafts grew where cultures met: Persian patterns, Indian colours, Central Asian techniques.
+[img 2]
+## Arts of the Islamic world
+Calligraphy stands at the top, because it carries the words of the Quran. Added to it are geometric patterns that seem to go on without end, leaves and tendrils (arabesque), and architecture with light, water and gardens. The Taj Mahal joins all four: verses in stone, geometry, flowers of inlaid gems, and a garden.
+? Draw a circle and mark six points on it with the same opening of the compass. Join them: a hexagon. Join every second point: a star with six points. From this simple star the masters developed the patterns of whole walls. Children love it.
+## Real or from the machine?
+- Handwork has small irregularities; the back shows threads and knots.
+- Look for signs such as Handloom Mark, Silk Mark and GI tag. GI means that a name such as Darjeeling tea or Banarasi sari may be used only for goods from that region.
+- Very cheap "pashmina" at the roadside is almost always synthetic fibre.
+- Ask for the name of the workshop. A fair price keeps a craft alive.
+## Culture in the family
+Write down three recipes of the grandmother, record a lullaby, ask what a wedding was like fifty years ago. Cook a dish together and tell where it comes from. Visit a festival of your neighbours and ask about its meaning. That is how respect grows.
+## Being creative
+You need no talent to begin. Ten minutes a day: draw your cup, embroider a flower, practise one Arabic or Urdu letter with a reed pen. Making things with the hands calms the mind.
+! Do not scratch names into old walls and do not touch paintings or manuscripts; the grease of the skin destroys them. Buying and exporting old antiques without papers is a criminal offence in India.
+= First look, then read the label.
+= Crafts tell of the meeting of cultures.
+= Geometry, writing, plants and light shape Islamic art.
+= Pay attention to the back, the GI tag and a fair price.
+= Preserve songs, recipes and stories of your family.
+@hi
+# कला और संस्कृति: रोज़ की चीज़ों में ख़ूबसूरती
+~ किसी कलाकृति को देखना, भारत की दस्तकारी, इस्लामी दुनिया के फ़न, असली हाथ का काम पहचानना, GI टैग, और ख़ुद कुछ बनाना।
+% संस्कृति सिर्फ़ म्यूज़ियम में नहीं होती। वह दुपट्टे के नक़्श में है, गीत में है और दस्तरख़्वान लगाने के अंदाज़ में है।
+मिट्टी का घड़ा बस गोल और भूरा भी हो सकता था। किसी ने उस पर सफ़ेद फूलों की एक लकीर बना दी। क्यों? क्योंकि हर जगह इंसान को सिर्फ़ काम की चीज़ से कुछ ज़्यादा चाहिए। संस्कृति यही "ज़्यादा" है, और यह हमें उनसे जोड़ती है जो हमसे पहले थे।
+## तीन मिनट में एक कलाकृति देखना
+1. पहला मिनट: सिर्फ़ देखें। क्या दिख रहा है? रंग, लकीरें, रोशनी, लोग।
+2. दूसरा: कैसे बनी है? सामान, औज़ार, वक़्त।
+3. तीसरा: आप पर क्या असर करती है, और बनाने वाले के लिए उसका क्या मतलब रहा होगा?
+इसके बाद ही लिखा हुआ पढ़ें। दिल को छूने के लिए पहले से जानना ज़रूरी नहीं।
+## भारत की दस्तकारी: थोड़े से नमूने
+- बनारसी: सोने-चाँदी के तार वाला रेशम, वाराणसी।
+- चिकनकारी: बारीक सफ़ेद कढ़ाई, लखनऊ।
+- मधुबनी: दोहरी लकीरों और क़ुदरती रंगों की चित्रकारी, बिहार।
+- पश्मीना: लद्दाख़ की पहाड़ी बकरियों की ऊन, कश्मीर में बुनी हुई।
+- ब्लू पॉटरी: जयपुर, जिसकी जड़ें ईरान में हैं।
+- बिदरी: काली धातु में चाँदी, बीदर।
+- वारली: मिट्टी के रंग पर सफ़ेद शक्लें, महाराष्ट्र।
+इनमें से बहुत से हुनर वहाँ पले जहाँ तहज़ीबें मिलीं: ईरानी नक़्श, हिंदुस्तानी रंग, मध्य एशिया के तरीक़े।
+## इस्लामी दुनिया के फ़न
+ख़त्ताती सबसे ऊपर है, क्योंकि वह क़ुरआन के अल्फ़ाज़ उठाए हुए है। उसके साथ ज्यामिति के नक़्श जो लगता है कि ख़त्म ही नहीं होते, बेल-बूटे (अरबेस्क), और रोशनी, पानी और बाग़ वाली इमारतें। ताजमहल में चारों मिलते हैं: पत्थर में आयतें, ज्यामिति, जड़े हुए नगीनों के फूल, और एक बाग़।
+? परकार से एक दायरा बनाएँ और उसी खुलाव से उस पर छह निशान लगाएँ। उन्हें मिलाएँ: छह कोनों की शक्ल। हर दूसरे निशान को मिलाएँ: छह नोक का सितारा। इसी सादे सितारे से उस्तादों ने पूरी दीवारों के नक़्श बनाए। बच्चों को यह बहुत पसंद आता है।
+## असली या मशीन का?
+- हाथ के काम में थोड़ी बेतरतीबी होती है; उलटी तरफ़ धागे और गाँठें दिखती हैं।
+- Handloom Mark, Silk Mark और GI टैग जैसी निशानियाँ देखें। GI का मतलब है कि दार्जिलिंग चाय या बनारसी साड़ी जैसा नाम सिर्फ़ उसी इलाक़े के माल पर लग सकता है।
+- सड़क किनारे की बहुत सस्ती "पश्मीना" लगभग हमेशा नक़ली धागे की होती है।
+- कारख़ाने का नाम पूछें। सही दाम हुनर को ज़िंदा रखता है।
+## घर की संस्कृति
+दादी के तीन पकवान लिखें, एक लोरी रिकॉर्ड करें, पूछें कि पचास साल पहले शादी कैसी होती थी। साथ में एक पकवान बनाएँ और बताएँ कि वह कहाँ से आया। पड़ोसियों के त्योहार पर जाएँ और उसका मतलब पूछें। इज़्ज़त ऐसे ही बढ़ती है।
+## ख़ुद कुछ बनाएँ
+शुरू करने के लिए हुनर ज़रूरी नहीं। रोज़ दस मिनट: अपना प्याला बनाएँ, एक फूल काढ़ें, क़लम से एक अरबी या उर्दू हर्फ़ की मश्क़ करें। हाथ से कुछ बनाना ज़ेहन को सुकून देता है।
+! पुरानी दीवारों पर नाम न खुरचें और तस्वीरों या पुराने मख़तूतों को न छुएँ; त्वचा की चिकनाई उन्हें ख़राब करती है। पुरानी चीज़ें बिना काग़ज़ के ख़रीदना या बाहर भेजना भारत में जुर्म है।
+= पहले देखें, फिर लिखा हुआ पढ़ें।
+= दस्तकारी तहज़ीबों के मिलने की कहानी है।
+= ज्यामिति, ख़त, बेल-बूटे और रोशनी इस्लामी फ़न की पहचान हैं।
+= उलटी तरफ़, GI टैग और सही दाम पर ध्यान दें।
+= अपने घर के गीत, पकवान और क़िस्से महफ़ूज़ रखें।

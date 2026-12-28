@@ -1,0 +1,75 @@
+cat: geography
+level: 1
+note: none
+date: 2026-12-28
+tags: bhugol, map, monsoon, rivers, mountains, climate, continents, time zones
+@en
+# Geography: understanding maps, monsoon and our planet
+~ Reading a map, continents and oceans, why the monsoon comes, India's landscapes, earthquakes and time zones, and climate change in daily life.
+% Geography answers why people live where they live and why the weather is as it is.
+Why is there tea in Assam and wheat in Punjab? Why does it rain in Mumbai in July and in Chennai in November? Geography connects land, water, weather and people. Whoever understands it sees the world outside the train window with other eyes.
+[img 1]
+## Reading a map in one minute
+1. Where is north? Usually at the top; look for the arrow.
+2. The scale: 1:50,000 means that 1 cm on the map is 500 m in nature.
+3. The key: blue for water, green usually lowland or forest, brown for height.
+4. Lines of latitude run round the globe from east to west, lines of longitude from pole to pole.
+On a flat map Greenland looks almost as large as Africa. In truth Africa is about 14 times larger. Every flat map distorts the round Earth.
+## Continents and oceans
+In the usual count seven continents: Asia (the largest), Africa, North America, South America, Antarctica, Europe, Australia. Five oceans: Pacific (the largest), Atlantic, Indian Ocean, Southern Ocean, Arctic Ocean.
+## Why does the monsoon come?
+In summer the land becomes much hotter than the sea. Warm air rises, and moist air flows in from the Indian Ocean. When it meets the Western Ghats and later the Himalaya, it has to rise, cools down, and it rains. In June it reaches Kerala, usually by mid-July the whole country. In autumn the wind turns: now it brings rain to Tamil Nadu from the Bay of Bengal.
+? Experience it yourself: hold a cold steel plate above steaming tea. Drops form at the bottom. This is exactly what happens on the slope of the Ghats, only in a big way. Behind the mountains, in the rain shadow, it stays dry; that is why Pune gets much less rain than Lonavala.
+[img 2]
+## India's landscapes
+- The Himalaya: young mountains that are still growing by some millimetres a year.
+- The northern plain: fertile soil brought by the Ganga, Indus and Brahmaputra systems.
+- The Thar desert in the west.
+- The Deccan plateau: old rock, black soil, good for cotton.
+- Coasts and islands: Lakshadweep (coral) and Andaman and Nicobar.
+## Earthquakes
+The Earth's crust consists of plates that move about as fast as fingernails grow. The Indian plate pushes under Asia; so the Himalaya grew, and so there are earthquakes there. In a quake: get under a firm table, hold on, stay away from windows. Afterwards take the stairs, never the lift.
+## Time zones
+The Earth turns 360 degrees in 24 hours, that is 15 degrees an hour. India has one time for the whole country, 5 hours 30 minutes ahead of world time (UTC). That is why the sun rises almost two hours earlier in Arunachal Pradesh than in Gujarat, and prayer times differ from town to town.
+## Climate change here and now
+Heat waves become more frequent, rain falls in fewer but heavier days, glaciers shrink. What helps: collect rainwater, plant trees with deep roots, save electricity, take the train, and know the warnings of the weather office (IMD).
+! Red alert means: act now. In a thunderstorm do not stand under a tree; go into a building or a car. Never wade or drive through flowing flood water; about 30 cm can carry off a small car.
+= The scale and the key open every map.
+= The monsoon comes from the difference between hot land and cooler sea.
+= Rain falls in front of the mountains, dryness lies behind them.
+= In an earthquake: under the table, hold on.
+= Take weather warnings seriously.
+@hi
+# भूगोल: नक़्शा, मानसून और हमारी धरती को समझना
+~ नक़्शा पढ़ना, महाद्वीप और महासागर, मानसून क्यों आता है, भारत की ज़मीन, भूकंप और समय क्षेत्र, और रोज़ की ज़िंदगी में बदलता मौसम।
+% भूगोल बताता है कि लोग वहीं क्यों रहते हैं जहाँ रहते हैं और मौसम ऐसा क्यों है।
+असम में चाय और पंजाब में गेहूँ क्यों? मुंबई में बारिश जुलाई में और चेन्नई में नवंबर में क्यों? भूगोल ज़मीन, पानी, मौसम और लोगों को जोड़ता है। जो इसे समझता है वह ट्रेन की खिड़की से बाहर की दुनिया अलग नज़र से देखता है।
+## एक मिनट में नक़्शा पढ़ना
+1. उत्तर कहाँ है? आम तौर पर ऊपर; तीर देखें।
+2. पैमाना: 1:50,000 का मतलब है कि नक़्शे का 1 सेमी ज़मीन पर 500 मीटर है।
+3. निशान: नीला पानी, हरा अक्सर मैदान या जंगल, भूरा ऊँचाई।
+4. अक्षांश की लकीरें पूरब से पश्चिम धरती के गिर्द जाती हैं, देशांतर की एक ध्रुव से दूसरे तक।
+सपाट नक़्शे में ग्रीनलैंड लगभग अफ़्रीका जितना दिखता है। असल में अफ़्रीका उससे लगभग 14 गुना बड़ा है। हर सपाट नक़्शा गोल धरती को थोड़ा बिगाड़ देता है।
+## महाद्वीप और महासागर
+आम गिनती में सात महाद्वीप: एशिया (सबसे बड़ा), अफ़्रीका, उत्तरी अमेरिका, दक्षिणी अमेरिका, अंटार्कटिका, यूरोप, ऑस्ट्रेलिया। पाँच महासागर: प्रशांत (सबसे बड़ा), अटलांटिक, हिंद महासागर, दक्षिणी महासागर, आर्कटिक।
+## मानसून क्यों आता है?
+गर्मी में ज़मीन समुद्र से कहीं ज़्यादा तपती है। गर्म हवा ऊपर उठती है और हिंद महासागर से नम हवा अंदर आती है। पश्चिमी घाट और फिर हिमालय से टकराकर उसे ऊपर उठना पड़ता है, वह ठंडी होती है और बारिश होती है। जून में केरल पहुँचती है, आम तौर पर मध्य जुलाई तक पूरे देश में। पतझड़ में हवा पलटती है: अब वह बंगाल की खाड़ी से तमिलनाडु में बारिश लाती है।
+? ख़ुद देखें: भाप वाली चाय के ऊपर स्टील की ठंडी प्लेट पकड़ें। नीचे बूँदें बन जाती हैं। घाट की ढलान पर ठीक यही होता है, बस बड़े पैमाने पर। पहाड़ों के पीछे सूखा रहता है; इसी लिए पुणे में लोनावला से बहुत कम बारिश होती है।
+## भारत की ज़मीन
+- हिमालय: नए पहाड़ जो अब भी साल में कुछ मिलीमीटर बढ़ रहे हैं।
+- उत्तर का मैदान: गंगा, सिंधु और ब्रह्मपुत्र की लाई हुई उपजाऊ मिट्टी।
+- पश्चिम में थार का रेगिस्तान।
+- दक्कन का पठार: पुरानी चट्टान, काली मिट्टी, कपास के लिए अच्छी।
+- किनारे और द्वीप: लक्षद्वीप (मूँगे के) और अंडमान-निकोबार।
+## भूकंप
+धरती की ऊपरी परत प्लेटों से बनी है जो लगभग उतनी तेज़ी से खिसकती हैं जितनी तेज़ी से नाख़ून बढ़ते हैं। भारत की प्लेट एशिया के नीचे धकेल रही है; इसी से हिमालय बना और इसी से वहाँ भूकंप आते हैं। भूकंप में: मज़बूत मेज़ के नीचे जाएँ, पकड़े रहें, खिड़कियों से दूर रहें। बाद में सीढ़ी लें, लिफ़्ट कभी नहीं।
+## समय क्षेत्र
+धरती 24 घंटे में 360 डिग्री घूमती है, यानी घंटे में 15 डिग्री। पूरे भारत का एक ही वक़्त है, विश्व समय (UTC) से 5 घंटे 30 मिनट आगे। इसी लिए अरुणाचल में सूरज गुजरात से लगभग दो घंटे पहले निकलता है, और नमाज़ के वक़्त शहर-शहर अलग होते हैं।
+## बदलता मौसम, यहीं और अभी
+लू ज़्यादा चलने लगी है, बारिश कम दिनों में मगर ज़्यादा ज़ोर से होती है, ग्लेशियर घट रहे हैं। क्या मदद करता है: बारिश का पानी जमा करना, गहरी जड़ वाले पेड़ लगाना, बिजली बचाना, ट्रेन से जाना, और मौसम विभाग (IMD) की चेतावनियाँ जानना।
+! रेड अलर्ट का मतलब है: अभी क़दम उठाएँ। बिजली कड़के तो पेड़ के नीचे न खड़े हों; इमारत या गाड़ी में जाएँ। बहते बाढ़ के पानी में न चलें, न गाड़ी ले जाएँ; लगभग 30 सेमी पानी छोटी कार बहा सकता है।
+= पैमाना और निशान हर नक़्शा खोल देते हैं।
+= मानसून गर्म ज़मीन और ठंडे समुद्र के फ़र्क़ से आता है।
+= पहाड़ के सामने बारिश होती है, पीछे सूखा।
+= भूकंप में: मेज़ के नीचे, पकड़े रहें।
+= मौसम की चेतावनी को गंभीरता से लें।

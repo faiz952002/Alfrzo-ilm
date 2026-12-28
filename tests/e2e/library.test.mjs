@@ -1,0 +1,145 @@
+// The article library in the browser: Learn -> category -> topic -> article; search, levels, languages; the reading tools
+// (text size, light / dark, listen, bookmark, share, progress); every category, topic and article opens; the numbers of
+// migration 028 ("Popular", "Most read") - and the site without them.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { startStack, sql } from './harness.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const LIST = JSON.parse(gunzipSync(readFileSync(new URL('../../public/data/articles/index.json.gz', import.meta.url))));
+let stack, browser; const errors = [];
+const device = async ({ width = 390, lang = 'en', init = null } = {}) => {
+  const ctx = await browser.newContext({ viewport: { width, height: 844 }, timezoneId: 'Asia/Kolkata', serviceWorkers: 'block' });
+  await ctx.addInitScript(l => { try { if (!localStorage.getItem('askdeen.lang')) localStorage.setItem('askdeen.lang', l); } catch {} }, lang);
+  if (init) await ctx.addInitScript(init);
+  const page = await ctx.newPage(); page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(stack.url)) errors.push(r.status() + ' ' + r.url()); });
+  return { ctx, page };
+};
+const until = async (fn, ok, ms = 9000) => { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (ok(v)) return v; await new Promise(r => setTimeout(r, 100)); } return v; };
+const titles = (page, sel) => page.$$eval(sel + ' .lb-card h3', x => x.map(e => e.textContent));
+
+before(async () => { stack = await startStack(); browser = await chromium.launch({ channel: 'chromium' }); });
+after(async () => { await browser?.close(); await stack?.stop(); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
+
+test('LB1: Learn -> category -> article; levels, search and the reading language work', async () => {
+  const { ctx, page } = await device();
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.lb-learn .lb-sect');
+  assert.equal(await page.locator('.lb-learn .lb-sect').count(), 8, 'the eight categories');
+  // search in every article, also in Hindi and Roman Hindi words
+  for (const [q, s] of [['zakat', 'zakat'], ['रोज़ा', 'roza'], ['qarz', 'loans']]) {
+    await page.fill('.lb-learn input[type=search]', q);
+    await until(() => page.$$eval('.lb-learn .lb-card', x => x.map(e => e.dataset.s)), x => x.includes(s) && x.length < 40);
+    assert.ok((await page.$$eval('.lb-learn .lb-card', x => x.map(e => e.dataset.s))).includes(s), q);
+  }
+  await page.fill('.lb-learn input[type=search]', 'qqqqzz'); await page.waitForFunction(() => /qqqqzz/.test(document.querySelector('.lb-learn')?.textContent));
+  await page.fill('.lb-learn input[type=search]', ''); await page.waitForSelector('.lb-sect:visible');
+  await page.click('.lb-sect[href="/c/health-wellness"]'); await page.waitForSelector('.lb-grid .lb-card');
+  assert.equal(await page.locator('.lb-grid .lb-card').count(), 10); assert.match(await page.textContent('.cat-by'), /CC BY 2\.0/);
+  const imgs = await page.$$eval('.lb-grid .lb-card img', x => x.map(e => e.getAttribute('src'))); assert.equal(new Set(imgs).size, imgs.length, 'a different photo on every card');
+  // levels: the number on the button is the number of articles
+  for (const l of [1, 2, 3, 0]) {
+    const b = page.locator('.lb-levels .chip').nth(l), n = Number(await b.locator('small').textContent()); await b.click();
+    assert.equal(await page.locator('.lb-grid .lb-card').count(), n, 'level ' + l);
+  }
+  await page.click('.lb-langs [data-l=ro]');
+  assert.ok((await titles(page, '.lb-grid')).includes(LIST.find(a => a.s === 'diet').t.ro), 'Roman Hindi titles');
+  await page.click('.lb-grid .lb-card[data-s=diet] .btn'); await page.waitForSelector('.rd h1');
+  assert.equal(new URL(page.url()).pathname, '/articles/diet'); assert.equal(await page.textContent('.rd h1'), LIST.find(a => a.s === 'diet').t.ro, 'the article opens in the chosen language');
+  await page.click('.rd .lb-langs [data-l=hi]'); assert.equal(await page.textContent('.rd h1'), LIST.find(a => a.s === 'diet').t.hi);
+  assert.ok(!/(^|\s)(null|undefined|NaN)(\s|$)/.test(await page.evaluate(() => document.querySelector('.rd-page').innerText)));
+  await ctx.close();
+});
+
+test('LB2: text size, light / dark, bookmark, share, progress and "continue reading" - kept for the next visit', async () => {
+  const { ctx, page } = await device({ init: () => { navigator.share = async d => { window.shared = d; }; } });
+  await page.goto(stack.url + '/articles/namaz'); await page.waitForSelector('.rd-body p');
+  const px = () => page.$eval('.rd-body > p[data-i="0"], .rd-body p[data-i]', e => parseFloat(getComputedStyle(e).fontSize)), h2 = () => page.$eval('.rd-body h2', e => parseFloat(getComputedStyle(e).fontSize));
+  const base = await px(), head = await h2(); assert.equal(await page.locator('[data-t=reset]').isDisabled(), true);
+  await page.click('[data-t=inc]'); await page.click('[data-t=inc]'); assert.ok(await px() > base * 1.15 && await h2() > head * 1.1, 'the whole article grows');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.reload(); await page.waitForSelector('.rd-body p'); assert.ok(await px() > base * 1.15, 'kept');
+  await page.click('[data-t=reset]'); assert.equal(await px(), base); await page.click('[data-t=dec]'); assert.ok(await px() < base); await page.click('[data-t=reset]');
+  const bg = () => page.$eval('.rd', e => { let x = e, c; do { c = getComputedStyle(x).backgroundColor; x = x.parentElement; } while (x && /rgba\(.*, 0\)|transparent/.test(c)); return c; });
+  await page.click('[data-t=dark]'); assert.equal(await page.evaluate(() => document.body.classList.contains('qn-night')), true); assert.equal(await page.getAttribute('[data-t=dark]', 'aria-pressed'), 'true'); const night = await bg();
+  await page.click('[data-t=light]'); assert.equal(await page.evaluate(() => document.body.classList.contains('qn-day')), true); assert.notEqual(await bg(), night);
+  await page.click('.rd-tools .lb-mark'); assert.equal(await page.getAttribute('.rd-tools .lb-mark', 'aria-pressed'), 'true');
+  await page.click('[data-t=share]'); assert.equal(await page.evaluate(() => window.shared.url), stack.url + '/articles/namaz');
+  assert.match(await page.textContent('.rd-meta'), /\d+ min/);
+  // the line at the top follows the reading; the place is kept
+  await page.evaluate(() => scrollTo(0, document.querySelector('.rd-body').offsetHeight * .5)); await until(() => page.getAttribute('.rd-bar', 'aria-valuenow'), v => +v > 25);
+  const p = Number(await page.getAttribute('.rd-bar', 'aria-valuenow')); assert.ok(p > 25 && p < 90, String(p));
+  await page.click('.bottomnav a[href="/learn"]'); await page.waitForSelector('.lb-learn .lb-strip');
+  const go = page.locator('.lb-learn .lb-strip').first(); assert.equal(await go.locator('.lb-card').first().getAttribute('data-s'), 'namaz', 'continue reading');
+  assert.equal(await page.locator('.lb-learn .lb-strip').nth(1).locator('.lb-card').first().getAttribute('data-s'), 'namaz', 'bookmarked');
+  await go.locator('.btn').first().click(); await page.waitForSelector('.rd-back'); await page.click('.rd-back'); await until(() => page.evaluate(() => scrollY), y => y > 800); assert.ok(await page.evaluate(() => scrollY) > 800, 'back to the place');
+  // previous / next, related articles, the photographers
+  const next = await page.getAttribute('.rd-step.next', 'href'); await page.click('.rd-step.next'); await page.waitForFunction(h => location.pathname === h && document.querySelector('.rd h1'), next); assert.equal(await page.evaluate(() => scrollY < 200), true, 'a new article starts at its top');
+  assert.equal(await page.getAttribute('.rd-step.prev', 'href'), '/articles/namaz'); assert.ok(await page.locator('.rd-after .lb-grid .lb-card').count() >= 3); assert.ok(await page.locator('.rd-credits li').count() === 3);
+  await ctx.close();
+});
+
+test('LB3: "Listen" reads the article aloud part by part, pauses, changes speed and stops; without a voice it says so', async () => {
+  const voices = `(() => { const said = window.said = []; let cur = null;
+    class U { constructor(t) { this.text = t; } } window.SpeechSynthesisUtterance = U;
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => window.noVoice ? [] : [{ lang: 'en-US' }, { lang: 'en-IN', name: 'E' }, { lang: 'hi-IN', name: 'H' }], addEventListener() {}, removeEventListener() {},
+      speak(u) { cur = u; said.push([u.lang, u.rate, u.text]); }, cancel() { cur = null; } } }); window.spoken = () => { const u = cur; cur = null; u?.onend?.(); }; })()`;
+  const { ctx, page } = await device({ init: voices });
+  await page.goto(stack.url + '/articles/budgeting'); await page.waitForSelector('.rd-body p'); const a = LIST.find(x => x.s === 'budgeting');
+  await page.click('[data-t=listen]'); await page.waitForFunction(() => window.said.length === 1);
+  assert.deepEqual((await page.evaluate(() => window.said[0])).slice(0, 2), ['en-IN', 1]); assert.ok(a.t.en.startsWith((await page.evaluate(() => window.said[0][2])).replace(/[:.]$/, '')), 'the title first');
+  for (let i = 0; i < 6; i++) await page.evaluate(() => window.spoken()); assert.equal(await page.locator('.rd-now').count(), 1, 'the part being read is marked');
+  await page.click('[data-t=speed]'); assert.equal(await page.evaluate(() => window.said.at(-1)[1]), 1.25);
+  const n = await page.evaluate(() => window.said.length); await page.click('[data-t=listen]'); await page.evaluate(() => window.spoken()); assert.equal(await page.evaluate(() => window.said.length), n, 'paused');
+  await page.click('[data-t=listen]'); assert.equal(await page.evaluate(k => window.said.length === k + 1 && window.said.at(-1)[2] === window.said.at(-2)[2], n), true, 'goes on at the same sentence');
+  await page.click('[data-t=stop]'); assert.equal(await page.locator('.rd-now').count(), 0); assert.equal(await page.locator('[data-t=stop]').isVisible(), false);
+  await page.click('.rd .lb-langs [data-l=ro]'); await page.click('[data-t=listen]'); await page.waitForFunction(k => window.said.length > k + 1, n); assert.equal(await page.evaluate(() => window.said.at(-1)[0]), 'hi-IN', 'Roman Hindi is read by a Hindi voice from the Hindi text'); await page.click('[data-t=stop]');
+  await page.evaluate(() => { window.noVoice = true; }); await page.click('[data-t=listen]'); await page.waitForSelector('.toast', { timeout: 6000 }); assert.equal(await page.locator('[data-t=stop]').isVisible(), false);
+  await ctx.close();
+});
+
+test('LB4: every category, every topic and every article opens on a small phone, in all three languages, without errors', async () => {
+  const tree = JSON.parse(sql(`select json_agg(json_build_object('g', g.slug, 'c', c.slug) order by g.sort_order, c.sort_order) from categories c join categories g on g.id = c.parent_id where c.active`));
+  const { ctx, page } = await device({ width: 360 });
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.lb-learn .lb-sect');
+  const go = p => page.evaluate(x => { history.pushState(null, '', x); dispatchEvent(new PopStateEvent('popstate')); }, p);
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), bad = [];
+  for (const g of [...new Set(tree.map(x => x.g))]) {
+    await go('/c/' + g); const want = LIST.filter(a => tree.some(x => x.g === g && x.c === a.c)).length;
+    const n = await until(() => page.evaluate(k => (document.querySelector('.cat-ph')?.getAttribute('src')?.endsWith(k + '.webp') ? document.querySelectorAll('.lb-grid .lb-card').length : 0), 'group-' + g), v => v === want); if (n !== want || await wide() > 0) bad.push(`${g}: ${n} of ${want}`);
+  }
+  for (const { g, c } of tree) {
+    await go(`/c/${g}/${c}`); const ok = await until(() => page.evaluate(k => document.querySelector('.cat-ph')?.getAttribute('src') === `/img/articles/cat-${k}.webp` && !!document.querySelector('.lb-sec .lb-grid .lb-card') && document.querySelector('.lb-intro')?.textContent.length > 20, c), v => v);
+    if (!ok || await wide() > 0) bad.push(`${g}/${c}`);
+  }
+  for (const a of LIST) {
+    await go('/articles/' + a.s);
+    for (const l of ['hi', 'ro', 'en']) {
+      await until(() => page.evaluate(s => document.querySelector('.rd')?.dataset.slug === s && !!document.querySelector('.rd h1'), a.s), v => v); await page.click(`.rd .lb-langs [data-l=${l}]`);
+      const r = await page.evaluate(() => ({ t: document.querySelector('.rd h1').textContent, w: document.documentElement.scrollWidth - innerWidth, keys: document.querySelectorAll('.rd-keys li').length, pics: document.querySelectorAll('.rd-pic img').length, odd: /(^|\s)(null|undefined|NaN|\[object)/.test(document.querySelector('.rd-page').innerText) }));
+      if (r.t !== a.t[l] || r.w > 0 || r.keys < 4 || r.pics !== 2 || r.odd) bad.push(`${a.s} ${l} ${JSON.stringify(r)}`);
+    }
+  }
+  assert.deepEqual(bad, []); assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('LB5: "Popular" and "Most read" come from real reads only; before migration 028 they are not shown and nothing breaks', async () => {
+  sql('truncate library_reads');
+  const a = await device(); await a.page.goto(stack.url + '/c/wealth-finance'); await a.page.waitForSelector('.lb-grid .lb-card'); await a.page.waitForTimeout(500);
+  const heads = p => p.$$eval('.lb-sec .lb-h h2', x => x.map(e => e.textContent)); assert.ok(!(await heads(a.page)).includes('Most read articles'), 'nobody has read yet');
+  await a.page.goto(stack.url + '/articles/saving'); await a.page.waitForSelector('.rd h1'); assert.equal(await until(() => sql(`select coalesce(sum(reads), 0) from library_reads where slug = 'saving'`), v => v === '1'), '1');
+  await a.page.reload(); await a.page.waitForSelector('.rd h1'); await a.page.waitForTimeout(400); assert.equal(sql(`select reads from library_reads where slug = 'saving'`), '1', 'counted once a day on a device');
+  await a.page.goto(stack.url + '/c/wealth-finance'); const h = await until(() => heads(a.page), x => x.includes('Most read articles')); assert.ok(h.includes('Most read articles') && h.some(x => /Popular/.test(x)), h.join());
+  await a.ctx.close();
+  // the database without 028: both functions answer 404
+  const b = await device(); let asked = 0; const skip = errors.length;
+  await b.page.route(/\/rest\/v1\/rpc\/library_/, r => { asked++; r.fulfill({ status: 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"code":"PGRST202","message":"Could not find the function"}' }); });
+  await b.page.goto(stack.url + '/c/wealth-finance'); await b.page.waitForSelector('.lb-grid .lb-card'); await until(() => asked, n => n > 0);
+  await b.page.goto(stack.url + '/articles/saving'); await b.page.waitForSelector('.rd h1'); await b.page.goto(stack.url + '/learn'); await b.page.waitForSelector('.lb-learn .lb-sect'); await b.page.waitForTimeout(400);
+  assert.equal(asked, 1, 'asked once, then not again that day'); assert.ok(!(await heads(b.page)).some(x => /Popular|Most read/.test(x))); assert.equal(errors.length, skip);
+  await b.ctx.close();
+});

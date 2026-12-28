@@ -1,0 +1,75 @@
+cat: exam-prep
+level: 2
+note: none
+date: 2026-12-28
+tags: exam, revision, timetable, board exam, upsc, ssc, neet, jee, mock test, exam stress
+@en
+# Exam preparation: a plan that calms and works
+~ Planning backwards, active recall, spaced revision, mock tests, the last week, the day of the exam, and dealing with fear.
+% Good preparation is less about hours than about method. These techniques work for school as well as for competitive exams.
+Reading a chapter five times feels like learning. In the exam it then turns out that recognising is not the same as knowing. Research on learning shows clearly: whoever tests himself and spreads the repetition remembers far more in the same time.
+[img 1]
+## Plan backwards
+1. Write down the date of the exam and all subjects.
+2. Collect the syllabus and the papers of the last five years. Mark what comes again and again.
+3. Divide the time: 60 percent learning, 25 percent revision, 15 percent mock tests.
+4. Plan only five days a week in full. One half day is for what was left over, one day for rest.
+5. Begin with the important and difficult topics, not with your favourite ones.
+## Three methods that work
+- Active recall: close the book and write down what you know. Then compare in another colour.
+- Spaced repetition: repeat after 1 day, 3 days, 1 week, 2 weeks, 1 month.
+- Mixing: do sums from different chapters in one sitting, as in the exam.
+? Evening: learn "photosynthesis" for 40 minutes. Next morning at breakfast: explain it aloud to an empty chair for three minutes. Three days later: five questions from memory. A week later: one old exam question against the clock. Together that is little more than an hour, and it stays.
+## A study day
+Blocks of 40 to 50 minutes with 10 minutes of break, four to six blocks a day. The hardest one when you are most awake. In the break stand up, drink, look out of the window; do not open social media.
+[img 2]
+## Mock tests
+From half-time on write one a week under real conditions: same time, same length, no phone. Afterwards sort the mistakes into three groups: did not know it, was careless, ran out of time. Each group needs a different cure. This list is your best study material.
+## The last week and the day itself
+- No new topics; go through summaries and the list of mistakes.
+- Seven to eight hours of sleep. A night without sleep costs more marks than it brings.
+- Pack the evening before: admit card, ID, pens, water, route.
+- In the exam: read everything once, begin with what you are sure of, watch the time per mark, keep ten minutes for checking.
+- After the exam no discussion of answers. Prepare for the next one.
+## When fear takes over
+Breathe out slowly, ten times. Say to yourself: "I can do the next question." A little nervousness sharpens the mind. If you cannot sleep or eat for days, or have dark thoughts, speak to your parents or a teacher, or call Tele-MANAS 14416.
+! No exam in the world decides the worth of a person. Results open or close one door; there are always others. Parents: children should hear this before the result, not only after it.
+= Plan backwards from the date of the exam.
+= Test yourself instead of reading again.
+= Repeat after 1, 3, 7, 14 and 30 days.
+= Learn from the list of your mistakes.
+= Sleep is a part of preparation.
+@hi
+# इम्तिहान की तैयारी: योजना जो सुकून भी दे और नतीजा भी
+~ आख़िर से योजना बनाना, याद से दोहराना, वक़्फ़े से रिवीज़न, मॉक टेस्ट, आख़िरी हफ़्ता, इम्तिहान का दिन, और डर से निपटना।
+% अच्छी तैयारी घंटों से ज़्यादा तरीक़े की बात है। ये तरीक़े स्कूल में भी काम करते हैं और मुक़ाबले के इम्तिहान में भी।
+एक पाठ पाँच बार पढ़ें तो लगता है कि याद हो गया। इम्तिहान में पता चलता है कि पहचान लेना और जानना एक बात नहीं। सीखने पर हुई तहक़ीक़ साफ़ बताती है: जो ख़ुद को जाँचता है और दोहराने को वक़्फ़ों में बाँटता है, उसे उतने ही वक़्त में कहीं ज़्यादा याद रहता है।
+## आख़िर से योजना बनाएँ
+1. इम्तिहान की तारीख़ और सारे विषय लिखें।
+2. सिलेबस और पिछले पाँच साल के पेपर जमा करें। जो बार-बार आता है उस पर निशान लगाएँ।
+3. वक़्त बाँटें: 60 फ़ीसद सीखना, 25 फ़ीसद दोहराना, 15 फ़ीसद मॉक टेस्ट।
+4. हफ़्ते के सिर्फ़ पाँच दिन पूरे भरें। आधा दिन बचे हुए काम के लिए, एक दिन आराम के लिए।
+5. शुरुआत अहम और मुश्किल हिस्सों से करें, पसंद वालों से नहीं।
+## तीन तरीक़े जो काम करते हैं
+- याद से दोहराना: किताब बंद करें और जो याद है लिखें। फिर दूसरे रंग से मिलाएँ।
+- वक़्फ़े से दोहराना: 1 दिन, 3 दिन, 1 हफ़्ता, 2 हफ़्ते, 1 महीने बाद।
+- मिलाना: एक बैठक में अलग-अलग पाठ के सवाल करें, जैसे इम्तिहान में होता है।
+? शाम: 40 मिनट "प्रकाश संश्लेषण" पढ़ा। अगली सुबह नाश्ते पर: ख़ाली कुर्सी को तीन मिनट ज़ोर से समझाया। तीन दिन बाद: याद से पाँच सवाल। एक हफ़्ते बाद: घड़ी लगाकर एक पुराना सवाल। कुल मिलाकर एक घंटे से थोड़ा ज़्यादा, और याद रह जाता है।
+## पढ़ाई का दिन
+40 से 50 मिनट पढ़ाई और 10 मिनट वक़्फ़ा, दिन में चार से छह बार। सबसे मुश्किल हिस्सा तब जब आप सबसे ताज़ा हों। वक़्फ़े में खड़े हों, पानी पिएँ, बाहर देखें; सोशल मीडिया न खोलें।
+## मॉक टेस्ट
+आधा वक़्त गुज़रने के बाद हर हफ़्ते एक टेस्ट असली हालात में दें: वही वक़्त, वही मुद्दत, फ़ोन नहीं। फिर ग़लतियों को तीन हिस्सों में बाँटें: आता नहीं था, लापरवाही हुई, वक़्त कम पड़ा। हर हिस्से का इलाज अलग है। यही सूची आपकी सबसे अच्छी किताब है।
+## आख़िरी हफ़्ता और इम्तिहान का दिन
+- नया कुछ नहीं; ख़ुलासे और ग़लतियों की सूची देखें।
+- सात से आठ घंटे नींद। जागी हुई रात जितने नंबर दिलाती है उससे ज़्यादा गँवा देती है।
+- रात को ही रख लें: एडमिट कार्ड, पहचान पत्र, पेन, पानी, रास्ता।
+- इम्तिहान में: सब एक बार पढ़ें, जो पक्का आता हो उससे शुरू करें, नंबर के हिसाब से वक़्त देखें, दस मिनट जाँच के लिए रखें।
+- इम्तिहान के बाद जवाबों पर बहस नहीं। अगले की तैयारी करें।
+## जब डर हावी हो जाए
+धीरे-धीरे साँस छोड़ें, दस बार। ख़ुद से कहें: "अगला सवाल मैं कर सकता हूँ।" थोड़ी घबराहट दिमाग़ को तेज़ करती है। कई दिन नींद या भूख न लगे, या बुरे ख़याल आएँ तो माँ-बाप या उस्ताद से बात करें, या टेली-मानस 14416 पर कॉल करें।
+! दुनिया का कोई इम्तिहान इंसान की क़ीमत तय नहीं करता। नतीजा एक दरवाज़ा खोलता या बंद करता है; दूसरे हमेशा होते हैं। माँ-बाप के लिए: बच्चे यह बात नतीजे से पहले सुनें, सिर्फ़ बाद में नहीं।
+= इम्तिहान की तारीख़ से पीछे की तरफ़ योजना बनाएँ।
+= दोबारा पढ़ने की जगह ख़ुद को जाँचें।
+= 1, 3, 7, 14 और 30 दिन बाद दोहराएँ।
+= अपनी ग़लतियों की सूची से सीखें।
+= नींद तैयारी का हिस्सा है।

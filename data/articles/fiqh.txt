@@ -1,0 +1,112 @@
+cat: fiqh
+level: 2
+note: islam
+date: 2026-12-28
+tags: farz, wajib, sunnat, mustahab, makruh, mubah, hanafi, shafii, maliki, hanbali, masail, taqleed
+muslim: 2102=5509
+see: /rulings, /ulama, /hadith
+@en
+# Farz, wajib, sunnat, makruh: how fiqh works and why scholars differ
+~ The kinds of rulings with examples, the four sources of fiqh, the four imams, the real reasons for differences, and answers to everyday questions.
+% Fiqh turns the Quran and Sunnah into practical answers for daily life. Learn its words, its sources and how to live with differences.
+Fiqh means deep understanding. In practice it is the knowledge of what Allah wants from us in worship, family, food and trade, taken from the evidence. Not everyone can be a specialist, so the Quran tells a group of people to study and teach the others:
+[q 9:122]
+## The kinds of rulings
+- Farz: ordered with certain proof. Doing it is rewarded, leaving it without excuse is a sin. Example: the five prayers.
+- Farz-e-kifayah: enough people must do it for all. Example: the funeral prayer.
+- Wajib: ordered with proof that is strong, though one degree less certain. The Hanafi school keeps this separate; most others use farz and wajib with the same meaning. Example in the Hanafi school: witr.
+- Sunnat-e-muakkadah: what the Prophet ﷺ did regularly. Example: two rakats before Fajr.
+- Mustahab or nafl: good and rewarded, no blame for leaving it. Example: a voluntary fast.
+- Mubah: allowed, neither reward nor sin in itself. Example: choosing tea or coffee.
+- Makruh: disliked. Makruh tahrimi is close to haram; makruh tanzihi is better avoided.
+- Haram: forbidden with certain proof. Example: interest, alcohol, theft.
+[img 1]
+? One meal can have several rulings. Eating to stay alive is farz, saying Bismillah is sunnat, choosing rice or bread is mubah, wasting food is wrong, and eating what was stolen is haram.
+## Where do the rulings come from?
+1. The Quran.
+2. The Sunnah of the Prophet ﷺ.
+3. Ijma: the agreement of the scholars.
+4. Qiyas: comparing a new matter with a known one that has the same reason. The Quran forbids khamr because it intoxicates, so new drugs that intoxicate have the same ruling.
+Scholars also use other principles, such as public interest, custom and preventing harm.
+## The four imams
+- Imam Abu Hanifa (80 to 150 AH), Kufa. Widespread in India, Pakistan, Bangladesh, Turkey and Central Asia.
+- Imam Malik (93 to 179 AH), Madinah. Widespread in North and West Africa.
+- Imam Shafii (150 to 204 AH). Widespread in Kerala and coastal India, Indonesia, Malaysia and East Africa.
+- Imam Ahmad ibn Hanbal (164 to 241 AH), Baghdad. Widespread in Arabia.
+They respected each other, and some were students of others. Each of them taught that a sound hadith comes before his own opinion. There are also Muslims who follow the hadith directly with the help of their scholars, and the Shia follow the Jafari school.
+[img 2]
+## Why do they differ if there is one Quran?
+- A word can have two meanings. Quru in the verse of iddah means menstruation or the time of purity.
+- A hadith reached one imam and not another, or its chain was judged differently.
+- Two hadith seem to differ, and each scholar joined them in his own way.
+- Customs and needs were different in each land.
+The basics are not in dispute: one God, the last Prophet ﷺ, five prayers, Ramadan, zakat, Hajj, the forbidden nature of alcohol and interest. Even a scholar who makes a mistake after an honest effort has one reward, and two if he is right (Bukhari 7352).
+! A difference of opinion is not a free choice of whatever is easiest. Follow a scholar you trust in knowledge and character, and do not jump from one view to another just to escape a duty.
+## Everyday questions in short
+- Combing hair or cutting nails after wudu: wudu stays.
+- Praying in jeans or a T-shirt: valid if the clothes are clean and cover what must be covered.
+- Hair dye: allowed by most scholars; many avoid pure black on the basis of a hadith (Muslim 2102).
+- Congratulating a non-Muslim neighbour, visiting him when he is ill, sharing food: good manners. For religious ceremonies ask a scholar.
+- Photos on a phone: scholars differ; indecent pictures are forbidden according to all.
+- Bank interest that came into your account: not for your own use; many scholars say to give it to the poor without hoping for reward.
+## How to ask a question properly
+1. Describe the facts completely, also those that are against you.
+2. Say which school you follow.
+3. Ask one reliable scholar and act on the answer, instead of asking ten people.
+4. In matters of marriage, inheritance and money speak to a mufti in person.
+= Fiqh sorts actions from farz to haram.
+= Its sources are the Quran, the Sunnah, ijma and qiyas.
+= The four schools agree on the foundations and differ in details.
+= Differences come from evidence, not from rivalry.
+= Ask completely, ask someone qualified, and respect others.
+@hi
+# फ़र्ज़, वाजिब, सुन्नत, मकरूह: फ़िक़्ह कैसे काम करता है और उलमा में फ़र्क़ क्यों है
+~ अहकाम की क़िस्में मिसालों के साथ, फ़िक़्ह के चार माख़ज़, चार इमाम, इख़्तिलाफ़ की असली वजहें, और रोज़मर्रा के मसाइल।
+% फ़िक़्ह क़ुरआन और सुन्नत को रोज़ की ज़िंदगी के अमली जवाब में बदलता है। इसके अल्फ़ाज़, माख़ज़ और इख़्तिलाफ़ के साथ जीना सीखें।
+फ़िक़्ह का मतलब है गहरी समझ। अमल में यह उस इल्म का नाम है कि इबादत, घर, खाने और कारोबार में अल्लाह हमसे क्या चाहता है, दलीलों की रोशनी में। हर कोई माहिर नहीं बन सकता, इसलिए क़ुरआन एक जमाअत को सीखने और दूसरों को सिखाने का हुक्म देता है:
+## अहकाम की क़िस्में
+- फ़र्ज़: यक़ीनी दलील से साबित हुक्म। करने पर सवाब, बिना उज़्र छोड़ने पर गुनाह। मिसाल: पाँच नमाज़ें।
+- फ़र्ज़-ए-किफ़ाया: कुछ लोग कर लें तो सबकी तरफ़ से काफ़ी। मिसाल: नमाज़-ए-जनाज़ा।
+- वाजिब: मज़बूत दलील से साबित, मगर यक़ीन में एक दर्जा कम। हनफ़ी मज़हब इसे अलग रखता है; ज़्यादातर दूसरे फ़र्ज़ और वाजिब को एक ही मानते हैं। हनफ़ी मज़हब में मिसाल: वित्र।
+- सुन्नत-ए-मुअक्कदा: जो नबी ﷺ ने पाबंदी से किया। मिसाल: फ़ज्र से पहले दो रकअत।
+- मुस्तहब या नफ़्ल: अच्छा काम, करने पर सवाब, छोड़ने पर कोई गुनाह नहीं। मिसाल: नफ़्ल रोज़ा।
+- मुबाह: जायज़, अपने आप में न सवाब न गुनाह। मिसाल: चाय या कॉफ़ी चुनना।
+- मकरूह: नापसंद। मकरूह तहरीमी हराम के क़रीब है; मकरूह तंज़ीही से बचना बेहतर है।
+- हराम: यक़ीनी दलील से मना। मिसाल: सूद, शराब, चोरी।
+? एक ही खाने में कई हुक्म हो सकते हैं। जान बचाने के लिए खाना फ़र्ज़ है, बिस्मिल्लाह कहना सुन्नत है, चावल या रोटी चुनना मुबाह है, खाना बर्बाद करना ग़लत है, और चोरी का खाना हराम है।
+## अहकाम कहाँ से आते हैं?
+1. क़ुरआन।
+2. नबी ﷺ की सुन्नत।
+3. इज्मा: उलमा का एकमत होना।
+4. क़ियास: नए मसले को ऐसे मालूम मसले से मिलाना जिसकी वजह एक ही हो। क़ुरआन ने ख़म्र को नशे की वजह से हराम किया, इसलिए नशा लाने वाली नई चीज़ों का भी यही हुक्म है।
+उलमा दूसरे उसूलों से भी मदद लेते हैं, जैसे आम लोगों का फ़ायदा, रिवाज और नुक़सान को रोकना।
+## चार इमाम
+- इमाम अबू हनीफ़ा (80 से 150 हिजरी), कूफ़ा। हिंदुस्तान, पाकिस्तान, बांग्लादेश, तुर्की और मध्य एशिया में ज़्यादा।
+- इमाम मालिक (93 से 179 हिजरी), मदीना। उत्तरी और पश्चिमी अफ़्रीक़ा में ज़्यादा।
+- इमाम शाफ़ई (150 से 204 हिजरी)। केरल और हिंदुस्तान के तटीय इलाक़ों, इंडोनेशिया, मलेशिया और पूर्वी अफ़्रीक़ा में ज़्यादा।
+- इमाम अहमद बिन हंबल (164 से 241 हिजरी), बग़दाद। अरब में ज़्यादा।
+वे एक-दूसरे की इज़्ज़त करते थे, और कुछ एक-दूसरे के शागिर्द थे। हर इमाम ने यही सिखाया कि सही हदीस उनकी अपनी राय से पहले है। ऐसे मुसलमान भी हैं जो अपने उलमा की मदद से सीधे हदीस पर चलते हैं, और शिया जाफ़री मज़हब पर चलते हैं।
+## क़ुरआन एक है तो इख़्तिलाफ़ क्यों?
+- एक लफ़्ज़ के दो मतलब हो सकते हैं। इद्दत वाली आयत में क़ुरू का मतलब माहवारी भी है और पाकी के दिन भी।
+- एक हदीस एक इमाम तक पहुँची और दूसरे तक नहीं, या उसकी सनद को अलग तरह परखा गया।
+- दो हदीसें अलग लगीं और हर आलिम ने उन्हें अपने तरीक़े से जोड़ा।
+- हर इलाक़े के रिवाज और ज़रूरतें अलग थीं।
+बुनियादी बातों में कोई इख़्तिलाफ़ नहीं: एक अल्लाह, आख़िरी नबी ﷺ, पाँच नमाज़ें, रमज़ान, ज़कात, हज, शराब और सूद का हराम होना। जो आलिम सच्ची कोशिश के बाद ग़लती कर जाए उसे भी एक अज्र मिलता है, और सही हो तो दो (बुख़ारी 7352)।
+! इख़्तिलाफ़ का मतलब यह नहीं कि जो सबसे आसान लगे वह चुन लें। ऐसे आलिम की पैरवी करें जिसके इल्म और अख़लाक़ पर भरोसा हो, और ज़िम्मेदारी से बचने के लिए एक राय से दूसरी पर न कूदें।
+## रोज़ के छोटे मसाइल
+- वुज़ू के बाद कंघी करना या नाख़ुन काटना: वुज़ू बाक़ी रहता है।
+- जींस या टी-शर्ट में नमाज़: कपड़े पाक हों और सत्र ढका हो तो हो जाती है।
+- बालों में रंग: ज़्यादातर उलमा के नज़दीक जायज़; बहुत से एक हदीस की वजह से ख़ालिस काले रंग से बचते हैं (मुस्लिम 2102)।
+- ग़ैर-मुस्लिम पड़ोसी को मुबारकबाद देना, बीमारी में हाल पूछना, खाना बाँटना: अच्छे अख़लाक़ हैं। मज़हबी रस्मों के बारे में आलिम से पूछें।
+- फ़ोन की तस्वीरें: उलमा की राय अलग-अलग है; बेहयाई की तस्वीरें सबके नज़दीक हराम हैं।
+- खाते में आया बैंक का ब्याज: अपने इस्तेमाल में न लाएँ; बहुत से उलमा कहते हैं कि सवाब की नीयत के बिना ग़रीबों को दे दें।
+## सवाल सही तरीक़े से कैसे पूछें
+1. पूरी बात बताएँ, वह भी जो आपके ख़िलाफ़ जाती हो।
+2. बताएँ कि आप किस मज़हब पर चलते हैं।
+3. एक भरोसेमंद आलिम से पूछें और जवाब पर अमल करें, दस लोगों से न पूछते फिरें।
+4. निकाह, विरासत और पैसे के मामलों में मुफ़्ती से मिलकर बात करें।
+= फ़िक़्ह कामों को फ़र्ज़ से हराम तक दर्जों में बाँटता है।
+= इसके माख़ज़ क़ुरआन, सुन्नत, इज्मा और क़ियास हैं।
+= चारों मज़हब बुनियाद पर एक हैं और तफ़सील में अलग।
+= इख़्तिलाफ़ दलील से आता है, दुश्मनी से नहीं।
+= पूरी बात बताएँ, क़ाबिल शख़्स से पूछें और दूसरों की इज़्ज़त करें।

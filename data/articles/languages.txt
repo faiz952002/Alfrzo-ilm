@@ -1,0 +1,75 @@
+cat: languages
+level: 1
+note: none
+date: 2026-12-28
+tags: learn language, english speaking, arabic, urdu, vocabulary, grammar, pronunciation, bhasha
+@en
+# Learning a language: from the first word to real conversation
+~ A realistic plan, the most frequent words first, speaking from day one, listening properly, Arabic for the Quran, and remembering vocabulary.
+% Every new language is a new window. With twenty minutes a day it opens faster than you think.
+Children learn languages without grammar books, but they need years and make thousands of mistakes. Adults learn more quickly if they use two advantages: they can choose, and they can plan. What they need to learn from children is not to be ashamed of mistakes.
+[img 1]
+## How long does it take?
+With 30 minutes a day you can manage simple conversations in a related language, for example Urdu and Hindi speakers in Punjabi, after a few months; for English or Arabic count on one to two years. Decide what for: travelling, work, reading the Quran, talking with the grandchildren? The goal determines the words.
+## The first 1,000 words
+In most languages a thousand frequent words cover around 80 percent of everyday conversation. Do not begin with animals in the zoo but with: I, want, have, go, where, today, how much, please, not, because.
+1. Ten new words a day, always in a short sentence.
+2. Small cards or an app with spaced repetition.
+3. Say them aloud, five times, with a picture in the head.
+4. Use three of them on the same day.
+## Speaking from day one
+? Three sentences about your day, every evening, recorded on the phone: "Today I go to market. I buy tomato. It is hot." The mistakes do not matter. After a month listen to the first recording: the progress is astonishing.
+Look for a partner: a colleague, a neighbour, a group on the net. Ask: "Please correct only my biggest mistake." Learn the sentences that save every conversation: "Could you say that more slowly, please?", "What does ... mean?", "How do you say this?"
+[img 2]
+## Listening
+Twenty minutes a day of easy audio of which you understand at least 70 percent. First without text, then with text, then once more without. Repeat sentences at the same time as the speaker; this trains tune and speed. Children's programmes and slow news are ideal.
+## Grammar in small doses
+First the sentence, then the rule. Learn one rule a week and collect five examples from your own life. Whoever only studies rules knows a lot about the language and cannot speak it.
+## Arabic for understanding the Quran
+- First the letters with a teacher, so that the pronunciation is right.
+- Then the most frequent words of the Quran: about 300 word forms cover well over half of the text. Allah, rabb, qala, min, fi, la, inna, alladhina.
+- The words of the prayer first: you will use them five times a day.
+- Recognise the roots of three letters: k-t-b gives kitab (book), maktab (desk, school) and katib (writer).
+The Quran page of this app shows the translation under every verse; read one verse slowly and look for the words you know.
+## Keep the mother tongue alive
+Speak it with your children, read aloud, tell stories. Children can grow up with two or three languages without any harm, if each language has its people and its time.
+! Beware of offers such as "Fluent English in 15 days". Nobody learns a language that quickly. What you pay for should be practice with a person who corrects you.
+= Fix what you need the language for.
+= The most frequent 1,000 words first, in sentences.
+= Speak from the first day, with mistakes.
+= Listen daily to easy things and repeat them.
+= Twenty minutes daily beat three hours on Sunday.
+@hi
+# भाषा सीखना: पहले लफ़्ज़ से असली बातचीत तक
+~ अमली योजना, सबसे आम अल्फ़ाज़ पहले, पहले दिन से बोलना, सही सुनना, क़ुरआन के लिए अरबी, और अल्फ़ाज़ याद रखना।
+% हर नई भाषा एक नई खिड़की है। रोज़ बीस मिनट से वह आपके अंदाज़े से जल्दी खुलती है।
+बच्चे व्याकरण की किताब के बिना भाषा सीखते हैं, मगर उन्हें सालों लगते हैं और वे हज़ारों ग़लतियाँ करते हैं। बड़े जल्दी सीख सकते हैं अगर अपने दो फ़ायदे इस्तेमाल करें: वे चुन सकते हैं और योजना बना सकते हैं। बच्चों से उन्हें यह सीखना है कि ग़लती पर शर्माएँ नहीं।
+## कितना वक़्त लगता है?
+रोज़ 30 मिनट से आप मिलती-जुलती भाषा में, जैसे हिंदी-उर्दू वाले पंजाबी में, कुछ महीनों में सादी बातचीत कर सकते हैं; अंग्रेज़ी या अरबी के लिए एक से दो साल मानें। तय करें कि किसलिए: सफ़र, काम, क़ुरआन पढ़ना, पोते-पोतियों से बात? मक़सद से अल्फ़ाज़ तय होते हैं।
+## पहले 1,000 अल्फ़ाज़
+ज़्यादातर भाषाओं में एक हज़ार आम अल्फ़ाज़ रोज़ की बातचीत का लगभग 80 फ़ीसद ढक लेते हैं। चिड़ियाघर के जानवरों से नहीं, इनसे शुरू करें: मैं, चाहना, होना, जाना, कहाँ, आज, कितना, मेहरबानी, नहीं, क्योंकि।
+1. रोज़ दस नए अल्फ़ाज़, हमेशा छोटे जुमले में।
+2. छोटे कार्ड या वक़्फ़े से दोहराने वाला ऐप।
+3. ज़ोर से बोलें, पाँच बार, दिमाग़ में तस्वीर के साथ।
+4. उनमें से तीन उसी दिन इस्तेमाल करें।
+## पहले दिन से बोलें
+? हर शाम अपने दिन के तीन जुमले, फ़ोन में रिकॉर्ड: "Today I go to market. I buy tomato. It is hot." ग़लतियों की फ़िक्र नहीं। एक महीने बाद पहली रिकॉर्डिंग सुनें: तरक़्क़ी हैरान कर देती है।
+साथी ढूँढें: दफ़्तर का साथी, पड़ोसी, नेट पर ग्रुप। कहें: "बस मेरी सबसे बड़ी ग़लती ठीक कीजिए।" वे जुमले सीखें जो हर बातचीत बचा लेते हैं: "ज़रा धीरे कहेंगे?", "... का मतलब क्या है?", "इसे कैसे कहते हैं?"
+## सुनना
+रोज़ बीस मिनट आसान ऑडियो, जिसका कम से कम 70 फ़ीसद समझ आए। पहले बिना लिखावट, फिर लिखावट के साथ, फिर दोबारा बिना। बोलने वाले के साथ-साथ जुमले दोहराएँ; इससे लहजा और रफ़्तार बनती है। बच्चों के प्रोग्राम और धीमी ख़बरें सबसे अच्छी हैं।
+## व्याकरण थोड़ा-थोड़ा
+पहले जुमला, फिर क़ायदा। हफ़्ते में एक क़ायदा सीखें और अपनी ज़िंदगी से पाँच मिसालें जमा करें। जो सिर्फ़ क़ायदे पढ़ता है वह भाषा के बारे में बहुत जानता है मगर बोल नहीं सकता।
+## क़ुरआन समझने के लिए अरबी
+- पहले हर्फ़, उस्ताद के साथ, ताकि तलफ़्फ़ुज़ सही हो।
+- फिर क़ुरआन के सबसे आम अल्फ़ाज़: लगभग 300 शक्लें आधे से कहीं ज़्यादा हिस्से में आती हैं। अल्लाह, रब्ब, क़ाल, मिन, फ़ी, ला, इन्न, अल्लज़ीन।
+- पहले नमाज़ के अल्फ़ाज़: वे दिन में पाँच बार काम आते हैं।
+- तीन हर्फ़ की जड़ पहचानें: क-त-ब से किताब, मकतब (दफ़्तर, मदरसा) और कातिब (लिखने वाला)।
+इस ऐप के क़ुरआन वाले पन्ने में हर आयत के नीचे तर्जुमा है; एक आयत धीरे पढ़ें और वे अल्फ़ाज़ ढूँढें जो आप जानते हैं।
+## मादरी ज़बान को ज़िंदा रखें
+बच्चों से उसमें बात करें, पढ़कर सुनाएँ, क़िस्से कहें। बच्चे दो-तीन भाषाओं के साथ बिना किसी नुक़सान के बड़े हो सकते हैं, अगर हर भाषा के अपने लोग और अपना वक़्त हो।
+! "15 दिन में फ़र्राटेदार अंग्रेज़ी" जैसे वादों से होशियार रहें। कोई इतनी जल्दी भाषा नहीं सीखता। पैसे उस मश्क़ के दें जिसमें कोई इंसान आपकी ग़लती ठीक करे।
+= तय करें कि भाषा किसलिए चाहिए।
+= सबसे आम 1,000 अल्फ़ाज़ पहले, जुमलों में।
+= पहले दिन से बोलें, ग़लतियों के साथ।
+= रोज़ आसान चीज़ें सुनें और दोहराएँ।
+= रोज़ के बीस मिनट इतवार के तीन घंटों से बेहतर हैं।

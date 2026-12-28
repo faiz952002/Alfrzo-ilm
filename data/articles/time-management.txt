@@ -1,0 +1,72 @@
+cat: time-management
+level: 1
+note: none
+date: 2026-12-28
+tags: time, schedule, calendar, planning, punctual, late, routine, waqt
+@en
+# Using time well: a plan that leaves room to breathe
+~ Where does the time go, planning the week with five prayers as anchors, estimating correctly, arriving on time, dealing with putting off, and time for rest.
+% Everyone has 24 hours. The difference lies in who decides about them.
+[h 5449]
+Money that is lost can be earned again, time cannot. And yet we look after our purse better than our hours. Time management does not mean planning every minute. It means giving the important things a place before the unimportant ones take it.
+[img 1]
+## First measure, then plan
+For three days note every hour what you have done. Look at the screen time on your phone. Most people find one to three hours a day that nobody has consciously chosen. You need no new life for your plans, only a part of these hours.
+## Planning a week in 20 minutes
+1. Enter the fixed things: work, school, sleep (yes, sleep too), ways.
+2. Then two or three important things of your own, each with day and time.
+3. Then the small things in what is left.
+4. Leave a third of the free time empty. Something always comes up.
+For those who pray, the five prayers are natural anchors. "Between Asr and Maghrib I learn" is easier to remember than "at 5.20 p.m.", and it moves with the seasons.
+? Imtiaz, electrician, two children: Fajr to 7: half an hour of Quran and planning the day. 9 to 6: work. After Maghrib: 40 minutes of study for the licence, Monday to Thursday. After Isha: family. Friday afternoon: accounts and shopping. Sunday: free, on purpose.
+[img 2]
+## Estimating correctly
+We almost always think that things go faster than they do. Two simple aids: multiply your first estimate by one and a half, and plan backwards. If the train leaves at 10, you have to be at the station at 9.40, leave home at 8.50 and begin to pack at 8.20.
+## Being on time
+Being late takes time away from others. Set the alarm not for the departure but for ten minutes before it. If you will be late after all, say so early and give a realistic time.
+## Putting off
+We put off not because we are lazy but because a task gives us an unpleasant feeling: too large, too vague, afraid of failing.
+- Too large? Cut it into pieces of 20 minutes.
+- Vague? Write down only the next step: "Ask Mr Rao for the form."
+- Fear? Make a bad first version on purpose.
+- Do it together with someone on the phone.
+## Rest needs a place too
+A break is no reward for the finished list, because the list is never finished. Plan one hour a day and one half day a week without a purpose. Many good ideas come exactly then.
+! If you plan and still never manage, the plan may not be the problem, but the amount. Speak with your family or your boss about what can go. Constant pressure over months harms the heart and the soul.
+= Three days of notes show where the time goes.
+= Important things first, with day and time.
+= Leave a third free and estimate one and a half times.
+= Write down only the next small step.
+= Plan rest as firmly as work.
+@hi
+# वक़्त का सही इस्तेमाल: ऐसी योजना जिसमें साँस लेने की जगह हो
+~ वक़्त कहाँ जाता है, पाँच नमाज़ों के सहारे हफ़्ते की योजना, सही अंदाज़ा, वक़्त पर पहुँचना, टालने का इलाज, और आराम का वक़्त।
+% सबके पास 24 घंटे हैं। फ़र्क़ यह है कि उनका फ़ैसला कौन करता है।
+खोया हुआ पैसा फिर कमाया जा सकता है, वक़्त नहीं। फिर भी हम अपने पर्स का ख़याल अपने घंटों से ज़्यादा रखते हैं। वक़्त सँभालने का मतलब हर मिनट की योजना नहीं। मतलब यह है कि अहम चीज़ों को जगह मिल जाए, इससे पहले कि ग़ैर-ज़रूरी चीज़ें उसे ले लें।
+## पहले नापें, फिर योजना बनाएँ
+तीन दिन हर घंटे लिखें कि क्या किया। फ़ोन में स्क्रीन टाइम देखें। ज़्यादातर लोगों को रोज़ एक से तीन घंटे ऐसे मिलते हैं जो किसी ने सोचकर नहीं चुने। आपको नई ज़िंदगी नहीं, बस इन घंटों का एक हिस्सा चाहिए।
+## 20 मिनट में हफ़्ते की योजना
+1. तय चीज़ें लिखें: काम, स्कूल, नींद (हाँ, नींद भी), आना-जाना।
+2. फिर अपनी दो-तीन अहम चीज़ें, हर एक दिन और वक़्त के साथ।
+3. फिर बची हुई जगह में छोटे काम।
+4. ख़ाली वक़्त का एक तिहाई ख़ाली ही रखें। कुछ न कुछ आ ही जाता है।
+नमाज़ पढ़ने वालों के लिए पाँच नमाज़ें क़ुदरती सहारा हैं। "अस्र और मग़रिब के बीच पढ़ता हूँ" याद रखना "5:20 बजे" से आसान है, और यह मौसम के साथ ख़ुद बदलता है।
+? इम्तियाज़, बिजली का काम, दो बच्चे: फ़ज्र से 7: आधा घंटा क़ुरआन और दिन की योजना। 9 से 6: काम। मग़रिब के बाद: 40 मिनट लाइसेंस की पढ़ाई, सोमवार से जुमेरात। इशा के बाद: घर वाले। जुमे की दोपहर: हिसाब और ख़रीदारी। इतवार: ख़ाली, जान-बूझकर।
+## सही अंदाज़ा
+हमें लगभग हमेशा लगता है कि काम जल्दी हो जाएगा। दो आसान मदद: पहले अंदाज़े को डेढ़ गुना करें, और आख़िर से पीछे की तरफ़ सोचें। ट्रेन 10 बजे की है तो 9:40 पर स्टेशन, 8:50 पर घर से निकलना और 8:20 पर सामान बाँधना।
+## वक़्त पर पहुँचना
+देर से आना दूसरों का वक़्त लेना है। अलार्म निकलने के वक़्त का नहीं, उससे दस मिनट पहले का लगाएँ। फिर भी देर हो रही हो तो जल्दी बताएँ और सही वक़्त बताएँ।
+## टालना
+हम सुस्ती से नहीं टालते, बल्कि इसलिए कि काम से बुरा एहसास जुड़ा होता है: बहुत बड़ा, साफ़ नहीं, नाकामी का डर।
+- बहुत बड़ा? 20-20 मिनट के टुकड़े करें।
+- साफ़ नहीं? सिर्फ़ अगला क़दम लिखें: "राव साहब से फ़ॉर्म माँगना।"
+- डर? पहली शक्ल जान-बूझकर ख़राब बनाएँ।
+- फ़ोन पर किसी के साथ-साथ करें।
+## आराम की भी जगह हो
+आराम सूची पूरी होने का इनाम नहीं है, क्योंकि सूची कभी पूरी नहीं होती। दिन का एक घंटा और हफ़्ते का आधा दिन बिना किसी मक़सद के रखें। बहुत से अच्छे ख़याल ठीक उसी वक़्त आते हैं।
+! योजना बनाने पर भी कभी पूरा न पड़े तो शायद मसला योजना नहीं, काम की मात्रा है। घर वालों या बॉस से बात करें कि क्या हट सकता है। महीनों का लगातार दबाव दिल और ज़ेहन दोनों को नुक़सान देता है।
+= तीन दिन लिखने से पता चलता है कि वक़्त कहाँ जाता है।
+= अहम चीज़ें पहले, दिन और वक़्त के साथ।
+= एक तिहाई ख़ाली रखें और अंदाज़ा डेढ़ गुना करें।
+= सिर्फ़ अगला छोटा क़दम लिखें।
+= आराम की योजना काम जितनी पक्की बनाएँ।

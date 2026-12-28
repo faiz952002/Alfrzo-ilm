@@ -1,0 +1,80 @@
+cat: current-affairs
+level: 2
+note: none
+date: 2026-12-28
+tags: news, fake news, fact check, media, newspaper, politics, samachar, khabar
+@en
+# Following current affairs without being misled
+~ How news is made, checking a report in two minutes, seeing through headlines and numbers, a healthy amount of news, talking about politics, and preparing for exams.
+% Being well informed does not mean reading everything. It means knowing what to rely on.
+Never was it so easy to receive news, and never so easy to be deceived. On the phone a message from a grandfather's group stands beside a report on which three journalists worked for a week. Both look the same. The difference has to be recognised by us.
+[img 1]
+## Report or opinion?
+- A report says who, what, where, when, and names its sources.
+- A comment says what the author thinks. This is allowed, but it must be marked.
+- Advertising often looks like an article. Look for the small word "sponsored".
+Good media separate the three and correct their mistakes in public.
+## Two minutes of checking
+1. Stop. If a message makes you very angry or happy, that is precisely the moment to wait.
+2. Who says it? Is there an author, an address, a date?
+3. Do two other independent media report it?
+4. Pictures: search with the image; often they are years old or from another country.
+5. Look at fact-checking sites and at the site of the authority itself. The Press Information Bureau checks reports about the Indian government.
+? "From tomorrow all 500 rupee notes are invalid! Forward to 10 people." No source, no date, pressure to forward it. A look at rbi.org.in: nothing. Do not forward it, and write in the group in a friendly way: "I have looked, it is not true."
+[img 2]
+## Seeing through numbers
+- "Risk doubled!" From 1 in 100,000 to 2 in 100,000 is also double.
+- "Average income rises": if one person becomes very rich, the average rises although nobody else has more. Ask for the middle value (median).
+- Graphs whose scale does not begin at zero exaggerate differences.
+- A survey among 200 readers of one website does not speak for the country.
+## How much news is healthy?
+Twice a day fifteen minutes, one newspaper or one good app, and once a week a long article with background. Switch off "breaking news" on the lock screen. Whoever looks at disasters all day long is not better informed, only more tired.
+## Leaving one's own bubble
+The apps show us what we already like. Therefore read on purpose a source of another opinion once a week and ask: which fact do both mention? Where do they leave something out?
+## Speaking about politics
+Ask before you judge: "How did you arrive at that?" Speak about measures, not about people's religion or origin. Agree on not agreeing, and drink the tea all the same. The Quran gives a rule for every report:
+[q 49:6]
+## For exams
+Make one page a week with five subjects: India, world, economy, science, sport. Write next to each report: what, why important, connection with the syllabus. Repeat at the end of the month.
+! Whoever spreads false reports that incite hatred or panic is liable to punishment, also in a private group. If in doubt, do not forward.
+= Separate report, opinion and advertising.
+= Wait and check when a message stirs you up.
+= Ask with every number: compared with what?
+= Twice a day fifteen minutes is enough.
+= If in doubt, do not forward.
+@hi
+# हालात की ख़बर रखें, मगर धोखा न खाएँ
+~ ख़बर कैसे बनती है, दो मिनट में जाँच, सुर्ख़ियों और आँकड़ों को परखना, ख़बरों की सही मात्रा, सियासत पर बात, और इम्तिहान की तैयारी।
+% ख़बर रखने का मतलब सब कुछ पढ़ना नहीं। मतलब यह जानना है कि किस पर भरोसा करें।
+ख़बर पाना कभी इतना आसान नहीं था, और धोखा खाना भी। फ़ोन पर दादा के ग्रुप का एक मैसेज उस रिपोर्ट के बराबर में दिखता है जिस पर तीन पत्रकारों ने एक हफ़्ता काम किया। दोनों एक जैसे लगते हैं। फ़र्क़ हमें पहचानना है।
+## ख़बर या राय?
+- ख़बर बताती है कौन, क्या, कहाँ, कब, और अपने ज़रिए का नाम लेती है।
+- राय बताती है कि लिखने वाला क्या सोचता है। इसकी इजाज़त है, मगर उस पर "राय" लिखा होना चाहिए।
+- इश्तिहार अक्सर लेख जैसा दिखता है। छोटा सा लफ़्ज़ "sponsored" ढूँढें।
+अच्छा मीडिया तीनों को अलग रखता है और अपनी ग़लती सबके सामने ठीक करता है।
+## दो मिनट की जाँच
+1. रुकें। कोई मैसेज बहुत ग़ुस्सा या ख़ुशी दिलाए तो ठीक यही ठहरने का वक़्त है।
+2. कौन कह रहा है? लिखने वाला, पता, तारीख़ है?
+3. क्या दो और अलग-अलग ज़रिए यही बता रहे हैं?
+4. तस्वीर: तस्वीर से सर्च करें; अक्सर वह सालों पुरानी या किसी और मुल्क की होती है।
+5. फ़ैक्ट-चेक की साइट और ख़ुद उस विभाग की साइट देखें। भारत सरकार से जुड़ी ख़बरों को प्रेस इन्फ़ॉर्मेशन ब्यूरो जाँचता है।
+? "कल से 500 के सारे नोट बंद! 10 लोगों को भेजें।" न ज़रिया, न तारीख़, आगे भेजने का दबाव। rbi.org.in पर देखा: कुछ नहीं। आगे न भेजें, और ग्रुप में नरमी से लिखें: "मैंने देखा, यह सच नहीं है।"
+## आँकड़ों को परखना
+- "ख़तरा दुगना!" एक लाख में 1 से एक लाख में 2 भी दुगना ही है।
+- "औसत आमदनी बढ़ी": एक इंसान बहुत अमीर हो जाए तो औसत बढ़ जाता है, हालाँकि बाक़ी किसी के पास ज़्यादा नहीं आया। बीच वाली क़ीमत (मीडियन) पूछें।
+- जिस ग्राफ़ का पैमाना शून्य से शुरू न हो वह फ़र्क़ को बढ़ाकर दिखाता है।
+- एक साइट के 200 पढ़ने वालों का सर्वे पूरे देश की बात नहीं कहता।
+## कितनी ख़बरें सही हैं?
+दिन में दो बार पंद्रह मिनट, एक अख़बार या एक अच्छा ऐप, और हफ़्ते में एक लंबा लेख जिसमें पूरी तफ़सील हो। लॉक स्क्रीन की "ब्रेकिंग न्यूज़" बंद करें। जो दिन भर हादसे देखता है वह ज़्यादा जानकार नहीं, बस ज़्यादा थका हुआ होता है।
+## अपने दायरे से बाहर
+ऐप हमें वही दिखाते हैं जो हमें पहले से पसंद है। इसलिए हफ़्ते में एक बार जान-बूझकर दूसरी राय वाला ज़रिया पढ़ें और पूछें: कौन सी बात दोनों बता रहे हैं? कहाँ कुछ छोड़ रहे हैं?
+## सियासत पर बात
+राय देने से पहले पूछें: "आप इस नतीजे पर कैसे पहुँचे?" कामों पर बात करें, लोगों के मज़हब या ख़ानदान पर नहीं। न मानने पर राज़ी हो जाएँ, और चाय फिर भी साथ पिएँ। क़ुरआन हर ख़बर के लिए एक उसूल देता है:
+## इम्तिहान के लिए
+हफ़्ते का एक पन्ना बनाएँ, पाँच हिस्सों में: भारत, दुनिया, अर्थव्यवस्था, विज्ञान, खेल। हर ख़बर के आगे लिखें: क्या, क्यों अहम, सिलेबस से क्या जोड़। महीने के आख़िर में दोहराएँ।
+! जो झूठी ख़बर नफ़रत या दहशत फैलाए उसे आगे भेजना जुर्म है, निजी ग्रुप में भी। शक हो तो न भेजें।
+= ख़बर, राय और इश्तिहार को अलग-अलग पहचानें।
+= मैसेज जोश दिलाए तो रुकें और जाँचें।
+= हर आँकड़े पर पूछें: किसके मुक़ाबले में?
+= दिन में दो बार पंद्रह मिनट काफ़ी हैं।
+= शक हो तो आगे न भेजें।

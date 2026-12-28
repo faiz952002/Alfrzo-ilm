@@ -1,0 +1,72 @@
+cat: home-family
+level: 1
+note: none
+date: 2026-12-28
+tags: house, home atmosphere, home routine, neighbours, guests, housework, ghar
+@en
+# A home where everyone feels at ease
+~ Order that lasts, a place for each person, calm mornings and evenings, guests, safety, a home full of remembrance, and small celebrations.
+% Not the size of the rooms makes a home but the way people live in them.
+Some large houses feel cold, and some single rooms are full of warmth. What makes the difference is order, respect and little customs. None of it costs much, and all of it can begin today.
+[img 1]
+## Order that lasts
+1. A fixed place for each thing: keys, papers, chargers, school bags.
+2. The ten-minute rule: every evening everybody tidies together, with a song or a timer.
+3. One thing comes in, one goes out: clothes, toys, pots.
+4. What takes less than two minutes is done at once.
+Perfect order is not the goal. The goal is that nobody has to search and nobody has to clear up alone.
+## A place for each person
+Even in one room a child can have its own box, a grandmother her own chair, a student a lamp in the corner. Curtains and shelves make small islands. Whoever has a place of their own quarrels less.
+## Calm mornings and evenings
+? Evening: bags packed, clothes laid out, vegetables cut, a list for tomorrow on the fridge. Morning: wake up 20 minutes earlier, no television, breakfast together, and everybody is hugged at the door. Within a week most of the shouting has disappeared.
+[img 2]
+## Remembrance in the home
+The Prophet ﷺ encouraged his followers to pray voluntary prayers at home too and to recite the Quran there, so that houses do not become like graves. A small clean corner with a prayer mat and a shelf for the Quran invites everybody. Enter with salam, say bismillah before eating, and put devices away when somebody prays.
+[b muslim:1820]
+## Guests and neighbours
+Guests need no feast. Clean water, tea and time are enough; cook what you eat yourselves and one thing more. Get to know the neighbours before you need them: a plate of food at a festival, a word on the stairs, a key for emergencies. Keep noise low after ten.
+## Check the safety once a year
+- Gas: hose replaced every five years, regulator closed at night. If it smells of gas, touch no switch, open the windows, go out and call 1906.
+- Electricity: no loose plugs, an earth-leakage switch, no wet hands.
+- A list of numbers on the wall: 112, 108, 101 for fire, a neighbour.
+- Mosquitoes: no standing water in pots and coolers.
+## Small celebrations
+Celebrate more than birthdays: the first salary, a finished book, a good report, the recovery of an ill person. One favourite dish and a few words are enough. Children remember these evenings all their lives.
+! A room heater with coal or wood in a closed room kills without any smell. Never sleep with it.
+= Everything has its place, everyone helps for ten minutes.
+= Give each person a corner of their own.
+= Prepare the morning in the evening.
+= Prayer, salam and the Quran give a home calm.
+= Check gas and electricity once a year.
+@hi
+# ऐसा घर जहाँ सबको सुकून मिले
+~ टिकने वाली तरतीब, हर एक की अपनी जगह, सुकून वाली सुबह और शाम, मेहमान, हिफ़ाज़त, ज़िक्र से भरा घर, और छोटी ख़ुशियाँ।
+% घर कमरों के नाप से नहीं, उनमें रहने के अंदाज़ से बनता है।
+कुछ बड़े मकान ठंडे लगते हैं और कुछ एक कमरे वाले घर मुहब्बत से भरे होते हैं। फ़र्क़ तरतीब, इज़्ज़त और छोटे-छोटे रिवाजों का है। इनमें ज़्यादा ख़र्च नहीं, और सब आज से शुरू हो सकता है।
+## टिकने वाली तरतीब
+1. हर चीज़ की एक तय जगह: चाबी, काग़ज़, चार्जर, स्कूल बैग।
+2. दस मिनट का क़ायदा: हर शाम सब मिलकर समेटें, घड़ी लगाकर।
+3. एक चीज़ आए तो एक जाए: कपड़े, खिलौने, बर्तन।
+4. जो काम दो मिनट से कम का हो वह फ़ौरन।
+मक़सद बेऐब घर नहीं। मक़सद यह है कि किसी को ढूँढना न पड़े और किसी को अकेले न समेटना पड़े।
+## हर एक की अपनी जगह
+एक ही कमरे में भी बच्चे का अपना डिब्बा, दादी की अपनी कुर्सी, पढ़ने वाले के लिए कोने में लैंप हो सकता है। पर्दे और अलमारी से छोटे-छोटे कोने बन जाते हैं। जिसकी अपनी जगह हो वह कम झगड़ता है।
+## सुकून वाली सुबह और शाम
+? शाम: बैग तैयार, कपड़े निकले हुए, सब्ज़ी कटी हुई, कल की सूची फ़्रिज पर। सुबह: 20 मिनट पहले उठना, टीवी नहीं, नाश्ता साथ, और दरवाज़े पर सबको गले लगाना। एक हफ़्ते में ज़्यादातर चीख़-पुकार ग़ायब हो जाती है।
+## घर में ज़िक्र
+नबी ﷺ ने नफ़्ल नमाज़ें घर में भी पढ़ने और घर में क़ुरआन की तिलावत की तरग़ीब दी, ताकि घर क़ब्रों जैसे न हो जाएँ। जानमाज़ और क़ुरआन की अलमारी वाला एक छोटा साफ़ कोना सबको बुलाता है। सलाम करके दाख़िल हों, खाने से पहले बिस्मिल्लाह कहें, और कोई नमाज़ पढ़ रहा हो तो आवाज़ वाली चीज़ें बंद कर दें।
+## मेहमान और पड़ोसी
+मेहमान को दावत नहीं चाहिए। साफ़ पानी, चाय और वक़्त काफ़ी है; जो ख़ुद खाते हैं वही पकाएँ और एक चीज़ ज़्यादा। पड़ोसियों से उस वक़्त से पहले मिलें जब ज़रूरत पड़े: त्योहार पर एक प्लेट, सीढ़ियों पर दो बातें, इमरजेंसी के लिए एक चाबी। रात दस के बाद शोर कम रखें।
+## साल में एक बार हिफ़ाज़त की जाँच
+- गैस: पाइप हर पाँच साल में बदलें, रात को रेगुलेटर बंद। गैस की बू आए तो कोई स्विच न छुएँ, खिड़कियाँ खोलें, बाहर जाएँ और 1906 पर कॉल करें।
+- बिजली: ढीले प्लग नहीं, लीकेज वाला स्विच, गीले हाथ नहीं।
+- दीवार पर नंबरों की सूची: 112, 108, आग के लिए 101, एक पड़ोसी।
+- मच्छर: गमलों और कूलर में पानी खड़ा न रहने दें।
+## छोटी ख़ुशियाँ
+सिर्फ़ सालगिरह नहीं, और बातें भी मनाएँ: पहली तनख़्वाह, पूरी की हुई किताब, अच्छा नतीजा, बीमार का ठीक होना। एक पसंद का खाना और चंद अल्फ़ाज़ काफ़ी हैं। बच्चे ये शामें ज़िंदगी भर याद रखते हैं।
+! बंद कमरे में कोयले या लकड़ी की अँगीठी बिना किसी बू के जान ले लेती है। उसे जलाकर कभी न सोएँ।
+= हर चीज़ की जगह हो, और सब दस मिनट मदद करें।
+= हर एक को अपना कोना दें।
+= सुबह की तैयारी शाम को करें।
+= नमाज़, सलाम और क़ुरआन घर को सुकून देते हैं।
+= साल में एक बार गैस और बिजली जाँचें।

@@ -1,0 +1,90 @@
+cat: food-nutrition
+level: 2
+note: health
+date: 2026-12-28
+tags: protein, vitamins, labels, sugar, millet, oil, food label, poshan, fibre, iron
+@en
+# Understanding food: nutrients, labels and good choices in the shop
+~ What protein, fibre, fat and vitamins do, cheap sources, reading a food label in 30 seconds, oils, millets, common deficiencies, and storing food properly.
+% You do not have to count anything. But whoever knows what is in food chooses better and cheaper.
+The article on diet shows what a healthy plate looks like. This one looks inside: what does the body need the parts for, and how do I recognise good food in the shop?
+[h 4723]
+[img 1]
+## The building blocks
+- Protein: builds muscles, skin, immune cells. Roughly 0.8 to 1 g per kilo of body weight daily, more in old age and for sport. Cheap sources: dal, chana, soya chunks (about 50 g per 100 g dry), eggs (6 g each), curd, peanuts.
+- Carbohydrates: fuel. Better from whole grain, millets and pulses than from maida and sugar.
+- Fibre: feeds the good bacteria, keeps you full, protects the bowel. Aim at 25 to 30 g: vegetables, fruit with skin, dal, oats.
+- Fat: needed for hormones and vitamins A, D, E and K. The kind matters more than avoiding it.
+- Vitamins and minerals: tiny amounts, large effect.
+? Dal with rice is clever: dal lacks an amino acid that rice has, and the other way round. Together they are nearly as valuable as meat. With lemon on top the body also takes in more iron.
+## Frequent deficiencies in India
+1. Iron: tired, pale. Leafy vegetables, dal, ragi, meat, plus vitamin C.
+2. Vitamin D: 15 to 20 minutes of sun on arms and legs, eggs, fish; test before taking high doses.
+3. Vitamin B12: almost only in animal food. Vegetarians need milk products regularly, vegans tablets.
+4. Iodine: use iodised salt.
+5. Calcium: milk, curd, ragi, sesame.
+## The label in 30 seconds
+- The order: whatever stands first is the largest part. If sugar or maida is among the first three, put it back.
+- Sugar has many names: glucose syrup, maltodextrin, dextrose, invert sugar.
+- Look at the values per 100 g, not per serving. Sugar over 22.5 g and salt over 1.5 g per 100 g are high.
+- "Multigrain", "no cholesterol" and "natural" are advertising. Look for "whole wheat" as the first ingredient.
+- Green dot: vegetarian. Brown triangle: not vegetarian. A halal mark comes from a certifier; look at its name.
+[img 2]
+## Which oil?
+Change between mustard, groundnut, sesame and rice bran oil, about 3 to 4 teaspoons per person a day. Little ghee for taste is fine. Avoid vanaspati and do not heat oil again and again; it forms harmful substances.
+## Millets
+Bajra, jowar and ragi contain more fibre and minerals than white rice, need little water and cost little. Begin with one meal in three, for example a roti half of bajra and half of wheat.
+## Keeping and storing
+- Cut vegetables shortly before cooking and cook them briefly with little water; use the water for dal.
+- Flour, dal and spices dry, dark and tightly closed.
+- "Best before" does not mean poisonous after; "Use by" on milk, meat and fish must be kept.
+- Potatoes and onions separate, both cool and not in the fridge.
+## Food supplements?
+Whoever eats a varied diet rarely needs them. Sensible exceptions: folic acid before and at the beginning of pregnancy, B12 for vegans, vitamin D or iron if a test shows a lack. More is not better; too much vitamin A, D or iron is harmful.
+! With diabetes, kidney disease, pregnancy or allergies you need a plan of your own from a doctor or a dietitian. Protein powders are not harmless if the kidneys are ill.
+= Dal, eggs, curd and soya are cheap protein.
+= Combine dal with grain and lemon.
+= Read the first three ingredients and the values per 100 g.
+= Change oils, never use them again and again.
+= Tablets only if a lack has been found.
+@hi
+# खाने को समझना: पोषक तत्व, लेबल और दुकान पर सही चुनाव
+~ प्रोटीन, फ़ाइबर, चिकनाई और विटामिन क्या करते हैं, सस्ते ज़रिए, 30 सेकंड में लेबल पढ़ना, तेल, मोटा अनाज, आम कमियाँ, और खाना ठीक से रखना।
+% कुछ गिनना ज़रूरी नहीं। मगर जो जानता है कि खाने में क्या है वह बेहतर और सस्ता चुनता है।
+डाइट वाला लेख बताता है कि सेहतमंद थाली कैसी हो। यह लेख अंदर देखता है: शरीर को किस हिस्से की ज़रूरत किसलिए है, और दुकान पर अच्छा खाना कैसे पहचानें?
+## बुनियादी हिस्से
+- प्रोटीन: मांसपेशियाँ, त्वचा और बीमारी से लड़ने वाली कोशिकाएँ बनाता है। रोज़ वज़न के हर किलो पर लगभग 0.8 से 1 ग्राम, बुढ़ापे और खेल में ज़्यादा। सस्ते ज़रिए: दाल, चना, सोया चंक्स (100 ग्राम सूखे में लगभग 50 ग्राम), अंडा (हर एक 6 ग्राम), दही, मूँगफली।
+- कार्बोहाइड्रेट: ईंधन। मैदे और चीनी से बेहतर साबुत अनाज, मोटा अनाज और दालें।
+- फ़ाइबर: अच्छे बैक्टीरिया की ख़ुराक, पेट भरा रखता है, आँत की हिफ़ाज़त करता है। 25 से 30 ग्राम का इरादा रखें: सब्ज़ी, छिलके वाले फल, दाल, ओट्स।
+- चिकनाई: हार्मोन और विटामिन A, D, E, K के लिए ज़रूरी। छोड़ने से ज़्यादा अहम यह है कि कौन सी हो।
+- विटामिन और मिनरल: ज़रा सी मात्रा, बड़ा असर।
+? दाल-चावल होशियारी का जोड़ है: दाल में जो अमीनो एसिड कम है वह चावल में है, और चावल का कम दाल में। साथ मिलकर लगभग गोश्त जितने अच्छे। ऊपर से नींबू हो तो शरीर आयरन भी ज़्यादा लेता है।
+## भारत में आम कमियाँ
+1. आयरन: थकान, पीलापन। हरी पत्तियाँ, दाल, रागी, गोश्त, और साथ में विटामिन C।
+2. विटामिन D: हाथ-पैर पर 15 से 20 मिनट धूप, अंडा, मछली; बड़ी मात्रा लेने से पहले जाँच।
+3. विटामिन B12: लगभग सिर्फ़ जानवरों से मिलने वाले खाने में। शाकाहारी पाबंदी से दूध-दही लें, जो दूध भी न लेते हों वे गोली।
+4. आयोडीन: आयोडीन वाला नमक।
+5. कैल्शियम: दूध, दही, रागी, तिल।
+## 30 सेकंड में लेबल
+- तरतीब: जो सबसे पहले लिखा है वह सबसे ज़्यादा है। पहले तीन में चीनी या मैदा हो तो वापस रख दें।
+- चीनी के कई नाम हैं: ग्लूकोज़ सिरप, माल्टोडेक्सट्रिन, डेक्सट्रोज़, इनवर्ट शुगर।
+- हर 100 ग्राम की मात्रा देखें, हर सर्विंग की नहीं। 100 ग्राम में 22.5 ग्राम से ज़्यादा चीनी और 1.5 ग्राम से ज़्यादा नमक बहुत है।
+- "मल्टीग्रेन", "नो कोलेस्ट्रॉल" और "नैचुरल" इश्तिहार हैं। पहली चीज़ "साबुत गेहूँ" हो, यह देखें।
+- हरा निशान: शाकाहारी। भूरा तिकोन: मांसाहारी। हलाल का निशान किसी संस्था का होता है; उसका नाम देखें।
+## कौन सा तेल?
+सरसों, मूँगफली, तिल और राइस ब्रान बदल-बदलकर लें, एक इंसान के लिए दिन में लगभग 3 से 4 छोटे चम्मच। ज़ायक़े के लिए थोड़ा घी ठीक है। वनस्पति से बचें और तेल बार-बार गर्म न करें; नुक़सान वाली चीज़ें बनती हैं।
+## मोटा अनाज
+बाजरा, ज्वार और रागी में सफ़ेद चावल से ज़्यादा फ़ाइबर और मिनरल हैं, पानी कम लगता है और सस्ते हैं। तीन में से एक खाने से शुरू करें, जैसे आधा बाजरा और आधे गेहूँ की रोटी।
+## रखना और सँभालना
+- सब्ज़ी पकाने से ज़रा पहले काटें, कम पानी में थोड़ी देर पकाएँ; पानी दाल में डाल दें।
+- आटा, दाल और मसाले सूखी, अँधेरी जगह, कसकर बंद।
+- "Best before" के बाद चीज़ ज़हर नहीं हो जाती; दूध, गोश्त और मछली की "Use by" तारीख़ माननी ज़रूरी है।
+- आलू और प्याज़ अलग-अलग, दोनों ठंडी जगह, फ़्रिज में नहीं।
+## गोली और पाउडर?
+जो तरह-तरह का खाता है उसे शायद ही ज़रूरत पड़े। सही मौक़े: गर्भ से पहले और शुरू में फ़ोलिक एसिड, दूध न लेने वालों को B12, जाँच में कमी निकले तो विटामिन D या आयरन। ज़्यादा बेहतर नहीं होता; ज़रूरत से ज़्यादा विटामिन A, D या आयरन नुक़सान देता है।
+! शुगर, गुर्दे की बीमारी, गर्भावस्था या एलर्जी में डॉक्टर या डाइटीशियन से अपनी अलग योजना लें। गुर्दे बीमार हों तो प्रोटीन पाउडर भी नुक़सान दे सकता है।
+= दाल, अंडा, दही और सोया सस्ता प्रोटीन हैं।
+= दाल को अनाज और नींबू के साथ लें।
+= पहली तीन चीज़ें और 100 ग्राम की मात्रा पढ़ें।
+= तेल बदलते रहें, बार-बार गर्म न करें।
+= गोलियाँ तभी जब कमी साबित हो।

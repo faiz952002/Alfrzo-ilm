@@ -1,0 +1,87 @@
+cat: diet
+level: 1
+note: health
+date: 2026-12-28
+tags: nutrition, balanced diet, thali, protein, weight loss, calories, healthy eating
+@en
+# A balanced Indian plate: eat well without a costly diet
+~ What belongs on the plate, cheap sources of protein and iron, portion sizes with your own hand, healthy weight loss, and diet myths.
+% You do not need imported food to eat well. Dal, vegetables, curd and grain can make a complete diet.
+A good diet is not a list of forbidden foods. It is a pattern that you can keep for years, that your family likes and that fits your budget. The Indian thali is a good base if the shares are right.
+[img 1]
+## The right shares
+- Half the plate: vegetables and some fruit, in different colours through the week.
+- A quarter: dal, rajma, chana, eggs, fish, chicken, paneer or soya.
+- A quarter: roti, rice or millet, whole grain as often as possible.
+- In addition: a bowl of curd or a glass of milk, and a small amount of oil.
+In many homes rice or roti fills three quarters of the plate. Turning this round is often the biggest improvement.
+## Measure with your own hand
+- Protein food: the size of your palm at each main meal.
+- Cooked grain: about one fist.
+- Vegetables: two open handfuls.
+- Oil, ghee or nuts: about the size of your thumb.
+A tall, active person has bigger hands and needs more, so the measure fits almost by itself.
+## Good and affordable
+1. Protein: chana, moong, soya chunks, eggs, peanuts, sattu.
+2. Iron: green leaves, ragi, jaggery in small amounts, dal; with lemon or amla the body absorbs it better.
+3. Calcium: curd, milk, ragi, sesame.
+4. Fibre: vegetables with skin, whole wheat, oats, guava.
+? A day for a working adult. Morning: two vegetable chillas with curd. Noon: two rotis, dal, sabzi, salad. Evening: roasted chana and a guava. Night: rice with egg curry or rajma and a bowl of vegetables.
+[img 2]
+## Losing weight in a healthy way
+- Aim for half a kilo a week. Faster loss is mostly water and muscle, and it comes back.
+- Cut sugary drinks, fried snacks and late-night eating first.
+- Do not skip meals all day and then eat too much at night.
+- Walk after meals and build muscle twice a week.
+- Weigh yourself once a week at the same time, not every day.
+## Myths
+- "Rice makes you fat." The total amount does, not one food.
+- "Ghee is medicine, so take a lot." One or two teaspoons are fine, more adds many calories.
+- "Detox juices clean the body." The liver and kidneys do that already.
+- "Fruit is bad for diabetics." Whole fruit in small portions is possible; juice is the problem. Ask your doctor for your own plan.
+! Crash diets, slimming pills and powders sold on social media can harm the liver and heart. Children, pregnant women and people with diabetes or kidney disease should not diet without a doctor or dietitian.
+= Half vegetables and fruit, a quarter protein, a quarter grain.
+= Use your hand to judge portions.
+= Dal, eggs, chana, curd and seasonal vegetables are enough.
+= Lose at most half a kilo to a kilo a week.
+= No single food makes you healthy or ill; the pattern does.
+@hi
+# संतुलित देसी थाली: महँगी डाइट के बिना अच्छा खाना
+~ थाली में क्या हो, प्रोटीन और आयरन के सस्ते ज़रिए, अपने हाथ से मात्रा नापना, सेहतमंद तरीक़े से वज़न घटाना, और डाइट के वहम।
+% अच्छा खाने के लिए बाहर से आई चीज़ों की ज़रूरत नहीं। दाल, सब्ज़ी, दही और अनाज से पूरी ख़ुराक बन सकती है।
+अच्छी डाइट मना की हुई चीज़ों की सूची नहीं है। यह खाने का वह तरीक़ा है जिसे आप सालों तक निभा सकें, जो घर वालों को पसंद हो और बजट में आए। हिस्से सही हों तो हमारी थाली इसकी अच्छी बुनियाद है।
+## सही हिस्से
+- आधी थाली: सब्ज़ियाँ और कुछ फल, हफ़्ते भर में अलग-अलग रंग के।
+- एक चौथाई: दाल, राजमा, चना, अंडा, मछली, चिकन, पनीर या सोया।
+- एक चौथाई: रोटी, चावल या मोटा अनाज, जितना हो सके साबुत।
+- साथ में: एक कटोरी दही या एक गिलास दूध, और थोड़ा सा तेल।
+बहुत से घरों में चावल या रोटी तीन चौथाई थाली भर देती है। इसे उलट देना अक्सर सबसे बड़ा सुधार होता है।
+## अपने हाथ से नापें
+- प्रोटीन वाली चीज़: हर बड़े खाने में हथेली के बराबर।
+- पका हुआ अनाज: लगभग एक मुट्ठी।
+- सब्ज़ियाँ: दो खुली मुट्ठियाँ।
+- तेल, घी या मेवे: लगभग अँगूठे के बराबर।
+लंबे और मेहनत करने वाले इंसान के हाथ बड़े होते हैं और उसे ज़्यादा चाहिए, इसलिए यह नाप लगभग अपने आप ठीक बैठता है।
+## अच्छा और सस्ता
+1. प्रोटीन: चना, मूँग, सोया चंक्स, अंडे, मूँगफली, सत्तू।
+2. आयरन: हरी पत्तियाँ, रागी, थोड़ा गुड़, दाल; नींबू या आँवले के साथ शरीर इसे बेहतर लेता है।
+3. कैल्शियम: दही, दूध, रागी, तिल।
+4. फ़ाइबर: छिलके वाली सब्ज़ियाँ, साबुत गेहूँ, ओट्स, अमरूद।
+? काम करने वाले बड़े इंसान का एक दिन। सुबह: सब्ज़ी वाले दो चीले और दही। दोपहर: दो रोटी, दाल, सब्ज़ी, सलाद। शाम: भुना चना और एक अमरूद। रात: चावल के साथ अंडा करी या राजमा और एक कटोरी सब्ज़ी।
+## सेहतमंद तरीक़े से वज़न घटाना
+- हफ़्ते में आधा किलो का लक्ष्य रखें। इससे तेज़ घटने वाला ज़्यादातर पानी और मांसपेशी होता है, और वापस आ जाता है।
+- सबसे पहले मीठे ड्रिंक, तली चीज़ें और देर रात का खाना कम करें।
+- दिन भर भूखे रहकर रात को ज़्यादा न खाएँ।
+- खाने के बाद टहलें और हफ़्ते में दो बार ताक़त की कसरत करें।
+- हफ़्ते में एक बार एक ही वक़्त पर वज़न करें, रोज़ नहीं।
+## वहम
+- "चावल से मोटापा होता है।" कुल मात्रा से होता है, किसी एक चीज़ से नहीं।
+- "घी दवा है, ख़ूब खाओ।" एक-दो छोटे चम्मच ठीक हैं, ज़्यादा से बहुत कैलोरी बढ़ती है।
+- "डिटॉक्स जूस शरीर साफ़ करता है।" यह काम जिगर और गुर्दे पहले से कर रहे हैं।
+- "शुगर वाले फल न खाएँ।" थोड़ी मात्रा में साबुत फल हो सकता है; दिक़्क़त जूस से है। अपनी तरतीब डॉक्टर से पूछें।
+! क्रैश डाइट और सोशल मीडिया पर बिकने वाली पतला करने की गोली-पाउडर जिगर और दिल को नुक़सान पहुँचा सकते हैं। बच्चे, गर्भवती महिलाएँ और शुगर या गुर्दे के मरीज़ डॉक्टर या डाइटीशियन के बिना डाइटिंग न करें।
+= आधी थाली सब्ज़ी-फल, एक चौथाई प्रोटीन, एक चौथाई अनाज।
+= मात्रा अपने हाथ से नापें।
+= दाल, अंडे, चना, दही और मौसमी सब्ज़ियाँ काफ़ी हैं।
+= हफ़्ते में आधे से एक किलो से ज़्यादा न घटाएँ।
+= कोई एक चीज़ सेहत नहीं बनाती या बिगाड़ती; पूरा तरीक़ा बनाता है।

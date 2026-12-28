@@ -1,0 +1,79 @@
+cat: skills
+level: 1
+note: none
+date: 2026-12-28
+tags: skill development, communication, computer, ai, digital skills, english, learning, hunar
+@en
+# Skills that open doors: what to learn and how
+~ Basic, digital and human skills, choosing one that pays, a 90-day plan, learning with little money, using AI sensibly, and proving what you can do.
+% Certificates open the first door; skills keep it open. Choose one skill and learn it properly.
+Machines take over routine work, and new tasks appear. What remains valuable is the ability to learn, to deal with people and to solve problems. You can train this at any age.
+[img 1]
+## Three groups
+- Basic: reading and writing clearly, arithmetic, one more language, handling a computer or phone safely.
+- Work skills: tailoring, electrics, plumbing, nursing, accounting, driving, programming, design, sales, cooking.
+- Human skills: listening, explaining, being reliable, working in a team, staying calm in a conflict.
+Whoever combines two or three of them is hard to replace. An electrician who explains well and arrives on time has always enough work.
+## Which skill suits me?
+1. Look at 20 job advertisements or shops in your town: what is missing?
+2. What can I practise daily with what I have at home?
+3. How long until the first income?
+4. Does it interest me enough for 90 days?
+## A 90-day plan
+- Days 1 to 10: get an overview, find one good course or master, not five.
+- Days 11 to 40: one hour of practice daily, only the basics.
+- Days 41 to 70: a small real project for a relative or neighbour.
+- Days 71 to 90: ask for criticism, improve, take the first paid order.
+? Rehana wanted to learn design. She made one poster a day with a free programme, 40 days long. Then she designed the menu for the restaurant next door in exchange for three meals and a recommendation. In the fourth month she had five paying customers.
+[img 2]
+## Learning with little money
+- SWAYAM, NPTEL and Skill India Digital: free courses, certificates partly for a small fee.
+- Government ITI and Jan Shikshan Sansthan: short practical courses at low cost.
+- Libraries, YouTube with one fixed teacher, learning groups.
+- A master in the workshop: ask for two weeks of trial.
+## AI as a helper
+AI tools can explain, translate, give feedback and prepare drafts. Use them like a patient tutor: "Explain it more simply", "Ask me five questions about it", "What is weak in my text?" But check facts, enter no private data, and write the final version yourself. Whoever lets everything be done learns nothing.
+## Show what you can do
+Collect photos, files or short videos of your work with one sentence about the task and the result. Three good pieces say more than ten certificates.
+! Beware of expensive courses with a "job guarantee". Ask for the names of former participants, call them, and read the refund rules before paying. No serious course puts you under time pressure.
+= One skill, 90 days, one hour daily.
+= Combine a work skill with a human skill.
+= Practise with real tasks as early as possible.
+= AI is a tutor, not a replacement for practice.
+= Show samples of your work, not only certificates.
+@hi
+# हुनर जो दरवाज़े खोलें: क्या सीखें और कैसे
+~ बुनियादी, डिजिटल और इंसानी हुनर, कमाई वाला हुनर चुनना, 90 दिन की योजना, कम पैसों में सीखना, AI का सही इस्तेमाल, और अपना काम दिखाना।
+% सर्टिफ़िकेट पहला दरवाज़ा खोलता है; हुनर उसे खुला रखता है। एक हुनर चुनें और ठीक से सीखें।
+रोज़-रोज़ का एक जैसा काम मशीनें ले रही हैं, और नए काम पैदा हो रहे हैं। जिस चीज़ की क़ीमत बनी रहती है वह है सीखने, लोगों से निभाने और मसले हल करने की सलाहियत। इसे किसी भी उम्र में सीखा जा सकता है।
+## तीन क़िस्में
+- बुनियादी: साफ़ पढ़ना-लिखना, हिसाब, एक और भाषा, कंप्यूटर या फ़ोन महफ़ूज़ तरीक़े से चलाना।
+- काम के हुनर: सिलाई, बिजली, प्लंबिंग, नर्सिंग, अकाउंट, ड्राइविंग, प्रोग्रामिंग, डिज़ाइन, सेल्स, खाना बनाना।
+- इंसानी हुनर: सुनना, समझाना, भरोसेमंद होना, मिलकर काम करना, झगड़े में ठंडा रहना।
+जो इनमें से दो-तीन को मिला ले उसकी जगह कोई और आसानी से नहीं ले सकता। जो बिजली वाला अच्छा समझाए और वक़्त पर आए, उसके पास काम हमेशा रहता है।
+## मेरे लिए कौन सा हुनर?
+1. अपने शहर के 20 इश्तिहार या दुकानें देखें: किस चीज़ की कमी है?
+2. घर में जो है उससे रोज़ किसकी मश्क़ कर सकता हूँ?
+3. पहली कमाई तक कितना वक़्त लगेगा?
+4. क्या इसमें 90 दिन तक दिल लगेगा?
+## 90 दिन की योजना
+- दिन 1 से 10: पूरी तस्वीर देखें, एक अच्छा कोर्स या उस्ताद ढूँढें, पाँच नहीं।
+- दिन 11 से 40: रोज़ एक घंटा मश्क़, सिर्फ़ बुनियादी बातें।
+- दिन 41 से 70: किसी रिश्तेदार या पड़ोसी के लिए एक छोटा असली काम।
+- दिन 71 से 90: कमियाँ पूछें, सुधारें, पैसे वाला पहला काम लें।
+? रेहाना डिज़ाइन सीखना चाहती थीं। उन्होंने मुफ़्त प्रोग्राम से 40 दिन तक रोज़ एक पोस्टर बनाया। फिर पड़ोस के होटल का मेनू बनाया, बदले में तीन वक़्त का खाना और एक सिफ़ारिश। चौथे महीने में पाँच ग्राहक पैसे दे रहे थे।
+## कम पैसों में सीखना
+- SWAYAM, NPTEL और Skill India Digital: मुफ़्त कोर्स, कुछ सर्टिफ़िकेट थोड़ी फ़ीस पर।
+- सरकारी ITI और जन शिक्षण संस्थान: कम ख़र्च में छोटे अमली कोर्स।
+- लाइब्रेरी, YouTube पर एक तय उस्ताद, सीखने वालों का ग्रुप।
+- कारख़ाने में उस्ताद: दो हफ़्ते आज़माने का मौक़ा माँगें।
+## AI एक मददगार
+AI समझा सकता है, तर्जुमा कर सकता है, राय दे सकता है और ख़ाका बना सकता है। उससे एक सब्र वाले उस्ताद की तरह काम लें: "और आसान करके समझाओ", "मुझसे इस पर पाँच सवाल पूछो", "मेरी लिखावट में क्या कमज़ोर है?" मगर हक़ीक़त ख़ुद जाँचें, निजी बातें न लिखें, और आख़िरी शक्ल ख़ुद लिखें। जो सब कुछ उसी से कराए वह कुछ नहीं सीखता।
+## दिखाएँ कि आप क्या कर सकते हैं
+अपने काम की तस्वीरें, फ़ाइलें या छोटे वीडियो जमा करें, हर एक के साथ एक जुमला: काम क्या था और नतीजा क्या निकला। तीन अच्छे नमूने दस सर्टिफ़िकेट से ज़्यादा कहते हैं।
+! "नौकरी की गारंटी" वाले महँगे कोर्स से होशियार रहें। पुराने सीखने वालों के नाम पूछें, उन्हें फ़ोन करें, और पैसा देने से पहले वापसी के नियम पढ़ें। कोई अच्छा कोर्स जल्दी का दबाव नहीं डालता।
+= एक हुनर, 90 दिन, रोज़ एक घंटा।
+= काम के हुनर को इंसानी हुनर से जोड़ें।
+= जितनी जल्दी हो सके असली काम पर मश्क़ करें।
+= AI उस्ताद है, मश्क़ की जगह नहीं।
+= सिर्फ़ सर्टिफ़िकेट नहीं, अपने काम के नमूने दिखाएँ।

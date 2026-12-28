@@ -1,0 +1,79 @@
+cat: beauty
+level: 1
+note: health
+date: 2026-12-28
+tags: skin care, hair care, face, sunscreen, acne, glowing skin, natural, twacha, baal
+@en
+# Skin and hair: simple care that works
+~ Three steps for the face, sunscreen, acne and spots, hair and scalp, home remedies that help or harm, and fairness creams.
+% Good care is cheap and takes five minutes. Most of the rest is advertising.
+Skin does not need twelve bottles. Dermatologists recommend three things: clean gently, moisturise, protect from the sun. If you do this regularly, sleep enough and do not smoke, you do more than with most expensive creams.
+[img 1]
+## Three steps
+1. Morning and evening: wash with a mild face wash and lukewarm water, dab dry. Not more than twice a day; scrubbing makes it worse.
+2. Moisturiser on slightly damp skin; oily skin needs a light gel, dry skin a richer cream.
+3. In the morning sunscreen with SPF 30 or more, two finger lengths for face and neck, again every two to three hours outside. Dark skin, too, gets spots and ages through the sun.
+## Know your skin
+Wash your face and wait an hour without cream. Does it shine all over? Oily. Is it tight? Dry. Does only forehead and nose shine? Combination. Does it burn and turn red quickly? Sensitive: use products without perfume.
+## Acne and dark spots
+- Do not squeeze; scars and dark spots come from it.
+- Products with benzoyl peroxide 2.5 percent, salicylic acid or adapalene help; begin with two evenings a week.
+- Patience: skin needs 6 to 12 weeks.
+- Change the pillowcase weekly, clean the phone, remove hair oil from the forehead.
+- Deep, painful or scarring acne belongs with a dermatologist. Not to be used in pregnancy without asking: adapalene and other retinoids.
+[img 2]
+## Hair and scalp
+- Wash as soon as the scalp is greasy, for many people two to three times a week. Shampoo on the scalp, conditioner on the ends.
+- Losing 50 to 100 hairs a day is normal. If it suddenly becomes much more, have iron, thyroid and vitamin D checked.
+- Oil makes hair smoother, but it does not make it grow faster.
+- Dandruff: shampoo with ketoconazole or zinc, leave it on for five minutes.
+- Do not comb wet hair hard; tight plaits and ponytails break the hairline.
+## Home remedies
+? Helps: curd or honey as a mild mask, cold green tea bags on tired eyes, coconut oil before washing, oatmeal for itching. Harms: lemon on the face (burns in the sun), toothpaste on pimples, baking soda, undiluted essential oils.
+Test everything new for a day on the inside of the arm.
+## Fairness creams
+No skin colour is a flaw. Some lightening creams contain strong steroids or even mercury. They make the skin thin, red and full of fine veins, and mercury harms the kidneys. If you have used such a cream for a long time, do not stop suddenly on your own but see a dermatologist.
+## Lips, hands, feet
+Lip balm with sun protection, hand cream after washing up, wash and dry feet in the evening, also between the toes. For henna use only natural paste; "black henna" with PPD can cause blisters and lifelong allergy.
+! Show a doctor any mole that grows, changes colour, itches or bleeds, a sore that does not heal in four weeks, and swelling of face or lips after a new product.
+= Clean, moisturise, sunscreen: that is enough.
+= Give every product 6 to 12 weeks.
+= Sudden hair loss: have the blood tested.
+= No lemon, no toothpaste on the face.
+= Stay away from creams that promise fair skin.
+@hi
+# त्वचा और बाल: सादी देखभाल जो काम करती है
+~ चेहरे के तीन क़दम, सनस्क्रीन, मुँहासे और दाग़, बाल और सिर की त्वचा, फ़ायदे और नुक़सान वाले घरेलू नुस्ख़े, और गोरेपन की क्रीम।
+% अच्छी देखभाल सस्ती है और पाँच मिनट लेती है। बाक़ी ज़्यादातर इश्तिहार है।
+त्वचा को बारह बोतलें नहीं चाहिए। त्वचा के डॉक्टर तीन चीज़ें बताते हैं: नरमी से साफ़ करना, नमी देना, धूप से बचाना। यह पाबंदी से हो, नींद पूरी हो और सिगरेट न हो, तो आप ज़्यादातर महँगी क्रीमों से ज़्यादा कर रहे हैं।
+## तीन क़दम
+1. सुबह और शाम: हल्के फ़ेसवॉश और गुनगुने पानी से धोएँ, थपथपाकर सुखाएँ। दिन में दो बार से ज़्यादा नहीं; रगड़ने से बिगड़ता है।
+2. हल्की गीली त्वचा पर मॉइस्चराइज़र; तैलीय त्वचा को हल्का जेल, सूखी को गाढ़ी क्रीम।
+3. सुबह SPF 30 या ज़्यादा की सनस्क्रीन, चेहरे और गर्दन के लिए दो उँगली भर, बाहर हों तो हर दो-तीन घंटे पर दोबारा। गहरे रंग की त्वचा पर भी धूप से दाग़ और झुर्रियाँ आती हैं।
+## अपनी त्वचा पहचानें
+चेहरा धोकर एक घंटा बिना क्रीम के रुकें। पूरा चमकता है? तैलीय। खिंचता है? सूखी। सिर्फ़ माथा और नाक चमकते हैं? मिली-जुली। जल्दी जलती और लाल होती है? नाज़ुक: बिना ख़ुशबू की चीज़ें लें।
+## मुँहासे और दाग़
+- दबाएँ नहीं; गड्ढे और दाग़ इसी से बनते हैं।
+- बेंज़ॉयल पेरॉक्साइड 2.5 फ़ीसद, सैलिसिलिक एसिड या एडापलीन वाली चीज़ें मदद करती हैं; हफ़्ते में दो शाम से शुरू करें।
+- सब्र: त्वचा को 6 से 12 हफ़्ते चाहिए।
+- तकिए का ग़िलाफ़ हर हफ़्ते बदलें, फ़ोन साफ़ करें, माथे से बालों का तेल पोंछें।
+- गहरे, दर्द वाले या निशान छोड़ने वाले मुँहासे त्वचा के डॉक्टर को दिखाएँ। गर्भावस्था में बिना पूछे न लें: एडापलीन और दूसरे रेटिनॉइड।
+## बाल और सिर की त्वचा
+- सिर चिकना होते ही धोएँ, बहुत से लोगों के लिए हफ़्ते में दो-तीन बार। शैंपू सिर पर, कंडीशनर बालों के सिरों पर।
+- रोज़ 50 से 100 बाल गिरना आम है। अचानक बहुत बढ़ जाए तो आयरन, थायरॉइड और विटामिन D की जाँच कराएँ।
+- तेल बाल चिकने करता है, मगर उन्हें तेज़ नहीं बढ़ाता।
+- रूसी: कीटोकोनाज़ोल या ज़िंक वाला शैंपू, पाँच मिनट लगा रहने दें।
+- गीले बालों में ज़ोर से कंघी न करें; कसी हुई चोटी से आगे के बाल टूटते हैं।
+## घरेलू नुस्ख़े
+? फ़ायदा: दही या शहद का हल्का लेप, थकी आँखों पर ठंडे ग्रीन टी बैग, धोने से पहले नारियल तेल, खुजली में जई का आटा। नुक़सान: चेहरे पर नींबू (धूप में जलाता है), मुँहासे पर टूथपेस्ट, खाने का सोडा, बिना मिलाए ख़ुशबूदार तेल।
+हर नई चीज़ एक दिन बाज़ू के अंदर की तरफ़ आज़माएँ।
+## गोरेपन की क्रीम
+कोई रंग ऐब नहीं। रंग हल्का करने वाली कुछ क्रीमों में तेज़ स्टेरॉयड या पारा तक होता है। इनसे त्वचा पतली, लाल और बारीक नसों वाली हो जाती है, और पारा गुर्दों को नुक़सान देता है। ऐसी क्रीम लंबे वक़्त से लगा रहे हों तो ख़ुद अचानक बंद न करें, त्वचा के डॉक्टर को दिखाएँ।
+## होंठ, हाथ, पैर
+धूप से बचाने वाला लिप बाम, बर्तन के बाद हाथ की क्रीम, शाम को पैर धोकर सुखाएँ, उँगलियों के बीच भी। मेहँदी सिर्फ़ क़ुदरती लगाएँ; PPD वाली "काली मेहँदी" से छाले और उम्र भर की एलर्जी हो सकती है।
+! डॉक्टर को दिखाएँ: जो तिल बढ़े, रंग बदले, खुजलाए या ख़ून दे, जो ज़ख़्म चार हफ़्ते में न भरे, और नई चीज़ लगाने के बाद चेहरे या होंठ की सूजन।
+= साफ़ करना, नमी, सनस्क्रीन: इतना काफ़ी है।
+= हर चीज़ को 6 से 12 हफ़्ते दें।
+= बाल अचानक गिरें तो ख़ून की जाँच कराएँ।
+= चेहरे पर न नींबू, न टूथपेस्ट।
+= गोरेपन का वादा करने वाली क्रीम से दूर रहें।

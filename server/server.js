@@ -16,7 +16,7 @@ import { loadConfig, publicConfig } from './config.js';
 import { RateLimiter, securityHeaders, clientIp } from './security.js';
 import { supabaseClient, razorpayClient } from './upstream.js';
 import { paymentsApi } from './payments.js';
-import { seo } from './seo.js';
+import { seo, LIBRARY } from './seo.js';
 import { modulePreloader } from './preload.js';
 import { jsBundle } from './bundle.js';
 import { callsApi } from './calls/api.js';
@@ -138,7 +138,10 @@ export function createServer(cfg = loadConfig(), log = console) {
     const heroPre = home ? '<link rel="preload" as="image" imagesrcset="/img/home9/hero.webp 1200w, /img/home9/hero-l.webp 2000w" imagesizes="(min-width:900px) 1000px, 96vw" type="image/webp" fetchpriority="high">'
       + ['Carlito-700', 'Caladea-700'].map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}.woff2" crossorigin>`).join('') : '';   // its letters too: another font is wider than the labels of the cards
     if (home) html = html.replace('<body class="qn-on qn-night">', '<body class="qn-on qn-day is-home">').replace('<meta name="theme-color" content="#0a1836">', '<meta name="theme-color" content="#dbe7fd">');
-    const headPre = sbPre + arPre + dataPre + bookPre + heroPre;
+    // an article of the library: its cover, its text and the list are fetched at once, not after the JavaScript ran
+    const am = pathname.match(/^\/articles\/([a-z][a-z-]*)\/?$/);
+    const artPre = am && LIBRARY.has(am[1]) ? `<link rel="preload" as="image" imagesrcset="/img/articles/${am[1]}-s.webp 640w, /img/articles/${am[1]}.webp 1024w" imagesizes="(min-width:900px) 800px, 100vw" type="image/webp" fetchpriority="high"><link rel="preload" as="fetch" href="/data/articles/index.json.gz" crossorigin><link rel="preload" as="fetch" href="/data/articles/${am[1]}.json.gz" crossorigin>` : '';
+    const headPre = sbPre + arPre + dataPre + bookPre + heroPre + artPre;
     html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${headPre}${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
     if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);
     if (cssV) html = html.replace('<link rel="stylesheet" href="/css/app.css">', () => `<link rel="stylesheet" href="/css/app.css?v=${cssV}">`);

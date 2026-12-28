@@ -1,0 +1,87 @@
+cat: resume
+level: 1
+note: none
+date: 2026-12-28
+tags: cv, biodata, resume format, cover letter, ats, fresher, skills, experience
+@en
+# A resume that gets you the interview
+~ The right order, sentences that show results, one page for beginners, what computers look for, common mistakes, and a checklist.
+% A resume has a few seconds to make an impression. See how to use them well.
+A recruiter looks at a resume for only a few seconds before deciding whether to read on. So the resume must answer at once: Who is this, what can this person do, and does it fit our job?
+[img 1]
+## The order
+1. Name, city, phone, e-mail, LinkedIn if you use it. No full address, no religion, no father's name, unless it is asked for.
+2. Profile: two sentences about who you are and what you are looking for.
+3. Skills: six to ten that appear in the advertisement.
+4. Experience: the newest first, with result.
+5. Education: the newest first.
+6. Languages, courses, voluntary work.
+Beginners put education before experience. One page is enough for up to about eight years of work.
+## Show results, not tasks
+? Weak: "Responsible for customers." Strong: "Served about 60 customers a day and raised repeat orders from 20 to 35 percent in six months." If you have no numbers: "Sorted the old stock list so that missing goods are noticed one day earlier."
+Begin each line with a verb: built, repaired, taught, organised, sold, saved.
+## Computers read first
+Many companies use software that searches for words. So:
+- Use the same words as the advertisement, if they are true.
+- Simple layout, normal headings, no text inside pictures.
+- Save as PDF unless Word is asked for.
+[img 2]
+## Writing without experience
+- College project: what was the problem, what did you do, what came out?
+- Internship, tuition, help in the family shop, event at school or mosque.
+- Certificates only if they fit the job.
+- Computer skills with level: "Excel: formulas and pivot tables", not only "MS Office".
+## The covering letter
+Half a page. First paragraph: the job and why this company. Second: one example that proves you can do it. Third: when you can start and thanks. Write it new each time; a wrong company name ends the application.
+## Mistakes
+- Spelling mistakes. Let two people read it.
+- One resume for all jobs.
+- Lies about experience or marks. They come out in the interview or later, and can cost the job.
+- "Hobbies: listening to music." Leave it out, or write something that says something about you.
+- Unsuitable e-mail address or profile picture.
+! Never write your Aadhaar number, PAN, bank details or date of marriage in a resume. Watermark copies of documents with the purpose and the date before you send them.
+= A few seconds decide: the most important things at the top.
+= Write what changed through your work.
+= Use the words of the advertisement truthfully.
+= One page, clean layout, no mistakes.
+= Leave out ID numbers and private matters.
+@hi
+# ऐसा रिज़्यूमे जो इंटरव्यू तक पहुँचाए
+~ सही तरतीब, नतीजा दिखाने वाले जुमले, शुरुआत करने वालों के लिए एक पेज, कंप्यूटर क्या देखता है, आम ग़लतियाँ, और चेकलिस्ट।
+% रिज़्यूमे के पास असर छोड़ने के लिए चंद सेकंड होते हैं। देखें कि उनका अच्छा इस्तेमाल कैसे करें।
+भर्ती करने वाला चंद सेकंड में तय कर लेता है कि रिज़्यूमे आगे पढ़े या नहीं। इसलिए रिज़्यूमे फ़ौरन जवाब दे: यह कौन है, क्या कर सकता है, और क्या हमारे काम के लायक़ है?
+## तरतीब
+1. नाम, शहर, फ़ोन, ईमेल, इस्तेमाल करते हों तो LinkedIn। पूरा पता, मज़हब या वालिद का नाम नहीं, जब तक माँगा न जाए।
+2. प्रोफ़ाइल: दो जुमले, आप कौन हैं और क्या ढूँढ रहे हैं।
+3. हुनर: छह से दस, जो इश्तिहार में आए हों।
+4. तजुर्बा: सबसे नया पहले, नतीजे के साथ।
+5. पढ़ाई: सबसे नई पहले।
+6. भाषाएँ, कोर्स, ख़िदमत का काम।
+शुरुआत करने वाले पढ़ाई को तजुर्बे से पहले रखें। लगभग आठ साल तक के काम के लिए एक पेज काफ़ी है।
+## काम नहीं, नतीजा दिखाएँ
+? कमज़ोर: "ग्राहकों की ज़िम्मेदारी।" मज़बूत: "रोज़ लगभग 60 ग्राहक सँभाले और छह महीने में दोबारा आने वाले ऑर्डर 20 से 35 फ़ीसद किए।" नंबर न हों तो: "पुरानी स्टॉक सूची को तरतीब दी, जिससे कमी एक दिन पहले पकड़ में आती है।"
+हर लाइन काम वाले लफ़्ज़ से शुरू करें: बनाया, ठीक किया, पढ़ाया, इंतज़ाम किया, बेचा, बचाया।
+## पहले कंप्यूटर पढ़ता है
+बहुत सी कंपनियाँ ऐसा सॉफ़्टवेयर रखती हैं जो अल्फ़ाज़ ढूँढता है। इसलिए:
+- इश्तिहार वाले ही अल्फ़ाज़ लिखें, अगर वे सच हों।
+- सादा लेआउट, आम सुर्ख़ियाँ, तस्वीर के अंदर कोई लिखावट नहीं।
+- PDF में सेव करें, जब तक Word न माँगा जाए।
+## बिना तजुर्बे के क्या लिखें
+- कॉलेज प्रोजेक्ट: मसला क्या था, आपने क्या किया, क्या निकला?
+- इंटर्नशिप, ट्यूशन, घर की दुकान में मदद, स्कूल या मस्जिद का प्रोग्राम।
+- सर्टिफ़िकेट वही जो काम से मेल खाए।
+- कंप्यूटर का हुनर दर्जे के साथ: "Excel: फ़ॉर्मूले और पिवट टेबल", सिर्फ़ "MS Office" नहीं।
+## कवर लेटर
+आधा पेज। पहला पैराग्राफ़: कौन सी नौकरी और यही कंपनी क्यों। दूसरा: एक मिसाल जो साबित करे कि आप कर सकते हैं। तीसरा: कब से शुरू कर सकते हैं और शुक्रिया। हर बार नया लिखें; कंपनी का नाम ग़लत हुआ तो अर्ज़ी ख़त्म।
+## ग़लतियाँ
+- लिखावट की ग़लतियाँ। दो लोगों से पढ़वाएँ।
+- हर नौकरी के लिए एक ही रिज़्यूमे।
+- तजुर्बे या नंबर के बारे में झूठ। वह इंटरव्यू में या बाद में खुल जाता है और नौकरी जा सकती है।
+- "शौक़: गाने सुनना।" छोड़ दें, या वह लिखें जो आपके बारे में कुछ बताए।
+- अजीब ईमेल या प्रोफ़ाइल फ़ोटो।
+! रिज़्यूमे में आधार नंबर, PAN, बैंक की जानकारी या शादी की तारीख़ कभी न लिखें। काग़ज़ों की कॉपी भेजने से पहले उस पर मक़सद और तारीख़ लिख दें।
+= चंद सेकंड में फ़ैसला होता है: सबसे अहम बात सबसे ऊपर।
+= लिखें कि आपके काम से क्या बदला।
+= इश्तिहार के अल्फ़ाज़ सच्चाई से इस्तेमाल करें।
+= एक पेज, साफ़ लेआउट, कोई ग़लती नहीं।
+= पहचान के नंबर और निजी बातें न लिखें।

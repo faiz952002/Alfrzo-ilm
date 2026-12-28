@@ -1,0 +1,81 @@
+cat: productivity
+level: 2
+note: none
+date: 2026-12-28
+tags: focus, deep work, distraction, work smart, multitasking, efficiency, to do list
+@en
+# Getting the right things done: focus instead of busyness
+~ Busy is not productive, the most important task first, work without interruption, handling messages, the art of leaving out, and a weekly look back.
+% Productive people do not do more at the same time but the important things one after another.
+At the end of some days we are tired and still do not know what we have achieved. Forty messages, three meetings, a hundred small things. The important matter is lying where it lay. Productivity does not mean squeezing more into the day, but giving your best attention to what counts.
+[img 1]
+## Which work counts?
+Usually a small part of the tasks produces most of the result. Ask each morning: "If I could do only one thing today, which one would make tomorrow easier?" Do that before you open messages.
+- A shopkeeper: call the three best customers.
+- A student: do last week's difficult sums.
+- A mother with a small business: photograph the new products.
+## An hour without interruption
+After an interruption it can take more than twenty minutes until we are fully back in the task. So protect at least one block a day:
+1. One task, written on a slip of paper.
+2. Phone silent and in another room, only one window open.
+3. 45 to 60 minutes with a clock.
+4. Tell others: "I am available again from 11."
+5. Afterwards stand up, move, drink.
+? Before: Meena writes a quotation for a customer and looks at her phone every five minutes. It takes three hours and contains two mistakes. After: phone in the drawer, 50 minutes, done, and without mistakes.
+[img 2]
+## Doing several things at once
+The brain does not work on two demanding tasks in parallel, it jumps back and forth and tires. What goes well together: folding washing and a lecture, walking and phoning. What does not: writing and chatting, driving and the phone.
+## Messages in blocks
+- Look at them three times a day at fixed hours instead of all the time.
+- Answer at once if it takes less than two minutes, otherwise write it on the list.
+- Mute groups; people who really need you will call.
+- Ask in one message everything the other one needs to know to be able to answer.
+## Leaving out
+Not every task deserves to be done. For each one there are four ways: do it, plan it, hand it over, delete it. Learn sentences for a friendly no: "I cannot do that this week. Would Thursday next week help you?"
+## Good enough
+A message to a colleague needs no hour of polishing, a wedding speech does. Decide before you begin how good it has to be. Perfection at the wrong place is a form of putting off.
+## Friday, fifteen minutes
+What went well? What has been lying there for weeks, and why? Which three things matter next week? With this look back you do not run after things.
+! Productivity is no measure of your worth. Sleep, prayer, family and doing nothing are not "lost time". Whoever works 14 hours a day for months produces less, not more, and endangers his health.
+= The most important task before the first message.
+= One protected hour a day changes the week.
+= One demanding thing at a time.
+= Messages in three blocks.
+= Say no, hand over and delete without a bad conscience.
+@hi
+# सही काम पूरा करना: भागदौड़ नहीं, ध्यान
+~ मसरूफ़ होना काम करना नहीं, सबसे अहम काम पहले, बिना रुकावट काम, मैसेज सँभालना, छोड़ने का हुनर, और हफ़्ते का जायज़ा।
+% काम के लोग एक साथ ज़्यादा नहीं करते, बल्कि अहम चीज़ें एक के बाद एक करते हैं।
+कुछ दिनों के आख़िर में हम थके होते हैं और फिर भी नहीं जानते कि क्या किया। चालीस मैसेज, तीन मीटिंग, सौ छोटी बातें। अहम काम वहीं पड़ा है जहाँ था। अच्छे काम का मतलब दिन में और ठूँसना नहीं, बल्कि जो मायने रखता है उसे अपना सबसे अच्छा ध्यान देना है।
+## कौन सा काम मायने रखता है?
+आम तौर पर कामों का एक छोटा हिस्सा नतीजे का बड़ा हिस्सा देता है। हर सुबह पूछें: "आज सिर्फ़ एक काम कर सकूँ तो कौन सा कल को आसान करेगा?" उसे मैसेज खोलने से पहले करें।
+- दुकानदार: तीन सबसे अच्छे ग्राहकों को फ़ोन।
+- छात्र: पिछले हफ़्ते के मुश्किल सवाल।
+- छोटा कारोबार चलाने वाली माँ: नए सामान की तस्वीरें।
+## एक घंटा बिना रुकावट
+एक रुकावट के बाद काम में पूरी तरह लौटने में बीस मिनट से ज़्यादा लग सकते हैं। इसलिए दिन में कम से कम एक हिस्सा महफ़ूज़ रखें:
+1. एक काम, पर्ची पर लिखा हुआ।
+2. फ़ोन ख़ामोश और दूसरे कमरे में, सिर्फ़ एक विंडो खुली।
+3. घड़ी लगाकर 45 से 60 मिनट।
+4. दूसरों को बताएँ: "मैं 11 बजे के बाद मिलूँगा।"
+5. फिर उठें, चलें, पानी पिएँ।
+? पहले: मीना एक ग्राहक के लिए दाम की सूची लिखती हैं और हर पाँच मिनट पर फ़ोन देखती हैं। तीन घंटे लगते हैं और दो ग़लतियाँ रह जाती हैं। बाद में: फ़ोन दराज़ में, 50 मिनट, काम पूरा और ग़लती कोई नहीं।
+## एक साथ कई काम
+दिमाग़ दो मुश्किल काम साथ-साथ नहीं करता, वह इधर-उधर कूदता है और थक जाता है। जो साथ चलता है: कपड़े तह करना और बयान सुनना, टहलना और फ़ोन। जो नहीं चलता: लिखना और चैट, गाड़ी चलाना और फ़ोन।
+## मैसेज तय वक़्त पर
+- हर वक़्त की जगह दिन में तीन बार तय घंटों पर देखें।
+- दो मिनट से कम का हो तो फ़ौरन जवाब दें, वरना सूची में लिखें।
+- ग्रुप म्यूट करें; जिसे सच में ज़रूरत होगी वह फ़ोन करेगा।
+- एक ही मैसेज में सब पूछ लें जो सामने वाले को जवाब देने के लिए चाहिए।
+## छोड़ने का हुनर
+हर काम करने लायक़ नहीं होता। हर एक के चार रास्ते हैं: करें, तारीख़ दें, किसी को सौंपें, मिटा दें। नरम ना के जुमले सीखें: "इस हफ़्ते नहीं कर पाऊँगा। अगली जुमेरात चल जाएगा?"
+## इतना काफ़ी है
+साथी को मैसेज लिखने में घंटा नहीं लगाना चाहिए, शादी की तक़रीर में लगाना चाहिए। शुरू करने से पहले तय करें कि कितना अच्छा होना चाहिए। ग़लत जगह पर बेऐब होने की ज़िद भी टालने की एक शक्ल है।
+## जुमा, पंद्रह मिनट
+क्या अच्छा रहा? क्या हफ़्तों से पड़ा है, और क्यों? अगले हफ़्ते की तीन अहम बातें कौन सी हैं? इस जायज़े से आप कामों के पीछे नहीं भागते।
+! कितना काम किया, यह आपकी क़ीमत का पैमाना नहीं है। नींद, नमाज़, घर वाले और ख़ाली बैठना "बर्बाद वक़्त" नहीं हैं। जो महीनों तक 14 घंटे काम करता है उसका काम बढ़ता नहीं, घटता है, और सेहत ख़तरे में पड़ती है।
+= पहले मैसेज से पहले सबसे अहम काम।
+= रोज़ का एक महफ़ूज़ घंटा पूरा हफ़्ता बदल देता है।
+= एक वक़्त में एक मुश्किल काम।
+= मैसेज दिन में तीन बार।
+= बेझिझक ना कहें, सौंपें और मिटाएँ।

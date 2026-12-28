@@ -1,0 +1,102 @@
+cat: zakat
+level: 2
+note: islam
+date: 2026-12-28
+tags: nisab, sadaqah, fitr, ushr, gold, silver, poor, charity, calculation
+see: /zakat, /quran, /ulama
+@en
+# Zakat explained: who pays, on what, how much and to whom
+~ Nisab, the lunar year, zakat on gold, cash, shares and business stock, a worked example, the eight groups who may receive it, and Sadaqat al-Fitr.
+% Zakat is a fixed right of the poor in the wealth of those who have enough. Here you learn when it is due, how it is counted and who may receive it.
+Zakat means purity and growth. It is the third pillar of Islam and comes next to prayer in many verses of the Quran. It is not a gift that a person chooses to give; it is a right that others have in our wealth.
+When the Prophet ﷺ sent Muadh (may Allah be pleased with him) to Yemen, he explained its place and its aim:
+[h 3390]
+[img 1]
+## On whom is zakat farz?
+- A Muslim who owns wealth of at least the nisab.
+- The wealth is more than basic needs. The house you live in, household goods, clothes, tools of work and your own vehicle are not counted.
+- One full lunar year has passed on the nisab.
+- According to the Hanafi school the person is also adult and sane. The other three schools say that zakat is due on the wealth of a child too, and the guardian pays it.
+## What is the nisab?
+- Gold: 20 mithqal, about 85 to 87.5 grams.
+- Silver: 200 dirhams, about 595 to 612 grams.
+- Cash and trade goods: the value of one of these two. In India most Hanafi scholars go by silver, because more poor people are helped that way. Many others go by gold.
+The small difference in grams comes from the way the old weights are converted. Prices change every day, so check the market rate on the day you calculate.
+## How much?
+- Gold, silver, cash, savings and trade goods: 2.5 percent, one part in forty.
+- Crops: one tenth when rain waters the field, one twentieth when it is watered with labour or cost (Bukhari 1483). In the Hanafi school this ushr is due on almost all produce; the others set a minimum amount.
+- Cattle have their own table; ask a scholar if you keep them.
+## What to count
+1. Cash at home and in the bank.
+2. Gold and silver. Hanafi scholars also count jewellery that is worn; many scholars of the other schools do not count jewellery for normal use.
+3. Goods bought to be sold, at today's selling price.
+4. Money you lent and expect to get back.
+5. Shares and funds: if you hold them for trading, the full market value; if for long-term income, many scholars count the zakatable part of the company. Ask about your own case.
+Then subtract debts that are due now. Scholars differ about long instalment loans; often only the instalments due soon are subtracted.
+? Savings 2,00,000 rupees, gold worth 3,00,000, money lent 50,000, bills due 30,000. Total: 5,50,000 minus 30,000 = 5,20,000. Zakat: 5,20,000 × 2.5 / 100 = 13,000 rupees.
+[img 2]
+## Who may receive zakat?
+The Quran itself names eight groups:
+[q 9:60]
+- It may not be given to parents, grandparents, children, grandchildren or one's wife, because their upkeep is already our duty.
+- Brothers, sisters, uncles, aunts and other relatives in need may receive it, and there is double reward: charity and family ties.
+- In the Hanafi school the receiver must become the owner. That is why zakat money is usually not used directly for building a mosque; ordinary charity is used for that.
+! You do not have to tell the person that it is zakat. Give it with respect, and never hurt anyone's dignity with photos or reminders.
+## Zakat and Sadaqat al-Fitr are different
+Sadaqat al-Fitr is given at the end of Ramadan, before the Eid prayer, for every member of the family, even small children (Bukhari 1503). It is one sa of dates, barley or similar food, about 2.5 to 3 kg; in the Hanafi school half a sa of wheat is enough, and its price may be given. Local scholars announce the amount every year.
+## Common mistakes
+- Paying only in Ramadan without a fixed date. Choose one lunar date and keep it every year.
+- Forgetting old gold, fixed deposits or money that others owe you.
+- Counting every rupee separately. If the nisab is there at the beginning and end of the year, Hanafi scholars count the whole balance on your date.
+- Paying tax and thinking it replaces zakat. Tax and zakat are two different things.
+= Zakat is farz on wealth above the nisab after one lunar year.
+= The rate on cash, gold and trade goods is 2.5 percent.
+= Fix one lunar date, list everything, subtract debts that are due.
+= It goes only to the groups named in the Quran.
+= For shares, loans and business ask a scholar about your own case.
+@hi
+# ज़कात आसान अल्फ़ाज़ में: किस पर, किस चीज़ पर, कितनी और किसको
+~ निसाब, चाँद का साल, सोना, नक़द, शेयर और कारोबार के माल की ज़कात, हिसाब की मिसाल, आठ मुस्तहिक़ और सदक़ा-ए-फ़ित्र।
+% ज़कात मालदार के माल में ग़रीब का तय किया हुआ हक़ है। यहाँ जानें कि यह कब फ़र्ज़ होती है, हिसाब कैसे करें और किसे दी जा सकती है।
+ज़कात का मतलब है पाकी और बढ़ोतरी। यह इस्लाम का तीसरा रुक्न है और क़ुरआन की बहुत सी आयतों में नमाज़ के साथ आई है। यह ऐसा तोहफ़ा नहीं जो दिल चाहे तो दें; यह हमारे माल में दूसरों का हक़ है।
+नबी ﷺ ने जब हज़रत मुआज़ (रज़ियल्लाहु अन्हु) को यमन भेजा तो ज़कात का दर्जा और मक़सद समझाया:
+## ज़कात किस पर फ़र्ज़ है?
+- वह मुसलमान जिसके पास कम से कम निसाब के बराबर माल हो।
+- माल बुनियादी ज़रूरतों से ज़्यादा हो। रहने का घर, घर का सामान, कपड़े, काम के औज़ार और अपनी सवारी नहीं गिने जाते।
+- निसाब पर चाँद का एक पूरा साल गुज़र जाए।
+- हनफ़ी मज़हब में शख़्स का बालिग़ और होशमंद होना भी शर्त है। बाक़ी तीन मज़हब कहते हैं कि बच्चे के माल पर भी ज़कात है और उसका सरपरस्त अदा करेगा।
+## निसाब कितना है?
+- सोना: 20 मिस्क़ाल, लगभग 85 से 87.5 ग्राम।
+- चाँदी: 200 दिरहम, लगभग 595 से 612 ग्राम।
+- नक़द और तिजारत का माल: इन दोनों में से एक की क़ीमत। हिंदुस्तान में ज़्यादातर हनफ़ी उलमा चाँदी को मेयार मानते हैं, क्योंकि इससे ज़्यादा ग़रीबों का फ़ायदा होता है। बहुत से दूसरे उलमा सोने को मानते हैं।
+ग्राम का थोड़ा सा फ़र्क़ पुराने वज़न को बदलने के तरीक़े से आता है। भाव रोज़ बदलते हैं, इसलिए जिस दिन हिसाब करें उस दिन का बाज़ार भाव देखें।
+## कितनी ज़कात?
+- सोना, चाँदी, नक़द, बचत और तिजारत का माल: ढाई फ़ीसद, यानी चालीसवाँ हिस्सा।
+- फ़सल: बारिश से सींची जाए तो दसवाँ हिस्सा, मेहनत या ख़र्च से सींची जाए तो बीसवाँ (बुख़ारी 1483)। हनफ़ी मज़हब में यह उश्र लगभग हर पैदावार पर है; दूसरे मज़हब कम से कम मिक़दार तय करते हैं।
+- मवेशियों का अपना अलग हिसाब है; अगर आप पालते हैं तो आलिम से पूछें।
+## क्या-क्या गिनें
+1. घर और बैंक में रखा नक़द।
+2. सोना और चाँदी। हनफ़ी उलमा पहनने वाले ज़ेवर को भी गिनते हैं; दूसरे मज़हबों के बहुत से उलमा आम इस्तेमाल के ज़ेवर को नहीं गिनते।
+3. बेचने के लिए ख़रीदा हुआ माल, आज की बिक्री की क़ीमत पर।
+4. वह उधार जो आपने दिया और वापस मिलने की उम्मीद है।
+5. शेयर और फ़ंड: ख़रीद-बिक्री के लिए हों तो पूरी बाज़ार क़ीमत; लंबी आमदनी के लिए हों तो बहुत से उलमा कंपनी के ज़कात वाले हिस्से को गिनते हैं। अपने मामले में पूछ लें।
+फिर वे क़र्ज़ घटाएँ जो अभी देने हैं। लंबी क़िस्तों वाले लोन के बारे में इख़्तिलाफ़ है; अक्सर सिर्फ़ जल्द आने वाली क़िस्तें घटाई जाती हैं।
+? बचत 2,00,000 रुपये, सोना 3,00,000 का, दिया हुआ उधार 50,000, बाक़ी बिल 30,000। कुल: 5,50,000 में से 30,000 घटाकर 5,20,000। ज़कात: 5,20,000 × 2.5 / 100 = 13,000 रुपये।
+## ज़कात किसको दी जाए?
+क़ुरआन ने ख़ुद आठ क़िस्म के लोग बताए हैं:
+- माँ-बाप, दादा-दादी, नाना-नानी, औलाद, पोते-नवासे और बीवी को नहीं दे सकते, क्योंकि उनका ख़र्च पहले से हमारी ज़िम्मेदारी है।
+- ज़रूरतमंद भाई-बहन, चाचा, ख़ाला और दूसरे रिश्तेदारों को दे सकते हैं, और इसमें दोहरा सवाब है: सदक़ा भी और रिश्तेदारी भी।
+- हनफ़ी मज़हब में लेने वाले को मालिक बनाना ज़रूरी है। इसीलिए ज़कात का पैसा आम तौर पर सीधे मस्जिद की तामीर में नहीं लगाया जाता; उसके लिए आम सदक़ा होता है।
+! सामने वाले को बताना ज़रूरी नहीं कि यह ज़कात है। इज़्ज़त से दें, और फ़ोटो खींचकर या एहसान जताकर किसी की ख़ुद्दारी को ठेस न पहुँचाएँ।
+## ज़कात और सदक़ा-ए-फ़ित्र अलग हैं
+सदक़ा-ए-फ़ित्र रमज़ान के आख़िर में, ईद की नमाज़ से पहले, घर के हर फ़र्द की तरफ़ से दिया जाता है, छोटे बच्चों की तरफ़ से भी (बुख़ारी 1503)। यह एक साअ खजूर, जौ या ऐसा ही खाना है, लगभग ढाई से तीन किलो; हनफ़ी मज़हब में गेहूँ का आधा साअ काफ़ी है और उसकी क़ीमत भी दी जा सकती है। मक़ामी उलमा हर साल रक़म का एलान करते हैं।
+## आम ग़लतियाँ
+- बिना तय तारीख़ के बस रमज़ान में कुछ दे देना। चाँद की एक तारीख़ चुनें और हर साल वही रखें।
+- पुराना सोना, फ़िक्स्ड डिपॉज़िट या दूसरों पर बाक़ी पैसा भूल जाना।
+- हर रुपये का अलग साल गिनना। साल के शुरू और आख़िर में निसाब हो तो हनफ़ी उलमा आपकी तारीख़ पर मौजूद सारी रक़म गिनते हैं।
+- टैक्स देकर समझना कि ज़कात अदा हो गई। टैक्स और ज़कात दो अलग चीज़ें हैं।
+= निसाब से ज़्यादा माल पर चाँद का एक साल गुज़रने के बाद ज़कात फ़र्ज़ है।
+= नक़द, सोने और तिजारत के माल पर दर ढाई फ़ीसद है।
+= चाँद की एक तारीख़ तय करें, सब कुछ लिखें, अभी देने वाले क़र्ज़ घटाएँ।
+= यह सिर्फ़ उन्हीं लोगों को दी जाती है जो क़ुरआन में बताए गए हैं।
+= शेयर, लोन और कारोबार के लिए अपने मामले में आलिम से पूछें।

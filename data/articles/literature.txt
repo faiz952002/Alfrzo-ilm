@@ -1,0 +1,85 @@
+cat: literature
+level: 2
+note: none
+date: 2026-12-28
+tags: books, poetry, novel, reading habit, ghalib, premchand, tagore, adab, sahitya, urdu shayari
+@en
+# Literature: why stories change us and where to begin
+~ What reading does to us, great voices of India, understanding a poem, building a reading habit, reading with children, and writing yourself.
+% Whoever reads lives more than one life. An introduction for all who want to read again or for the first time.
+A novel lets us look out of another person's eyes. We are a farmer without land, a woman at a window, a child in a war. No other art brings us so close to the inside of strangers. Studies suggest that readers of stories find it a little easier to understand other people.
+[img 1]
+## Great voices from India
+- Kabir (15th century): short couplets against pride and hypocrisy.
+- Mir and Ghalib (18th and 19th century): the Urdu ghazal between love, doubt and irony.
+- Rabindranath Tagore: Gitanjali; Nobel Prize 1913.
+- Premchand: Godan, Idgah; village life and poverty without sugar coating.
+- Ismat Chughtai and Saadat Hasan Manto: what others kept silent about.
+- Mahasweta Devi: stories of the Adivasi.
+- R. K. Narayan: Malgudi Days, light and warm.
+And world literature: the tales of the Thousand and One Nights, Rumi, Shakespeare, Tolstoy, Naguib Mahfouz.
+? Begin with "Idgah" by Premchand. The orphan Hamid has three paise at the Eid fair. The others buy toys and sweets. He buys a pair of tongs, because his grandmother burns her fingers when baking bread. Fifteen minutes of reading, and one does not forget it.
+## Reading a poem
+1. Read it aloud, slowly, twice.
+2. Do not ask "What does it mean?" at once but "What do I see, hear, feel?"
+3. Look for the place where something turns.
+4. In a ghazal every couplet stands on its own; one line that touches you is enough.
+5. Learn one couplet by heart. It will come back to you at the right moment.
+[img 2]
+## Getting back to reading
+- Ten pages a day are about ten to twelve books a year.
+- Always carry a book or an e-book; waiting times become reading times.
+- You may stop after 50 pages if it does not speak to you.
+- Begin with short stories.
+- Libraries and the National Digital Library of India are free; many classics whose copyright has expired can be read legally on the net.
+## Reading with children
+Read aloud even when they can already read themselves. Ask before turning the page: "What do you think will happen?" Let them choose, also comics. Children who see their parents reading read more themselves.
+## Writing yourself
+Write one page about a true moment: your grandmother's kitchen, the first day at work. Show instead of explaining: not "She was sad" but "She folded the same scarf three times". Then leave it for a night and cross out a third.
+## A reading circle
+Four friends, one short story a month, tea, three questions: Which sentence has stayed with you? Whom did you understand, whom not? What would you have done?
+! Copying whole books and passing them on harms the authors, who live from them. Borrow, buy second-hand, or use free and legal sources.
+= Stories train our understanding of others.
+= Begin with short stories, for example "Idgah".
+= Read poems aloud and let them work on you.
+= Ten pages a day are ten books a year or more.
+= Read aloud to children, also to older ones.
+@hi
+# साहित्य: कहानियाँ हमें क्यों बदलती हैं और कहाँ से शुरू करें
+~ पढ़ना हम पर क्या असर करता है, भारत की बड़ी आवाज़ें, एक नज़्म को समझना, पढ़ने की आदत, बच्चों के साथ पढ़ना, और ख़ुद लिखना।
+% जो पढ़ता है वह एक से ज़्यादा ज़िंदगियाँ जीता है। उन सबके लिए एक शुरुआत जो फिर से या पहली बार पढ़ना चाहते हैं।
+उपन्यास हमें किसी और की आँखों से देखने देता है। हम बिना ज़मीन के किसान होते हैं, खिड़की पर बैठी औरत, जंग में एक बच्चा। कोई और फ़न हमें अजनबियों के दिल के इतना क़रीब नहीं ले जाता। तहक़ीक़ से लगता है कि कहानियाँ पढ़ने वालों को दूसरों को समझना कुछ आसान लगता है।
+## भारत की बड़ी आवाज़ें
+- कबीर (15वीं सदी): घमंड और दिखावे के ख़िलाफ़ छोटे दोहे।
+- मीर और ग़ालिब (18वीं और 19वीं सदी): मुहब्बत, शक और तंज़ के बीच उर्दू ग़ज़ल।
+- रवींद्रनाथ टैगोर: गीतांजलि; 1913 का नोबेल पुरस्कार।
+- प्रेमचंद: गोदान, ईदगाह; गाँव की ज़िंदगी और ग़रीबी, बिना मिलावट के।
+- इस्मत चुग़ताई और सआदत हसन मंटो: वह जिस पर दूसरे चुप रहे।
+- महाश्वेता देवी: आदिवासियों की कहानियाँ।
+- आर. के. नारायण: मालगुडी डेज़, हल्की और अपनाइयत वाली।
+और दुनिया का साहित्य: अलिफ़ लैला, रूमी, शेक्सपियर, टॉल्स्टॉय, नजीब महफ़ूज़।
+? प्रेमचंद की "ईदगाह" से शुरू करें। यतीम हामिद के पास ईद के मेले में तीन पैसे हैं। दूसरे खिलौने और मिठाई ख़रीदते हैं। वह चिमटा ख़रीदता है, क्योंकि रोटी पकाते हुए दादी की उँगलियाँ जल जाती हैं। पंद्रह मिनट का पढ़ना, और भूलता नहीं।
+## एक नज़्म कैसे पढ़ें
+1. ज़ोर से, धीरे-धीरे, दो बार पढ़ें।
+2. फ़ौरन "मतलब क्या है?" न पूछें, बल्कि "मुझे क्या दिखता, सुनाई देता, महसूस होता है?"
+3. वह जगह ढूँढें जहाँ कुछ पलटता है।
+4. ग़ज़ल में हर शेर अपने आप में पूरा होता है; एक मिसरा जो दिल को छू ले काफ़ी है।
+5. एक शेर ज़बानी याद करें। वह सही वक़्त पर ख़ुद याद आएगा।
+## पढ़ने की तरफ़ वापसी
+- रोज़ दस सफ़्हे यानी साल में लगभग दस से बारह किताबें।
+- किताब या ई-बुक हमेशा साथ रखें; इंतज़ार का वक़्त पढ़ने का वक़्त बन जाता है।
+- 50 सफ़्हे बाद दिल न लगे तो छोड़ने की इजाज़त है।
+- छोटी कहानियों से शुरू करें।
+- लाइब्रेरी और नेशनल डिजिटल लाइब्रेरी ऑफ़ इंडिया मुफ़्त हैं; बहुत सी पुरानी किताबें जिनका कॉपीराइट ख़त्म हो चुका है नेट पर क़ानूनी तौर पर मिलती हैं।
+## बच्चों के साथ पढ़ना
+उन्हें तब भी पढ़कर सुनाएँ जब वे ख़ुद पढ़ सकते हों। सफ़्हा पलटने से पहले पूछें: "तुम्हें क्या लगता है, अब क्या होगा?" उन्हें चुनने दें, कॉमिक्स भी। जो बच्चे माँ-बाप को पढ़ता देखते हैं वे ख़ुद ज़्यादा पढ़ते हैं।
+## ख़ुद लिखना
+किसी सच्चे लम्हे पर एक सफ़्हा लिखें: दादी की रसोई, काम का पहला दिन। बताएँ नहीं, दिखाएँ: "वह उदास थी" नहीं, बल्कि "उसने वही दुपट्टा तीन बार तह किया"। फिर एक रात छोड़ दें और एक तिहाई काट दें।
+## पढ़ने वालों की महफ़िल
+चार दोस्त, महीने में एक छोटी कहानी, चाय, तीन सवाल: कौन सा जुमला याद रह गया? किसे समझे, किसे नहीं? आप क्या करते?
+! पूरी किताब की नक़ल बनाकर बाँटना लिखने वालों का नुक़सान है, जिनकी रोज़ी इसी से है। उधार लें, पुरानी ख़रीदें, या मुफ़्त और क़ानूनी ज़रिए इस्तेमाल करें।
+= कहानियाँ दूसरों को समझना सिखाती हैं।
+= छोटी कहानियों से शुरू करें, जैसे "ईदगाह"।
+= नज़्म ज़ोर से पढ़ें और असर होने दें।
+= रोज़ दस सफ़्हे यानी साल में दस से ज़्यादा किताबें।
+= बच्चों को पढ़कर सुनाएँ, बड़े बच्चों को भी।

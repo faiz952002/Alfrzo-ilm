@@ -1,0 +1,81 @@
+cat: cooking
+level: 1
+note: none
+date: 2026-12-28
+tags: recipe, kitchen, spices, biryani, dal, beginner cooking, khana, masala
+@en
+# Cooking with confidence: basics that make every dish better
+~ Five basic techniques, spices and when to add them, a dal recipe that always works, rescuing a dish, kitchen hygiene, and cooking for the week.
+% Whoever knows a few basics needs fewer recipes. Here you learn the steps that good cooks do without thinking.
+Good cooking is not a secret. It is heat, time, salt and tasting. If you understand why a step is there, you can change a recipe, replace what is missing and repair a mistake.
+[img 1]
+## Before the stove goes on
+1. Read the recipe to the end once.
+2. Cut and measure everything and lay it ready in small bowls.
+3. Wash hands, board and knife. A sharp knife is safer than a blunt one, because it does not slip.
+## Five basics
+- Browning onions: medium heat, a pinch of salt, patience. Light golden for korma, brown for biryani and salan. This takes 12 to 20 minutes; it cannot be hurried.
+- Tempering (tadka): whole spices in hot oil until they smell and crackle, about 20 to 40 seconds. Black means bitter: throw it away and begin again.
+- Roasting the masala: until the oil separates at the edge. Only then is the raw taste gone.
+- Rice: wash until the water is clear, soak 20 to 30 minutes, then one part rice to one and a half to two parts water.
+- Resting: take meat, rice and dough off the heat and wait 10 minutes. The juice spreads.
+## When does which spice go in?
+At the beginning whole ones: cumin, cardamom, cloves, cinnamon, bay leaf. In the middle powdered ones: turmeric, coriander, chilli, with a spoonful of water so that they do not burn. At the end the fragrant ones: garam masala, kasuri methi, fresh coriander, lemon.
+? Dal that always works, for 4 people. Wash 200 g of masoor dal and cook soft with 700 ml of water, half a teaspoon of turmeric and salt (15 to 20 minutes). Heat 2 tablespoons of oil, add 1 teaspoon of cumin, 4 cloves of garlic in slices and 2 dried chillies until the garlic is golden. Add 1 chopped tomato, 3 minutes. Pour everything onto the dal, add lemon and coriander. Cost about 40 rupees.
+[img 2]
+## Rescuing a dish
+- Too salty: more liquid, a boiled potato mashed into it, curd or cream. A raw potato alone hardly draws any salt.
+- Too hot: curd, coconut milk, ghee or a little sugar.
+- Burnt at the bottom: do not stir! Pour the upper part carefully into another pot.
+- Too thin: boil it without a lid, or add a spoonful of ground cashews or roasted gram flour.
+- Tastes flat: often it lacks not salt but sour. A few drops of lemon.
+## Hygiene
+- Keep raw meat and fish away from salad; separate board, wash hands.
+- Chicken must be cooked through: no pink inside, clear juice.
+- Put cooked food into the fridge within two hours; use it within two to three days and heat it until it steams.
+- Rice that has stood in the warm for hours can make you ill.
+## Once for the whole week
+Two hours on Sunday: brown a kilo of onions, make a basic masala of onion, tomato, ginger and garlic and freeze it in portions, soak and cook chickpeas, wash and cut vegetables. On weekdays dinner is ready in 20 minutes.
+! Oil on fire: never use water! Turn off the gas, put a lid on it and leave it until it is cold. Keep children away from the pressure cooker and open it only when all the steam is gone.
+= Prepare everything first, then heat.
+= Give onions and masala their time.
+= Whole spices first, powder in the middle, fragrant ones last.
+= Often lemon is missing, not salt.
+= Never put out burning oil with water.
+@hi
+# भरोसे से खाना बनाना: वे बुनियादी बातें जो हर पकवान बेहतर करें
+~ पाँच बुनियादी तरीक़े, मसाला कब डालें, दाल जो हमेशा अच्छी बने, बिगड़ा खाना सँभालना, रसोई की सफ़ाई, और पूरे हफ़्ते की तैयारी।
+% जो चंद बुनियादी बातें जानता है उसे कम नुस्ख़े चाहिए। यहाँ वे क़दम सीखें जो अच्छे पकाने वाले बिना सोचे करते हैं।
+अच्छा पकाना कोई राज़ नहीं। यह आँच, वक़्त, नमक और चखने का नाम है। हर क़दम की वजह समझ आ जाए तो आप नुस्ख़ा बदल सकते हैं, जो चीज़ न हो उसकी जगह दूसरी ले सकते हैं और ग़लती सँभाल सकते हैं।
+## चूल्हा जलाने से पहले
+1. नुस्ख़ा एक बार आख़िर तक पढ़ें।
+2. सब कुछ काटकर और नापकर छोटे कटोरों में रख लें।
+3. हाथ, तख़्ता और चाक़ू धोएँ। तेज़ चाक़ू कुंद से महफ़ूज़ है, क्योंकि वह फिसलता नहीं।
+## पाँच बुनियादी बातें
+- प्याज़ भूनना: दरमियानी आँच, चुटकी नमक, सब्र। क़ोरमे के लिए हल्की सुनहरी, बिरयानी और सालन के लिए भूरी। 12 से 20 मिनट लगते हैं; जल्दी नहीं हो सकती।
+- तड़का: गर्म तेल में साबुत मसाले, जब तक ख़ुशबू आए और चटकें, लगभग 20 से 40 सेकंड। काले हो गए तो कड़वे हैं: फेंककर दोबारा करें।
+- मसाला भूनना: जब तक किनारों पर तेल न छोड़ दे। तभी कच्चापन जाता है।
+- चावल: पानी साफ़ होने तक धोएँ, 20 से 30 मिनट भिगोएँ, फिर एक हिस्सा चावल और डेढ़ से दो हिस्से पानी।
+- ठहरना: गोश्त, चावल और आटा आँच से हटाकर 10 मिनट रुकें। रस अंदर फैल जाता है।
+## कौन सा मसाला कब?
+शुरू में साबुत: ज़ीरा, इलायची, लौंग, दालचीनी, तेज़पत्ता। बीच में पिसे हुए: हल्दी, धनिया, मिर्च, एक चम्मच पानी के साथ ताकि जलें नहीं। आख़िर में ख़ुशबू वाले: गरम मसाला, कसूरी मेथी, हरा धनिया, नींबू।
+? दाल जो हमेशा अच्छी बने, 4 लोगों के लिए। 200 ग्राम मसूर दाल धोकर 700 मिली पानी, आधा छोटा चम्मच हल्दी और नमक के साथ नर्म पकाएँ (15 से 20 मिनट)। 2 बड़े चम्मच तेल गर्म करें, 1 छोटा चम्मच ज़ीरा, 4 कली कटा लहसुन और 2 सूखी मिर्च डालें, लहसुन सुनहरा होने तक। 1 कटा टमाटर, 3 मिनट। सब दाल पर डालें, नींबू और हरा धनिया मिलाएँ। ख़र्च लगभग 40 रुपये।
+## बिगड़ा खाना सँभालना
+- नमक ज़्यादा: पानी बढ़ाएँ, उबला आलू मसलकर मिलाएँ, दही या मलाई। सिर्फ़ कच्चा आलू डालने से नमक कम ही घटता है।
+- मिर्च ज़्यादा: दही, नारियल का दूध, घी या थोड़ी चीनी।
+- तली में लग गया: चलाएँ नहीं! ऊपर का हिस्सा आराम से दूसरे बर्तन में निकालें।
+- पतला हो गया: बिना ढक्कन उबालें, या एक चम्मच पिसे काजू या भुना बेसन डालें।
+- फीका लगे: अक्सर नमक नहीं, खटास कम होती है। नींबू की चंद बूँदें।
+## सफ़ाई
+- कच्चा गोश्त और मछली सलाद से दूर; अलग तख़्ता, हाथ धोएँ।
+- मुर्ग़ी अंदर तक पकी हो: अंदर गुलाबी नहीं, रस साफ़।
+- पका खाना दो घंटे के अंदर फ़्रिज में रखें; दो से तीन दिन में खा लें और भाप उठने तक गर्म करें।
+- घंटों बाहर रखे चावल से तबीअत ख़राब हो सकती है।
+## एक बार में पूरे हफ़्ते की तैयारी
+इतवार के दो घंटे: एक किलो प्याज़ भूनें, प्याज़, टमाटर, अदरक, लहसुन का बुनियादी मसाला बनाकर हिस्सों में जमा दें, चने भिगोकर उबालें, सब्ज़ी धोकर काट लें। बाक़ी दिनों में रात का खाना 20 मिनट में तैयार।
+! तेल में आग लगे तो पानी कभी न डालें! गैस बंद करें, ढक्कन रखें और ठंडा होने तक न उठाएँ। बच्चों को प्रेशर कुकर से दूर रखें और उसे तभी खोलें जब पूरी भाप निकल जाए।
+= पहले सब तैयार करें, फिर आँच जलाएँ।
+= प्याज़ और मसाले को वक़्त दें।
+= साबुत मसाले पहले, पिसे बीच में, ख़ुशबू वाले आख़िर में।
+= अक्सर नमक नहीं, नींबू कम होता है।
+= जलते तेल पर पानी कभी न डालें।

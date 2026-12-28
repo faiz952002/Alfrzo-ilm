@@ -1,0 +1,76 @@
+cat: personal-finance
+level: 1
+note: money
+date: 2026-12-28
+tags: money, income, expenses, emergency fund, salary, upi, fraud, financial basics
+see: /zakat
+@en
+# Money basics: seven steps to order in your finances
+~ Know where your money goes, build an emergency fund, clear costly debt, insure the big risks, save for goals, and avoid online fraud.
+% Order in money matters does not begin with a high salary but with a clear view. Take the steps one after another.
+Many people earn more than five years ago and still have nothing left at the end of the month. The reason is rarely one big purchase. It is the lack of a plan. These seven steps work with a small income as well as with a large one, if you take them in order.
+[img 1]
+## The seven steps
+1. See clearly. Write down every expense for 30 days, also the tea.
+2. Make a budget: needs, wishes, saving. (See the article on budgeting.)
+3. Put aside a small first reserve of 10,000 to 25,000 rupees.
+4. Clear expensive debts, first credit cards and instant loan apps.
+5. Take health insurance for the family and term insurance if someone depends on your income.
+6. Grow the emergency fund to three to six months of expenses, in a savings account or another place you can reach at once.
+7. Only then save and invest for goals such as education, a house and old age.
+? Salary 28,000 rupees. Rent 8,000, food 7,500, travel 2,500, school 2,000, phone and light 1,500, parents 2,000. That makes 23,500. Of the remaining 4,500, 3,000 go straight to savings on the day of the salary and 1,500 are for wishes. In a year that is 36,000 rupees of security.
+## Three simple rules
+- Pay yourself first: transfer the saving on the day the money comes, not at the end of the month.
+- Wait 48 hours before any unplanned purchase above 1,000 rupees.
+- When income rises, save half of the increase.
+[img 2]
+## Money in the family
+Talk about money once a month, without blame. Both partners should know the accounts, policies and passwords for an emergency. Give children a small amount of their own, so that they learn to choose. Set an amount for helping relatives and for charity or zakat, so that it does not depend on the mood of the moment.
+## Protect yourself against fraud
+- A PIN is needed only to send money, never to receive it.
+- No bank asks for an OTP, a PIN or a password by phone.
+- "Digital arrest" does not exist. Police and courts do not demand money by video call.
+- Do not install apps that let others see your screen.
+- Easy work at home for a deposit, double the money in a month: these are traps.
+! If money has been stolen online, call 1930 at once and report it at cybercrime.gov.in. In the first hours a transfer can often still be stopped. Inform your bank as well.
+## Papers in one place
+Keep in one folder: Aadhaar, PAN, bank details, nominees, insurance, loan papers, property papers and a list of what others owe you. Check that every account has a nominee.
+= First see where the money goes.
+= Then the reserve, then debts, then insurance, then investing.
+= Save on the day the salary comes.
+= Never share OTP or PIN; in case of fraud call 1930.
+= Keep papers and nominees in order.
+@hi
+# पैसों की बुनियादी समझ: हिसाब दुरुस्त करने के सात क़दम
+~ जानें कि पैसा कहाँ जाता है, इमरजेंसी फ़ंड बनाएँ, महँगा क़र्ज़ उतारें, बड़े ख़तरों का बीमा लें, मक़सद के लिए बचाएँ और ऑनलाइन ठगी से बचें।
+% पैसों की तरतीब बड़ी तनख़्वाह से नहीं, साफ़ नज़र से शुरू होती है। क़दम एक-एक करके उठाएँ।
+बहुत से लोग पाँच साल पहले से ज़्यादा कमाते हैं, फिर भी महीने के आख़िर में कुछ नहीं बचता। वजह शायद ही कभी एक बड़ी ख़रीदारी होती है। वजह है योजना का न होना। ये सात क़दम कम आमदनी में भी काम करते हैं और ज़्यादा में भी, अगर तरतीब से उठाए जाएँ।
+## सात क़दम
+1. साफ़ देखें। 30 दिन हर ख़र्च लिखें, चाय भी।
+2. बजट बनाएँ: ज़रूरत, ख़्वाहिश, बचत। (बजट वाला लेख देखें।)
+3. पहले 10,000 से 25,000 रुपये की छोटी रक़म अलग रखें।
+4. महँगे क़र्ज़ उतारें, सबसे पहले क्रेडिट कार्ड और फ़ौरी लोन वाले ऐप।
+5. घर वालों का हेल्थ इंश्योरेंस लें, और कोई आपकी कमाई पर निर्भर हो तो टर्म इंश्योरेंस भी।
+6. इमरजेंसी फ़ंड को तीन से छह महीने के ख़र्च तक बढ़ाएँ, बचत खाते में या ऐसी जगह जहाँ से फ़ौरन निकल सके।
+7. इसके बाद ही पढ़ाई, घर और बुढ़ापे जैसे मक़सद के लिए बचाएँ और निवेश करें।
+? तनख़्वाह 28,000 रुपये। किराया 8,000, खाना 7,500, आना-जाना 2,500, स्कूल 2,000, फ़ोन और बिजली 1,500, माँ-बाप 2,000। कुल 23,500। बाक़ी 4,500 में से 3,000 तनख़्वाह के दिन ही सीधे बचत में और 1,500 ख़्वाहिश के लिए। साल भर में 36,000 रुपये का सहारा तैयार।
+## तीन आसान उसूल
+- पहले ख़ुद को दें: बचत उसी दिन अलग करें जिस दिन पैसा आए, महीने के आख़िर में नहीं।
+- 1,000 रुपये से ज़्यादा की बिना सोची ख़रीदारी से पहले 48 घंटे रुकें।
+- आमदनी बढ़े तो बढ़ी हुई रक़म का आधा बचाएँ।
+## घर में पैसों की बात
+महीने में एक बार पैसों पर बात करें, इल्ज़ाम लगाए बिना। मियाँ-बीवी दोनों को खाते, पॉलिसी और इमरजेंसी के लिए पासवर्ड मालूम हों। बच्चों को थोड़ी सी अपनी रक़म दें ताकि वे चुनना सीखें। रिश्तेदारों की मदद और सदक़ा या ज़कात की रक़म तय रखें, ताकि वह उस वक़्त के मिज़ाज पर न हो।
+## ठगी से बचाव
+- PIN सिर्फ़ पैसा भेजने में लगता है, पैसा लेने में कभी नहीं।
+- कोई बैंक फ़ोन पर OTP, PIN या पासवर्ड नहीं माँगता।
+- "डिजिटल अरेस्ट" नाम की कोई चीज़ नहीं है। पुलिस और अदालत वीडियो कॉल पर पैसे नहीं माँगतीं।
+- ऐसा ऐप न डालें जिससे कोई आपकी स्क्रीन देख सके।
+- पैसे जमा कराकर घर बैठे आसान काम, एक महीने में दुगना पैसा: ये जाल हैं।
+! ऑनलाइन पैसा चोरी हो जाए तो फ़ौरन 1930 पर कॉल करें और cybercrime.gov.in पर शिकायत करें। पहले कुछ घंटों में पैसा अक्सर रोका जा सकता है। अपने बैंक को भी बताएँ।
+## काग़ज़ात एक जगह
+एक फ़ाइल में रखें: आधार, पैन, बैंक की तफ़सील, नॉमिनी, बीमा, लोन और जायदाद के काग़ज़, और उन लोगों की सूची जिन पर आपका पैसा बाक़ी है। देखें कि हर खाते में नॉमिनी दर्ज हो।
+= पहले देखें कि पैसा कहाँ जाता है।
+= फिर छोटी रक़म, फिर क़र्ज़, फिर बीमा, फिर निवेश।
+= बचत तनख़्वाह के दिन ही करें।
+= OTP या PIN कभी न बताएँ; ठगी हो तो 1930 पर कॉल करें।
+= काग़ज़ात और नॉमिनी दुरुस्त रखें।

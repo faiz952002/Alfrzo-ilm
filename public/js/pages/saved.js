@@ -5,6 +5,7 @@ import { pageTitle, skeletons, empty, toggleSave } from '../components.js';
 import { scholarMap } from '../data.js';
 import { articlesReady, articleCard, FIELDS } from '../articles.js';
 import '../i18n.daily.js';
+import { savedLibrary } from '../catlibrary.js';
 import { marks as quranMarks } from './quran.js';
 import { marks as hadithMarks } from './hadith.js';
 import { marks as duaMarks } from './dua.js';
@@ -23,7 +24,7 @@ function deviceMarks() {
 export default async function saved(view, ctx) {
   ctx.setTitle(t('saved.title'));
   if (!requireAuth(ctx)) return;
-  const arts = h('div'), list = h('div'); view.append(pageTitle(t('saved.title')), ...[deviceMarks()].filter(Boolean), arts, list); list.append(...skeletons(2));
+  const arts = h('div'), list = h('div'); view.append(pageTitle(t('saved.title')), ...[deviceMarks()].filter(Boolean), savedLibrary(ctx), arts, list); list.append(...skeletons(2));
   (async () => {   // saved articles (017); nothing before 017 or when none are saved
     if (!(await articlesReady())) return;
     const sv = await S.sb.from('article_saves').select('article_id,created_at').order('created_at', { ascending: false }).limit(50);

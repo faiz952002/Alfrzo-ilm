@@ -1,0 +1,77 @@
+cat: study-tips
+level: 1
+note: none
+date: 2026-12-28
+tags: study, memory, notes, concentration, focus, learning, students, padhai
+@en
+# How to study better: attention, notes and memory
+~ Studying without the phone, notes in three columns, understanding before memorising, helping your memory, reading difficult texts, and study groups.
+% Learning can be learned. A few habits save hours and make lessons lighter.
+Nobody can concentrate for four hours at a stretch. That is not a weakness of character but the way the brain works. Good students are rarely those who sit the longest. They are those who begin quickly, work without distraction and stop before nothing sinks in any more.
+[img 1]
+## Make the beginning easy
+- Decide the evening before what you will do first, as exactly as possible: "Maths, page 42, sums 1 to 5."
+- A clear table with only this one subject on it.
+- Say to yourself: only five minutes. Whoever has begun usually goes on.
+## Protect your attention
+1. Phone in another room. Even a silent phone on the table draws attention.
+2. 25 to 45 minutes of work, 5 to 10 minutes of break.
+3. If a thought comes ("must call Ali"), write it on a slip of paper and go on.
+4. Noise: earplugs, a library, or the early morning.
+## Notes that help
+Divide the page: left a narrow column for questions, right the main points in your own words, below two sentences as a summary. Later cover the right side and answer the questions from the left. So your notes become a test.
+? Lesson "The water cycle". Right: sun warms the sea, water rises as vapour, cools down, clouds, rain, rivers, sea. Left: Why does vapour rise? What makes clouds? Below: "The same water moves in a circle; the sun is the engine."
+[img 2]
+## First understand, then remember
+- Explain the topic to a younger child. Where you get stuck, there is a gap.
+- Ask "Why?" and "What would happen if not?"
+- Look for an example from your own life.
+- For lists, dates and vocabulary use small cards and repeat them at growing intervals.
+- Make a story or a sentence out of the first letters.
+## Difficult texts
+First look at headings, pictures and the last paragraph. Then read slowly, one section at a time, and after each one say in a sentence what it was about. Look up at most the words without which you do not understand the sentence.
+## Learning in a group
+Useful if each person prepares a part and explains it to the others. Useless if everybody only sits together. Three to four people, one hour, a clear subject, and the chat afterwards.
+## Body and mind
+Sleep fixes in memory what you learned during the day. A walk, water and a real breakfast help more than an energy drink. If letters dance in front of your eyes, you have constant headaches or reading stays extremely hard, have the eyes checked and speak to the teacher; dyslexia has nothing to do with intelligence.
+! Parents: praise effort and method, not only marks. "You kept trying until you found it" makes a child stronger than "You are so clever".
+= Begin with a small, exact first step.
+= No phone in the room while studying.
+= Turn notes into questions.
+= Explain it to someone: the best test.
+= Sleep and movement belong to learning.
+@hi
+# बेहतर पढ़ाई कैसे करें: ध्यान, नोट्स और याददाश्त
+~ फ़ोन के बिना पढ़ना, तीन हिस्सों वाले नोट्स, रटने से पहले समझना, याददाश्त की मदद, मुश्किल पाठ पढ़ना, और ग्रुप में पढ़ाई।
+% सीखना भी सीखा जा सकता है। चंद आदतें घंटों बचाती हैं और पढ़ाई हल्की कर देती हैं।
+कोई भी लगातार चार घंटे ध्यान नहीं लगा सकता। यह किरदार की कमज़ोरी नहीं, दिमाग़ का तरीक़ा है। अच्छे छात्र अक्सर वे नहीं होते जो सबसे देर तक बैठें। वे होते हैं जो जल्दी शुरू करें, बिना भटके काम करें और उस वक़्त रुक जाएँ जब कुछ दिमाग़ में न जा रहा हो।
+## शुरुआत आसान करें
+- रात को ही तय कर लें कि सबसे पहले क्या करेंगे, जितना साफ़ हो सके: "गणित, सफ़्हा 42, सवाल 1 से 5।"
+- मेज़ साफ़, उस पर सिर्फ़ वही एक विषय।
+- ख़ुद से कहें: बस पाँच मिनट। जो शुरू कर देता है वह आम तौर पर आगे बढ़ता है।
+## ध्यान की हिफ़ाज़त
+1. फ़ोन दूसरे कमरे में। मेज़ पर रखा ख़ामोश फ़ोन भी ध्यान खींचता है।
+2. 25 से 45 मिनट काम, 5 से 10 मिनट वक़्फ़ा।
+3. कोई ख़याल आए ("अली को फ़ोन करना है") तो पर्ची पर लिखें और आगे बढ़ें।
+4. शोर हो तो: कान में प्लग, लाइब्रेरी, या सुबह का वक़्त।
+## काम के नोट्स
+सफ़्हे को बाँटें: बाईं तरफ़ सवालों के लिए पतला ख़ाना, दाईं तरफ़ अहम बातें अपने अल्फ़ाज़ में, नीचे दो जुमलों में ख़ुलासा। बाद में दायाँ हिस्सा ढकें और बाएँ के सवालों का जवाब दें। इस तरह नोट्स ख़ुद टेस्ट बन जाते हैं।
+? पाठ "पानी का चक्र"। दाईं तरफ़: सूरज समुद्र को गर्म करता है, पानी भाप बनकर उठता है, ठंडा होता है, बादल, बारिश, नदियाँ, समुद्र। बाईं तरफ़: भाप ऊपर क्यों जाती है? बादल कैसे बनते हैं? नीचे: "वही पानी घूमता रहता है; इंजन सूरज है।"
+## पहले समझें, फिर याद करें
+- किसी छोटे बच्चे को समझाएँ। जहाँ अटकें, वहीं कमी है।
+- पूछें "क्यों?" और "न हो तो क्या होगा?"
+- अपनी ज़िंदगी से मिसाल ढूँढें।
+- सूची, तारीख़ और नए अल्फ़ाज़ के लिए छोटे कार्ड बनाएँ और बढ़ते वक़्फ़ों से दोहराएँ।
+- पहले हर्फ़ों से कोई कहानी या जुमला बनाएँ।
+## मुश्किल पाठ
+पहले सुर्ख़ियाँ, तस्वीरें और आख़िरी पैराग्राफ़ देखें। फिर धीरे-धीरे एक-एक हिस्सा पढ़ें, और हर हिस्से के बाद एक जुमले में बताएँ कि बात क्या थी। सिर्फ़ वही लफ़्ज़ ढूँढें जिनके बिना जुमला समझ न आए।
+## ग्रुप में पढ़ाई
+फ़ायदा तब है जब हर एक कोई हिस्सा तैयार करके दूसरों को समझाए। सिर्फ़ साथ बैठने से कुछ नहीं होता। तीन-चार लोग, एक घंटा, तय विषय, और गपशप बाद में।
+## शरीर और दिमाग़
+दिन में जो सीखा उसे नींद याददाश्त में जमाती है। टहलना, पानी और सही नाश्ता एनर्जी ड्रिंक से ज़्यादा मदद करते हैं। हर्फ़ नाचते दिखें, हमेशा सिरदर्द रहे या पढ़ना बहुत मुश्किल बना रहे तो आँखें जँचवाएँ और उस्ताद से बात करें; डिस्लेक्सिया का अक़्ल से कोई ताल्लुक़ नहीं।
+! माँ-बाप के लिए: सिर्फ़ नंबर की नहीं, मेहनत और तरीक़े की तारीफ़ करें। "तुम कोशिश करते रहे, आख़िर मिल गया" बच्चे को "तुम बहुत होशियार हो" से ज़्यादा मज़बूत बनाता है।
+= छोटे और साफ़ पहले क़दम से शुरू करें।
+= पढ़ते वक़्त कमरे में फ़ोन नहीं।
+= नोट्स को सवालों में बदलें।
+= किसी को समझाएँ: यही सबसे अच्छा टेस्ट है।
+= नींद और चलना-फिरना पढ़ाई का हिस्सा हैं।

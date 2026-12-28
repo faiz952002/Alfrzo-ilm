@@ -1,0 +1,83 @@
+cat: mental-health
+level: 1
+note: health
+date: 2026-12-28
+tags: anxiety, depression, sadness, counselling, therapy, loneliness, tele manas, suicide
+@en
+# Mental health: signs, first steps and where to get help
+~ The difference between a bad week and an illness, early signs of anxiety and depression, daily care, how to support someone, and Indian helplines.
+% The mind can fall ill like the body, and it can recover like the body. Learn the signs and the first steps.
+Everyone has sad or anxious days. They usually pass. It becomes a health problem when the feeling stays for two weeks or more, or when it stops you from sleeping, eating, working or meeting people. This is not weakness, not a lack of faith and nobody's fault. It can be treated.
+[img 1]
+## Signs to take seriously
+- Sadness or emptiness on most days, or no joy in things you used to like.
+- Constant worry, a racing heart, sudden attacks of fear.
+- Sleep or appetite much more or much less than before.
+- Tiredness, poor concentration, irritability.
+- Pain in the head, stomach or body for which no cause is found.
+- Staying away from family and friends.
+- Thoughts that life is not worth living.
+! If someone talks about ending their life, take it seriously and do not leave them alone. In India call Tele-MANAS at 14416 (free, day and night, in many languages) or the emergency number 112.
+## What helps every day
+1. Keep a fixed time for waking up, even after a bad night.
+2. Go out into daylight and walk for 20 to 30 minutes.
+3. Eat regular meals; avoid alcohol and drugs, which make low mood worse.
+4. Write down worries once a day for ten minutes, then close the notebook.
+5. Talk to one trusted person every day, even briefly.
+6. For many people prayer, dhikr, meditation or quiet breathing brings calm. They go well together with treatment and do not replace it.
+? Breathing exercise: breathe in through the nose for 4 seconds, hold for 2, breathe out slowly for 6. Repeat ten times. A longer breath out tells the body that it is safe.
+[img 2]
+## What treatment looks like
+- A counsellor or psychologist talks with you and teaches ways to handle thoughts and feelings.
+- A psychiatrist is a doctor who can also prescribe medicine. Medicines often need two to six weeks to work and must not be stopped suddenly.
+- For mild problems talking may be enough. For moderate and severe ones both together work best.
+Government medical colleges and many district hospitals have a psychiatry department at low cost.
+## How to support someone
+- Listen more than you speak. "I am here. Tell me." is enough to begin.
+- Do not say "just think positive", "others have it worse" or "it is all in your head".
+- Offer practical help: go to the doctor together, cook a meal, take a walk.
+- Ask again after a week.
+Look after yourself as well. You can support someone, but you cannot be their doctor.
+= Two weeks or more, or trouble in daily life: seek help.
+= Mental illness is an illness, not a weakness.
+= Fixed routines, daylight, movement and talking help.
+= Medicine and therapy work; do not stop them suddenly.
+= Tele-MANAS 14416 is free, day and night.
+@hi
+# मानसिक सेहत: निशानियाँ, पहले क़दम और मदद कहाँ मिलेगी
+~ बुरे हफ़्ते और बीमारी में फ़र्क़, घबराहट और डिप्रेशन की शुरुआती निशानियाँ, रोज़ की देखभाल, किसी का साथ कैसे दें, और हेल्पलाइन नंबर।
+% मन भी शरीर की तरह बीमार हो सकता है, और शरीर की तरह ठीक भी हो सकता है। निशानियाँ और पहले क़दम जानें।
+हर किसी के उदास या घबराहट वाले दिन आते हैं। वे आम तौर पर गुज़र जाते हैं। यह सेहत का मसला तब बनता है जब ऐसा दो हफ़्ते या ज़्यादा रहे, या जब यह सोने, खाने, काम करने या लोगों से मिलने से रोकने लगे। यह न कमज़ोरी है, न ईमान की कमी, न किसी का क़सूर। इसका इलाज हो सकता है।
+## इन निशानियों को हल्के में न लें
+- ज़्यादातर दिनों में उदासी या ख़ालीपन, या पसंद की चीज़ों में भी मन न लगना।
+- हर वक़्त फ़िक्र, दिल का तेज़ धड़कना, अचानक डर के दौरे।
+- नींद या भूख पहले से बहुत ज़्यादा या बहुत कम।
+- थकान, ध्यान न लगना, चिड़चिड़ापन।
+- सिर, पेट या बदन का दर्द जिसकी कोई वजह न मिले।
+- घर वालों और दोस्तों से दूर रहना।
+- यह ख़याल कि जीने का कोई फ़ायदा नहीं।
+! कोई अपनी जान लेने की बात करे तो उसे गंभीरता से लें और अकेला न छोड़ें। भारत में टेली-मानस 14416 पर कॉल करें (मुफ़्त, दिन-रात, कई भाषाओं में) या इमरजेंसी नंबर 112 पर।
+## रोज़ क्या करने से मदद मिलती है
+1. जागने का वक़्त तय रखें, चाहे रात ख़राब गुज़री हो।
+2. दिन की रोशनी में निकलें और 20 से 30 मिनट टहलें।
+3. वक़्त पर खाना खाएँ; शराब और नशे से बचें, इनसे उदासी और बढ़ती है।
+4. दिन में एक बार दस मिनट अपनी फ़िक्रें लिखें, फिर कॉपी बंद कर दें।
+5. रोज़ एक भरोसे के इंसान से बात करें, चाहे थोड़ी देर।
+6. बहुत से लोगों को नमाज़, ज़िक्र, ध्यान या सुकून से साँस लेने से चैन मिलता है। ये इलाज के साथ अच्छे चलते हैं, उसकी जगह नहीं लेते।
+? साँस की कसरत: नाक से 4 सेकंड साँस अंदर लें, 2 सेकंड रोकें, 6 सेकंड में धीरे-धीरे छोड़ें। दस बार दोहराएँ। लंबी साँस छोड़ना शरीर को बताता है कि सब ठीक है।
+## इलाज कैसा होता है
+- काउंसलर या मनोवैज्ञानिक बात करते हैं और ख़यालों और जज़्बात को सँभालने के तरीक़े सिखाते हैं।
+- मनोचिकित्सक डॉक्टर होते हैं जो दवा भी दे सकते हैं। दवा का असर अक्सर दो से छह हफ़्ते में आता है और उसे अचानक बंद नहीं करना चाहिए।
+- हल्की परेशानी में बातचीत काफ़ी हो सकती है। दरमियानी और ज़्यादा परेशानी में दोनों साथ सबसे अच्छे काम करते हैं।
+सरकारी मेडिकल कॉलेज और बहुत से ज़िला अस्पतालों में मनोरोग विभाग होता है, जहाँ ख़र्च कम है।
+## किसी का साथ कैसे दें
+- बोलें कम, सुनें ज़्यादा। "मैं यहाँ हूँ, बताओ" से शुरुआत काफ़ी है।
+- "बस अच्छा सोचो", "दूसरों का हाल इससे बुरा है" या "यह सब दिमाग़ का वहम है" न कहें।
+- अमली मदद करें: साथ डॉक्टर के पास जाएँ, खाना बना दें, साथ टहलें।
+- एक हफ़्ते बाद फिर पूछें।
+अपना भी ख़याल रखें। आप किसी का सहारा बन सकते हैं, उसके डॉक्टर नहीं।
+= दो हफ़्ते या ज़्यादा, या रोज़ के काम में रुकावट: मदद लें।
+= मानसिक बीमारी एक बीमारी है, कमज़ोरी नहीं।
+= तय वक़्त, धूप, चलना-फिरना और बात करना मदद करते हैं।
+= दवा और थेरेपी असर करती हैं; अचानक बंद न करें।
+= टेली-मानस 14416 मुफ़्त है, दिन-रात।

@@ -1,0 +1,89 @@
+cat: taxes
+level: 2
+note: money
+date: 2026-12-28
+tags: income tax, itr, gst, tds, pan, refund, new regime, old regime, tax return
+@en
+# Income tax in simple words: who files, what you need, common mistakes
+~ Income, deductions and tax slabs, old or new regime, TDS and refunds, filing a return step by step, papers to keep, and fake tax messages.
+% Tax looks difficult because of its words. Once the words are clear, a simple return takes less than an hour.
+Taxes pay for roads, schools, hospitals and defence. Those who understand the basics pay what is due, no less and no more, and get back what was taken too much. This article explains the principle; the exact amounts change with every budget, so check them at incometax.gov.in.
+[img 1]
+## The words you need
+- Financial year: 1 April to 31 March.
+- PAN: your tax number; it must be linked with Aadhaar.
+- Gross income: everything you earn, such as salary, rent, interest and profit.
+- Deduction: an amount that is taken off before tax is counted.
+- TDS: tax that the employer or bank takes off in advance and pays for you.
+- ITR: the return in which everything is added up.
+- Refund: the money that comes back if too much was taken.
+## How slabs work
+You do not pay the highest rate on everything. Each part of the income has its own rate.
+? An invented example with simple numbers: up to 4 lakh nothing, 4 to 8 lakh 5 percent, 8 to 12 lakh 10 percent. With an income of 9 lakh the tax is 0 + 20,000 + 10,000 = 30,000 rupees, and not 10 percent of 9 lakh.
+## Old or new regime?
+India has two systems. The new regime has lower rates and hardly any deductions; it is the standard. The old regime has higher rates but allows deductions, for example for PPF, insurance premiums, home loan interest and rent. Calculate both with the free calculator on the official site. Whoever has few deductions is usually better off with the new one.
+[img 2]
+## Filing the return step by step
+1. Collect: Form 16 from the employer, interest certificates from the banks, rent, sales of shares or property.
+2. Log in at incometax.gov.in and compare with the statement of TDS and income (Form 26AS and AIS).
+3. Choose the right form; for salary and one house it is usually ITR-1.
+4. Check the figures that are filled in already. They can be wrong or incomplete.
+5. Submit and verify with an OTP by Aadhaar within the time given. Without verification the return does not count.
+6. Save the receipt.
+For most people the last date is 31 July. Filing can be useful even if no tax is due: for a refund, a loan, a visa or to carry losses forward.
+## Mistakes that cost money
+- Interest on savings and deposits is forgotten.
+- Income from a second job, freelance work, online sales or crypto is not mentioned.
+- Two employers in one year: both Forms 16 are needed.
+- A wrong bank account for the refund.
+- Buying a bad insurance policy in March only to save tax.
+## GST in one paragraph
+GST is the tax on goods and services. The customer pays it and the dealer passes it on. Small businesses must register once their turnover passes the limit, which differs by state and type. Always ask for a proper bill.
+! The tax office does not ask for your card number, OTP or PIN by message. "Your refund is ready, click here" is a fraud. Type the address of the official site yourself.
+Avoiding tax by false statements is a crime; using the deductions the law gives you is your right. In a complicated case, such as business, property, or income from abroad, a chartered accountant is worth the fee.
+= Each part of the income is taxed at its own rate.
+= Compare the old and the new regime with the official calculator.
+= Check Form 16, 26AS and AIS before you file.
+= Verify the return, otherwise it does not count.
+= Never click on refund links in messages.
+@hi
+# इनकम टैक्स आसान अल्फ़ाज़ में: कौन भरे, क्या चाहिए, आम ग़लतियाँ
+~ आमदनी, छूट और टैक्स स्लैब, पुराना या नया तरीक़ा, TDS और रिफ़ंड, रिटर्न क़दम-ब-क़दम, कौन से काग़ज़ रखें, और टैक्स के फ़र्ज़ी मैसेज।
+% टैक्स अपने अल्फ़ाज़ की वजह से मुश्किल लगता है। अल्फ़ाज़ साफ़ हो जाएँ तो सादा रिटर्न एक घंटे से कम का काम है।
+टैक्स से सड़कें, स्कूल, अस्पताल और देश की हिफ़ाज़त का ख़र्च चलता है। जो बुनियादी बातें समझते हैं वे उतना ही देते हैं जितना बनता है, न कम न ज़्यादा, और जो ज़्यादा कट गया वह वापस पाते हैं। यह लेख उसूल समझाता है; सही रक़में हर बजट के साथ बदलती हैं, इसलिए उन्हें incometax.gov.in पर देखें।
+## ज़रूरी अल्फ़ाज़
+- वित्त वर्ष: 1 अप्रैल से 31 मार्च।
+- PAN: आपका टैक्स नंबर; यह आधार से जुड़ा होना चाहिए।
+- कुल आमदनी: जो कुछ आप कमाते हैं, जैसे तनख़्वाह, किराया, ब्याज और मुनाफ़ा।
+- छूट: वह रक़म जो टैक्स गिनने से पहले घटाई जाती है।
+- TDS: वह टैक्स जो मालिक या बैंक पहले से काटकर आपकी तरफ़ से जमा करता है।
+- ITR: वह रिटर्न जिसमें सब जोड़ा जाता है।
+- रिफ़ंड: ज़्यादा कटा हुआ पैसा जो वापस आता है।
+## स्लैब कैसे काम करते हैं
+सारी आमदनी पर सबसे ऊँची दर नहीं लगती। आमदनी के हर हिस्से की अपनी दर होती है।
+? आसान नंबरों की फ़र्ज़ी मिसाल: 4 लाख तक कुछ नहीं, 4 से 8 लाख पर 5 फ़ीसद, 8 से 12 लाख पर 10 फ़ीसद। 9 लाख की आमदनी पर टैक्स 0 + 20,000 + 10,000 = 30,000 रुपये बनेगा, न कि 9 लाख का 10 फ़ीसद।
+## पुराना तरीक़ा या नया?
+भारत में दो तरीक़े हैं। नए में दरें कम हैं और छूट लगभग नहीं; अपने आप यही लागू होता है। पुराने में दरें ज़्यादा हैं मगर छूट मिलती है, जैसे PPF, बीमे की क़िस्त, होम लोन के ब्याज और किराए पर। सरकारी साइट के मुफ़्त कैलकुलेटर से दोनों गिनें। जिसके पास छूट कम है उसे आम तौर पर नया तरीक़ा फ़ायदा देता है।
+## रिटर्न भरना, क़दम-ब-क़दम
+1. जमा करें: मालिक से फ़ॉर्म 16, बैंकों से ब्याज का सर्टिफ़िकेट, किराया, शेयर या जायदाद की बिक्री।
+2. incometax.gov.in पर लॉगिन करें और TDS और आमदनी की सूची (फ़ॉर्म 26AS और AIS) से मिलाएँ।
+3. सही फ़ॉर्म चुनें; तनख़्वाह और एक मकान के लिए आम तौर पर ITR-1।
+4. पहले से भरे आँकड़े जाँचें। वे ग़लत या अधूरे हो सकते हैं।
+5. जमा करें और तय वक़्त के अंदर आधार OTP से तस्दीक़ करें। तस्दीक़ के बिना रिटर्न नहीं गिना जाता।
+6. रसीद सँभालकर रखें।
+ज़्यादातर लोगों के लिए आख़िरी तारीख़ 31 जुलाई है। टैक्स न बनता हो तब भी रिटर्न काम आता है: रिफ़ंड, लोन, वीज़ा या घाटा आगे ले जाने के लिए।
+## ग़लतियाँ जिनसे पैसा जाता है
+- बचत और डिपॉज़िट का ब्याज भूल जाना।
+- दूसरी नौकरी, फ़्रीलांस, ऑनलाइन बिक्री या क्रिप्टो की आमदनी न बताना।
+- एक साल में दो नौकरियाँ: दोनों फ़ॉर्म 16 चाहिए।
+- रिफ़ंड के लिए ग़लत बैंक खाता।
+- सिर्फ़ टैक्स बचाने के लिए मार्च में कोई ख़राब बीमा पॉलिसी लेना।
+## GST एक पैराग्राफ़ में
+GST माल और सेवाओं पर लगने वाला टैक्स है। ग्राहक देता है और दुकानदार आगे जमा करता है। छोटे कारोबार को रजिस्ट्रेशन तब कराना होता है जब बिक्री तय हद से ऊपर जाए, जो राज्य और काम के हिसाब से अलग है। हमेशा पक्का बिल माँगें।
+! टैक्स विभाग मैसेज पर कार्ड नंबर, OTP या PIN नहीं माँगता। "आपका रिफ़ंड तैयार है, यहाँ क्लिक करें" ठगी है। सरकारी साइट का पता ख़ुद लिखकर खोलें।
+झूठ बोलकर टैक्स बचाना जुर्म है; क़ानून की दी हुई छूट लेना आपका हक़ है। मामला पेचीदा हो, जैसे कारोबार, जायदाद या बाहर की आमदनी, तो चार्टर्ड अकाउंटेंट की फ़ीस वसूल हो जाती है।
+= आमदनी के हर हिस्से पर अपनी दर से टैक्स लगता है।
+= पुराना और नया तरीक़ा सरकारी कैलकुलेटर से मिलाएँ।
+= भरने से पहले फ़ॉर्म 16, 26AS और AIS जाँचें।
+= तस्दीक़ ज़रूर करें, वरना रिटर्न नहीं गिना जाता।
+= मैसेज में आए रिफ़ंड लिंक पर कभी क्लिक न करें।
