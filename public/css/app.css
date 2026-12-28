@@ -1773,6 +1773,6 @@ html[lang=ur] :is(.card,.authwrap,.section-h,.wp-g,.cp-head) :is(h1,h2,h3),html[
 .h8-verse .h8-ar,.h8-verse .h8-tr,.qn-night .h8-verse .h8-ar{color:#fff} .h8-verse .skeleton{width:100%;height:60px;opacity:.4}
 @media(max-width:380px){.h8-tool{grid-template-columns:minmax(0,26%) minmax(0,1fr) auto;gap:5px} .h8-tool b{font-size:calc(12.5px*var(--fs,1))} .h8-bt b{font-size:calc(16px*var(--fs,1))}}
 @media(min-width:700px){.h8-tools{grid-template-columns:repeat(3,minmax(0,1fr))} .h8-big{aspect-ratio:16/10}}
-[dir=rtl] .h8-big .h8-go{inset:auto auto 14px 10px} [dir=rtl] .h8-bt{padding:0 14px 14px 50px} [dir=rtl] .h8-tool img{border-radius:16px 0 0 16px} [dir=rtl] .h8-go svg{transform:scaleX(-1)}
+[dir=rtl] .h8-big .h8-go{inset:auto auto 14px 10px} [dir=rtl] .h8-bt{padding:0 14px 14px 50px} [dir=rtl] .h8-tool img{border-radius:16px 0 0 16px} [dir=rtl] :is(.h8-go,.art-go) svg{transform:scaleX(-1)}
 [dir=rtl] .h8-tool{background:linear-gradient(270deg,var(--tb),color-mix(in srgb,var(--tb) 70%,#fff))} [dir=rtl] .qn-night .h8-tool,[dir=rtl].qn-night .h8-tool{background:linear-gradient(270deg,color-mix(in srgb,var(--t) 22%,#0c1732),#0c1732)}
 [dir=rtl] .h8-tt{padding:12px 16px 12px 6px} [dir=rtl] .h8-verse{padding:14px 16px 14px 46px} html[lang=ur] :is(.h8-bt b,.h8-bt small,.h8-tool b,.h8-tn small,.h8-tt small){line-height:1.7}
