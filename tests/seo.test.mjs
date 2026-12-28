@@ -229,6 +229,9 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   const banner = home.match(/<link rel="preload" as="image" imagesrcset="([^"]+)" imagesizes="([^"]+)" type="image\/webp" fetchpriority="high">/);
   assert.equal(banner[1], '/img/home9/hero.webp 1200w, /img/home9/hero-l.webp 2000w');
   const homeJs = fs.readFileSync(path.join(PUB, 'js/pages/home.js'), 'utf8'); assert.ok(homeJs.includes(`srcset: '${banner[1]}'`) && homeJs.includes(`sizes: '${banner[2]}'`), 'the same picture as on the page, not a second one');
+  const letters = x => [...x.matchAll(/<link rel="preload" as="font" type="font\/woff2" href="([^"]+)" crossorigin>/g)].map(m => m[1]);
+  assert.deepEqual(letters(home), ['/fonts/Carlito-700.woff2', '/fonts/Caladea-700.woff2'], 'the letters of the picture'); for (const f of letters(home)) assert.ok(fs.existsSync(path.join(PUB, f)), f);
+  assert.deepEqual(letters(html), [], 'on Home only');
   for (const w of banner[1].split(', ')) assert.ok(fs.existsSync(path.join(PUB, w.split(' ')[0])), w);
   assert.match(home, /<body class="qn-on qn-day is-home">/); assert.match(home, /name="theme-color" content="#dbe7fd"/);
   assert.match(html, /<body class="qn-on qn-night">/); assert.match(html, /name="theme-color" content="#0a1836"/);

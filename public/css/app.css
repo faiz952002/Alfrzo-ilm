@@ -1782,7 +1782,8 @@ html[lang=ur] :is(.card,.authwrap,.section-h,.wp-g,.cp-head) :is(h1,h2,h3),html[
 @font-face{font-family:Carlito;font-weight:700;font-display:swap;src:url(/fonts/Carlito-700.woff2) format('woff2');unicode-range:U+20-7E,U+B7,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20B9}
 @font-face{font-family:Carlito;font-weight:400;font-display:swap;src:url(/fonts/Carlito-400.woff2) format('woff2');unicode-range:U+20-7E,U+B7,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20B9}
 @font-face{font-family:Caladea;font-weight:700;font-display:swap;src:url(/fonts/Caladea-700.woff2) format('woff2');unicode-range:U+20-7E,U+B7,U+2013-2014,U+2018-201D,U+2022,U+2026}
-body.is-home{--u:calc(min(100vw,860px)/941);--hf:Carlito,var(--font);--bold:0;isolation:isolate;background:linear-gradient(180deg,#dbe8fd,#e9f1fe calc(130*var(--u)),#f8f9fd calc(480*var(--u)),#f8f9fd) #f8f9fd}
+/* geometricPrecision: letters as wide as in the picture on every screen (some computers round each letter to whole pixels, and a title would run into its arrow) */
+body.is-home{--u:calc(min(100vw,860px)/941);text-rendering:geometricPrecision;--hf:Carlito,var(--font);--bold:0;isolation:isolate;background:linear-gradient(180deg,#dbe8fd,#e9f1fe calc(130*var(--u)),#f8f9fd calc(480*var(--u)),#f8f9fd) #f8f9fd}
 html[lang=en] body.is-home{--bold:calc(.35*var(--u)) currentColor}
 body.is-home::before{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:calc(292*var(--u));background:url(/img/home9/corners.svg) 50% 100%/100% 100% no-repeat;pointer-events:none}
 .is-home .app{position:relative;background:none} .is-home .app::before{content:"";position:absolute;top:0;right:0;width:calc(90*var(--u));height:calc(46*var(--u));background:url(/img/home9/corner-top.svg) 0 0/100% 100% no-repeat}
