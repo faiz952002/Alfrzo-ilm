@@ -1,0 +1,91 @@
+cat: history
+level: 2
+note: none
+date: 2026-12-28
+tags: itihas, ancient india, mughal, freedom movement, indus valley, timeline, sources
+@en
+# History: how we know what was, and a journey through India's past
+~ Reading sources, a timeline from the Indus cities to independence, women and men who are often forgotten, and how to recognise falsified history.
+% History is not a list of kings and dates. It explains why today is as it is.
+Historians work like detectives. They were not there, so they collect traces: inscriptions, coins, letters, ruins, tax lists, songs. Then they compare. If three sources that do not know each other tell the same thing, it is probably true.
+[img 1]
+## Three questions for every source
+1. Who wrote it, and when? An eyewitness or somebody 200 years later?
+2. For whom? A poet at court praises the king who pays him.
+3. What is missing? Peasants, women and the defeated rarely wrote.
+## A timeline
+- About 2600 to 1900 BCE: the Indus cities (Harappa, Mohenjo-daro, Dholavira) with drainage and standard bricks.
+- About 1500 to 500 BCE: the Vedic age, states along the Ganga.
+- 6th to 5th century BCE: Mahavira and the Buddha.
+- 268 to 232 BCE: Ashoka; after the Kalinga war he turns to non-violence.
+- About 320 to 550: the Guptas; Aryabhata, Kalidasa.
+- From the 7th century: Arab traders bring Islam to the coast of Kerala; 1206 the Delhi Sultanate begins.
+- 1336 to 1646: Vijayanagara in the south.
+- 1526: Babur founds the Mughal empire; Akbar, Taj Mahal (from 1632).
+- 1757: the battle of Plassey; the East India Company takes over power.
+- 1857: the great uprising, then rule by the British crown.
+- 1947: independence and partition; hundreds of thousands die, about 15 million are displaced.
+? Why did the Company win at Plassey in 1757? Not only because of its cannon. It had agreed secretly with Mir Jafar, the commander of the Nawab. History seldom has only one cause: money, betrayal, technology and quarrels among the rulers came together.
+[img 2]
+## The way to freedom
+Many streams flowed together: the Congress (from 1885), the boycott of foreign goods, Gandhi's non-violent resistance with the Salt March in 1930, revolutionaries such as Bhagat Singh and Ashfaqulla Khan, Subhas Chandra Bose's army, and the Quit India movement of 1942. People of all religions and regions took part.
+## Often forgotten
+- Razia Sultana ruled in Delhi from 1236 to 1240.
+- Savitribai Phule taught at a school for girls in Pune from 1848; in a letter of 1856 she names Fatima, known today as Fatima Sheikh, as a companion in this work.
+- Rani Gaidinliu fought the British in the north-east as a teenager.
+- Maulana Abul Kalam Azad, the first education minister, laid foundations for the IITs and the UGC.
+## False history on the phone
+- Is a source named, one that can be looked up?
+- Does the picture really show this event? Search by image.
+- Does the text want to make you angry with a group of people living today? Then be careful.
+- Do historians of different views agree on the basic facts?
+## Experience history
+Visit a monument with one question in mind. Speak with the oldest person in the family and record it. Go to a museum on one of the free days.
+! Judging people of the past only by today's standards does not explain them; glorifying them does not either. Look at good and bad in the same person, and do not blame people of today for what others did centuries ago.
+= Ask of every source: who, when, for whom?
+= Great events almost always have several causes.
+= The freedom movement had many streams.
+= Look for the voices that are missing.
+= Mistrust history that wants to make you hate.
+@hi
+# इतिहास: हमें कैसे पता कि क्या हुआ था, और भारत के अतीत का सफ़र
+~ ज़रिए पढ़ना, सिंधु के शहरों से आज़ादी तक की तरतीब, अक्सर भुला दिए गए लोग, और गढ़ा हुआ इतिहास पहचानना।
+% इतिहास राजाओं और तारीख़ों की सूची नहीं। यह बताता है कि आज ऐसा क्यों है।
+इतिहासकार जासूस की तरह काम करते हैं। वे वहाँ मौजूद नहीं थे, इसलिए निशान जमा करते हैं: शिलालेख, सिक्के, ख़त, खंडहर, लगान की सूची, लोकगीत। फिर मिलाकर देखते हैं। तीन ज़रिए जो एक-दूसरे को नहीं जानते एक ही बात कहें तो वह शायद सच है।
+## हर ज़रिए से तीन सवाल
+1. किसने लिखा, और कब? देखने वाले ने या 200 साल बाद किसी ने?
+2. किसके लिए? दरबार का शायर उस बादशाह की तारीफ़ करता है जो उसे पैसे देता है।
+3. क्या छूट गया? किसानों, औरतों और हारे हुए लोगों ने शायद ही लिखा।
+## समय की तरतीब
+- लगभग 2600 से 1900 ईसा पूर्व: सिंधु के शहर (हड़प्पा, मोहनजोदड़ो, धोलावीरा), नालियाँ और एक नाप की ईंटें।
+- लगभग 1500 से 500 ईसा पूर्व: वैदिक काल, गंगा के किनारे राज्य।
+- छठी से पाँचवीं सदी ईसा पूर्व: महावीर और बुद्ध।
+- 268 से 232 ईसा पूर्व: अशोक; कलिंग की जंग के बाद अहिंसा की तरफ़।
+- लगभग 320 से 550: गुप्त काल; आर्यभट, कालिदास।
+- सातवीं सदी से: अरब ताजिर केरल के किनारे इस्लाम लाते हैं; 1206 में दिल्ली सल्तनत शुरू।
+- 1336 से 1646: दक्षिण में विजयनगर।
+- 1526: बाबर मुग़ल सल्तनत की बुनियाद रखता है; अकबर, ताजमहल (1632 से)।
+- 1757: प्लासी की जंग; ईस्ट इंडिया कंपनी ताक़त लेती है।
+- 1857: बड़ी बग़ावत, फिर ब्रिटिश ताज की हुकूमत।
+- 1947: आज़ादी और बँटवारा; लाखों लोग मारे जाते हैं, लगभग डेढ़ करोड़ बेघर होते हैं।
+? 1757 में प्लासी में कंपनी क्यों जीती? सिर्फ़ तोपों से नहीं। उसने नवाब के सेनापति मीर जाफ़र से छुपकर समझौता कर लिया था। इतिहास में शायद ही कभी एक वजह होती है: पैसा, ग़द्दारी, तकनीक और हाकिमों के झगड़े सब मिल गए।
+## आज़ादी का रास्ता
+बहुत सी धाराएँ मिलीं: कांग्रेस (1885 से), विदेशी माल का बायकॉट, 1930 के नमक मार्च के साथ गांधी जी का अहिंसक आंदोलन, भगत सिंह और अशफ़ाक़उल्ला ख़ान जैसे इंक़लाबी, सुभाष चंद्र बोस की फ़ौज, और 1942 का भारत छोड़ो आंदोलन। हर मज़हब और इलाक़े के लोग शामिल थे।
+## अक्सर भुला दिए गए
+- रज़िया सुल्ताना ने 1236 से 1240 तक दिल्ली पर हुकूमत की।
+- सावित्रीबाई फुले ने 1848 से पुणे में लड़कियों के स्कूल में पढ़ाया; 1856 के एक ख़त में वे इस काम की साथी फ़ातिमा का नाम लेती हैं, जिन्हें आज फ़ातिमा शेख़ के नाम से जाना जाता है।
+- रानी गाइदिनल्यू ने पूर्वोत्तर में कम उम्र में अंग्रेज़ों से लड़ाई लड़ी।
+- पहले शिक्षा मंत्री मौलाना अबुल कलाम आज़ाद ने IIT और UGC की बुनियाद में हिस्सा लिया।
+## फ़ोन पर झूठा इतिहास
+- क्या कोई ऐसा ज़रिया दिया गया है जिसे देखा जा सके?
+- क्या तस्वीर सच में उसी वाक़िए की है? तस्वीर से सर्च करें।
+- क्या यह लिखावट आपको आज के किसी तबक़े के ख़िलाफ़ ग़ुस्सा दिलाना चाहती है? तो होशियार रहें।
+- क्या अलग-अलग राय वाले इतिहासकार बुनियादी बातों पर एक हैं?
+## इतिहास को महसूस करें
+किसी इमारत को एक सवाल लेकर देखने जाएँ। घर के सबसे बुज़ुर्ग से बात करें और रिकॉर्ड करें। मुफ़्त वाले दिन म्यूज़ियम जाएँ।
+! पुराने लोगों को सिर्फ़ आज के पैमाने से नापने से वे समझ नहीं आते; उन्हें बेऐब बनाने से भी नहीं। एक ही इंसान में अच्छाई और बुराई दोनों देखें, और सदियों पहले दूसरों के किए का इल्ज़ाम आज के लोगों पर न डालें।
+= हर ज़रिए से पूछें: कौन, कब, किसके लिए?
+= बड़े वाक़ियात की वजहें लगभग हमेशा कई होती हैं।
+= आज़ादी की लड़ाई में बहुत सी धाराएँ थीं।
+= वे आवाज़ें ढूँढें जो छूट गईं।
+= जो इतिहास नफ़रत सिखाए उस पर शक करें।

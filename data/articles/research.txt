@@ -1,0 +1,87 @@
+cat: research
+level: 3
+note: none
+date: 2026-12-28
+tags: thesis, project, sources, plagiarism, survey, data, citation, tahqeeq, assignment
+@en
+# Doing research: from a question to a reliable answer
+~ Sharpening the question, finding and judging sources, a small survey of your own, correlation and cause, citing honestly, and building up a paper.
+% Research is not only for universities. Whoever learns to ask properly decides better in every area of life.
+Which school is better? Does this remedy work? Why are fewer customers coming? We are always researching, often badly: we ask two friends and look for whatever confirms our opinion. Good research turns this round. It tries to find out where one is wrong.
+[img 1]
+## From the subject to the question
+"Social media and young people" is a subject, not a question. Better: "Do students of class 10 in my school sleep less if they use the phone after 10 p.m.?" A good question names who, what and where, and can be answered with the time you have.
+1. Write down ten questions about the subject.
+2. Cross out those that can be answered with one look at the internet, and those that would take ten years.
+3. From the rest choose the one whose answer you do not know yet.
+## Finding sources
+- For an overview: textbooks, encyclopaedias, survey articles.
+- Then studies: Google Scholar, Shodhganga (Indian theses), PubMed for medicine, libraries.
+- Look at the list of sources of a good article; it leads you to further ones.
+- Note at once: author, title, year, page, link. Later you will not find it again.
+Judge each source: Who paid for it? How many people were studied? Was it checked by other experts? Have others found the same?
+[img 2]
+## Your own small survey
+? Question: phone and sleep in class 10. Forty students note for seven days when they put the phone away and when they fall asleep, without a name. You compare those before and those after 10 p.m. Result: 42 minutes less sleep. Honest sentence: "In this group ... It is not proven that the phone is the cause; perhaps those with homework are also awake longer."
+- Neutral questions: not "Do you agree that phones are harmful?"
+- Test the questions first on three people.
+- Ask for permission, promise anonymity and keep the promise. With children the parents must agree.
+## Correlation is not a cause
+In summer more ice cream is sold, and more people drown. Ice cream is not guilty; the heat stands behind both. Always ask: could it be the other way round? Is there a third thing? Would it have happened anyway?
+## Citing honestly
+Using another person's thoughts without naming them is theft, also when an AI has reworded them. In quotation marks if literal, with source if in your own words. AI tools sometimes invent sources that do not exist; open each one yourself.
+In hadith scholarship this care is more than a thousand years old: every report carries its chain of narrators, and each narrator was examined for memory and honesty.
+## Building the paper
+1. Introduction: question and why it is important.
+2. What is known already?
+3. How did I proceed?
+4. What did I find? Numbers without interpretation.
+5. What does it mean, and what are the limits?
+6. Sources.
+Write the introduction last. Give the text to someone who does not know the subject; where they stumble, it is not clear.
+! With questions about health, law or money a single study, and even less a single video, is not a basis for a decision. Look for guidelines and overviews, and ask a professional.
+= A good question is small, clear and open.
+= Note the source immediately.
+= Ask who paid, how many took part, who checked it.
+= Happening together does not mean being the cause.
+= State limits honestly and name every source.
+@hi
+# तहक़ीक़ करना: सवाल से भरोसेमंद जवाब तक
+~ सवाल को साफ़ करना, ज़रिए ढूँढना और परखना, अपना छोटा सर्वे, साथ होना और वजह होना, सच्चा हवाला, और पेपर की बनावट।
+% तहक़ीक़ सिर्फ़ यूनिवर्सिटी के लिए नहीं। जो सही सवाल पूछना सीख लेता है वह ज़िंदगी के हर मामले में बेहतर फ़ैसला करता है।
+कौन सा स्कूल बेहतर है? क्या यह नुस्ख़ा काम करता है? ग्राहक कम क्यों आ रहे हैं? हम हर वक़्त तहक़ीक़ करते हैं, और अक्सर ख़राब: दो दोस्तों से पूछते हैं और वही ढूँढते हैं जो हमारी राय के हक़ में हो। अच्छी तहक़ीक़ इसे पलट देती है। वह यह जानने की कोशिश करती है कि हम कहाँ ग़लत हैं।
+## विषय से सवाल तक
+"सोशल मीडिया और नौजवान" विषय है, सवाल नहीं। बेहतर: "क्या मेरे स्कूल की दसवीं के वे छात्र कम सोते हैं जो रात 10 बजे के बाद फ़ोन चलाते हैं?" अच्छा सवाल बताता है कौन, क्या और कहाँ, और उसका जवाब आपके पास मौजूद वक़्त में मिल सकता है।
+1. विषय पर दस सवाल लिखें।
+2. वे काट दें जिनका जवाब इंटरनेट पर एक नज़र में मिल जाए, और वे जिनमें दस साल लगें।
+3. बाक़ी में से वह चुनें जिसका जवाब आप अभी नहीं जानते।
+## ज़रिए ढूँढना
+- पूरी तस्वीर के लिए: किताबें, एनसाइक्लोपीडिया, जायज़ा लेने वाले लेख।
+- फिर तहक़ीक़ात: Google Scholar, शोधगंगा (भारत की थीसिस), सेहत के लिए PubMed, लाइब्रेरी।
+- किसी अच्छे लेख के हवालों की सूची देखें; वह आगे का रास्ता दिखाती है।
+- फ़ौरन लिख लें: लेखक, नाम, साल, सफ़्हा, लिंक। बाद में नहीं मिलेगा।
+हर ज़रिए को परखें: पैसा किसने दिया? कितने लोगों पर तहक़ीक़ हुई? क्या दूसरे माहिरों ने जाँचा? क्या औरों को भी यही मिला?
+## अपना छोटा सर्वे
+? सवाल: दसवीं में फ़ोन और नींद। चालीस छात्र सात दिन लिखते हैं कि फ़ोन कब रखा और कब सोए, बिना नाम के। आप 10 बजे से पहले वालों को बाद वालों से मिलाते हैं। नतीजा: 42 मिनट कम नींद। सच्चा जुमला: "इस ग्रुप में ... यह साबित नहीं कि वजह फ़ोन है; शायद जिनके पास ज़्यादा होमवर्क है वे भी देर तक जागते हैं।"
+- सवाल बेतरफ़ हों: यह नहीं कि "क्या आप मानते हैं कि फ़ोन नुक़सानदेह है?"
+- पहले तीन लोगों पर सवाल आज़माएँ।
+- इजाज़त लें, नाम छुपाने का वादा करें और निभाएँ। बच्चे हों तो माँ-बाप की इजाज़त ज़रूरी है।
+## साथ होना वजह होना नहीं
+गर्मी में आइसक्रीम ज़्यादा बिकती है और लोग ज़्यादा डूबते हैं। आइसक्रीम का क़ुसूर नहीं; दोनों के पीछे गर्मी है। हमेशा पूछें: क्या उलटा हो सकता है? क्या कोई तीसरी चीज़ है? क्या यह वैसे भी होता?
+## सच्चा हवाला
+किसी के ख़याल बिना नाम लिए इस्तेमाल करना चोरी है, चाहे AI ने अल्फ़ाज़ बदल दिए हों। हूबहू हो तो निशान में, अपने अल्फ़ाज़ में हो तो हवाले के साथ। AI कभी-कभी ऐसे हवाले गढ़ देता है जो होते ही नहीं; हर एक ख़ुद खोलकर देखें।
+हदीस के इल्म में यह एहतियात हज़ार साल से ज़्यादा पुरानी है: हर रिवायत के साथ उसके रावियों की सनद होती है, और हर रावी की याददाश्त और सच्चाई परखी गई।
+## पेपर की बनावट
+1. शुरुआत: सवाल और वह क्यों अहम है।
+2. पहले से क्या मालूम है?
+3. मैंने कैसे काम किया?
+4. क्या मिला? आँकड़े, बिना मतलब निकाले।
+5. इसका मतलब क्या है, और हदें क्या हैं?
+6. हवाले।
+शुरुआत सबसे आख़िर में लिखें। लिखावट किसी ऐसे को दें जो विषय नहीं जानता; जहाँ वह अटके वहाँ बात साफ़ नहीं है।
+! सेहत, क़ानून या पैसे के मामले में एक तहक़ीक़, और उससे भी कम एक वीडियो, फ़ैसले की बुनियाद नहीं। गाइडलाइन और पूरे जायज़े देखें, और माहिर से पूछें।
+= अच्छा सवाल छोटा, साफ़ और खुला होता है।
+= हवाला फ़ौरन लिख लें।
+= पूछें कि पैसा किसने दिया, कितने लोग थे, किसने जाँचा।
+= साथ-साथ होने का मतलब वजह होना नहीं।
+= हदें सच्चाई से बताएँ और हर ज़रिए का नाम लें।

@@ -1,0 +1,95 @@
+cat: general-knowledge
+level: 1
+note: none
+date: 2026-12-28
+tags: gk, facts, india, world, quiz, samanya gyan, constitution, solar system
+@en
+# General knowledge: the most important basics, well connected
+~ India at a glance, the constitution, our Earth and the solar system, the human body, great inventions, and how to remember facts for good.
+% General knowledge is more than a list of facts. It is a map in the head on which new things find their place.
+Whoever learns single facts by heart forgets them quickly. Whoever connects them remembers them: not only "The Ganga flows into the Bay of Bengal", but also why most large rivers of India flow to the east (the land slopes that way, because the Western Ghats are higher). This article offers a framework.
+[img 1]
+## India at a glance
+- 28 states and 8 union territories, capital New Delhi.
+- Area about 3.29 million square kilometres, the seventh largest country; since 2023 the country with the most people.
+- National animal tiger, national bird peacock, national flower lotus.
+- 22 languages are listed in the Eighth Schedule of the constitution.
+- Independence on 15 August 1947; republic since 26 January 1950.
+## The constitution in brief
+It was adopted on 26 November 1949. The drafting committee was led by Dr B. R. Ambedkar. Three branches share the power:
+1. Parliament makes the laws: Lok Sabha and Rajya Sabha.
+2. The government carries them out: prime minister and cabinet, with the president as head of state.
+3. The courts check them, at the top the Supreme Court.
+The fundamental rights include equality, freedom, protection against exploitation, freedom of religion, cultural and educational rights, and the right to go to court for them.
+## Earth and solar system
+Eight planets circle the sun; in order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune. Sunlight needs about 8 minutes and 20 seconds to reach us. About 71 percent of the Earth is covered with water, but only about 2.5 percent of all water is fresh water, and most of that is frozen or lies underground.
+? A sentence helps with the order of the planets: "My Very Eager Mother Just Served Us Noodles." Each first letter stands for one planet.
+[img 2]
+## The human body
+- 206 bones in an adult, over 600 muscles.
+- The heart beats about 100,000 times a day.
+- The skin is the largest organ.
+- Normal temperature about 36.5 to 37.5 degrees.
+- Red blood cells live for about 120 days.
+## Inventions that changed the world
+1. Paper: China, around the beginning of our era.
+2. The zero as a number with its own rules: Brahmagupta in India, 628.
+3. Printing with movable metal letters in Europe: Gutenberg, around 1450.
+4. Vaccination: Edward Jenner, 1796.
+5. The telephone: patent of Alexander Graham Bell, 1876.
+6. The World Wide Web: Tim Berners-Lee, 1989.
+## How facts stay
+- Five new facts a day, not fifty. Repeat them after a day, a week and a month.
+- Hang a world map in the room and look for each country in the news.
+- Ask "why" and "since when" with every fact.
+- Play a quiz with the family: whoever asks the question learns most.
+! Numbers such as population, records or office holders change. For exams check them in a current source, for example the site of the government or the yearbook "India". In forwarded lists there are often mistakes.
+= Connect facts with a reason; then they stay.
+= The constitution: parliament, government and courts share the power.
+= Only a small part of the world's water is fresh water.
+= Five facts a day with repetition are better than fifty.
+= Check changing numbers in current sources.
+@hi
+# सामान्य ज्ञान: सबसे ज़रूरी बुनियादी बातें, आपस में जुड़ी हुई
+~ भारत एक नज़र में, संविधान, हमारी धरती और सौरमंडल, इंसानी शरीर, बड़ी ईजादें, और बातें हमेशा के लिए याद कैसे रखें।
+% सामान्य ज्ञान मालूमात की सूची से बढ़कर है। यह दिमाग़ में एक नक़्शा है जिस पर नई बातें अपनी जगह पा लेती हैं।
+जो अलग-अलग बातें रटता है वह जल्दी भूल जाता है। जो उन्हें जोड़ता है उसे याद रहती हैं: सिर्फ़ यह नहीं कि "गंगा बंगाल की खाड़ी में गिरती है", बल्कि यह भी कि भारत की ज़्यादातर बड़ी नदियाँ पूरब की तरफ़ क्यों बहती हैं (ज़मीन उधर ढलती है, क्योंकि पश्चिमी घाट ऊँचे हैं)। यह लेख एक ढाँचा देता है।
+## भारत एक नज़र में
+- 28 राज्य और 8 केंद्र शासित प्रदेश, राजधानी नई दिल्ली।
+- रक़बा लगभग 32.9 लाख वर्ग किलोमीटर, दुनिया का सातवाँ बड़ा देश; 2023 से सबसे ज़्यादा आबादी वाला देश।
+- राष्ट्रीय पशु बाघ, राष्ट्रीय पक्षी मोर, राष्ट्रीय फूल कमल।
+- संविधान की आठवीं अनुसूची में 22 भाषाएँ दर्ज हैं।
+- आज़ादी 15 अगस्त 1947; गणतंत्र 26 जनवरी 1950 से।
+## संविधान मुख़्तसर में
+यह 26 नवंबर 1949 को अपनाया गया। मसौदा कमेटी के अध्यक्ष डॉ. बी. आर. आंबेडकर थे। ताक़त तीन हिस्सों में बँटी है:
+1. संसद क़ानून बनाती है: लोकसभा और राज्यसभा।
+2. सरकार उन्हें चलाती है: प्रधानमंत्री और मंत्रिमंडल, और राष्ट्रपति देश के प्रमुख।
+3. अदालतें उन्हें परखती हैं, सबसे ऊपर सुप्रीम कोर्ट।
+मौलिक अधिकारों में बराबरी, आज़ादी, शोषण से बचाव, मज़हब की आज़ादी, संस्कृति और शिक्षा के अधिकार, और इनके लिए अदालत जाने का हक़ शामिल हैं।
+## धरती और सौरमंडल
+आठ ग्रह सूरज के गिर्द घूमते हैं; तरतीब से: बुध, शुक्र, पृथ्वी, मंगल, बृहस्पति, शनि, अरुण, वरुण। सूरज की रोशनी को हम तक पहुँचने में लगभग 8 मिनट 20 सेकंड लगते हैं। धरती का लगभग 71 फ़ीसद पानी से ढका है, मगर सारे पानी का सिर्फ़ लगभग 2.5 फ़ीसद मीठा है, और उसका ज़्यादातर हिस्सा बर्फ़ है या ज़मीन के नीचे।
+? ग्रहों की तरतीब याद रखने में पहले हर्फ़ मदद करते हैं: बु-शु-पृ-मं, बृ-श-अ-व। इन्हें दो बार लय में बोलें।
+## इंसानी शरीर
+- बड़े इंसान में 206 हड्डियाँ, 600 से ज़्यादा मांसपेशियाँ।
+- दिल दिन में लगभग एक लाख बार धड़कता है।
+- त्वचा सबसे बड़ा अंग है।
+- आम तापमान लगभग 36.5 से 37.5 डिग्री।
+- लाल रक्त कोशिकाएँ लगभग 120 दिन जीती हैं।
+## ईजादें जिन्होंने दुनिया बदली
+1. काग़ज़: चीन, लगभग ईसवी सन की शुरुआत में।
+2. शून्य अपने नियमों वाली संख्या के तौर पर: भारत में ब्रह्मगुप्त, 628।
+3. यूरोप में धातु के हिलने वाले अक्षरों से छपाई: गुटेनबर्ग, लगभग 1450।
+4. टीका: एडवर्ड जेनर, 1796।
+5. टेलीफ़ोन: अलेक्ज़ेंडर ग्राहम बेल का पेटेंट, 1876।
+6. वर्ल्ड वाइड वेब: टिम बर्नर्स-ली, 1989।
+## बातें याद कैसे रहें
+- रोज़ पाँच नई बातें, पचास नहीं। एक दिन, एक हफ़्ते और एक महीने बाद दोहराएँ।
+- कमरे में दुनिया का नक़्शा लगाएँ और ख़बरों का हर मुल्क उसमें ढूँढें।
+- हर बात पर पूछें "क्यों" और "कब से"।
+- घर वालों के साथ क्विज़ खेलें: जो सवाल पूछता है वह सबसे ज़्यादा सीखता है।
+! आबादी, रिकॉर्ड या पदों पर बैठे लोगों के नाम बदलते रहते हैं। इम्तिहान के लिए उन्हें ताज़ा ज़रिए से जाँचें, जैसे सरकारी साइट या सालाना किताब "भारत"। आगे भेजी जाने वाली सूचियों में अक्सर ग़लतियाँ होती हैं।
+= बात को वजह से जोड़ें; तब याद रहती है।
+= संविधान: संसद, सरकार और अदालतें ताक़त बाँटती हैं।
+= दुनिया के पानी का बहुत छोटा हिस्सा मीठा है।
+= दोहराने के साथ रोज़ पाँच बातें पचास से बेहतर हैं।
+= बदलने वाले आँकड़े ताज़ा ज़रियों से जाँचें।

@@ -1,0 +1,87 @@
+cat: science
+level: 1
+note: none
+date: 2026-12-28
+tags: physics, chemistry, biology, experiment, scientific method, vigyan, scientists
+@en
+# Science in everyday life: why things are the way they are
+~ How scientists think, four questions from the kitchen, great scientists from India and the Islamic world, two safe experiments, and telling science from superstition.
+% Science begins with a simple question: why? And with the honesty to say: I have checked.
+Science is not a collection of difficult formulas. It is a way of asking and testing. A child that wonders why ice floats is thinking scientifically. Everything we use, from the pressure cooker to the vaccination, came from such questions.
+[img 1]
+## How scientists think
+1. Observe: the milk boils over, the water does not.
+2. Ask: why?
+3. Assume: perhaps because of the skin on the milk.
+4. Test: change only one thing and compare.
+5. Share the result and let others check it.
+The most important thing: an assumption must be able to turn out wrong. Science corrects itself; this is not a weakness but its strength.
+## Four questions from the kitchen
+- Why does the pressure cooker cook faster? Under pressure water boils at about 120 degrees instead of 100. Hotter means quicker.
+- Why does ice float? Water expands when it freezes, so ice is lighter than the same volume of water. That is why fish survive in winter under the ice.
+- Why does milk boil over? Fat and protein form a skin; the steam lifts it. A wooden spoon across the pot breaks the bubbles.
+- Why do cut onions make us cry? A gas from the onion turns into a mild acid in the eye. A sharp knife and a cold onion help.
+[img 2]
+## Great names
+- Ibn al-Haytham (died around 1040) showed by experiments that we see because light comes from things into the eye.
+- Al-Khwarizmi (9th century): the word algebra comes from the title of his book, and algorithm from his name.
+- C. V. Raman: Nobel Prize 1930 for the scattering of light.
+- Jagadish Chandra Bose: radio waves, and how plants react.
+- Marie Curie: two Nobel Prizes, in physics and chemistry.
+- A. P. J. Abdul Kalam: rocket technology.
+## Two safe experiments for home
+? Rainbow in a glass: put a glass of water on white paper in sunlight and turn it slowly. White light splits into colours, as in raindrops. Balloon and hair: rub a balloon on dry hair and hold it to small bits of paper. They jump up because of electric charge; lightning works by the same principle, only a million times stronger.
+## Science or superstition?
+- Is there a test that others can repeat?
+- Was there a comparison group?
+- Does it only work if one believes in it?
+- Does somebody earn money with it?
+"Magnetic bracelets", "memory water" and "10 percent of the brain" do not pass this test.
+## Faith and science
+The Quran calls on us again and again to look at the sky, the earth and ourselves and to reflect. Science asks how something happens, faith asks what for. A theory can change tomorrow, therefore one should not press verses into each new theory.
+! Experiments with fire, acid, mains electricity or cleaning agents do not belong in children's hands. Never mix bleach with acid or toilet cleaner: a poisonous gas forms.
+= Observe, ask, assume, test, share.
+= Change only one thing at a time.
+= The kitchen is the first laboratory.
+= A claim that cannot be tested is not science.
+= Never mix cleaning agents.
+@hi
+# रोज़ की ज़िंदगी में विज्ञान: चीज़ें ऐसी क्यों हैं
+~ वैज्ञानिक कैसे सोचते हैं, रसोई के चार सवाल, भारत और इस्लामी दुनिया के बड़े वैज्ञानिक, दो महफ़ूज़ तजुर्बे, और विज्ञान और अंधविश्वास में फ़र्क़।
+% विज्ञान एक सादे सवाल से शुरू होता है: क्यों? और इस सच्चाई से कि मैंने जाँचकर देखा है।
+विज्ञान मुश्किल फ़ॉर्मूलों का ढेर नहीं। यह पूछने और परखने का तरीक़ा है। जो बच्चा सोचता है कि बर्फ़ तैरती क्यों है, वह वैज्ञानिक की तरह सोच रहा है। प्रेशर कुकर से लेकर टीके तक, हमारी हर चीज़ ऐसे ही सवालों से निकली है।
+## वैज्ञानिक कैसे सोचते हैं
+1. देखना: दूध उबलकर गिरता है, पानी नहीं।
+2. पूछना: क्यों?
+3. अंदाज़ा: शायद दूध की मलाई की वजह से।
+4. परखना: सिर्फ़ एक चीज़ बदलें और मिलाकर देखें।
+5. नतीजा बताना और दूसरों को जाँचने देना।
+सबसे अहम बात: अंदाज़ा ग़लत भी साबित हो सकता हो। विज्ञान ख़ुद को सुधारता है; यह कमज़ोरी नहीं, उसकी ताक़त है।
+## रसोई के चार सवाल
+- प्रेशर कुकर जल्दी क्यों पकाता है? दबाव में पानी 100 की जगह लगभग 120 डिग्री पर उबलता है। ज़्यादा गर्म यानी ज़्यादा जल्दी।
+- बर्फ़ क्यों तैरती है? पानी जमने पर फैलता है, इसलिए बर्फ़ उतने ही पानी से हल्की होती है। इसी वजह से सर्दी में मछलियाँ बर्फ़ के नीचे ज़िंदा रहती हैं।
+- दूध उबलकर क्यों गिरता है? चिकनाई और प्रोटीन की परत बनती है; भाप उसे उठा देती है। बर्तन पर रखा लकड़ी का चम्मच बुलबुले तोड़ देता है।
+- प्याज़ काटने पर आँसू क्यों आते हैं? प्याज़ की गैस आँख में हल्का तेज़ाब बन जाती है। तेज़ चाक़ू और ठंडी प्याज़ से फ़ायदा होता है।
+## बड़े नाम
+- इब्न अल-हैसम (वफ़ात लगभग 1040): तजुर्बों से दिखाया कि हम इसलिए देखते हैं कि रोशनी चीज़ों से आँख में आती है।
+- अल-ख़्वारिज़्मी (9वीं सदी): अलजेब्रा लफ़्ज़ उनकी किताब के नाम से बना, और एल्गोरिद्म उनके अपने नाम से।
+- सी. वी. रमन: रोशनी के बिखरने पर 1930 का नोबेल पुरस्कार।
+- जगदीश चंद्र बोस: रेडियो तरंगें, और पौधे कैसे जवाब देते हैं।
+- मैरी क्यूरी: दो नोबेल पुरस्कार, भौतिकी और रसायन में।
+- ए. पी. जे. अब्दुल कलाम: रॉकेट तकनीक।
+## घर के दो महफ़ूज़ तजुर्बे
+? गिलास में इंद्रधनुष: धूप में सफ़ेद काग़ज़ पर पानी का गिलास रखें और धीरे-धीरे घुमाएँ। सफ़ेद रोशनी रंगों में बँट जाती है, जैसे बारिश की बूँदों में। ग़ुब्बारा और बाल: ग़ुब्बारे को सूखे बालों पर रगड़ें और काग़ज़ के छोटे टुकड़ों के पास लाएँ। वे बिजली के चार्ज से उछलते हैं; आसमानी बिजली का उसूल भी यही है, बस लाखों गुना ज़्यादा।
+## विज्ञान या अंधविश्वास?
+- क्या कोई ऐसी जाँच है जिसे दूसरे दोहरा सकें?
+- क्या मुक़ाबले के लिए दूसरा ग्रुप था?
+- क्या यह सिर्फ़ मानने वाले पर काम करता है?
+- क्या इससे कोई पैसा कमा रहा है?
+"चुंबक का कड़ा", "याददाश्त वाला पानी" और "दिमाग़ का 10 फ़ीसद" इस जाँच में खरे नहीं उतरते।
+## दीन और विज्ञान
+क़ुरआन बार-बार आसमान, ज़मीन और ख़ुद पर नज़र डालने और ग़ौर करने को कहता है। विज्ञान पूछता है कि चीज़ कैसे होती है, दीन पूछता है किसलिए। थ्योरी कल बदल सकती है, इसलिए आयतों को हर नई थ्योरी में फ़िट नहीं करना चाहिए।
+! आग, तेज़ाब, घर की बिजली या सफ़ाई की चीज़ों से तजुर्बे बच्चों का काम नहीं। ब्लीच को तेज़ाब या टॉयलेट क्लीनर के साथ कभी न मिलाएँ: ज़हरीली गैस बनती है।
+= देखें, पूछें, अंदाज़ा लगाएँ, परखें, बताएँ।
+= एक वक़्त में सिर्फ़ एक चीज़ बदलें।
+= रसोई पहली प्रयोगशाला है।
+= जिस दावे को परखा न जा सके वह विज्ञान नहीं।
+= सफ़ाई की चीज़ें आपस में कभी न मिलाएँ।
