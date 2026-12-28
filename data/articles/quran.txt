@@ -1,0 +1,102 @@
+cat: quran
+level: 1
+note: islam
+date: 2026-12-28
+tags: tilawat, tajweed, hifz, surah, juz, para, wahi, revelation, tafsir, recitation
+see: /quran, /dua, /asma-ul-husna
+@en
+# Understanding the Quran: how it came, how it is arranged and how to read it
+~ What the Quran is, how it was revealed and preserved, what surah, ayah and juz mean, and a simple plan to read it with understanding.
+% The Quran is the word of Allah and the first source of guidance in Islam. Start here to learn how it reached us and how to build a daily bond with it.
+The Quran is the speech of Allah, revealed in Arabic to the Prophet Muhammad ﷺ through the angel Jibril (peace be upon him). Muslims read it in prayer, learn it by heart, and turn to it for belief, worship, character and law.
+Many people love the Quran but do not know where to begin. This article explains the basics in order: how it came, how it is arranged, and how an ordinary busy person can read it with understanding.
+[img 1]
+## How the Quran was revealed
+The first verses came in the Cave of Hira near Makkah, when the Prophet ﷺ was about forty years old. They began with the command to read. From then on the revelation came in parts for about twenty-three years, in Makkah and then in Madinah.
+[q 96:1-5]
+It came step by step for a reason. Verses answered questions, comforted the believers in hard times, and brought rules gradually so that people could live by them.
+- Makkan surahs mostly speak of the oneness of Allah, the life after death and good character.
+- Madinan surahs contain more rules: fasting, zakat, marriage, trade, justice and peace.
+## How it was preserved
+The Quran was preserved in two ways at once: in hearts and in writing. The Companions learned it by heart from the Prophet ﷺ, and scribes wrote the verses down as they came.
+After his passing, in the time of Abu Bakr (may Allah be pleased with him), Zaid ibn Thabit (may Allah be pleased with him) collected the written pieces and checked them against what people had memorised. In the time of Uthman (may Allah be pleased with him) standard copies were sent to the main cities. Allah Himself promised its protection:
+[q 15:9]
+## Surah, ayah and juz: how it is arranged
+- Ayah: one verse. The verses of the common Kufan count are 6,236.
+- Surah: a chapter. There are 114, from Al-Fatihah to An-Nas.
+- Juz (para): one of thirty equal parts, so that the whole Quran can be read in a month.
+- Ruku: a passage on one subject, marked with ع in the copies printed in India and Pakistan.
+The surahs are not in the order in which they came down. They are in the order in which the Prophet ﷺ taught them to be recited.
+! You will sometimes see the number 6,666 for the verses. It is widely repeated, but it does not match the count of the printed Quran. The difference between the known counts is only about where one verse ends and the next begins; the words are the same.
+## Why understanding matters
+Reciting the Quran is worship even if a person does not know Arabic. But the Quran also asks us to think about it:
+[q 38:29]
+A translation is a door to the meaning, not the Quran itself. No translation carries the full depth of the Arabic. So read a reliable translation, and for difficult verses use a trusted tafsir or ask a scholar instead of deciding the meaning alone.
+[img 2]
+## Reading correctly: a little tajweed
+Tajweed means giving every letter its right, so that the meaning does not change. You do not need to be perfect to begin. The Prophet ﷺ gave hope to those who find it hard:
+[h 10113]
+? In the word qalb (heart) the first letter is ق. If it is read as ك it becomes kalb, which means dog. This is why it is worth learning the letters from a teacher.
+## A simple plan for busy people
+1. Fix one time, for example ten minutes after Fajr or before sleeping.
+2. Read half a page in Arabic. If you cannot read yet, listen to a reciter and follow with your finger.
+3. Read the translation of the same verses.
+4. Write down one thing: something to believe, to do or to leave.
+5. Once a week sit with a teacher or a good reader and correct your mistakes.
+Even one page a day finishes the Quran in under two years. What is small and regular lasts longer than what is large and rare.
+## Manners when reading
+- Make wudu and sit in a clean place. According to the four schools of fiqh, a person without wudu should not touch the pages of the Arabic Quran directly.
+- Begin by seeking refuge in Allah from Satan, and with Bismillah at the start of a surah.
+- Read calmly, not in a race to finish.
+- When it is recited, listen and stay quiet.
+Scholars hold different views about reading on a phone screen without wudu. Many allow it because a screen is not a printed mushaf. If you are unsure, follow the scholar you trust.
+= The Quran came down in parts over about twenty-three years, in Makkah and Madinah.
+= It was preserved both by memory and in writing.
+= It has 114 surahs and 30 juz; 6,236 verses in the common count.
+= Recitation is worship, and reflection is its purpose.
+= Ten regular minutes a day are better than a big plan that stops.
+@hi
+# क़ुरआन को समझें: यह कैसे उतरा, कैसे तरतीब दिया गया और कैसे पढ़ें
+~ क़ुरआन क्या है, कैसे नाज़िल और महफ़ूज़ हुआ, सूरह, आयत और पारा क्या होते हैं, और समझकर पढ़ने का आसान तरीक़ा।
+% क़ुरआन अल्लाह का कलाम है और इस्लाम में हिदायत का पहला ज़रिया। यहाँ से जानें कि यह हम तक कैसे पहुँचा और रोज़ का रिश्ता कैसे बनाएँ।
+क़ुरआन अल्लाह का कलाम है, जो अरबी ज़बान में हज़रत जिब्रील (अलैहिस्सलाम) के ज़रिए नबी मुहम्मद ﷺ पर उतारा गया। मुसलमान इसे नमाज़ में पढ़ते हैं, याद करते हैं, और अक़ीदे, इबादत, अख़लाक़ और क़ानून में इसी की तरफ़ लौटते हैं।
+बहुत से लोग क़ुरआन से मुहब्बत करते हैं, मगर यह नहीं जानते कि शुरुआत कहाँ से करें। यह लेख बुनियादी बातें तरतीब से बताता है: यह कैसे उतरा, कैसे तरतीब दिया गया, और एक आम मसरूफ़ इंसान इसे समझकर कैसे पढ़ सकता है।
+## क़ुरआन कैसे नाज़िल हुआ
+पहली आयतें मक्का के पास ग़ार-ए-हिरा में उतरीं, जब नबी ﷺ की उम्र लगभग चालीस साल थी। उनकी शुरुआत पढ़ने के हुक्म से हुई। इसके बाद वह्य लगभग तेईस साल तक थोड़ी-थोड़ी करके आती रही, पहले मक्का में और फिर मदीना में।
+इसका थोड़ा-थोड़ा उतरना हिकमत से था। आयतों ने सवालों के जवाब दिए, मुश्किल वक़्त में ईमान वालों को तसल्ली दी, और अहकाम धीरे-धीरे लाए ताकि लोग उन पर अमल कर सकें।
+- मक्की सूरतों में ज़्यादातर अल्लाह की तौहीद, आख़िरत और अच्छे अख़लाक़ की बात है।
+- मदनी सूरतों में अहकाम ज़्यादा हैं: रोज़ा, ज़कात, निकाह, कारोबार, इंसाफ़ और सुलह।
+## क़ुरआन कैसे महफ़ूज़ रहा
+क़ुरआन एक साथ दो तरीक़ों से महफ़ूज़ हुआ: दिलों में और लिखावट में। सहाबा ने इसे नबी ﷺ से सुनकर याद किया, और कातिब आयतों को उतरते ही लिख लेते थे।
+आपकी वफ़ात के बाद हज़रत अबू बक्र (रज़ियल्लाहु अन्हु) के दौर में हज़रत ज़ैद बिन साबित (रज़ियल्लाहु अन्हु) ने लिखे हुए हिस्सों को जमा किया और लोगों की याददाश्त से मिलाकर जाँचा। हज़रत उस्मान (रज़ियल्लाहु अन्हु) के दौर में मेयारी नुस्ख़े बड़े शहरों में भेजे गए। अल्लाह ने ख़ुद इसकी हिफ़ाज़त का वादा किया है:
+## सूरह, आयत और पारा: तरतीब क्या है
+- आयत: एक जुमला या उसका हिस्सा। मशहूर कूफ़ी गिनती में 6,236 आयतें हैं।
+- सूरह: एक अध्याय। कुल 114 सूरतें हैं, अल-फ़ातिहा से अन-नास तक।
+- जुज़ (पारा): तीस बराबर हिस्सों में से एक, ताकि पूरा क़ुरआन एक महीने में पढ़ा जा सके।
+- रुकू: एक मौज़ू का हिस्सा, जिस पर हिंदुस्तान और पाकिस्तान के नुस्ख़ों में ع का निशान होता है।
+सूरतें उस तरतीब में नहीं हैं जिसमें वे उतरी थीं। वे उस तरतीब में हैं जिसमें नबी ﷺ ने उन्हें पढ़ना सिखाया।
+! आयतों की गिनती 6,666 भी अक्सर बताई जाती है। यह बात मशहूर है, मगर छपे हुए क़ुरआन की गिनती से मेल नहीं खाती। मालूम गिनतियों में फ़र्क़ सिर्फ़ इस बात का है कि एक आयत कहाँ ख़त्म होती है और दूसरी कहाँ शुरू; अल्फ़ाज़ वही हैं।
+## समझना क्यों ज़रूरी है
+क़ुरआन की तिलावत इबादत है, चाहे इंसान को अरबी न आती हो। मगर क़ुरआन हमसे ग़ौर करने को भी कहता है:
+तर्जुमा मतलब तक पहुँचने का दरवाज़ा है, ख़ुद क़ुरआन नहीं। कोई तर्जुमा अरबी की पूरी गहराई नहीं ला सकता। इसलिए भरोसेमंद तर्जुमा पढ़ें, और मुश्किल आयतों के लिए किसी मोतबर तफ़सीर या आलिम से मदद लें, अपने आप मतलब तय न करें।
+## सही पढ़ना: थोड़ी सी तजवीद
+तजवीद का मतलब है हर हर्फ़ को उसका हक़ देना, ताकि मतलब न बदले। शुरू करने के लिए कामिल होना ज़रूरी नहीं। जिन्हें पढ़ना मुश्किल लगता है, नबी ﷺ ने उन्हें भी उम्मीद दी है:
+? लफ़्ज़ क़ल्ब (दिल) का पहला हर्फ़ ق है। अगर उसे ك पढ़ दिया जाए तो वह कल्ब बन जाता है, जिसका मतलब कुत्ता है। इसीलिए हर्फ़ किसी उस्ताद से सीखना अच्छा है।
+## मसरूफ़ लोगों के लिए आसान तरीक़ा
+1. एक वक़्त तय करें, मिसाल के तौर पर फ़ज्र के बाद या सोने से पहले दस मिनट।
+2. आधा सफ़्हा अरबी में पढ़ें। अगर अभी पढ़ना नहीं आता तो किसी क़ारी को सुनें और उँगली रखकर साथ चलें।
+3. उन्हीं आयतों का तर्जुमा पढ़ें।
+4. एक बात लिख लें: जिस पर ईमान लाना है, जो करनी है या जो छोड़नी है।
+5. हफ़्ते में एक बार किसी उस्ताद या अच्छे पढ़ने वाले के साथ बैठकर ग़लतियाँ ठीक करें।
+रोज़ सिर्फ़ एक सफ़्हा भी पढ़ें तो दो साल से कम में क़ुरआन मुकम्मल हो जाता है। जो थोड़ा और लगातार हो, वह ज़्यादा और कभी-कभार से देर तक चलता है।
+## तिलावत के आदाब
+- वुज़ू करें और साफ़ जगह बैठें। चारों फ़िक़्ही मज़हबों के मुताबिक़ बिना वुज़ू अरबी क़ुरआन के सफ़्हे को सीधे हाथ नहीं लगाना चाहिए।
+- शुरू में अऊज़ुबिल्लाह पढ़ें, और सूरह की शुरुआत में बिस्मिल्लाह।
+- सुकून से पढ़ें, ख़त्म करने की दौड़ न लगाएँ।
+- जब क़ुरआन पढ़ा जाए तो ध्यान से सुनें और ख़ामोश रहें।
+फ़ोन की स्क्रीन पर बिना वुज़ू पढ़ने के बारे में उलमा की राय अलग-अलग है। बहुत से उलमा इसकी इजाज़त देते हैं, क्योंकि स्क्रीन छपा हुआ मुसहफ़ नहीं है। शक हो तो उस आलिम की बात मानें जिस पर आपको भरोसा है।
+= क़ुरआन लगभग तेईस साल में थोड़ा-थोड़ा करके मक्का और मदीना में उतरा।
+= यह याददाश्त और लिखावट, दोनों से महफ़ूज़ रहा।
+= इसमें 114 सूरतें और 30 पारे हैं; मशहूर गिनती में 6,236 आयतें।
+= तिलावत इबादत है और ग़ौर करना उसका मक़सद।
+= रोज़ के दस पाबंद मिनट उस बड़े मंसूबे से बेहतर हैं जो रुक जाए।

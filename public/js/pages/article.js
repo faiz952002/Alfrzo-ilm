@@ -1,6 +1,7 @@
 import { S, catById, catName, catHref, groupOf, isAdmin } from '../store.js';
 import { t, locale } from '../i18n.js';
-import { h, icon, toast } from '../ui.js';
+import { h, icon, toast, clear } from '../ui.js';
+import { isSlug } from '../library.js';
 import { pageTitle, empty, errorBox, skeletons } from '../components.js';
 import { articlesReady, author, readMin, toggleArticleSave, articleCard, fetchArticles } from '../articles.js';
 
@@ -20,7 +21,11 @@ export default async function article(view, ctx) {
   const id = ctx.params.id, box = h('div');
   view.append(pageTitle(t('art.title')), box); box.append(...skeletons(2));
   const notFound = () => { box.replaceChildren(empty('book', t('art.notfound'), h('a.btn.sm', { href: '/categories' }, t('cats.all')))); };
-  if (!/^[0-9a-f-]{36}$/i.test(id || '')) return notFound();
+  if (!/^[0-9a-f-]{36}$/i.test(id || '')) {   // a name instead of an id: an article of the library (js/library.js)
+    if (!isSlug(id)) return notFound();
+    const m = await import('./libarticle.js'); if (!ctx.alive()) return;
+    clear(view); return m.default(view, ctx);
+  }
   if (!(await articlesReady())) { if (ctx.alive()) notFound(); return; }
   let a = null, own = null;
   const r = await S.sb.from('article_feed').select('*').eq('id', id).maybeSingle();

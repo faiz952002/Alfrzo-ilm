@@ -7,9 +7,10 @@ import { fetchFeed, PAGE } from '../data.js';
 import { questionRow } from './feed.js';
 import { rememberCat, isSaved, toggleSaved } from '../catprefs.js';
 import { articlesSection } from '../articles.js';
+import { groupLibrary, topicLibrary } from '../catlibrary.js';
 
-// /c/<group>        a group's dashboard: its topics, search inside the group, trending and latest questions
-// /c/<group>/<sub>  a topic's page: search inside the topic, latest / popular / unanswered questions, related topics
+// /c/<group>        a group's dashboard: its photo, search, topics, articles of the library by level, trending and latest questions
+// /c/<group>/<sub>  a topic's page: its photo and introduction, search, its articles, latest / popular / unanswered questions, related topics
 // Every list shows real questions from the database (question_feed: published questions only); nothing is made up.
 
 async function share(title) {
@@ -19,7 +20,8 @@ async function share(title) {
 }
 
 function header(c, sub, crumb) {
-  return h(`section.cat-head.${(sub ? groupOf(c) : c)?.color || 'blue'}`,
+  return h(`section.cat-head.lb-photo.${(sub ? groupOf(c) : c)?.color || 'blue'}`,
+    h('img.cat-ph', { src: `/img/articles/${sub ? 'cat' : 'group'}-${c.slug}.webp`, alt: '', width: 1024, height: 448, fetchpriority: 'high', onerror: e => { e.currentTarget.parentNode.classList.remove('lb-photo'); e.currentTarget.remove(); } }),
     h('span.ci', catIcon(c)),
     h('div.grow', crumb ? h('a.crumb', { href: catHref(crumb) }, catName(crumb), ' ', icon('arrowRs')) : null,
       h('h1', catName(c)), catDesc(c) ? h('p', catDesc(c)) : sub ? null : h('p', t('cat.n', { n: subsOf(c).length }))),
@@ -91,9 +93,9 @@ export default async function category(view, ctx) {
     const subs = subsOf(g), ids = subs.map(c => c.id);
     const trending = questionList(ctx, ids, { tab: 'popular', limit: true });
     const latest = questionList(ctx, ids, { ask: askPlain(null) });
-    const results = h('div');
+    const results = h('div'), lib = groupLibrary(ctx, g);
     const normal = h('div',
-      h('div.section-h', h('h2', t('cat.topics'))), h('nav.cat-grid', { 'aria-label': t('cat.topics') }, subs.map(tile)),
+      h('div.section-h', h('h2', t('cat.topics'))), h('nav.cat-grid', { 'aria-label': t('cat.topics') }, subs.map(tile)), lib.el,
       h('div.section-h', h('h2', t('cat.trending'))), trending.el,
       articlesSection(ctx, ids, { limit: 3 }),
       h('div.section-h', h('h2', t('cat.latest')), askBtn(null)), latest.el);
@@ -102,7 +104,7 @@ export default async function category(view, ctx) {
       header(g, false), searchBox(catName(g), q => {
         clear(results);
         if (!q) { normal.hidden = false; return; }
-        normal.hidden = true; results.append(h('div.section-h', h('h2', t('cat.results'))), found.el); found.load(q);
+        normal.hidden = true; const arts = lib.search(q); results.append(...(arts ? [arts] : []), h('div.section-h', h('h2', t('cat.results'))), found.el); found.load(q);
       }), results, normal);
     await Promise.all([trending.load(''), latest.load('')]);
     return;
@@ -117,9 +119,10 @@ export default async function category(view, ctx) {
   const paint = () => { clear(tabs); TABS.forEach(([k, lk]) => tabs.append(h('button.chip', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => {
     tab = k; paint(); list.set({ tab: k === 'unanswered' ? 'latest' : k, status: k === 'unanswered' ? 'open' : '' }); list.load(term);
   } }, t(lk)))); };
-  const related = subsOf(g).filter(c => c.id !== sub.id);
-  view.append(pageTitle(catName(g), true, askBtn(sub)), header(sub, true, g),
-    searchBox(catName(sub), q => { term = q; list.load(q); }), tabs, list.el,
+  const related = subsOf(g).filter(c => c.id !== sub.id), lib = topicLibrary(ctx, g, sub), arts = h('div');
+  view.append(pageTitle(catName(g), true, askBtn(sub)), header(sub, true, g), lib.intro,
+    searchBox(catName(sub), q => { term = q; const x = q ? lib.search(q) : null; arts.replaceChildren(...(x ? [x] : [])); lib.el.classList.toggle('lb-off', !!q); list.load(q); }), arts, lib.el,
+    h('div.section-h.lb-q', h('h2', t('lb.questions'))), tabs, list.el,
     articlesSection(ctx, [sub.id], { limit: 5, writeCat: sub }),
     related.length ? h('div.section-h', h('h2', t('cat.related')), h('a', { href: catHref(g) }, t('viewall'))) : null,
     related.length ? h('nav.cat-grid.small', { 'aria-label': t('cat.related') }, related.map(tile)) : null);

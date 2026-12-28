@@ -12,6 +12,7 @@ import { loadDuas } from './dua.js';
 import { loadNames, nameOfDay } from './names.js';
 import { surahName } from '../surahnames.js';
 import { articlesSection } from '../articles.js';
+import { learnLibrary } from '../catlibrary.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
 addStrings({ 'ln.todaySub': 'आज की आयत, हदीस, दुआ और अल्लाह का नाम' }, { 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
@@ -27,6 +28,7 @@ export default async function learnPage(view, ctx) {
 
   view.append(h('h1.sr-only', t('ln.title')), lookBanner(),
     lookCards(['/quran', 'quran', t('qr.title'), t('ln.quranSub')], ['/hadith', 'hadith', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length })]),
+    learnLibrary(ctx),
     articlesSection(ctx, null, { limit: 5, emptyArt: true }),
     h('h2.ln-h', icon('clock'), t('ln.daily')),
     h('div.ln-rows',
