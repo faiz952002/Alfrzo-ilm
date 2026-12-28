@@ -38,9 +38,11 @@ export function word(w) {
   return out;
 }
 const DEV = /[\u0900-\u0963\u0970-\u097f\u200c\u200d]+/g;
+const LETTER = { 'ए': 'A', 'बी': 'B', 'सी': 'C', 'डी': 'D', 'जे': 'J', 'पी': 'P', 'वी': 'V', 'आर': 'R', 'एस': 'S' };
 export function roman(s) {
-  const r = s.replace(DEV, word).replace(/\s*।/g, '.');
-  return r.replace(/(^|[.?!:]["”']?\s+|^["“'(]+)([a-z])/g, (m, a, b) => (a.startsWith(':') ? m : a + b.toUpperCase()));
+  // initials: ए. पी. जे. -> A. P. J.   (Hindi sentences end with ।, so a full stop after a letter's name is always an initial)
+  const r = s.replace(/(^|\s)(ए|बी|सी|डी|जे|पी|वी|आर|एस)(?=\.)/g, (m, a, b) => a + LETTER[b]).replace(DEV, word).replace(/\s*।/g, '.');
+  return r.replace(/\b(Abdul|Abul) kalaam( aazaad)?/g, (m, a, b) => `${a} Kalam${b ? ' Azad' : ''}`).replace(/Khan Abdul ghaffaar/g, 'Khan Abdul Ghaffar').replace(/(^|[.?!:]["”']?\s+|^["“'(]+)([a-z])/g, (m, a, b) => (a.startsWith(':') ? m : a + b.toUpperCase()));
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.argv[2] === '--words') {
