@@ -57,6 +57,10 @@ export async function openCallNow(s) {
       busy(send, true);
       const r = await S.sb.rpc('call_request_create', { p_scholar: s.id, p_kind: kind, p_topic: topic.value.trim() });
       busy(send, false);
+      if (/BUSY/.test(r.error?.message || '')) {   // "busy" with me: the time of my last call with this scholar is still open
+        const k = await openTime(s.id, kind).catch(() => null);
+        if (k && callsOn()) { close(); toast(t('cn.again')); return startCall(k.id, kind === 'video' && k.kind === 'video', s.display_name); }
+      }
       if (r.error) { err.textContent = reqErr(r.error); return; }
       close(); waitFor(r.data, s);
       api('ring', { request_id: r.data }).catch(() => {});   // the scholar's phone, if the app is closed there
@@ -64,6 +68,14 @@ export async function openCallNow(s) {
     sheet.append(h('h2', t('cn.title', { name: s.display_name })), kinds, paidNote, topic, nameChoice(), h('p.small.muted', t('cn.note')), err,
       h('div.row', { style: 'justify-content:flex-end;gap:8px;margin-top:12px' }, h('button.btn.ghost.sm', { type: 'button', onclick: close }, t('cn.cancel')), send));
   });
+}
+
+// my own confirmed consultation with this scholar that runs right now (the last call ended early, or the line broke)
+async function openTime(scholar, kind) {
+  const r = await S.sb.from('consultation_list').select('id,kind,starts_at,duration_min').eq('i_am_client', true).eq('scholar_id', scholar).eq('status', 'confirmed')
+    .in('kind', ['audio', 'video']).order('starts_at', { ascending: false }).limit(5);
+  const now = Date.now(), open = (r.data || []).filter(k => { const a = new Date(k.starts_at).getTime(); return a <= now && now < a + k.duration_min * 60000; });
+  return open.find(k => k.kind === kind) || open[0] || null;
 }
 
 // the asker waits (up to 2 minutes): the state is read every 3 seconds

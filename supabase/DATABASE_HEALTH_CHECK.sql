@@ -540,6 +540,14 @@ miss(nr, area, item, list) as (values
              and has_function_privilege('authenticated', to_regprocedure('public.library_read(text)'), 'execute')
              and has_function_privilege('anon', to_regprocedure('public.library_stats()'), 'execute')
              and has_function_privilege('authenticated', to_regprocedure('public.library_stats()'), 'execute'), false))
+      ) v(x, good) where not good)),
+ (40, 'functions', '029: a scholar is "in another consultation" only while that is really so (calls that are over or left alone do not count)', array(select x from (values
+        ('call_participants.seen_at', exists (select 1 from pg_attribute where attrelid = to_regclass('public.call_participants') and attname = 'seen_at' and not attisdropped)),
+        ('call_request_busy, call_state and call_housekeeping of 029', (select count(*) = 3 from f where proname in ('call_request_busy','call_state','call_housekeeping') and def like '%seen_at%')),
+        ('call_request_busy / call_housekeeping: no client access', coalesce(not has_function_privilege('anon', to_regprocedure('public.call_request_busy(uuid,integer)'), 'execute')
+             and not has_function_privilege('authenticated', to_regprocedure('public.call_request_busy(uuid,integer)'), 'execute')
+             and not has_function_privilege('anon', to_regprocedure('public.call_housekeeping()'), 'execute')
+             and not has_function_privilege('authenticated', to_regprocedure('public.call_housekeeping()'), 'execute'), false))
       ) v(x, good) where not good))
 ),
 rows as (select nr, area, item, coalesce(cardinality(list), 0) = 0 as ok,

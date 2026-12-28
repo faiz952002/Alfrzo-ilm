@@ -1,4 +1,4 @@
-// The five calling endpoints (D3): POST /api/v1/calls/token | end | remove | fallback | ring.
+// The six calling endpoints (D3): POST /api/v1/calls/token | end | remove | fallback | ring | leave.
 // * The person is verified with Supabase Auth; every database call runs WITH THE PERSON'S OWN TOKEN (RLS /
 //   auth.uid()), never with the service key - except one read of a room name after the person's own call_remove
 //   succeeded (the call tables are closed to clients), and who is to be rung on a closed phone (ring.js).
@@ -147,5 +147,15 @@ export function callsApi(cfg, { lk, log = console }) {
     return send(res, 200, { ok: true });
   }
 
-  return { token, end, remove, fallback, ring, phones, limiter, stop: () => limiter.stop() };
+  // POST /api/v1/calls/leave {call_id} - the page is being closed during a call: call_hangup as the person. The app hangs up
+  // at the database itself; a page that is closing cannot (another site needs a question first, and nobody waits for it)
+  async function leave(req, res, ip) {
+    const f = await front(req, res, 'leave', ip); if (!f) return;
+    if (!UUID.test(String(f.body.call_id || ''))) return send(res, 400, { error: 'Bad request' });
+    let r; try { r = await rpcAs(f.token, 'call_hangup', { p_call: f.body.call_id }); } catch { return send(res, 503, { error: 'calls unavailable' }); }
+    if (!r.ok) return dbRefusal(res, r);
+    return send(res, 200, { ok: true });
+  }
+
+  return { token, end, remove, fallback, ring, leave, phones, limiter, stop: () => limiter.stop() };
 }

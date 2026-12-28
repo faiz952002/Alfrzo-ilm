@@ -35,7 +35,7 @@ function fakeSupabase() {
     if (sbState.missingFn) return send(404, { code: 'PGRST202', message: 'Could not find the function' });
     if (sbState.fail) return send(400, { code: 'P0001', message: sbState.fail });
     if (fn === 'call_join') return send(200, sbState.joinResult);
-    if (fn === 'call_end_all') return send(200, GROOM);
+    if (fn === 'call_end_all') return send(200, GROOM); if (fn === 'call_hangup') return send(200, 'ended');
     if (fn === 'call_remove') return send(200, a.p_participant);
     if (fn === 'call_fallback_room') return send(200, MEETING);
     if (fn === 'call_room_status') return send(200, []);
@@ -92,7 +92,7 @@ test('D4 / safeguard 3: default is Jitsi - no calling variables -> calls off, co
   const h = (await a.get('/')).headers;
   assert.equal(h.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(self), payment=(self)');
   assert.ok(!h.get('content-security-policy').includes('127.0.0.1:' + lkPort));
-  for (const ep of ['token', 'end', 'remove', 'fallback', 'ring']) assert.equal((await a.post('/api/v1/calls/' + ep, { token: 'tok.ali', json: {} })).status, 503, ep);
+  for (const ep of ['token', 'end', 'remove', 'fallback', 'ring', 'leave']) assert.equal((await a.post('/api/v1/calls/' + ep, { token: 'tok.ali', json: {} })).status, 503, ep);
 });
 
 test('R / D4: CALLS_PROVIDER=livekit but a required value missing -> LiveKit stays off, the reason is listed, no value invented', async () => {
@@ -416,4 +416,12 @@ test('S4: a DeleteRoom failure is retried only on a later qualifying sweep', asy
   assert.equal(w.ops.length, 0, 'the outage reset the series: no retry on the first sweep after it');
   await w.step(); await w.step();
   assert.ok(w.deleted('test-' + ORPHAN));
+});
+
+test('leave: a page that is closed during a call hangs up with the login of that person; nothing else is asked or told', async () => {
+  reset(); const a = await app(fullEnv());
+  const r = await a.post('/api/v1/calls/leave', { token: 'tok.ali', json: { call_id: CALL } }); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { ok: true });
+  assert.deepEqual(sbState.calls, [{ fn: 'call_hangup', a: { p_call: CALL }, as: USER['tok.ali'], apikey: ANON }]); assert.deepEqual(lkState.ops, []);
+  assert.equal((await a.post('/api/v1/calls/leave', { json: { call_id: CALL } })).status, 401); assert.equal((await a.post('/api/v1/calls/leave', { token: 'tok.ali', json: { call_id: 'x' } })).status, 400);
+  assert.equal((await a.post('/api/v1/calls/leave', { token: 'tok.ali', method: 'GET' })).status, 405); assert.equal(sbState.calls.length, 1);
 });
