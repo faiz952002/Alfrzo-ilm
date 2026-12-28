@@ -613,6 +613,7 @@ test('call now: a declined request tells the member to try later', async () => {
 test('call now again: a short call does not block the scholar for the rest of the hour (029); before 029 the app uses the open time', async () => {
   const C = uid('callclient@example.org'), H = uid('callscholar@example.org'), sp = scholar.page, cp = client.page;
   sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active'); update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'; delete from call_requests`);
+  sql(`update calls set created_at = created_at - interval '1 hour'`);   // the tests above used up the 6 calls a person may start in 10 minutes
   const calls = () => sql(`select count(*) from calls where consultation_id in (select consultation_id from call_requests where user_id = '${C}')`), last = () => sql(`select status from calls order by created_at desc limit 1`);
   const askNow = async () => { await go(cp, `/scholar/${H}`); await cp.waitForSelector('button.sp-callnow'); await cp.click('button.sp-callnow'); await cp.click('.sheet [data-cn-send]'); };
   const until = async (f, want, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end && f() !== want) await new Promise(r => setTimeout(r, 150)); return f(); };

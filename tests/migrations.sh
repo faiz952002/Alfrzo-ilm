@@ -1083,10 +1083,10 @@ say "[rebuild]"
 $G drop main >/dev/null
 expect "M6 main database gone" "$(printf '%s' "$($G verify main 2>&1 || true)" | grep -o 'verification query failed' | head -1)" "verification query failed"
 bash tests/reset-db.sh main >/dev/null
-expect "M6 rebuilt main: health" "$(hc main)" "39 of 40 checks passed"
+expect "M6 rebuilt main: health" "$(hc main)" "40 of 40 checks passed"
 $G drop main >/dev/null; $G drop main >/dev/null   # dropping an absent database is a no-op
 bash tests/reset-db.sh main >/dev/null
-expect "M6 rebuilt twice: health" "$(hc main)" "39 of 40 checks passed"
+expect "M6 rebuilt twice: health" "$(hc main)" "40 of 40 checks passed"
 
 # clean-up: each scenario database by its exact key (no pattern)
 for K in m_fresh_plain m_fresh_supabase m_up_plain m_up_supabase m_order_plain m_order_supabase m_fail_plain m_fail_supabase m_h8 m_b009 m_rb010; do $G drop "$K" >/dev/null; done
