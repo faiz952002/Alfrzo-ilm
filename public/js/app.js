@@ -8,10 +8,10 @@ import './i18n.home5.js';
 import './i18n.legal.js';
 import './i18n.daily.js';
 import './i18n.quran.js';
-import { h, icon, logo, clear, toast } from './ui.js';
+import { h, icon, logo, clear, toast, bullets } from './ui.js';
 import { callsOn, initCalls } from './call.js';
 import { freshLoad, watchVersion } from './fresh.js';
-import { applyNight, band, isNight, paintPills, pills, setNight } from './night.js';
+import { applyNight, band, homeLook, isNight, paintPills, pills, setNight } from './night.js';
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
 import { syncMarks, syncPending as marksPending } from './bookmarksync.js';
 import { syncProgress, syncPending as progressPending } from './quransync.js';
@@ -93,7 +93,7 @@ async function render() {
   const route = routes.find(r => r.re.test(url.pathname));
   const params = route ? url.pathname.match(route.re).groups || {} : {};
   clear(view); view.className = 'fade-in'; window.scrollTo(0, 0);
-  document.body.classList.toggle('is-home', url.pathname === '/');
+  homeLook(url.pathname === '/');
   document.body.dataset.page = route ? route.mod : 'notfound';
   footEl.replaceChildren(...(NO_BAND.test(url.pathname) ? [] : [band()]));
   paintNav(url.pathname);
@@ -197,11 +197,11 @@ function buildShell(root) {
   clear(root);
   bellEl = h('a.iconbtn', { href: '/notifications', 'aria-label': t('nav.notifications') }, icon('bell'));
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
-    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/look/logo.webp', alt: '', width: 62, height: 56 }), h('span', 'Alfrzo ', h('em', h('i', 'I'), h('i', 'l'), h('i', 'm')), h('small', t('home3.tagline')))),
+    h('a.brand', { href: '/' }, h('img.brand-logo', { src: '/img/look/logo.webp', 'data-home': '/img/home9/logo.webp', alt: '', width: 62, height: 56 }), h('span', 'Alfrzo ', h('em', h('i', 'I'), h('i', 'l'), h('i', 'm')), h('small', bullets(t('home3.tagline'))))),
     pills('.in-top'),
-    h('div.top-r', h('button.iconbtn.lang-btn', { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${t('lang.pick')}: ${t('lang.cur')}`, onclick: langSheet }, icon('globe'), h('span', { 'aria-hidden': 'true' }, langCode())), h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/look/premium.webp', alt: '', width: 49, height: 44 }))));
+    h('div.top-r', h('button.iconbtn.lang-btn', { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${t('lang.pick')}: ${t('lang.cur')}`, onclick: langSheet }, icon('globe'), h('span', { 'aria-hidden': 'true' }, langCode())), h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, h('img', { src: '/img/look/premium.webp', 'data-home': '/img/home9/premium.webp', alt: '', width: 49, height: 44 }))));
   navEl = h('nav.bottomnav', { 'aria-label': t('nav.main') }, NAV.map(([href, pic, key]) =>
-    h('a', { href, style: 'position:relative' }, h('img', { src: pic, alt: '', width: 30, height: 30, decoding: 'async' }), h('span', t(key)))));
+    h('a', { href, style: 'position:relative' }, h('img', { src: pic, 'data-home': pic.replace('look', 'home9'), alt: '', width: 30, height: 30, decoding: 'async' }), h('span', t(key)))));
   msgEl = navEl.querySelector('a[href="/messages"]');
   view = h('main#view', { tabindex: '-1' }); footEl = h('div.footwrap');
   root.append(h('a.skip', { href: '#view' }, t('skip')), h('div.app', topbarEl, view, footEl), navEl, h('div#toasts.toasts', { 'aria-live': 'polite' }));

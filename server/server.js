@@ -132,9 +132,11 @@ export function createServer(cfg = loadConfig(), log = console) {
     const dataPre = qn >= 1 && qn <= 114 ? `<link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/${qn}.json.gz" crossorigin>` : '';
     // /quran: the letters of the Mushaf and its list of pages (js/mushaf.js)
     const bookPre = /^\/quran\/?$/.test(pathname) ? '<link rel="preload" as="font" type="font/ttf" href="/fonts/UthmanicHafs-v3.ttf" crossorigin><link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/mushaf/index.json" crossorigin>' : '';
-    // home (design v5): its first pictures, the Quran and Hadith cards (js/pages/home.js), start loading with the page
-    const heroPre = pathname !== '/' ? '' : ['quran', 'hadith']
-      .map(f => `<link rel="preload" as="image" href="/img/home8/${f}.webp" type="image/webp" media="(min-width:0px)" fetchpriority="high">`).join('');
+    // home (design v6): its banner starts loading with the page (the same sizes to choose from as in js/pages/home.js), and
+    // the page is in its light colours from the first moment (homeLook in js/night.js)
+    const home = pathname === '/';
+    const heroPre = home ? '<link rel="preload" as="image" imagesrcset="/img/home9/hero.webp 1200w, /img/home9/hero-l.webp 2000w" imagesizes="(min-width:900px) 1000px, 96vw" type="image/webp" fetchpriority="high">' : '';
+    if (home) html = html.replace('<body class="qn-on qn-night">', '<body class="qn-on qn-day is-home">').replace('<meta name="theme-color" content="#0a1836">', '<meta name="theme-color" content="#dbe7fd">');
     const headPre = sbPre + arPre + dataPre + bookPre + heroPre;
     html = html.replace(/<!--preload:start-->[\s\S]*?<!--preload:end-->/, () => `<!--preload:start-->${headPre}${bundle ? `<link rel="modulepreload" href="${bundle.url}">` : preloads(pathname)}<!--preload:end-->`);
     if (bundle) html = html.replace('<script type="module" src="/js/app.js"></script>', () => `<script type="module" src="${bundle.url}"></script>`);

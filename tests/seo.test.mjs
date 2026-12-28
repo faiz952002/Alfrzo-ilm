@@ -156,7 +156,7 @@ test('P1: each page lists every JavaScript file it needs, once, dependencies fir
   const links = modulePreloader(PUB);
   const list = p => [...links(p).matchAll(/href="\/js\/([^"]+)"/g)].map(m => m[1]);
   const home = list('/');
-  for (const f of ['app.js', 'store.js', 'sb.js', 'i18n.js', 'ui.js', 'call.js', 'push.js', 'pages/home.js', 'pages/quran.js', 'articles.js', 'hadith.js'])
+  for (const f of ['app.js', 'store.js', 'sb.js', 'i18n.js', 'ui.js', 'call.js', 'push.js', 'pages/home.js', 'pages/quran.js', 'articles.js', 'langsheet.js'])
     assert.ok(home.includes(f), f);
   assert.equal(new Set(home).size, home.length, 'no duplicates');
   assert.ok(home.indexOf('store.js') < home.indexOf('app.js') && home.indexOf('articles.js') < home.indexOf('pages/home.js'));
@@ -179,7 +179,8 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
   // the pictures of the design (banner, page headings) are named in the stylesheet
   const css = [...fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8').matchAll(/url\(["']?(\/img\/[^"')]+)/g)].map(m => m[1]);
   for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp', '/img/look/banner.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
-  assert.deepEqual(css.filter(r => !r.endsWith('.webp')), [], 'only WebP in the stylesheet');
+  const drawn = [...new Set(css.filter(r => !r.endsWith('.webp')))].sort(); assert.deepEqual(drawn, ['/img/home9/corner-top.svg', '/img/home9/corners.svg'], 'only WebP in the stylesheet, and the coloured corners of Home');
+  for (const r of drawn) { const s = fs.readFileSync(path.join(PUB, r), 'utf8'); assert.ok(s.length < 3000 && !/<image|data:|<script/.test(s), r + ': a small drawing'); }
   for (const r of [...refs, ...css]) assert.ok(fs.existsSync(path.join(PUB, r)), r);
   // the picture cards (js/look.js builds the name from the key) and nothing heavy among them
   for (const k of ['card-dua', 'card-qa', 'card-rulings', 'card-names', 'card-cats', 'card-ask', 'quran', 'hadith']) assert.ok(fs.statSync(path.join(PUB, `img/look/${k}.webp`)).size < 60_000, k);
@@ -224,9 +225,13 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   assert.equal(again.status, 304);
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /pages\/home\.js/); assert.ok(!/pages\/scholars\.js/.test(home));
-  // the first pictures of the home page (design v5): the Quran and Hadith cards
-  assert.deepEqual([...home.matchAll(/<link rel="preload" as="image" href="([^"]+)" type="image\/webp" media="([^"]+)" fetchpriority="high">/g)].map(m => [m[1], m[2]]),
-    [['/img/home8/quran.webp', '(min-width:0px)'], ['/img/home8/hadith.webp', '(min-width:0px)']], 'home: the card pictures start at once');
+  // the banner of the home page (design v6), in the sizes js/pages/home.js offers; and its light colours from the start
+  const banner = home.match(/<link rel="preload" as="image" imagesrcset="([^"]+)" imagesizes="([^"]+)" type="image\/webp" fetchpriority="high">/);
+  assert.equal(banner[1], '/img/home9/hero.webp 1200w, /img/home9/hero-l.webp 2000w');
+  const homeJs = fs.readFileSync(path.join(PUB, 'js/pages/home.js'), 'utf8'); assert.ok(homeJs.includes(`srcset: '${banner[1]}'`) && homeJs.includes(`sizes: '${banner[2]}'`), 'the same picture as on the page, not a second one');
+  for (const w of banner[1].split(', ')) assert.ok(fs.existsSync(path.join(PUB, w.split(' ')[0])), w);
+  assert.match(home, /<body class="qn-on qn-day is-home">/); assert.match(home, /name="theme-color" content="#dbe7fd"/);
+  assert.match(html, /<body class="qn-on qn-night">/); assert.match(html, /name="theme-color" content="#0a1836"/);
   assert.doesNotMatch(home, /home3\/hero/, 'home: the old banner is not loaded first');
   assert.ok(!/rel="preload" as="image"/.test(html), 'other pages do not load the home picture');
   const amiri = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Amiri&display=swap">/;

@@ -1,18 +1,19 @@
-// Home (the owner's design v5, design/home-mockup-v5.png): the Quran and Hadith cards, the latest articles, the daily
-// tools as picture cards, "For today" and the verse of the day. Every card opens an existing page; the articles and the
-// verse come from the same data as the Learn page (article_feed, public/data/quran). The six tool pictures and the one of
-// "For today" are cut out of that design (public/img/home8/).
+// Home (the owner's design v6, design/home-mockup-v6.png): the banner, Popular Topics, Learning Categories and the Daily
+// Islamic Reminder are that picture, one for one: its photos (tools/extract_home_v6.py, public/img/home9/), its colours, and
+// its sizes (css/app.css ".h9": every length is a part of the picture's width). It looks the same with Night Mode on and
+// off. Below the picture: the language, the daily tools, the latest articles and the verse of the day, as before.
+// Every card opens an existing page; the articles and the verse come from the same data as the Learn page.
 import { S, catHref } from '../store.js';
 import { t, addStrings } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.articles.js';
-import { h, icon } from '../ui.js';
-import { COLLECTIONS } from '../hadith.js';
+import { h, icon, bullets } from '../ui.js';
 import { articlesSection } from '../articles.js';
 import { today, settings, fmtTime } from '../dailydata.js';
 import { toHijri, hijriSupported } from '../hijri.js';
 import { nextPrayer } from '../prayer.js';
 import { surahName } from '../surahnames.js';
+import { langRow } from '../langsheet.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
 // Popular categories (the owner's picture, js/look.js categoryTiles): kept for the pages that show them
@@ -23,12 +24,28 @@ export const HOME_TILES = [
 ];
 export const tileHref = (slug, fallback) => { const c = slug && S.cats.find(x => x.slug === slug); return c ? catHref(c) : fallback; };
 
-addStrings({ 'ln.todaySub': 'आज की आयत, हदीस, दुआ और अल्लाह का नाम' }, { 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
+addStrings({
+  'h9.q1': 'इस्लाम सीखें', 'h9.q2': 'जवाब पाएँ', 'h9.k': 'क़ुरआन • हदीस • मसाइल • रहनुमाई', 'h9.ask': 'सवाल पूछें', 'h9.pop': 'लोकप्रिय विषय', 'h9.all': 'सब देखें',
+  'h9.family': 'परिवार की रहनुमाई', 'h9.health': 'सेहत की रहनुमाई', 'h9.money': 'माली मामले', 'h9.cats': 'सीखने की श्रेणियाँ', 'h9.rem': 'रोज़ की इस्लामी नसीहत', 'h9.remT': '“इल्म हासिल करो, यह दिल की रोशनी है।”',
+}, {
+  'h9.q1': 'Learn Islam', 'h9.q2': 'Find Answers', 'h9.k': 'Quran • Hadith • Masail • Life Guidance', 'h9.ask': 'Ask a Question', 'h9.pop': 'Popular Topics', 'h9.all': 'See All',
+  'h9.family': 'Family Guidance', 'h9.health': 'Health Guidance', 'h9.money': 'Financial', 'h9.cats': 'Learning Categories', 'h9.rem': 'Daily Islamic Reminder', 'h9.remT': '“Seek knowledge, for it is the light of the heart.”',
+}, {
+  'h9.q1': 'اسلام سیکھیں', 'h9.q2': 'جواب پائیں', 'h9.k': 'قرآن • حدیث • مسائل • رہنمائی', 'h9.ask': 'سوال پوچھیں', 'h9.pop': 'مقبول موضوعات', 'h9.all': 'سب دیکھیں',
+  'h9.family': 'خاندانی رہنمائی', 'h9.health': 'صحت کی رہنمائی', 'h9.money': 'مالی معاملات', 'h9.cats': 'سیکھنے کے زمرے', 'h9.rem': 'روزانہ اسلامی یاددہانی', 'h9.remT': '”علم حاصل کرو، یہ دل کی روشنی ہے۔“',
+}, {
+  'h9.q1': 'تعلّم الإسلام', 'h9.q2': 'جِد الإجابات', 'h9.k': 'القرآن • الحديث • المسائل • الإرشاد', 'h9.ask': 'اطرح سؤالاً', 'h9.pop': 'مواضيع شائعة', 'h9.all': 'عرض الكل',
+  'h9.family': 'إرشاد الأسرة', 'h9.health': 'إرشاد الصحة', 'h9.money': 'المال', 'h9.cats': 'فئات التعلّم', 'h9.rem': 'تذكير إسلامي يومي', 'h9.remT': '«اطلب العلم، فإنه نور القلب.»',
+});
 
-// the two big picture cards: photo, title, one line, round arrow
-const big = (href, pic, tone, title, sub) => h(`a.h8-big.h8-${tone}`, { href },
-  h('img', { src: `/img/home8/${pic}.webp`, alt: '', width: 376, height: 260, decoding: 'async' }),
-  h('span.h8-bt', h('b', title), h('small', sub)), h('span.h8-go', icon('chev')));
+// a card of the picture: photo with its round sign, a coloured label, the round arrow. Two sizes of each photo.
+const card = ([key, href, title, w, x = 19, dy = 0]) => h('a.h9-c.h9-' + key, { href, style: `--x:${x};--dy:${dy}` },
+  h('img', { src: `/img/home9/${key}.webp`, srcset: `/img/home9/${key}.webp ${Math.round(w * 1.4)}w, /img/home9/${key}-l.webp ${w * 2}w`, sizes: `(min-width:900px) ${w}px, ${Math.ceil(w / 9.41)}vw`, alt: '', width: w, height: 170, decoding: 'async' }),
+  h('span.h9-lb', h('b', title), h('i.h9-go', icon('arrowR'))));
+const head = (sign, title, href) => h('div.h9-h', sign, h('h2', title), h('a', { href, 'aria-label': `${t('h9.all')}: ${title}` }, t('h9.all'), icon('arrowR')));
+const topics = () => [['family', tileHref('family', '/qa?cat=family'), t('h9.family'), 293, 27], ['health', tileHref('health-wellness', '/search?q=health'), t('h9.health'), 281, 24], ['money', tileHref('personal-finance', '/search?q=money'), t('h9.money'), 292, 27]];
+const learning = () => [['dua', '/dua', t('du.title'), 218, 23], ['qa', '/qa', t('ln.qa'), 207, 17], ['rulings', '/rulings', t('rl.title'), 217, 20], ['names', '/asma-ul-husna', t('an.title'), 208, 17],
+  ['cats', '/categories', t('home.cats'), 218, 22, -8], ['scholar', '/ulama', t('ln.ask'), 207, 17, -8], ['quran', '/quran', t('qr.title'), 217, 19, -3], ['hadith', '/hadith', t('hd.title'), 208, 17, -8]];
 
 // the daily tools: link, picture, title key, colour
 export const TOOLS = [
@@ -51,15 +68,21 @@ const tool = ([href, pic, key, tone]) => { const line = liveLine(href); return h
 export default async function home(view, ctx) {
   ctx.setTitle(null, t('meta.home'));
   const verse = h('a.h8-verse', { href: '/quran' }, h('span.h8-vh', icon('quran'), t('qr.day')), h('div.skeleton'));
-  view.append(h('h1.sr-only', 'Alfrzo Ilm'),
-    h('div.h8',
-      h('nav.h8-bigs', { 'aria-label': t('ln.read') }, big('/quran', 'quran', 'green', t('qr.title'), t('ln.quranSub')),
-        big('/hadith', 'hadith', 'navy', t('hd.title'), t('ln.hadithSub', { n: COLLECTIONS.length }))),
-      articlesSection(ctx, null, { limit: 3, emptyArt: true }),
+  view.append(
+    h('div.h9',
+      h('section.h9-hero', h('img', { src: '/img/home9/hero.webp', srcset: '/img/home9/hero.webp 1200w, /img/home9/hero-l.webp 2000w', sizes: '(min-width:900px) 1000px, 96vw', alt: '', width: 902, height: 353, decoding: 'async', fetchpriority: 'high' }),
+        h('div.h9-ht', h('h1', h('span', t('h9.q1')), ' ', h('em', t('h9.q2'))), h('p', bullets(t('h9.k'))), h('a.h9-ask', { href: '/ask' }, t('h9.ask'), icon('arrowR')))),
+      head(h('i.h9-bar'), t('h9.pop'), '/categories'),
+      h('nav.h9-r3', { 'aria-label': t('h9.pop') }, topics().map(card)),
+      head(h('img.h9-book', { src: '/img/home9/book.webp', alt: '', width: 50, height: 44, decoding: 'async' }), t('h9.cats'), '/learn'),
+      h('nav.h9-r4', { 'aria-label': t('h9.cats') }, learning().map(card)),
+      h('a.h9-rem', { href: '/learn' }, h('img.h9-bulb', { src: '/img/home9/bulb.webp', alt: '', width: 55, height: 62, decoding: 'async' }), h('span', h('b', t('h9.rem')), h('small', t('h9.remT'))), h('i.h9-go', icon('chev')))),
+    // below the picture
+    h('div.h8.h9-more',
+      h('section.h9-lang', { 'aria-label': t('lang.pick') }, h('b', icon('globe'), t('lang.pick')), langRow(c => S.setAppLang(c))),
       h('h2.ln-h.h8-h', icon('clock'), t('ln.daily')),
       h('nav.h8-tools', { 'aria-label': t('ln.daily') }, TOOLS.map(tool)),
-      h('a.h8-today', { href: '/learn' }, h('span.h8-tt', h('b', icon('star'), t('ln.today')), h('small', t('ln.todaySub'))),
-        h('img', { src: '/img/home8/today.webp', alt: '', width: 270, height: 100, loading: 'lazy', decoding: 'async' })),
+      articlesSection(ctx, null, { limit: 3, emptyArt: true }),
       verse));
 
   // the verse of the day: the same one as on the Learn page, with the reader's chosen translation

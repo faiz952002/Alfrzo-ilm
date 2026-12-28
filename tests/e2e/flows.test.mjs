@@ -53,23 +53,33 @@ before(async () => {
 after(async () => { await browser?.close(); await stack?.stop(); if (VIDEO) fs.rmSync(VIDEO, { force: true }); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
 
 // ============================== shell, home, explore ==============================
-test('home (design v5): Quran and Hadith cards, articles, six daily tools, For today and the verse of the day; every card opens its page', async () => {
-  const { ctx, page } = await mk('en', 'home5');
+test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning Categories, reminder - then language, daily tools, articles, verse; every card opens its page', async () => {
+  const { ctx, page } = await mk('en', 'home6');
   await go(page, '/'); await page.waitForSelector('.h8-tool');
-  assert.deepEqual(await page.locator('.h8-big').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/quran', '/hadith']);
-  assert.match(await page.locator('.h8-bigs').innerText(), /The Holy Quran[\s\S]*114 surahs[\s\S]*Hadith[\s\S]*9 books/);
-  assert.deepEqual(await page.locator('.h8-tool').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']);
-  assert.match(await page.locator('.h8-tools').innerText(), /Prayer times[\s\S]*Hijri calendar[\s\S]*Tasbeeh[\s\S]*Qibla[\s\S]*Zakat calculator[\s\S]*Islamic wallpapers/);
-  assert.ok(await page.waitForFunction(() => { const a = [...document.querySelectorAll('.h8 img')]; return a.length >= 9 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'every picture loads');
-  assert.equal(await page.locator('a.h8-today[href="/learn"]').count(), 1);
+  assert.equal(await page.locator('main h1').innerText().then(x => x.replace(/\s+/g, ' ')), 'Learn Islam Find Answers');
+  assert.match(await page.locator('.h9').innerText(), /Quran • Hadith • Masail • Life Guidance[\s\S]*Ask a Question[\s\S]*Popular Topics[\s\S]*See All[\s\S]*Family Guidance[\s\S]*Health Guidance[\s\S]*Financial[\s\S]*Learning Categories[\s\S]*See All[\s\S]*Duas and adhkar[\s\S]*Questions & answers[\s\S]*Farz, Wajib, Sunnat[\s\S]*Asma-ul-Husna[\s\S]*Categories[\s\S]*Ask a scholar[\s\S]*The Holy Quran[\s\S]*Hadith[\s\S]*Daily Islamic Reminder/);
+  const hrefs = s => page.locator(s).evaluateAll(a => a.map(x => x.getAttribute('href')));
+  assert.deepEqual(await hrefs('.h9-ask, .h9-h a, .h9-rem'), ['/ask', '/categories', '/learn', '/learn']);
+  assert.deepEqual(await hrefs('.h9-r4 a'), ['/dua', '/qa', '/rulings', '/asma-ul-husna', '/categories', '/ulama', '/quran', '/hadith']);
+  for (const x of await hrefs('.h9-r3 a')) assert.match(x, /^\/(c\/|qa\?|search\?)/);
+  assert.deepEqual(await hrefs('.h8-tool'), ['/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']);
   await page.waitForSelector('a.h8-verse .h8-ar');
   assert.match(await page.locator('a.h8-verse').getAttribute('href'), /^\/quran\/\d+#v-\d+$/, 'the verse of the day opens its verse');
-  assert.equal(await page.locator('form.h4-search, .h4-cats, .h5-reels, .h4-sch-row, .hm-hero').count(), 0, 'the old home is gone');
-  // two columns of tools on a phone, every name whole inside its card
-  assert.deepEqual(await page.locator('.h8-tool').evaluateAll(a => [new Set(a.map(x => Math.round(x.getBoundingClientRect().left))).size,
-    a.filter(x => { const r = x.getBoundingClientRect(), b = x.querySelector('b').getBoundingClientRect(); return b.right > r.right + 1 || b.left < r.left - 1; }).length]), [2, 0]);
-  await shot(page, '00-home-v5');
-  await page.click('.h8-tool[href="/qibla"]'); await page.waitForURL('**/qibla');
+  assert.ok(await page.waitForFunction(() => { document.querySelectorAll('main img').forEach(i => { i.loading = 'eager'; }); const a = [...document.querySelectorAll('main img, .topbar img, .bottomnav img')]; return a.length >= 26 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'every picture loads');
+  // the picture's proportions: 941 wide, the banner 353 high, three and four cards in a row, every title whole inside its label
+  const g = await page.evaluate(() => { const u = document.documentElement.clientWidth / 941, box = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(v => Math.round(v / u)); };
+    return { hero: box('.h9-hero'), family: box('.h9-family'), dua: box('.h9-dua'), hadith: box('.h9-hadith'), rem: box('.h9-rem'), cut: [...document.querySelectorAll('.h9-c')].filter(c => { const l = c.querySelector('.h9-lb').getBoundingClientRect(), b = c.querySelector('b'), r = b.getBoundingClientRect(); return b.scrollWidth > b.clientWidth + 1 || r.height > l.height + 1; }).map(c => c.className) }; });
+  const near = (a, b, what) => assert.ok(a.every((v, i) => Math.abs(v - b[i]) <= 4), `${what}: ${a} instead of ${b}`);
+  near(g.hero, [20, 130, 902, 353], 'banner'); near(g.family, [21, 560, 293, 236], 'Family Guidance'); near(g.dua, [21, 886, 218, 224], 'Duas'); near(g.hadith, [712, 1126, 208, 221], 'Hadith'); near(g.rem, [21, 1373, 901, 103], 'reminder');
+  assert.deepEqual(g.cut, []);
+  await shot(page, '00-home-v6');
+  // the language can be chosen on the page itself
+  await page.click('.h9-lang [data-lang=ur]'); await page.waitForFunction(() => document.documentElement.lang === 'ur' && document.querySelector('.h9-h h2')?.textContent === 'مقبول موضوعات');
+  await page.click('.h9-lang [data-lang=en]'); await page.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('.h9-h h2')?.textContent === 'Popular Topics');
+  // logo and bottom bar of the picture on Home only
+  const pics = () => page.evaluate(() => [document.querySelector('.brand-logo'), ...document.querySelectorAll('.bottomnav img')].map(i => i.getAttribute('src').split('/')[2]));
+  assert.deepEqual(new Set(await pics()), new Set(['home9']));
+  await page.click('.h8-tool[href="/qibla"]'); await page.waitForURL('**/qibla'); assert.deepEqual(new Set(await pics()), new Set(['look']));
   await ctx.close();
 });
 
@@ -79,7 +89,7 @@ test('a first visit with no saved language opens in English', async () => {
   await go(page, '/'); await page.waitForSelector('.h8-tool');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
-  assert.match(await page.locator('.h8-bigs').innerText(), /Quran/);
+  assert.match(await page.locator('.h9-r4').innerText(), /Quran/);
   await ctx.close();
 });
 
@@ -87,11 +97,11 @@ test('home opens in Hindi for a visitor who chose Hindi: brand, Quran and Hadith
   const { ctx, page } = await mk('hi', 'hindi');
   await go(page, '/'); await page.waitForSelector('.h8-tool');
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
-  assert.match(await page.locator('.h8-bigs').innerText(), /क़ुरआन[\s\S]*हदीस/);
+  assert.match(await page.locator('.h9').innerText(), /इस्लाम सीखें[\s\S]*लोकप्रिय विषय[\s\S]*परिवार की रहनुमाई[\s\S]*क़ुरआन मजीद[\s\S]*हदीस/);
   assert.match(await page.locator('.h8-tools').innerText(), /तस्बीह[\s\S]*क़िब्ला[\s\S]*ज़कात कैलकुलेटर[\s\S]*इस्लामी वॉलपेपर/);
   assert.match(await page.locator('h2.h8-h').innerText(), /रोज़ के काम/);
-  assert.match(await page.locator('a.h8-today').innerText(), /आज के लिए/);
-  await page.click('.h8-big[href="/hadith"]'); await page.waitForURL('**/hadith'); await page.waitForSelector('.hd-coll');
+  assert.match(await page.locator('a.h9-rem').innerText(), /रोज़ की इस्लामी नसीहत/);
+  await page.click('.h9-hadith'); await page.waitForURL('**/hadith'); await page.waitForSelector('.hd-coll');
   await page.goBack(); await page.waitForSelector('.h8-tool');
   await page.waitForFunction(() => document.querySelectorAll('.h8-tools').length === 1);   // a cached copy is replaced by the fresh page
   assert.equal(await page.locator('header.topbar a.premium-btn[href="/premium"]').count(), 1, 'Premium button in the header');
