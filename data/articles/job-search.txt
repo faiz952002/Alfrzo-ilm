@@ -1,0 +1,79 @@
+cat: job-search
+level: 1
+note: none
+date: 2026-12-28
+tags: job, naukri, linkedin, vacancy, networking, application, fake job, employment
+@en
+# Finding a job: a plan for the first four weeks
+~ Where vacancies are really found, a weekly plan, writing applications that get read, using contacts politely, and recognising fake offers.
+% Looking for work is itself work. With a plan it becomes shorter and less discouraging.
+Many people send the same application to a hundred companies and hear nothing. Twenty applications that fit do more. The search becomes easier when you treat it as a job with fixed hours.
+[img 1]
+## Week 1: prepare
+1. Decide on one or two kinds of jobs, not ten.
+2. Read ten advertisements for them and note which skills appear again and again.
+3. Write your resume for exactly these skills. (See the article on resumes.)
+4. Set up an e-mail address with your name and a clean LinkedIn profile.
+## Weeks 2 to 4: search daily
+- One hour: portals such as the National Career Service, LinkedIn, Naukri, Indeed, and the companies' own pages.
+- One hour: two or three good applications.
+- One hour: learn a skill that the advertisements ask for.
+- One contact a day: a former teacher, neighbour, colleague or relative.
+Keep a list: company, date, contact person, answer, next step.
+## Contacts are not begging
+A large part of jobs is filled through people. Do not ask "Do you have a job for me?" but for information.
+? "Hello Mr Khan, I finished my diploma in electronics and am looking for a start in service. You have worked in this field for years. Could you tell me in ten minutes what companies here pay attention to? I would be very grateful."
+People like to give advice, and many remember you when a place becomes free.
+[img 2]
+## An application that is read
+- Name the job in the subject line.
+- Three short paragraphs: why this company, what you can do with one example, when you can start.
+- Take words from the advertisement if they are true for you.
+- Send PDF files with sensible names: Name_Resume.pdf.
+- Ask politely after 7 to 10 days, once.
+## If you have no experience
+Voluntary work, an apprenticeship, a small project of your own or a shop in the family are experience too. Describe what you did there and what the result was. Government apprenticeship schemes pay a monthly stipend.
+## Staying strong
+Rejections are part of it, even for good people. After three interviews without success ask for feedback, change one thing and go on. Keep movement, sleep and friends in your week.
+! Signs of a fake job: money for registration, training or a laptop; an offer without an interview; a salary that is far too high; only WhatsApp and no company address; your OTP or bank data. For jobs abroad check the agent at emigrate.gov.in. Never hand over your original certificates or your passport.
+= Better twenty fitting applications than a hundred copies.
+= Give the search fixed hours and keep a list.
+= Ask people for information, not for a job.
+= Every kind of practice counts as experience.
+= Whoever asks for money for a job is a fraud.
+@hi
+# नौकरी कैसे ढूँढें: पहले चार हफ़्तों की योजना
+~ नौकरियाँ असल में कहाँ मिलती हैं, हफ़्ते की योजना, ऐसी अर्ज़ी जो पढ़ी जाए, जान-पहचान का सही इस्तेमाल, और फ़र्ज़ी ऑफ़र की पहचान।
+% काम ढूँढना ख़ुद एक काम है। योजना हो तो यह छोटा और कम मायूस करने वाला हो जाता है।
+बहुत से लोग सौ कंपनियों को एक ही अर्ज़ी भेजते हैं और कोई जवाब नहीं आता। बीस ऐसी अर्ज़ियाँ जो सच में मेल खाती हों ज़्यादा काम करती हैं। तलाश को तय घंटों वाली नौकरी समझें तो वह आसान हो जाती है।
+## पहला हफ़्ता: तैयारी
+1. एक या दो तरह के काम चुनें, दस नहीं।
+2. उनके दस इश्तिहार पढ़ें और लिखें कि कौन से हुनर बार-बार आते हैं।
+3. ठीक उन्हीं हुनरों के लिए अपना रिज़्यूमे लिखें। (रिज़्यूमे वाला लेख देखें।)
+4. अपने नाम का ईमेल और साफ़-सुथरी LinkedIn प्रोफ़ाइल बनाएँ।
+## दूसरे से चौथा हफ़्ता: रोज़ तलाश
+- एक घंटा: नेशनल करियर सर्विस, LinkedIn, Naukri, Indeed जैसे पोर्टल और कंपनियों की अपनी साइट।
+- एक घंटा: दो-तीन अच्छी अर्ज़ियाँ।
+- एक घंटा: वह हुनर सीखें जो इश्तिहारों में माँगा जा रहा है।
+- रोज़ एक इंसान से राब्ता: पुराने उस्ताद, पड़ोसी, साथी या रिश्तेदार।
+एक सूची रखें: कंपनी, तारीख़, किससे बात हुई, जवाब, अगला क़दम।
+## जान-पहचान भीख नहीं है
+नौकरियों का बड़ा हिस्सा लोगों के ज़रिए भरता है। "मेरे लिए कोई नौकरी है?" न पूछें, जानकारी माँगें।
+? "अस्सलामु अलैकुम ख़ान साहब, मैंने इलेक्ट्रॉनिक्स का डिप्लोमा पूरा किया है और सर्विस में शुरुआत ढूँढ रहा हूँ। आप सालों से इस काम में हैं। क्या दस मिनट में बता सकते हैं कि यहाँ की कंपनियाँ किस बात पर ध्यान देती हैं? बहुत मेहरबानी होगी।"
+लोग सलाह ख़ुशी से देते हैं, और जगह ख़ाली होने पर बहुत से आपको याद भी रखते हैं।
+## अर्ज़ी जो पढ़ी जाए
+- सब्जेक्ट में नौकरी का नाम लिखें।
+- तीन छोटे पैराग्राफ़: यह कंपनी क्यों, आप क्या कर सकते हैं एक मिसाल के साथ, कब से शुरू कर सकते हैं।
+- इश्तिहार के अल्फ़ाज़ इस्तेमाल करें, अगर वे आप पर सच हों।
+- PDF भेजें और नाम ठीक रखें: Name_Resume.pdf।
+- 7 से 10 दिन बाद एक बार नरमी से पूछें।
+## तजुर्बा न हो तो
+ख़िदमत का काम, अप्रेंटिसशिप, अपना छोटा प्रोजेक्ट या घर की दुकान भी तजुर्बा है। लिखें कि वहाँ क्या किया और नतीजा क्या निकला। सरकारी अप्रेंटिसशिप योजनाओं में हर महीने वज़ीफ़ा मिलता है।
+## हिम्मत बनाए रखें
+इनकार इसका हिस्सा है, अच्छे लोगों के लिए भी। तीन इंटरव्यू नाकाम हों तो राय माँगें, एक चीज़ बदलें और आगे बढ़ें। हफ़्ते में चलना-फिरना, नींद और दोस्तों को जगह दें।
+! फ़र्ज़ी नौकरी की निशानियाँ: रजिस्ट्रेशन, ट्रेनिंग या लैपटॉप के पैसे; बिना इंटरव्यू ऑफ़र; हद से ज़्यादा तनख़्वाह; सिर्फ़ WhatsApp और कंपनी का पता नहीं; OTP या बैंक की जानकारी माँगना। बाहर की नौकरी के लिए एजेंट को emigrate.gov.in पर जाँचें। असली सर्टिफ़िकेट या पासपोर्ट किसी के हवाले न करें।
+= सौ नक़ल से बीस मेल खाती अर्ज़ियाँ बेहतर हैं।
+= तलाश को तय घंटे दें और सूची रखें।
+= लोगों से नौकरी नहीं, जानकारी माँगें।
+= हर तरह का अमली काम तजुर्बा है।
+= जो नौकरी के लिए पैसे माँगे वह ठग है।

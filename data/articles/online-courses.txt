@@ -1,0 +1,79 @@
+cat: online-courses
+level: 1
+note: none
+date: 2026-12-28
+tags: e-learning, swayam, nptel, mooc, certificate, distance learning, ignou, online study
+@en
+# Learning online: choose a good course and really finish it
+~ Checking quality in ten minutes, free Indian platforms, certificate or recognised degree, a study routine, and the traps of expensive programmes.
+% The best teachers in the world are a click away. The art lies in choosing one course and staying with it.
+Only a small part of the people who begin a free online course finish it. That is rarely because of the subject. They choose too quickly, have no fixed time, and learn alone. All three can be changed.
+[img 1]
+## Check a course in ten minutes
+1. What will I be able to do afterwards? If the answer is unclear, go on searching.
+2. Who teaches, and what have they done themselves?
+3. Watch one lesson: do you understand the language and the pace?
+4. Are there exercises with feedback, or only videos?
+5. When was it last updated? This is important for computers, law and tax.
+6. What do people with three stars write? They are often the most honest.
+## Good places to begin
+- SWAYAM and NPTEL: courses from Indian universities, free; exam for a small fee, and some count towards a degree.
+- DIKSHA and ePathshala: for school.
+- Khan Academy: mathematics and science from the beginning, partly in Hindi.
+- Coursera, edX: many courses can be followed free of charge or with financial aid.
+- IGNOU: recognised degrees by distance learning.
+## Certificate or degree?
+A certificate shows that you took part. A degree counts for government jobs and further study only if the university and the online programme are recognised by the UGC. Look for the name on the UGC website before you pay.
+[img 2]
+## A routine that carries you
+- Fixed place, fixed time, 30 to 45 minutes on five days.
+- Phone in another room; if you learn on the phone, switch on "do not disturb".
+- Stop the video and do it yourself. Watching is not learning.
+- At the end write three sentences from memory: what was new?
+- On Sunday repeat what was difficult.
+- Learn with one other person and report to each other every Friday.
+? Course with 24 lessons: four a week, finished in six weeks. Put the date in the calendar and tell your sister. Lesson missed? Do two on Saturday; do not move the whole plan.
+## What to do afterwards
+Build something small within a week: a table for the shop, a short text, a repaired device, a lesson for younger ones. Knowledge that is not used fades within a few weeks.
+! Take care with programmes for 50,000 rupees or more that are sold by phone, with a loan arranged at once. Ask for the contract, the refund rules and real figures about jobs. "Only today" is a reason to say no.
+= One course, one goal, one time of the day.
+= Watch a trial lesson before you begin.
+= For degrees check the UGC recognition.
+= Do it yourself instead of only watching.
+= Use the new knowledge within a week.
+@hi
+# ऑनलाइन सीखना: अच्छा कोर्स चुनें और सच में पूरा करें
+~ दस मिनट में कोर्स जाँचना, मुफ़्त हिंदुस्तानी प्लेटफ़ॉर्म, सर्टिफ़िकेट या मान्यता वाली डिग्री, पढ़ने की तरतीब, और महँगे प्रोग्राम के जाल।
+% दुनिया के बेहतरीन उस्ताद एक क्लिक पर हैं। हुनर यह है कि एक कोर्स चुनें और उस पर टिके रहें।
+जो लोग मुफ़्त ऑनलाइन कोर्स शुरू करते हैं उनमें से थोड़े ही उसे पूरा करते हैं। वजह शायद ही कभी विषय होता है। वे जल्दी में चुनते हैं, वक़्त तय नहीं करते, और अकेले सीखते हैं। तीनों बातें बदली जा सकती हैं।
+## दस मिनट में कोर्स जाँचें
+1. इसके बाद मैं क्या कर सकूँगा? जवाब साफ़ न हो तो आगे ढूँढें।
+2. कौन पढ़ा रहा है, और उसने ख़ुद क्या किया है?
+3. एक सबक़ देखें: भाषा और रफ़्तार समझ आती है?
+4. राय के साथ मश्क़ें हैं या सिर्फ़ वीडियो?
+5. आख़िरी बार कब बदला गया? कंप्यूटर, क़ानून और टैक्स में यह अहम है।
+6. तीन स्टार देने वाले क्या लिखते हैं? वे अक्सर सबसे सच्चे होते हैं।
+## शुरुआत की अच्छी जगहें
+- SWAYAM और NPTEL: हिंदुस्तानी यूनिवर्सिटियों के कोर्स, मुफ़्त; इम्तिहान थोड़ी फ़ीस पर, और कुछ डिग्री में गिने जाते हैं।
+- DIKSHA और ePathshala: स्कूल के लिए।
+- Khan Academy: गणित और साइंस शुरू से, कुछ हिंदी में भी।
+- Coursera, edX: बहुत से कोर्स मुफ़्त या माली मदद के साथ देखे जा सकते हैं।
+- IGNOU: घर बैठे मान्यता वाली डिग्री।
+## सर्टिफ़िकेट या डिग्री?
+सर्टिफ़िकेट दिखाता है कि आपने हिस्सा लिया। सरकारी नौकरी और आगे की पढ़ाई में डिग्री तभी चलती है जब यूनिवर्सिटी और उसका ऑनलाइन प्रोग्राम UGC से मान्यता वाला हो। पैसा देने से पहले UGC की साइट पर नाम देखें।
+## तरतीब जो आगे ले जाए
+- तय जगह, तय वक़्त, पाँच दिन 30 से 45 मिनट।
+- फ़ोन दूसरे कमरे में; फ़ोन पर ही सीखते हों तो "डू नॉट डिस्टर्ब" लगाएँ।
+- वीडियो रोकें और ख़ुद करें। देखना सीखना नहीं है।
+- आख़िर में याद से तीन जुमले लिखें: नया क्या था?
+- इतवार को मुश्किल हिस्सा दोहराएँ।
+- किसी एक के साथ सीखें और हर जुमे को एक-दूसरे को बताएँ।
+? 24 सबक़ का कोर्स: हफ़्ते में चार, छह हफ़्ते में पूरा। तारीख़ कैलेंडर में लिखें और बहन को बताएँ। एक सबक़ छूटा? सनीचर को दो कर लें; पूरी योजना आगे न खिसकाएँ।
+## इसके बाद क्या करें
+एक हफ़्ते के अंदर कुछ छोटा बनाएँ: दुकान की तालिका, एक छोटा लेख, ठीक की हुई चीज़, छोटों के लिए एक सबक़। जो इल्म इस्तेमाल न हो वह चंद हफ़्तों में धुँधला जाता है।
+! फ़ोन पर बेचे जाने वाले 50,000 रुपये या ज़्यादा के प्रोग्राम से होशियार रहें, जिनमें फ़ौरन लोन भी दिलाया जाता है। समझौता, वापसी के नियम और नौकरी के असली आँकड़े माँगें। "सिर्फ़ आज" मना करने की वजह है।
+= एक कोर्स, एक मक़सद, दिन का एक वक़्त।
+= शुरू करने से पहले एक सबक़ देखकर परखें।
+= डिग्री के लिए UGC की मान्यता जाँचें।
+= सिर्फ़ देखें नहीं, ख़ुद करें।
+= नया इल्म एक हफ़्ते के अंदर इस्तेमाल करें।
