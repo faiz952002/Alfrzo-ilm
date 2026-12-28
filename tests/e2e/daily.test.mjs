@@ -691,12 +691,13 @@ test('T11c: the design on every page, the same one in both modes (only the colou
     const moved = all.filter((e, i) => night[i].some((v, k) => (k < 4 ? Math.abs(v - day[i][k]) > 1 : v !== day[i][k]))).map(e => e.className?.baseVal ?? e.className ?? e.tagName);
     return { moved: moved.slice(0, 5), wider, recoloured: dark !== light };
   });
-  const seen = { '/': '.h8-tool', '/learn': '.ln-row', '/hadith': '.hd-coll', '/dua': '.du-cat', '/asma-ul-husna': '.an-grid .an-card', '/rulings': '.rl-card', '/rulings/haram': '.rl-card', '/daily': '.dy-card', '/tasbeeh': '.tb-btn', '/calendar': '.day.now', '/zakat': 'main input', '/categories': 'main h1', '/qa': 'main .chip', '/search': '.searchbar', '/login': 'form.card' };
+  const seen = { '/learn': '.ln-row', '/hadith': '.hd-coll', '/dua': '.du-cat', '/asma-ul-husna': '.an-grid .an-card', '/rulings': '.rl-card', '/rulings/haram': '.rl-card', '/daily': '.dy-card', '/tasbeeh': '.tb-btn', '/calendar': '.day.now', '/zakat': 'main input', '/categories': 'main h1', '/qa': 'main .chip', '/search': '.searchbar', '/login': 'form.card' };
+  // Home is the owner's picture (design v6), light in both modes, with one banner picture: the size this screen needs
+  await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool'); assert.equal((await look()).mode, 'qn-day'); assert.equal((await look()).wider, false); assert.deepEqual([...heroes], ['/img/home9/hero.webp']);
   for (const [path, sel] of Object.entries(seen)) {
     await page.goto(stack.url + path); await page.waitForSelector(sel);
     assert.deepEqual(await look(), { light: [], wider: false, mode: 'qn-night' }, path);
     assert.deepEqual(await twin(), { moved: [], wider: false, recoloured: true }, path + ': the same design in both modes');
-    if (path === '/') assert.deepEqual([...heroes], [], 'the home page (design v5) has no big banner picture');
     if (path === '/rulings/haram') assert.doesNotMatch(await page.evaluate(() => getComputedStyle(document.querySelector('.rl-hero'), '::after').backgroundImage), /quran\/hero/, 'an open Quran is not shown behind the sign');
   }
   // phones: a long page title is shown whole, and a switch that is off is still seen
@@ -725,9 +726,11 @@ test('T11c: the design on every page, the same one in both modes (only the colou
   // the switch of the side menu: the light look, kept on the next page and after loading again; and back
   await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool');
   await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal(await page.locator('.drawer .dl.night').getAttribute('aria-pressed'), 'false');
+  await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-row'); assert.equal((await look()).mode, 'qn-day');
   await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool'); assert.equal((await look()).mode, 'qn-day');
-  assert.deepEqual(await page.evaluate(() => ['.h8-bigs', '.h8-tools', '.h8-verse', '.footwrap > .qn-foot'].map(s => document.querySelector(s).getBoundingClientRect().height > 20)), [true, true, true, true], 'light: the cards, the tools, the verse and the band at the end');
-  await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal((await look()).mode, 'qn-night');
+  assert.deepEqual(await page.evaluate(() => ['.h9-hero', '.h8-tools', '.h8-verse', '.footwrap > .qn-foot'].map(s => document.querySelector(s).getBoundingClientRect().height > 20)), [true, true, true, true], 'light: the banner, the tools, the verse and the band at the end');
+  await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal((await look()).mode, 'qn-day', 'Home keeps the colours of the picture');
+  await page.click('.drawer a[href="/rulings"]'); await page.waitForSelector('.rl-card'); assert.equal((await look()).mode, 'qn-night');
   // wide screens: the menu of the design stands in the header, with the entry of the page marked
   await page.setViewportSize({ width: 1366, height: 860 }); await page.goto(stack.url + '/hadith'); await page.waitForSelector('.hd-coll');
   assert.equal(await page.locator('.qn-nav.in-top a[aria-current="page"]:visible').innerText(), 'Hadith');

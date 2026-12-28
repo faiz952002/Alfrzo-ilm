@@ -85,6 +85,8 @@ export function icon(name, cls = '') {
   s.innerHTML = P[name] || ''; return s;
 }
 
+// 'a • b' with the dots in an element of their own (Home draws them smaller, as in its picture)
+export const bullets = s => s.split('•').flatMap((x, i) => i ? [h('span.dot', '•'), x] : [x]);
 export function h(tag, attrs, ...kids) {
   const m = /^([a-z0-9]+)((?:[.#][\w-]+)*)$/i.exec(tag);
   const el = document.createElement(m ? m[1] : tag);

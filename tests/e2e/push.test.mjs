@@ -200,8 +200,9 @@ test('A8: without internet a page load shows the offline page (only app code is 
   assert.deepEqual(cached.filter(x => x.startsWith('alfrzo-offline-v2 ')), ['alfrzo-offline-v2 /icons/icon-192.png', 'alfrzo-offline-v2 /offline.html']);
   // no reading page opened yet: the reading copy holds only the app page itself, its code and styles, the pictures of the
   // design (the same public files for everyone, on every page: js/night.js) and the public Quran files of the verse of the
-  // day that Home shows (js/pages/home.js) - never an API answer or anything personal
+  // day that Home shows (js/pages/home.js), and the three small fonts of Home - never an API answer or anything personal
   assert.deepEqual(cached.filter(x => !x.startsWith('alfrzo-offline-v2 ') && !/^alfrzo-read-v1 \/(js|css)\//.test(x) && !/^alfrzo-read-v1 \/img\/quran\/[a-z-]+\.webp$/.test(x) && x !== 'alfrzo-read-v1 /__read-shell'
+    && !/^alfrzo-read-v1 \/fonts\/(Carlito-[47]00|Caladea-700)\.woff2$/.test(x)
     && !/^alfrzo-read-v1 \/data\/quran\/(\d+\.json\.gz|index\.json|tr\/index\.json|tr\/[a-z_]+\/\d+\.json\.gz)$/.test(x)), []);
   await ctx.setOffline(true);
   await page.goto(stack.url + '/scholars').catch(() => {});
