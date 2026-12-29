@@ -1753,12 +1753,16 @@ html[lang=ur] :is(.card,.authwrap,.section-h,.wp-g,.cp-head) :is(h1,h2,h3),html[
 .h8-navy{--k:#22306e} .h8-big b,.h8-big small,.qn-night .h8-big b{color:#fff}
 .h8-h{margin:4px 0 -2px}
 .h8-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.h8-tool{--t:#16a34a;--tb:#e9f8ef;display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr) auto;align-items:center;gap:6px;min-height:76px;padding-inline-end:8px;border-radius:18px;overflow:hidden;
-  background:linear-gradient(90deg,var(--tb),color-mix(in srgb,var(--tb) 70%,#fff));border:1px solid color-mix(in srgb,var(--t) 22%,transparent);box-shadow:0 4px 14px var(--n-shade,rgba(20,60,140,.12));color:var(--n-ink,#0f2a6b);text-decoration:none}
-.h8-tool img{width:100%;height:100%;min-height:76px;object-fit:cover;display:block;border-radius:0 16px 16px 0}
-.h8-tn{display:grid;gap:2px;min-width:0} .h8-tn small{font-size:calc(11.5px*var(--fs,1));line-height:1.25;opacity:.8} .h8-tool b{min-width:0;font-size:calc(13.5px*var(--fs,1));line-height:1.2}
+.h8-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 -2px} .h8-hd .h8-h{margin:0} .h8-hd h2.h8-h svg{color:#2a9348}
+.h8-all{display:inline-flex;align-items:center;gap:3px;min-height:32px;font-weight:700;font-size:calc(14px*var(--fs,1));color:#1b7a38;text-decoration:none;white-space:nowrap} .h8-all svg{width:15px;height:15px;stroke-width:2.6} .h8-all:hover{text-decoration:underline}
+.h8-tool{--t:#2da04a;--a:#eaf1f7;--b:#e8eeec;--c:#d9e2d8;--w:108deg;display:grid;grid-template-columns:minmax(0,calc(41% - (var(--fs,1) - 1)*60%)) minmax(0,1fr) auto;align-items:center;gap:6px;min-height:66px;padding-inline-end:7px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(var(--w),var(--a),var(--b) 55%,var(--c));border:0;box-shadow:0 3px 8px rgba(52,74,110,.26),0 0 0 .5px rgba(52,74,110,.1);color:#0c1445;text-decoration:none} [dir=rtl] .h8-tool{--w:252deg}
+.h8-tool img{width:100%;height:0;min-height:100%;object-fit:cover;display:block} .h8-green img{object-position:70% 50%}
+/* the calendar's photo runs softly into its card, as in the picture */
+.h8-blue img{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)} [dir=rtl] .h8-blue img{-webkit-mask-image:linear-gradient(270deg,#000 86%,transparent);mask-image:linear-gradient(270deg,#000 86%,transparent)}
+.h8-tn{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;padding-block:5px} .h8-tn small{font-size:calc(11px*var(--fs,1));line-height:1.25;color:#3a4564} .h8-tool b{min-width:0;font-size:calc(12.6px*var(--fs,1));letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere} [dir=rtl] .h8-tool b{letter-spacing:0}
 .h8-go{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--t);color:#fff;flex:none} .h8-go svg{width:15px;height:15px}
-.h8-blue{--t:#2563eb;--tb:#e8f0fe} .h8-orange{--t:#f59e0b;--tb:#fff3df} .h8-teal{--t:#16a34a;--tb:#e6f4ef} .h8-violet{--t:#7c3aed;--tb:#efeafe} .h8-pink{--t:#e11d48;--tb:#fde8ef}
+.h8-blue{--t:#3c6df9;--a:#e3e6f0;--b:#e4ebf9;--c:#e6eefc} .h8-orange{--t:#f29f28;--a:#f3e1cd;--b:#f8e6d0;--c:#f7e8d5} .h8-teal{--t:#2fa44b;--a:#e4e5d9;--b:#e5ebe0;--c:#e4eee3} .h8-violet{--t:#7849f4;--a:#ebe7ee;--b:#efebf9;--c:#f0edfd} .h8-pink{--t:#df334e;--a:#f3e0e4;--b:#fae4e9;--c:#f9e4e9}
 .qn-night .h8-tool{background:linear-gradient(90deg,color-mix(in srgb,var(--t) 22%,#0c1732),#0c1732);border-color:color-mix(in srgb,var(--t) 40%,#26386a);color:#f2f6ff}
 .h8-today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);align-items:center;border-radius:22px;overflow:hidden;min-height:96px;text-decoration:none;color:var(--n-ink,#0f2a6b);
   background:linear-gradient(90deg,#fff7e6,#fffaf0 55%,#fff);border:1px solid #f6d58a;box-shadow:0 4px 14px var(--n-shade,rgba(20,60,140,.12))}
@@ -1772,10 +1776,12 @@ html[lang=ur] :is(.card,.authwrap,.section-h,.wp-g,.cp-head) :is(h1,h2,h3),html[
 .h8-verse .h8-tr{margin:0;font-size:calc(14px*var(--fs,1));line-height:1.45;color:#eafff3} .h8-ref{opacity:.85}
 .h8-verse .h8-go{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);width:32px;height:32px;background:rgba(255,255,255,.92);color:#0b5c35}
 .h8-verse .h8-ar,.h8-verse .h8-tr,.qn-night .h8-verse .h8-ar{color:#fff} .h8-verse .skeleton{width:100%;height:60px;opacity:.4}
-@media(max-width:380px){.h8-tool{grid-template-columns:minmax(0,26%) minmax(0,1fr) auto;gap:5px} .h8-tool b{font-size:calc(12.5px*var(--fs,1))} .h8-bt b{font-size:calc(16px*var(--fs,1))}}
+@media(max-width:380px){.h8-tool{grid-template-columns:minmax(0,calc(35% - (var(--fs,1) - 1)*60%)) minmax(0,1fr) auto;gap:5px;padding-inline-end:5px} .h8-tool b{font-size:calc(12.5px*var(--fs,1))} .h8-bt b{font-size:calc(16px*var(--fs,1))}}
 @media(min-width:700px){.h8-tools{grid-template-columns:repeat(3,minmax(0,1fr))} .h8-big{aspect-ratio:16/10}}
-[dir=rtl] .h8-big .h8-go{inset:auto auto 14px 10px} [dir=rtl] .h8-bt{padding:0 14px 14px 50px} [dir=rtl] .h8-tool img{border-radius:16px 0 0 16px} [dir=rtl] :is(.h8-go,.art-go) svg{transform:scaleX(-1)}
-[dir=rtl] .h8-tool{background:linear-gradient(270deg,var(--tb),color-mix(in srgb,var(--tb) 70%,#fff))} [dir=rtl] .qn-night .h8-tool,[dir=rtl].qn-night .h8-tool{background:linear-gradient(270deg,color-mix(in srgb,var(--t) 22%,#0c1732),#0c1732)}
+@media(max-width:340px){.h8-tool{grid-template-columns:minmax(0,28%) minmax(0,1fr) auto}}
+@media(min-width:900px){.h8-tools{gap:14px} .h8-tool{min-height:104px;border-radius:18px;gap:14px;padding-inline-end:14px} .h8-tool b{font-size:calc(17px*var(--fs,1))} .h8-tn small{font-size:calc(14px*var(--fs,1))} .h8-tool .h8-go{width:34px;height:34px} .h8-tool .h8-go svg{width:20px;height:20px}}
+[dir=rtl] .h8-big .h8-go{inset:auto auto 14px 10px} [dir=rtl] .h8-bt{padding:0 14px 14px 50px} [dir=rtl] :is(.h8-go,.art-go,.h8-all) svg{transform:scaleX(-1)}
+[dir=rtl] .qn-night .h8-tool,[dir=rtl].qn-night .h8-tool{background:linear-gradient(270deg,color-mix(in srgb,var(--t) 22%,#0c1732),#0c1732)}
 [dir=rtl] .h8-tt{padding:12px 16px 12px 6px} [dir=rtl] .h8-verse{padding:14px 16px 14px 46px} html[lang=ur] :is(.h8-bt b,.h8-bt small,.h8-tool b,.h8-tn small,.h8-tt small){line-height:1.7}
 /* Home v6 (design/home-mockup-v6.png, js/pages/home.js): the owner's picture one for one. --u is one pixel of the picture
    (941 wide), so every length below is read off the picture and it looks the same on every phone; only the reader's text

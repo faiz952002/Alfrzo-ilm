@@ -63,6 +63,10 @@ test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning 
   assert.deepEqual(await hrefs('.h9-r4 a'), ['/dua', '/qa', '/rulings', '/asma-ul-husna', '/categories', '/ulama', '/quran', '/hadith']);
   for (const x of await hrefs('.h9-r3 a')) assert.match(x, /^\/(c\/|qa\?|search\?)/);
   assert.deepEqual(await hrefs('.h8-tool'), ['/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']);
+  // the owner's picture of the daily tools: its six photos, "See All", cards of one height, no word cut
+  assert.deepEqual(await page.locator('.h8-tool img').evaluateAll(l => l.map(i => i.getAttribute('src'))), ['prayer', 'hijri', 'tasbeeh', 'qibla', 'zakat', 'wallpapers'].map(k => `/img/home10/${k}.webp`));
+  assert.deepEqual(await hrefs('.h8-hd a'), ['/daily']);
+  assert.deepEqual(await page.locator('.h8-tool').evaluateAll(l => [new Set(l.map(e => Math.round(e.getBoundingClientRect().height))).size, l.filter(e => { const n = e.querySelector('.h8-tn'); return n.scrollWidth > n.clientWidth + 1; }).length]), [1, 0]);
   await page.waitForSelector('a.h8-verse .h8-ar');
   assert.match(await page.locator('a.h8-verse').getAttribute('href'), /^\/quran\/\d+#v-\d+$/, 'the verse of the day opens its verse');
   assert.ok(await page.waitForFunction(() => { document.querySelectorAll('main img').forEach(i => { i.loading = 'eager'; }); const a = [...document.querySelectorAll('main img, .topbar img, .bottomnav img')]; return a.length >= 26 && a.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).then(() => true, () => false), 'every picture loads');
