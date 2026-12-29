@@ -67,11 +67,12 @@ after(async () => { await browser?.close(); await stack?.stop(); if (errors.leng
 test('A1: manifest, PNG icons and the offline page are served; the page links them', async () => {
   const m = await fetch(stack.url + '/manifest.webmanifest');
   assert.equal(m.headers.get('content-type'), 'application/manifest+json');
+  assert.equal(m.headers.get('cache-control'), 'no-cache', 'a new icon is seen at once, not a day later');
   const man = await m.json();
   assert.equal(man.display, 'standalone'); assert.equal(man.id, '/'); assert.equal(man.start_url, '/');
   const sizes = man.icons.filter(i => i.type === 'image/png').map(i => `${i.sizes}:${i.purpose}`).sort();
   assert.deepEqual(sizes, ['192x192:any', '192x192:maskable', '512x512:any', '512x512:maskable']);
-  assert.ok([...man.icons, ...man.shortcuts.flatMap(s => s.icons)].every(i => i.src.endsWith('.png?v=3')), 'the new pictures, not a copy the phone kept');
+  assert.ok([...man.icons, ...man.shortcuts.flatMap(s => s.icons)].every(i => i.src.endsWith('.png?v=4')), 'the new pictures, not a copy the phone kept');
   for (const ic of [...man.icons, { src: '/icons/apple-touch-icon.png' }, { src: '/icons/badge-96.png' }]) {
     const r = await fetch(stack.url + ic.src); assert.equal(r.status, 200, ic.src);
     if (ic.src.split('?')[0].endsWith('.png')) {
@@ -80,7 +81,7 @@ test('A1: manifest, PNG icons and the offline page are served; the page links th
     }
   }
   assert.equal((await fetch(stack.url + '/offline.html')).status, 200);
-  assert.equal(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'), '/icons/apple-touch-icon.png?v=3');
+  assert.equal(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'), '/icons/apple-touch-icon.png?v=4');
   assert.ok(man.shortcuts.some(s => s.url === '/ask'));
 });
 
