@@ -13,6 +13,7 @@ import { findRanges, foldTr } from '../quransearch.js';
 import { today } from '../dailydata.js';
 import { noteMark } from '../bookmarksync.js';
 import { hadithReader, lastHadith } from '../hadithbook.js';
+import { photoCard } from '../photocard.js';
 
 const PAGE = 40;   // hadith shown at a time in a book (more on request)
 const name = c => t('hd.c.' + c);
@@ -58,6 +59,7 @@ function hadithCard(c, b, n, text) {
         const on = toggleMark(c, b, n); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(t(on ? 'qr.marked' : 'qr.unmarked'));
       } }, icon('bookmark')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
+      h('button.iconbtn.sm', { type: 'button', 'data-card': '', 'aria-label': t('pc.make'), title: t('pc.make'), onclick: () => photoCard({ ar: plain(text), ref, file: `${c}-${n}` }) }, icon('image')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))),
     ar(text));
 }

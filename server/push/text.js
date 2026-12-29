@@ -15,7 +15,7 @@ const T = {
     'n.call.missed': '{name} की मिस्ड {kind}', 'n.call.missed.anon': 'मिस्ड {kind}', 'n.call.missed.group': 'मिस्ड ग्रुप कॉल',
     'n.call.request_missed': '{name} की कॉल रिक्वेस्ट का जवाब नहीं दिया गया', 'n.call.request_accepted': '{name} ने आपकी कॉल रिक्वेस्ट मान ली',
     'n.call.request_accepted.paid': '{name} ने आपकी कॉल रिक्वेस्ट मान ली — पेमेंट करके कॉल करें', 'n.call.request_declined': '{name} ने अभी कॉल नहीं ली',
-    'n.call.request_expired': '{name} ने आपकी कॉल रिक्वेस्ट का जवाब नहीं दिया', 'n.call.someone': 'कोई सदस्य', 'n.kind.voice': 'वॉइस कॉल', 'n.kind.video': 'वीडियो कॉल',
+    'n.call.request_expired': '{name} ने आपकी कॉल रिक्वेस्ट का जवाब नहीं दिया', 'n.call.scholar_free': '{name} अब कॉल के लिए फ़्री हैं', 'n.consult.note': 'आलिम ने आपकी बातचीत का नोट लिखा है।', 'n.call.someone': 'कोई सदस्य', 'n.kind.voice': 'वॉइस कॉल', 'n.kind.video': 'वीडियो कॉल',
   },
   en: {
     'n.answer': '{scholar} answered your question.', 'n.followed': '{scholar} posted a new answer.',
@@ -27,7 +27,7 @@ const T = {
     'n.call.missed': 'Missed {kind} from {name}', 'n.call.missed.anon': 'Missed {kind}', 'n.call.missed.group': 'Missed group call',
     'n.call.request_missed': 'You did not answer a call request from {name}', 'n.call.request_accepted': '{name} accepted your call request',
     'n.call.request_accepted.paid': '{name} accepted your call request - pay to start the call', 'n.call.request_declined': '{name} could not take your call now',
-    'n.call.request_expired': '{name} did not answer your call request', 'n.call.someone': 'a member', 'n.kind.voice': 'voice call', 'n.kind.video': 'video call',
+    'n.call.request_expired': '{name} did not answer your call request', 'n.call.scholar_free': '{name} is free for a call now', 'n.consult.note': 'The scholar wrote a note about your consultation.', 'n.call.someone': 'a member', 'n.kind.voice': 'voice call', 'n.kind.video': 'video call',
   },
 };
 const clip = (s, n) => { const v = String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim(); return v.length > n ? v.slice(0, n - 1) + '…' : v; };
@@ -40,14 +40,14 @@ export function alertText(n, language) {
   if (n.type === 'answer') return t('n.answer', { scholar: d.scholar || '' });
   if (n.type === 'followed') return t('n.followed', { scholar: d.scholar || '' });
   if (n.type === 'message') return t('n.message');
-  if (n.type === 'consult') return t('n.consult.' + (['confirmed', 'booked', 'cancelled'].includes(d.msg) ? d.msg : 'confirmed'));
+  if (n.type === 'consult') return t('n.consult.' + (['confirmed', 'booked', 'cancelled', 'note'].includes(d.msg) ? d.msg : 'confirmed'));
   if (n.type === 'status') return t('n.status.' + (['open', 'answered', 'rejected', 'pending_review'].includes(d.status) ? d.status : 'open'));
   if (n.type === 'call') {
     const kind = t(d.video ? 'n.kind.video' : 'n.kind.voice');
     if (d.msg === 'missed') return d.group ? t('n.call.missed.group') : d.name ? t('n.call.missed', { kind, name: d.name }) : t('n.call.missed.anon', { kind });
     const name = d.name || t('n.call.someone');
     if (d.msg === 'request_accepted' && d.paid) return t('n.call.request_accepted.paid', { name });
-    if (['request_missed', 'request_accepted', 'request_declined', 'request_expired'].includes(d.msg)) return t('n.call.' + d.msg, { name });
+    if (['request_missed', 'request_accepted', 'request_declined', 'request_expired', 'scholar_free'].includes(d.msg)) return t('n.call.' + d.msg, { name });
     return t('n.call.missed.anon', { kind });
   }
   if (d.msg === 'premium_granted') return t('n.premium');

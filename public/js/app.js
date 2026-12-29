@@ -15,6 +15,7 @@ import { applyNight, band, homeLook, isNight, paintPills, pills, setNight } from
 import { watchInstall, pushSync, pushSignedIn, pushBeforeSignOut } from './push.js';
 import { syncMarks, syncPending as marksPending } from './bookmarksync.js';
 import { syncProgress, syncPending as progressPending } from './quransync.js';
+import { syncWorship, worshipPending } from './worshipdata.js';
 
 const routes = [
   ['/', 'home'], ['/explore', 'explore'], ['/qa', 'feed'], ['/ask', 'ask'], ['/q/:id', 'detail'], ['/scholars', 'scholars'], ['/scholar/:id', 'scholar'],
@@ -25,6 +26,7 @@ const routes = [
   ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'], ['/call-test', 'calltest'],
   ['/articles/:id', 'article'], ['/write', 'write'], ['/write/:id', 'write'], ['/my-articles', 'myarticles'], ['/ulama', 'ulama'], ['/hub', 'hub'],
   ['/daily', 'daily'], ['/prayer', 'daily'], ['/calendar', 'daily'], ['/tasbeeh', 'tasbeeh'], ['/qibla', 'tools'], ['/zakat', 'tools'], ['/wallpapers', 'wallpapers'],
+  ['/namaz', 'worship'], ['/ramadan', 'worship'], ['/quiz', 'quiz'], ['/hifz', 'hifz'], ['/mosques', 'mosques'], ['/inheritance', 'inheritance'],
   ['/hadith', 'hadith'], ['/hadith/:c', 'hadith'], ['/hadith/:c/:b', 'hadith'], ['/dua', 'dua'], ['/dua/:cat', 'dua'], ['/learn', 'learn'], ['/rulings', 'rulings'], ['/rulings/:kind', 'rulings'], ['/rulings/:kind/:id', 'rulings'], ['/asma-ul-husna', 'names'], ['/quran', 'quran'], ['/quran/:s', 'quran'],
 ].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
 
@@ -148,7 +150,7 @@ function activeFor(p) {
   if (p === '/') return '/';
   if (/^\/quran(\/|$)/.test(p)) return '/quran';
   if (p === '/reels') return '/reels';
-  if (/^\/(?:(learn|rulings|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat|wallpapers|articles|categories|qa)(\/|$)|c\/|q\/)/.test(p)) return '/learn';
+  if (/^\/(?:(learn|rulings|hadith|dua|asma-ul-husna|daily|prayer|calendar|tasbeeh|qibla|zakat|wallpapers|namaz|ramadan|quiz|hifz|mosques|inheritance|articles|categories|qa)(\/|$)|c\/|q\/)/.test(p)) return '/learn';
   if (/^\/(profile|settings|my-questions|saved|consultations|consult\/|following|notifications|dashboard|admin|become-scholar|premium|login|signup|forgot|reset)/.test(p)) return '/profile';
   return null;
 }
@@ -273,7 +275,7 @@ addEventListener('alfrzo:quran', () => { if (location.pathname === '/quran') ren
 let offline = false;
 // pages that need no database (their texts are static files; the service worker keeps a copy for reading offline);
 // the daily tools are worked out on the phone (only a signed-in member's alerts and tasbeeh sync use the database)
-const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)/;
+const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat|namaz|ramadan|quiz|hifz|mosques|inheritance)(\/|$)/;
 async function connect() {
   try { await Promise.all([loadProfile(), loadCategories()]); offline = false; }
   catch (e) { console.error('Could not reach the database:', e?.message || e); offline = true; }
@@ -317,16 +319,16 @@ async function boot() {
       if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') forgetSnaps();
       try { await loadProfile(); } catch { /* offline: keep the current state */ }
       pollUnread();
-      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); pushSignedIn(); syncMarks(); syncProgress(); }
+      if (ev === 'SIGNED_IN') { initCalls(); scholarRequests(); pushSignedIn(); syncMarks(); syncProgress(); syncWorship(); }
       if (ev === 'SIGNED_OUT') { S.unread = 0; S.unreadMsgs = 0; S.refreshShell(); if (/^\/(profile|my-|saved|following|settings|notifications|dashboard|admin|ask|messages|consult|calls)/.test(location.pathname)) navigate('/login', true); }
     });
     if (r?.type === 'recovery') history.replaceState(null, '', '/reset');
     setInterval(pollUnread, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); else { marksPending(); progressPending(); } });
-    addEventListener('pagehide', () => { marksPending(); progressPending(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pollUnread(); else { marksPending(); progressPending(); worshipPending(); } });
+    addEventListener('pagehide', () => { marksPending(); progressPending(); worshipPending(); });
     pollUnread();
     // in-app calls: only when the server reports LiveKit on (call.js); bookmarks: the same on every device (js/bookmarksync.js)
-    if (S.user) { initCalls(); scholarRequests(); pushSync(); syncMarks(); syncProgress(); }
+    if (S.user) { initCalls(); scholarRequests(); pushSync(); syncMarks(); syncProgress(); syncWorship(); }
   }
   // legacy "#/q/<id>" links created by database notifications
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));

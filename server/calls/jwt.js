@@ -25,9 +25,9 @@ export function verifyJwt(token, secret, nowS = Math.floor(Date.now() / 1000)) {
   return p;
 }
 
-// a participant token: exactly one room, microphone always, camera only when the database allowed it (1:1 video)
+// a participant token: exactly one room, microphone always, camera and screen only when the database allowed video (1:1)
 export function participantToken({ apiKey, apiSecret, identity, name, room, cameraAllowed, ttlS, nowS = Math.floor(Date.now() / 1000) }) {
-  const sources = cameraAllowed ? ['microphone', 'camera'] : ['microphone'];   // never screen_share / screen_share_audio
+  const sources = cameraAllowed ? ['microphone', 'camera', 'screen_share', 'screen_share_audio'] : ['microphone'];
   return signJwt({
     iss: apiKey, sub: identity, nbf: nowS, exp: nowS + ttlS,
     name: String(name || ''), metadata: '',

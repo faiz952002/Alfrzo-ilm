@@ -6,6 +6,7 @@ import { priceText, whenText, payForConsultation } from './consult.js';
 import { callsOn, startCall } from '../call.js';
 import { reviewsReady, reviewModal } from '../ulama.js';
 import { nameChoice } from '../namechoice.js';
+import { noteCard, noteModal, notesOf } from '../callnotes.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
 const ST_CLS = { pending_payment: '.warn', confirmed: '', completed: '.blue', cancelled: '.red' };
@@ -15,7 +16,8 @@ const ST_CLS = { pending_payment: '.warn', confirmed: '', completed: '.blue', ca
 export const housekeeping = () => S.sb.rpc('consultation_housekeeping').catch(() => null);
 
 // One booking, from the client's or the scholar's side. `reload` re-renders the list after an action.
-export function consultCard(k, reload, reviews = null) {
+// notes: consultation -> the scholar's note (callnotes.js); null when the database does not have them yet
+export function consultCard(k, reload, reviews = null, notes = null) {
   const mine = k.i_am_client;
   const who = mine ? k.scholar_name : (k.client_name || t('consult.anon'));
   const start = new Date(k.starts_at).getTime(), now = Date.now(), end = start + k.duration_min * 60000;
@@ -46,6 +48,9 @@ export function consultCard(k, reload, reviews = null) {
     actions.append(h('button.btn.sm' + (rv ? '.ghost' : ''), { type: 'button', 'data-rate': k.id, onclick: () => reviewModal(k.id, rv, () => reload()) },
       icon('star'), rv ? t('ul.yourrate', { n: rv.rating }) : t('ul.rate')));
   }
+  const note = notes?.get(k.id);
+  if (notes && !mine && now >= start && ['confirmed', 'completed'].includes(k.status))
+    actions.append(h('button.btn.ghost.sm', { type: 'button', 'data-note': k.id, onclick: () => noteModal(k.id, who, note?.body, reload) }, icon('edit'), t(note ? 'cnote.edit' : 'cnote.write')));
   // The database decides (consultation_list.can_cancel, patch_004); older databases without it keep the old rule.
   const canCancel = k.can_cancel ?? (k.status === 'pending_payment' || k.status === 'confirmed');
   if (canCancel) actions.append(h('button.btn.ghost.sm', { type: 'button', onclick: async e => {
@@ -61,7 +66,7 @@ export function consultCard(k, reload, reviews = null) {
     k.status === 'confirmed' && k.kind !== 'chat' && now < start - 10 * 60000 ? h('div.small.muted', { style: 'margin-top:6px' }, t(callsOn() ? 'consult.joinhint.app' : 'consult.joinhint')) : null,
     k.status === 'confirmed' && k.kind !== 'chat' && !mine ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.hosthint')) : null,
     k.status === 'confirmed' && mine && canCancel ? h('div.small.muted', { style: 'margin-top:6px' }, t('consult.cutoffnote')) : null,
-    actions.children.length ? actions : null);
+    note ? noteCard(note, mine) : null, actions.children.length ? actions : null);
 }
 
 export default async function consultations(view, ctx) {
@@ -77,8 +82,9 @@ export default async function consultations(view, ctx) {
     if (!r.data.length) return list.append(empty('calendar', t('consult.empty'), h('a.btn.sm', { href: '/scholars' }, t('consult.find'))));
     let reviews = null;
     if (await reviewsReady()) { const rv = await S.sb.from('scholar_reviews').select('*').eq('user_id', S.user.id); reviews = new Map((rv.data || []).map(x => [x.consultation_id, x])); }
+    const notes = await notesOf(r.data.map(k => k.id));
     if (!ctx.alive()) return;
-    r.data.forEach(k => list.append(consultCard(k, load, reviews)));
+    r.data.forEach(k => list.append(consultCard(k, load, reviews, notes)));
   }
   load();
 }

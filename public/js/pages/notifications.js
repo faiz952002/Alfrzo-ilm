@@ -3,6 +3,7 @@ import { t, getLang } from '../i18n.js';
 import { h, icon, clear, timeAgo, toast, busy, confirmBox } from '../ui.js';
 import { pageTitle, skeletons, empty, errorBox } from '../components.js';
 import '../i18n.callnow.js';
+import '../i18n.callmore.js';
 import '../i18n.onboard.js';
 import { addStrings } from '../i18n.js';
 addStrings({ 'n.delete': 'हटाएँ', 'n.clearall': 'सब हटाएँ', 'n.clearall.ask': 'आपकी सारी सूचनाएँ हट जाएँगी। क्या आप पक्का हटाना चाहते हैं?', 'n.cleared': 'सूचनाएँ हटा दी गईं।' }, { 'n.delete': 'Remove', 'n.clearall': 'Clear all', 'n.clearall.ask': 'All your notifications will be removed. Are you sure?', 'n.cleared': 'Notifications removed.' });
@@ -14,7 +15,7 @@ function callText(d) {
   if (d.msg === 'missed') return d.group ? t('n.call.missed.group') : d.name ? t('n.call.missed', { kind, name: d.name }) : t('n.call.missed.anon', { kind });
   const name = d.name || t('n.call.someone');
   if (d.msg === 'request_accepted' && d.paid) return t('n.call.request_accepted.paid', { name });
-  if (['request_missed', 'request_accepted', 'request_declined', 'request_expired'].includes(d.msg)) return t('n.call.' + d.msg, { name });
+  if (['request_missed', 'request_accepted', 'request_declined', 'request_expired', 'scholar_free'].includes(d.msg)) return t('n.call.' + d.msg, { name });
   return t('n.call.missed.anon', { kind });
 }
 function text(n) {
@@ -22,7 +23,7 @@ function text(n) {
   if (n.type === 'answer') return t('n.answer', { scholar: d.scholar || '' });
   if (n.type === 'followed') return t('n.followed', { scholar: d.scholar || '' });
   if (n.type === 'message') return t('n.message');
-  if (n.type === 'consult') return t('n.consult.' + (['confirmed', 'booked', 'cancelled'].includes(d.msg) ? d.msg : 'confirmed'));
+  if (n.type === 'consult') return t('n.consult.' + (['confirmed', 'booked', 'cancelled', 'note'].includes(d.msg) ? d.msg : 'confirmed'));
   if (n.type === 'status') return t('n.status.' + (d.status || 'open'));
   if (n.type === 'call') return callText(d);
   if (d.msg === 'premium_granted') return t('n.premium');

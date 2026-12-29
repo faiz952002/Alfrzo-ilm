@@ -4,6 +4,8 @@
 import { t, addStrings } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.articles.js';
+import '../i18n.worship.js';
+import '../i18n.tools2.js';
 import { h, icon } from '../ui.js';
 import { lookBanner, lookCards } from '../look.js';
 import { today } from '../dailydata.js';
@@ -35,6 +37,9 @@ export default async function learnPage(view, ctx) {
       row('/prayer', 'clock', t('pt.title'), 'ln-t-green', '/img/learn/prayer.webp'), row('/calendar', 'calendar', t('hc.title'), 'ln-t-violet', '/img/learn/hijri.webp'),
       row('/tasbeeh', 'lotus', t('tb.title'), 'ln-t-orange', '/img/learn/tasbeeh.webp'), row('/qibla', 'compass', t('qb.title'), 'ln-t-teal', '/img/learn/qibla.webp'),
       row('/zakat', 'scales', t('zk.title'), 'ln-t-blue', '/img/learn/zakat.webp'), row('/wallpapers', 'image', t('wp.title'), 'ln-t-purple', '/img/learn/wallpapers.webp')),
+    h('h2.ln-h', icon('lotus'), t('ln.g.worship')),
+    h('div.ln-rows', row('/namaz', 'check', t('nz.title'), 'ln-t-green'), row('/ramadan', 'moon', t('rz.title'), 'ln-t-violet'), row('/hifz', 'quran', t('hf.title'), 'ln-t-teal'), row('/quiz', 'bulb', t('qz.title'), 'ln-t-orange'),
+      row('/mosques', 'pin', t('mo.title'), 'ln-t-blue'), row('/inheritance', 'scales', t('ih.title'), 'ln-t-purple')),
     h('h2.ln-h', icon('star'), t('ln.today')), h('p.ln-sub', t('ln.todaySub')), h('div.ln-two', ayaBox, hadithBox, duaBox, nameBox));
 
   const { y, m, d } = today();

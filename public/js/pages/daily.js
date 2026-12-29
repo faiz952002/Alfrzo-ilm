@@ -3,12 +3,16 @@
 // Settings (place, method, Asr, date shift) stay in this browser (js/dailydata.js).
 import { t, getLang } from '../i18n.js';
 import '../i18n.daily.js';
+import '../i18n.worship.js';
+import '../i18n.tools2.js';
 import { h, icon, toast } from '../ui.js';
 import { S } from '../store.js';
 import { pushSupported, pushOn } from '../push.js';
 import { pageTitle } from '../components.js';
 import { METHODS, PRAYERS, CITIES, prayerTimes, nextPrayer } from '../prayer.js';
 import { toHijri, upcoming, hijriMonth, hijriSupported } from '../hijri.js';
+import { fastTimes, ramadanOf } from '../ramadan.js';
+import { prayedOn } from '../worshipdata.js';
 import { settings, saveSettings, today, dayTotal, dayKey, tasbeeh, streak, deviceTz, fmtTime, fmtDate } from '../dailydata.js';
 
 const pName = k => t(k === 'asr' ? 'pt.asrN' : 'pt.' + k);
@@ -67,6 +71,14 @@ function nextCard(place) {
     h('span.muted.small', t('pt.in', { t: left(nx.at - Date.now()) }), ' · ', place.name));
 }
 
+// Ramadan: from two months before it begins; in Ramadan it is the first card, with today's sehri and iftar
+function ramadanCard(d0, s) {
+  const r = hijriSupported() ? ramadanOf(d0, s.hijriAdj) : null; if (!r || r.in > 60) return null;
+  const f = s.place ? fastTimes((r.in ? r.days[0] : r.days[r.today - 1]).day, s.place, opts()) : null;
+  return { on: !r.in, el: card('moon', t('rz.title'), h('p.dy-big', r.in === 0 ? t('rz.fastn', { n: r.today }) : r.in === 1 ? t('rz.begins1', { y: r.year }) : t('rz.begins', { n: r.in, y: r.year })),
+    f ? h('p', `${t('rz.sehri')}: `, h('b', fmtTime(f.sehri, s.place.tz)), ` · ${t('rz.iftar')}: `, h('b', fmtTime(f.iftar, s.place.tz))) : null, h('a.btn.sm.dy-more', { href: '/ramadan' }, t('dy.open'), ' ', icon('arrowRs'))) };
+}
+
 function hub(view, ctx) {
   ctx.setTitle(t('dy.title'), t('dy.intro'));
   const s = settings(), d0 = today();
@@ -92,7 +104,10 @@ function hub(view, ctx) {
     streak() > 0 ? h('p.small.muted', t('tb.streak', { n: streak() })) : null,
     h('a.btn.sm.dy-more', { href: '/tasbeeh' }, t('dy.open'), ' ', icon('arrowRs'))));
 
-  parts.push(card('compass', t('dy.more'), h('nav.dy-links', h('a.btn.ghost.sm', { href: '/qibla' }, icon('compass'), t('qb.title')),
+  const n5 = prayedOn(dayKey(d0));
+  parts.push(card('check', t('nz.title'), h('p', h('b', t('nz.of', { n: n5 }))), h('div.dy-bar', { 'aria-hidden': 'true' }, h('i', { style: `width:${n5 * 20}%` })), h('a.btn.sm.dy-more', { href: '/namaz' }, t('dy.open'), ' ', icon('arrowRs'))));
+  const rz = ramadanCard(d0, s); if (rz) parts[rz.on ? 'unshift' : 'push'](rz.el);
+  parts.push(card('compass', t('dy.more'), h('nav.dy-links', h('a.btn.ghost.sm', { href: '/namaz' }, icon('check'), t('nz.title')), h('a.btn.ghost.sm', { href: '/hifz' }, icon('quran'), t('hf.title')), h('a.btn.ghost.sm', { href: '/quiz' }, icon('bulb'), t('qz.title')), h('a.btn.ghost.sm', { href: '/mosques' }, icon('pin'), t('mo.title')), h('a.btn.ghost.sm', { href: '/qibla' }, icon('compass'), t('qb.title')),
     h('a.btn.ghost.sm', { href: '/zakat' }, icon('scales'), t('zk.title')), h('a.btn.ghost.sm', { href: '/wallpapers' }, icon('image'), t('wp.title')), h('a.btn.ghost.sm', { href: '/quran' }, icon('book'), t('qr.menu')), h('a.btn.ghost.sm', { href: '/hadith' }, icon('book'), t('hd.title')), h('a.btn.ghost.sm', { href: '/dua' }, icon('lotus'), t('du.title')), h('a.btn.ghost.sm', { href: '/asma-ul-husna' }, icon('star'), t('an.title')))));
   view.append(pageTitle(t('dy.title')), h('p.muted', t('dy.intro')), h('div.dy-grid', ...parts), h('p.small.muted.center', t('dy.device')));
   const tick = setInterval(() => { if (settings().place) fillPrayer(); }, 60e3);

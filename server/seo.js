@@ -24,7 +24,7 @@ const DEFAULT_TITLE = 'Alfrzo Ilm – सवाल पूछो, इल्म �
 const DEFAULT_DESC = 'Alfrzo Ilm: अपने दीनी सवाल पूछिए और verified आलिम/मुफ़्ती से जवाब पाइए। Ask your Islamic questions and get answers from verified scholars. Private & anonymous.';
 
 // pages only a signed-in member uses, or that only repeat other pages: never in search results
-export const PRIVATE_RE = /^\/(login|signup|forgot|reset|ask|search|profile|my-questions|my-articles|saved|following|settings|notifications|dashboard|become-scholar|admin|consult|consultations|messages|calls|call-test|write|hub)(\/|$)/;
+export const PRIVATE_RE = /^\/(login|signup|forgot|reset|ask|search|profile|my-questions|my-articles|saved|following|settings|notifications|dashboard|become-scholar|admin|consult|consultations|messages|calls|call-test|write|hub|inheritance)(\/|$)/;   // inheritance: not before a scholar has checked it
 
 // public pages without database content (Hindi first, like the app; English after)
 const STATIC = {
@@ -45,6 +45,11 @@ const STATIC = {
   '/tasbeeh': ['डिजिटल तस्बीह · Tasbeeh counter', 'सुब्हानअल्लाह, अल्हम्दुलिल्लाह, अल्लाहु अकबर गिनने के लिए डिजिटल तस्बीह। A digital tasbeeh counter for dhikr.'],
   '/qibla': ['क़िब्ला की दिशा · Qibla direction', 'अपनी जगह से काबा की दिशा, फ़ोन के कम्पास के साथ। The Qibla direction from your location, with your phone compass.'],
   '/zakat': ['ज़कात कैलकुलेटर · Zakat calculator', 'सोना, चाँदी, नक़द और कारोबार पर ज़कात और निसाब का हिसाब। Work out zakat and nisab on gold, silver, cash and business.'],
+  '/namaz': ['नमाज़ का हिसाब और क़ज़ा · Prayer record', 'पाँच वक़्त की नमाज़ का रोज़ का हिसाब और क़ज़ा नमाज़ों की गिनती। A daily record of the five prayers and of missed ones to make up (qaza).'],
+  '/ramadan': ['रमज़ान: सेहरी और इफ़्तार का वक़्त · Ramadan times', 'अपने शहर के लिए सेहरी और इफ़्तार का वक़्त, पूरे महीने का टाइम टेबल और रोज़ों का हिसाब। Sehri and iftar times for your city, the whole month and a record of your fasts.'],
+  '/quiz': ['इस्लामी क्विज़ · Islamic quiz', 'क़ुरआन की सूरतों, आयतों और अल्लाह के 99 नामों पर सवाल, जवाब की जगह के साथ। Questions on the surahs and verses of the Quran and the 99 Names of Allah.'],
+  '/hifz': ['हिफ़्ज़: क़ुरआन याद करें · Memorise the Quran', 'आयतें धीरे-धीरे छुपाकर याद करें और अपना हिफ़्ज़ देखें। Learn verses by heart by hiding them step by step, and see what you know.'],
+  '/mosques': ['पास की मस्जिद · Mosque near me', 'अपने आसपास की मस्जिदें नक़्शे में देखें, मस्जिद की दुआओं के साथ। Find mosques around you on the map, with the duas for the mosque.'],
   '/wallpapers': ['इस्लामी वॉलपेपर · Islamic wallpapers', 'इस्लामी डिज़ाइन, बिस्मिल्लाह और ज़िक्र वाले वॉलपेपर फ़ोन और कंप्यूटर के लिए। Islamic pattern wallpapers with Bismillah and dhikr for phone and computer.'],
   '/hadith': ['हदीस की किताबें · Hadith collections', 'सहीह बुख़ारी, सहीह मुस्लिम, सुनन अबू दाऊद, तिर्मिज़ी, नसाई, इब्न माजा, अरबईन नववी और हदीस क़ुदसी - अरबी में, नंबर के साथ। The six major hadith books, an-Nawawi\'s Forty and Hadith Qudsi in Arabic.'],
 };
@@ -70,7 +75,7 @@ STATIC['/rulings'] = ['फ़र्ज़, वाजिब, सुन्नत, 
 for (const [k, [hi, en]] of Object.entries(RULINGS)) STATIC['/rulings/' + k] = [`${hi} काम तस्वीरों में · ${en} acts in pictures`, `${hi} काम तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ, फ़िक़्ह हनफ़ी के मुताबिक़। ${en} acts in pictures, named in Hindi, Urdu and English, with references (Hanafi fiqh).`];
 // the articles of the library (data/articles, packed into public/data/articles): one page each, Hindi and English
 export const LIBRARY = new Map(JSON.parse(gunzipSync(readFileSync(new URL('../public/data/articles/index.json.gz', import.meta.url)))).map(a => [a.s, a]));
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), ...ACTS.map(a => `/rulings/${a.k}/${a.id}`), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/namaz', '/ramadan', '/quiz', '/hifz', '/mosques', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), ...ACTS.map(a => `/rulings/${a.k}/${a.id}`), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }

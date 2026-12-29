@@ -15,6 +15,7 @@ import { foldTr, searchQuran } from '../quransearch.js';
 import { noteMark } from '../bookmarksync.js';
 import { noteProgress } from '../quransync.js';
 import { audioSheet, now, onAudio, playFrom, toggle } from '../quranaudio.js';
+import { photoCard } from '../photocard.js';
 import { tafsirSheet } from '../qurantafsir.js';
 import { offlineSheet } from '../quranoffline.js';
 import { isNight, setNight } from '../night.js';
@@ -316,6 +317,7 @@ async function surah(view, ctx, n) {
           const on = toggleMark(n, v); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(t(on ? 'qr.marked' : 'qr.unmarked'));
         } }, icon('bookmark')),
         h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
+        h('button.iconbtn.sm', { type: 'button', 'data-card': '', 'aria-label': t('pc.make'), title: t('pc.make'), onclick: () => { const tx = cur.list?.[v - 1]; photoCard({ ar: body, ...(tx ? { text: trText(tx), lang: cur.tr.lang, dir: cur.tr.dir, src: `${cur.tr.title} (QuranEnc.com)` } : {}), ref, file: `quran-${n}-${v}` }); } }, icon('image')),
         h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))));
   };
   const cur = { tr: null, list: null };
@@ -374,7 +376,7 @@ async function surah(view, ctx, n) {
     h('div.card.qr-head', ar(x.ar, 'p.qr-sname'), h('p.small.muted', `${surahMeaning(x)}${t('qr.' + x.rev)} · ${t('qr.ayas', { n: x.ayas })} · ${t('qr.juz', { n: juzOf(index, n, 1) })}`),
       n !== 1 && n !== 9 ? ar(x.bism || index.bismillah, 'p.qr-bism') : null,
       h('div.row.qn-headacts', listen, h('button.btn.ghost.sm', { type: 'button', onclick: () => sheet(tafsirSheet(index, loadSurah, n, 1)) }, icon('quran'), t('qt.title')), nightBtn)),
-    h('div.row.qr-bar', go, trSlot, sizer, h('a.btn.ghost.sm.qr-book', { href: `/quran?v=${n}:1` }, icon('book'), t('mq.openBook'))), text, nav, trCredit, credit());
+    h('div.row.qr-bar', go, trSlot, sizer, h('a.btn.ghost.sm.qr-book', { href: `/quran?v=${n}:1` }, icon('book'), t('mq.openBook')), h('a.btn.ghost.sm.qr-hifz', { href: `/hifz?s=${n}` }, icon('check'), t('hf.title'))), text, nav, trCredit, credit());
 
   // remember the verse at the top of the screen (on this device, and with the account when signed in)
   // (not while leaving the page, and not right after a jump, which saves its own verse)

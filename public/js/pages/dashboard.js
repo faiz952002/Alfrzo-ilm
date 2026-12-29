@@ -7,6 +7,7 @@ import '../i18n.articles.js';
 import { pageTitle, skeletons, empty, errorBox, catTag, catSelect } from '../components.js';
 import { specialtyPicker } from './becomescholar.js';
 import { consultCard, housekeeping } from './consultations.js';
+import { notesOf } from '../callnotes.js';
 import { whenText } from './consult.js';
 import { has018, reviewsReady, amAvailable, setAvailable } from '../ulama.js';
 import { cities } from '../gsearch.js';
@@ -264,7 +265,9 @@ export default async function dashboard(view, ctx) {
       if (!ctx.alive() || tab !== 'consults') return; clear(bookings);
       if (r.error) return bookings.append(errorBox(loadBookings));
       if (!r.data.length) return bookings.append(empty('calendar', t('dash.nobookings')));
-      r.data.forEach(k => bookings.append(consultCard(k, loadBookings)));
+      const notes = await notesOf(r.data.map(k => k.id));
+      if (!ctx.alive() || tab !== 'consults') return;
+      r.data.forEach(k => bookings.append(consultCard(k, loadBookings, null, notes)));
     }
     loadBookings();
   }

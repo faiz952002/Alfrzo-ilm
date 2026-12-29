@@ -11,6 +11,9 @@ import { captureOptions, prefs, routeToSpeaker } from './audioprefs.js';
 import { t, addStrings } from './i18n.js';
 import { h, icon, toast } from './ui.js';
 import './i18n.callnow.js';
+import { clock, keepAwake, minButton } from './callwin.js';
+import { callChat } from './callchat.js';
+import { askNote } from './callnotes.js';
 
 addStrings({
   'call.voice': 'वॉइस कॉल', 'call.video': 'वीडियो कॉल', 'call.calling': 'कॉल की जा रही है…', 'call.incoming': 'आने वाली कॉल',
@@ -79,11 +82,12 @@ function overlay() {
   const camState = h('div.small.muted.call-cam', { 'aria-live': 'polite', style: 'margin-top:4px' });
   const controls = h('div.row', { style: 'flex-wrap:wrap;gap:8px;justify-content:center' });
   const title = h('h3', { style: 'margin:0 0 4px' });
-  const box = h('div.card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('call.active'),
-    style: 'position:fixed;inset:auto 12px 12px 12px;max-width:520px;margin:0 auto;z-index:1000;box-shadow:0 8px 30px rgba(0,0,0,.4)' },
-    title, status, micState, remoteState, media, camState, h('div.small', { style: 'margin-top:6px' }, t('call.people')), people, controls);
+  const net = h('div.small.call-net', { role: 'status' }), time = h('span.call-time', { 'aria-hidden': 'true' });
+  const box = h('div.card.call-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('call.active'), 'data-side': 'right' });
+  const win = minButton(box);   // small: read the Quran, a hadith or an article while the call goes on (callwin.js)
+  box.append(h('div.call-head', h('div.grow', title, h('div.call-line', status, time)), win.btn), net, micState, remoteState, media, camState, h('div.small.call-who', { style: 'margin-top:6px' }, t('call.people')), people, controls);
   document.body.append(box);
-  return { box, title, status, micState, remoteState, people, media, camState, controls };
+  return { box, title, status, micState, remoteState, people, media, camState, controls, net, time, win };
 }
 function setStatus(text) { if (cur?.ui) cur.ui.status.textContent = text; }
 function every(ms, fn) { const id = setInterval(fn, ms); cur.timers.push(id); }
@@ -92,6 +96,7 @@ async function cleanup(statusText) {
   if (!cur) return;
   const c = cur; cur = null; c.ended = true;
   for (const id of c.timers) clearInterval(id);
+  c.awake?.(); c.chat?.stop();
   try { c.room?.removeAllListeners?.(); } catch { /* ignore */ }
   try { await c.room?.disconnect?.(true); } catch { /* ignore */ }
   try { c.room?.localParticipant?.trackPublications?.forEach?.(p => p.track?.stop?.()); } catch { /* ignore */ }
@@ -99,6 +104,8 @@ async function cleanup(statusText) {
   c.ui?.media?.querySelectorAll('audio,video').forEach(el => { try { el.pause?.(); el.srcObject = null; } catch { /* ignore */ } el.remove(); });
   if (statusText) toast(statusText);
   c.ui?.box.remove();
+  // the scholar may write what was said (callnotes.js); not when the page itself is going away
+  if (statusText && c.since && c.consultation && !c.group) askNote(c.consultation).catch(() => {});
 }
 
 // The microphone / camera state shown is ALWAYS read back from LiveKit (never only our own guess), so the screen can
@@ -117,6 +124,7 @@ function syncMedia() {
   if (c.ready && (st === undefined || st === 'connected')) { c.mic = micIsOn(c); c.cam = camIsOn(c); }
   c.ui.micState.textContent = c.mic ? t('call.mic.on') : c.micPaused ? t('call.mic.paused') : t('call.mic.off');
   c.ui.micState.dataset.mic = c.mic ? 'on' : 'off';
+  netInfo(c);
   camInfo(c);
   renderControls();
 }
@@ -197,7 +205,7 @@ function camInfo(c) {
   const pub = other?.getTrackPublication?.(window.LivekitClient?.Track?.Source?.Camera);
   const none = other && c.cameraAllowed && !c.group && (!pub || pub.isMuted) && Date.now() - c.otherAt > 6000;
   const off = c.ready && c.cameraAllowed && !c.group && !c.cam && t(c.camErr ? 'call.cam.err.' + c.camErr : 'call.cam.isoff') + (c.camErr === 'busy' && onPhone() ? ' ' + t('call.cam.err.linked') : '');
-  const lines = [off, name && t('call.cam.name', { name }), name && VIRTUAL_CAM.test(name) && t('call.cam.virtual'), none && t('call.other.nocam')].filter(Boolean);
+  const lines = [screenOn(c) && t('call.screen.mine'), off, name && t('call.cam.name', { name }), name && VIRTUAL_CAM.test(name) && t('call.cam.virtual'), none && t('call.other.nocam')].filter(Boolean);
   const text = lines.join('\n');
   if (c.ui.camState.dataset.text !== text) { c.ui.camState.dataset.text = text; c.ui.camState.replaceChildren(...lines.map(x => h('div', x === off ? { style: 'color:var(--ink);font-weight:600' } : {}, x))); }
 }
@@ -227,6 +235,29 @@ async function flipCam(c) {
   c.flipBusy = false;
   if (cur === c) syncMedia();
 }
+// the computer's screen (one-to-one video calls only, like the camera: the server's token decides). It ends with the button
+// here or with the browser's own "stop sharing"; the state shown is read back from LiveKit
+const screenOn = c => !!c.room?.localParticipant?.isScreenShareEnabled;
+const canScreen = c => c.ready && c.cameraAllowed && !c.group && !onPhone() && !!navigator.mediaDevices?.getDisplayMedia;
+async function toggleScreen(c) {
+  if (c.screenBusy) return;
+  c.screenBusy = true; unlockAudio(c);
+  try { await c.room.localParticipant.setScreenShareEnabled(!screenOn(c), { audio: true }); }
+  catch (e) { if (!/NotAllowed|AbortError/i.test(`${e?.name || ''} ${e?.message || ''}`)) toast(t('call.err.screen'), true); }   // the person closed the browser's window: nothing to say
+  c.screenBusy = false;
+  if (cur === c) syncMedia();
+}
+// whose connection is weak (LiveKit measures it for both sides), so that nobody blames the other person's phone
+function netInfo(c) {
+  const bad = q => q === 'poor' || q === 'lost', text = bad(c.netMe) ? t('call.net.me') : bad(c.netOther) ? t('call.net.other') : '';
+  if (c.ui.net.textContent !== text) c.ui.net.textContent = text;
+  c.ui.net.dataset.net = bad(c.netMe) ? 'me' : bad(c.netOther) ? 'other' : '';
+}
+function openChat(c) {
+  if (c.chat || c.group || !c.consultation) return;
+  c.chat = callChat(c.consultation, { changed: () => { if (cur === c) renderControls(); }, small: () => c.ui.win.small() });
+  c.ui.controls.before(c.chat.panel);
+}
 function renderControls() {
   const c = cur; if (!c) return;
   const btn = (label, ic, fn, cls = '', extra = {}) => h('button.btn.sm' + cls, { type: 'button', onclick: fn, ...extra }, icon(ic), label);
@@ -238,9 +269,11 @@ function renderControls() {
     // camera control ONLY for an allowed one-to-one video call; never in a group
     c.cameraAllowed && !c.group ? btn(c.cam ? t('call.cam.off') : t('call.cam.on'), c.cam ? 'video' : 'videooff', () => toggleCam(c), '.ghost', { 'data-cam': c.cam ? 'on' : 'off' }) : null,
     c.cameraAllowed && !c.group && c.cam && c.multiCam ? btn(t('call.flip'), 'flip', () => flipCam(c), '.ghost', { 'data-flip': c.facing || 'user', 'aria-label': t('call.flip') }) : null,
+    canScreen(c) ? btn(t(screenOn(c) ? 'call.screen.off' : 'call.screen.on'), 'screen', () => toggleScreen(c), screenOn(c) ? '' : '.ghost', { 'data-screen': screenOn(c) ? 'on' : 'off' }) : null,
+    c.chat?.ready() ? btn(t(c.chat.isOpen() ? 'call.chat.close' : 'call.chat') + (c.chat.unread() ? ` (${c.chat.unread()})` : ''), 'chat', () => c.chat.toggle(), c.chat.unread() ? '' : '.ghost', { 'data-chat': c.chat.isOpen() ? 'open' : 'shut', 'aria-expanded': String(c.chat.isOpen()) }) : null,
     c.group ? h('span.small.muted', t('call.voiceonly')) : null,
     c.group && c.host ? btn(t('call.endall'), 'x', async () => { try { await api('end', { call_id: c.id }); } catch (e) { toast(errText(e), true); } cleanup(t('call.ended')); }, '.danger') : null,
-    btn(t('call.leave'), 'phone', async () => { try { await S.sb.rpc('call_hangup', { p_call: c.id }); } catch { /* ignore */ } cleanup(t('call.ended')); }),
+    btn(t('call.leave'), 'phone', async () => { try { await S.sb.rpc('call_hangup', { p_call: c.id }); } catch { /* ignore */ } cleanup(t('call.ended')); }, '', { 'data-leave': '' }),
   ].filter(Boolean));
 }
 
@@ -258,7 +291,12 @@ async function refreshState() {
     h('span', p.me ? t('call.you') : (p.name || t('call.anon')), ' · ', h('span.muted', p.status)),
     c.group && c.host && !p.me && !p.host && (p.status === 'joined' || p.status === 'ringing')
       ? h('button.btn.ghost.sm', { type: 'button', onclick: async () => { try { await api('remove', { call_id: c.id, participant: p.id }); refreshState(); } catch (e) { toast(errText(e), true); } } }, t('call.remove')) : null)));
-  if (st.status === 'active' && c.room) setStatus(t('call.active'));
+  if (st.status === 'active' && c.room) {
+    setStatus(t('call.active'));
+    if (!c.since) { const s = (Date.now() - new Date(st.started_at)) / 1000; c.since = s > 0 && s < 6 * 3600 ? Date.now() - s * 1000 : Date.now(); }   // (a phone's clock can be wrong)
+    c.consultation ||= st.consultation_id || null;   // 030: the scholar's side learns it here
+    openChat(c);
+  }
   syncMedia();
 }
 
@@ -277,12 +315,12 @@ async function openRoom(c, LK, tok) {
   const room = new LK.Room(roomOptions(LK));
   c.room = room; c.ready = false;
   const E = LK.RoomEvent, mine = () => cur === c && c.room === room;
-  room.on(E.TrackSubscribed, (track, _pub, participant) => {
+  room.on(E.TrackSubscribed, (track, pub, participant) => {
     if (!mine()) return;
     // one element per track: a track that is subscribed again (after a short reconnect) reuses its element
     const el = track.attachedElements?.[0] || track.attach();
     if (track.kind === 'audio') { el.autoplay = true; routeToSpeaker(el); if (!el.isConnected) c.ui.media.append(el); }
-    else if (track.kind === 'video' && !c.group) { el.playsInline = true; el.muted = true; el.style.width = '100%'; if (!el.isConnected) c.ui.media.append(el); }
+    else if (track.kind === 'video' && !c.group) { el.playsInline = true; el.muted = true; el.style.width = '100%'; if (pub?.source === LK.Track?.Source?.ScreenShare) el.dataset.shared = '1'; if (!el.isConnected) c.ui.media.append(el); }
     else track.detach();
     if (track.kind === 'audio') remoteMuted(c, participant);
   });
@@ -297,6 +335,7 @@ async function openRoom(c, LK, tok) {
     if (!mine()) return;
     if (participant === room.localParticipant) { c.micPaused = false; syncMedia(); } else { remoteMuted(c, participant); showOther(pub, true); syncMedia(); }
   });
+  room.on(E.ConnectionQualityChanged, (q, participant) => { if (!mine()) return; if (participant === room.localParticipant) c.netMe = q; else c.netOther = q; netInfo(c); });
   // our OWN camera: without this the person never sees their own picture (only the other side's was shown)
   const camSrc = LK.Track?.Source?.Camera;
   room.on(E.LocalTrackPublished, pub => {
@@ -378,7 +417,7 @@ async function rejoin(c, LK) {
 }
 
 // connect to the LiveKit room of call `id` (the database already allowed it: call_join inside /token)
-async function connect(id, { title, fallback = null, accepted = false }) {
+async function connect(id, { title, fallback = null, accepted = false, consultation = null }) {
   stopRing();
   if (cur) await cleanup();
   // LiveKit itself failed (not a refusal by the database): end the in-app call, then offer the booking's Jitsi room
@@ -387,8 +426,9 @@ async function connect(id, { title, fallback = null, accepted = false }) {
     await cleanup();
     if (fallback && S.cfg?.FEATURES?.calls_fallback) offerFallback(fallback); else toast(t('call.err.off'), true);
   };
-  cur = { id, timers: [], mic: true, cam: false, wantMic: true, wantCam: false, group: false, host: false, cameraAllowed: false };
+  cur = { id, timers: [], mic: true, cam: false, wantMic: true, wantCam: false, group: false, host: false, cameraAllowed: false, consultation };
   const c = cur;
+  c.awake = keepAwake();
   c.ui = overlay(); c.ui.title.textContent = title || t('call.active'); setStatus(t('call.connecting')); renderControls();
   let tok;
   try { tok = await api('token', accepted ? { call_id: id, accepted } : { call_id: id }); }
@@ -408,6 +448,7 @@ async function connect(id, { title, fallback = null, accepted = false }) {
   if (cur !== c) return;
   setStatus(t('call.calling')); syncMedia(); refreshState().catch(() => {});
   every(3000, () => { refreshState().catch(() => {}); });   // offline for a moment: try again next time
+  every(1000, () => { if (c.since) c.ui.time.textContent = clock((Date.now() - c.since) / 1000); });
 }
 
 // ---------------------------------------------------------------- entry points ------------------------------
@@ -426,7 +467,7 @@ export async function startCall(consultationId, video, title, accepted = false) 
     if (/CALL_NOT_ALLOWED|CALL_/.test(m)) return toast(t('call.err.window'), true);
     return toast(errMsg(r.error), true);
   }
-  return connect(r.data, { title, accepted, fallback: { consultationId, video: !!video } });
+  return connect(r.data, { title, accepted, consultation: consultationId, fallback: { consultationId, video: !!video } });
 }
 
 // The booking's Jitsi room (POST /api/v1/calls/fallback runs call_fallback_room: the same rules as an in-app call).

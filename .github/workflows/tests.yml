@@ -130,6 +130,9 @@ jobs:
         run: bash tests/run-db-tests.sh db28
       - name: Call now - a scholar is busy only while a call or a booking really runs (migration 029)
         run: bash tests/run-db-tests.sh db29
+
+      - name: Notes after a call, tell me when the scholar is free, prayer and fasting record (migration 030)
+        run: bash tests/run-db-tests.sh db30
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
@@ -190,11 +193,11 @@ jobs:
           grep -qx '# pass 40' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2e.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2e.txt" || { echo "a browser test was SKIPPED (e.g. ffmpeg missing) - not accepted in CI"; exit 1; }
-      - name: Browser call tests (LiveKit faked) - must be 23 passed, 0 failed, 0 skipped
+      - name: Browser call tests (LiveKit faked) - must be 26 passed, 0 failed, 0 skipped
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2ecalls 2>&1 | tee "$RUNNER_TEMP/e2ecalls.txt"
-          grep -qx '# pass 23' "$RUNNER_TEMP/e2ecalls.txt"
+          grep -qx '# pass 26' "$RUNNER_TEMP/e2ecalls.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2ecalls.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2ecalls.txt"
       - name: Browser dashboard tests (hub, scholar tabs, admin analytics) - must be 8 passed, 0 failed, 0 skipped
@@ -288,6 +291,13 @@ jobs:
           grep -qx '# pass 5' "$RUNNER_TEMP/e2eqprogress.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2eqprogress.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2eqprogress.txt"
+      - name: Prayer record with the account, Ramadan, quiz, hifz, photo card, mosque near me, inheritance - must be 9 passed
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2eworship 2>&1 | tee "$RUNNER_TEMP/e2eworship.txt"
+          grep -qx '# pass 9' "$RUNNER_TEMP/e2eworship.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2eworship.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2eworship.txt"
       - name: Article library (every category, topic and article in three languages, reading tools, before 028) - must be 5 passed
         run: |
           set -o pipefail
