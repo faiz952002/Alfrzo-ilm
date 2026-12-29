@@ -1907,10 +1907,10 @@ html[lang=ar] .h9-rulings .h9-lb b{font-size:calc(20.5*var(--u)*var(--fs,1));lin
 /* a running call: window at the bottom, or small (the page can be read), its messages, the scholar's note */
 .call-box{position:fixed;inset:auto 12px 12px 12px;max-width:520px;max-height:calc(100dvh - 24px);overflow:auto;margin:0 auto;z-index:1000;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .call-head{display:flex;align-items:flex-start;gap:8px} .call-line{display:flex;gap:10px;align-items:baseline} .call-time{font-variant-numeric:tabular-nums;font-weight:700} .call-min{flex:none;touch-action:manipulation} .call-min svg{width:20px;height:20px}
-.call-net:empty{display:none} .call-net{margin-top:4px;padding:6px 10px;border-radius:10px;background:var(--gold-100,#fff3d6);color:#6a4b00;font-weight:600}
+.call-net:empty{display:none} .call-net{margin-top:4px;padding:6px 10px;border-radius:10px;background:var(--gold-100,#fff3d6);color:#6a4b00;font-weight:600} .qn-night .call-net{background:#3b2c08;color:#ffe08a}
 .call-box [data-shared]{grid-column:1/-1;max-height:56dvh;object-fit:contain;background:#000;border-radius:10px}
 @media(max-height:560px){.call-box:not([data-mini]) video:not([data-shared]){max-height:38dvh;object-fit:contain}}
-.call-chat{margin:8px 0;border-top:1px solid var(--line);padding-top:8px} .call-chat[hidden]{display:none} .cc-list{max-height:min(34dvh,260px);overflow:auto} .cc-list a{color:var(--link,#1d4ed8);text-decoration:underline} .cc-none{margin:0} .cc-page{margin-bottom:8px} .cc-form{display:flex;gap:8px} .cc-form input{flex:1;min-width:0}
+.call-chat{margin:8px 0;border-top:1px solid var(--line);padding-top:8px} .call-chat[hidden]{display:none} .cc-list{max-height:min(34dvh,260px);overflow:auto} .cc-list a{color:inherit;text-decoration:underline} .cc-none{margin:0} .cc-page{margin-bottom:8px} .cc-form{display:flex;gap:8px} .cc-form input{flex:1;min-width:0}
 .call-box[data-mini]{inset:auto auto calc(var(--call-b,86px) + env(safe-area-inset-bottom)) auto;right:10px;width:176px;margin:0;padding:8px;border-radius:16px;overflow:hidden;cursor:grab;touch-action:none;z-index:85;transition:none}
 .call-box[data-mini][data-side=left]{right:auto;left:10px}
 .call-box[data-mini] :is(.call-net,.call-mic,.call-remote,.call-cam,.call-who,.call-chat,ul,[data-self],.btn:not([data-mic],[data-leave],.call-sound)),.call-box[data-mini] .call-line>div{display:none}

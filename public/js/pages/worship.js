@@ -107,7 +107,7 @@ function ramadan(view, ctx) {
   const duaBox = h('div.rz-dua', h('div.skeleton'));
   fetch('/data/dua/dua.json.gz').then(r => (r.ok ? r.json() : null)).then(d => {
     const list = d?.categories?.find(c => c.slug === 'daily-dua')?.items || [], i = list.findIndex(x => /breaking the fast/i.test(x.title)), x = list[i]; if (!x) return duaBox.remove();
-    duaBox.replaceChildren(h('p.rz-ar', { lang: 'ar', dir: 'rtl' }, x.arabic), getLang() === 'ar' ? null : h('p.small', { lang: 'en', dir: 'ltr' }, x.meaning), h('a.small', { href: `/dua/daily-dua#d-${i + 1}` }, t('rz.dua.open')));
+    duaBox.replaceChildren(h('p.rz-ar', { lang: 'ar', dir: 'rtl' }, x.arabic), getLang() === 'ar' ? '' : h('p.small', { lang: 'en', dir: 'ltr' }, x.meaning), h('a.small', { href: `/dua/daily-dua#d-${i + 1}` }, t('rz.dua.open')));
   }).catch(() => duaBox.remove());
   function tick() { if (!aim) return; const s = (aim.at - Date.now()) / 1000; if (s < 0) return draw(); left.textContent = clock(Math.max(0, s)); }
   draw();
