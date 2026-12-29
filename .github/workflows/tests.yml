@@ -291,6 +291,13 @@ jobs:
           grep -qx '# pass 5' "$RUNNER_TEMP/e2eqprogress.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2eqprogress.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2eqprogress.txt"
+      - name: Prayer record with the account, Ramadan, quiz, hifz, photo card, mosque near me, inheritance - must be 9 passed
+        run: |
+          set -o pipefail
+          bash tests/run-db-tests.sh e2eworship 2>&1 | tee "$RUNNER_TEMP/e2eworship.txt"
+          grep -qx '# pass 9' "$RUNNER_TEMP/e2eworship.txt"
+          grep -qx '# fail 0' "$RUNNER_TEMP/e2eworship.txt"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/e2eworship.txt"
       - name: Article library (every category, topic and article in three languages, reading tools, before 028) - must be 5 passed
         run: |
           set -o pipefail

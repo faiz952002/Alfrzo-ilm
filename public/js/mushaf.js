@@ -15,6 +15,7 @@ import { searchQuran } from './quransearch.js';
 import { surahMatches, surahName } from './surahnames.js';
 import { pills } from './night.js';
 import { today } from './dailydata.js';
+import { photoCard } from './photocard.js';
 
 const SET = 'alfrzo.quran.mushaf', PMARKS = 'alfrzo.quran.pmarks', FAVS = 'alfrzo.quran.favs', DAYS = 'alfrzo.quran.days', HIST = 'alfrzo.quran.hist';
 const GOALS = [1, 2, 4, 5, 10, 20], EM = 16.5;                  // the width of the text, in em
@@ -195,10 +196,15 @@ export function mushafReader(ctx, dep) {
     if (my !== trJob || !B.alive) return; const m = dep.isMarked(s, v), f = favs().some(([a, b]) => a === s && b === v);
     const act = (key, ic, label, on, pressed) => h('button.mq-act', { type: 'button', 'data-act': key, 'aria-label': label, title: label, onclick: on, ...(pressed === undefined ? {} : { 'aria-pressed': String(pressed) }) }, icon(ic));
     trActs.replaceChildren(act('play', 'play', t('qa.playV'), () => { follow = true; playFrom(index, at.s, at.v); }), act('mark', 'bookmark', t('mq.markAya'), () => { toast(t(dep.toggleMark(at.s, at.v) ? 'qr.marked' : 'qr.unmarked')); paintTr(); }, m),
-      act('fav', 'heart', t('mq.fav'), () => { toggleFav(at.s, at.v); paintTr(); }, f), act('tafsir', 'quran', t('qt.title'), () => sheet(dep.tafsir(at.s, at.v))), act('copy', 'copy', t('hd.copy'), () => shareAya(true)), act('share', 'share', t('share'), () => shareAya(false)),
+      act('fav', 'heart', t('mq.fav'), () => { toggleFav(at.s, at.v); paintTr(); }, f), act('tafsir', 'quran', t('qt.title'), () => sheet(dep.tafsir(at.s, at.v))), act('copy', 'copy', t('hd.copy'), () => shareAya(true)), act('card', 'image', t('pc.make'), ayaCard), act('share', 'share', t('share'), () => shareAya(false)),
       h('a.mq-act.wide', { href: `/quran/${s}#v-${v}`, 'data-act': 'open' }, icon('book'), h('span', t('mq.openSurah'))));
   }
   const toggleFav = (s, v) => { const on = flip(FAVS, favs(), ([a, b]) => a === s && b === v, [s, v]); toast(t(on ? 'mq.favOn' : 'mq.favOff')); return on; };
+  // the ayah that is marked, as a picture (js/photocard.js)
+  async function ayaCard() {
+    const { s, v } = at, tr = trNow();
+    try { const ar = (await dep.loadSurah(s))[v - 1], x = tr && [(await dep.loadTr(tr.id, s))[v - 1]].flat()[0]; photoCard({ ar, ...(x ? { text: x, lang: tr.lang, dir: tr.dir, src: `${tr.title} (QuranEnc.com)` } : {}), ref: `${name(s)} ${s}:${v}`, file: `quran-${s}-${v}` }); } catch { toast(t('mq.error'), true); }
+  }
   async function shareAya(copy) {
     const { s, v } = at, url = `${location.origin}/quran/${s}#v-${v}`, ref = `${name(s)} ${s}:${v}`;
     try {

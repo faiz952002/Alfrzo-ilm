@@ -2,12 +2,13 @@ import { S } from '../store.js';
 import { t } from '../i18n.js';
 import '../i18n.pages.js';
 import '../i18n.v2.js';
+import '../i18n.worship.js';
 import { h, icon } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { POLICY_LINKS } from './legal.js';
 
 // Every statement here describes what the code and database actually do (see supabase/schema.sql).
-const SECTIONS = [['eyeoff', 'pv.anon'], ['lock', 'pv.phone'], ['shield', 'pv.who'], ['image', 'pv.img'], ['book', 'pv.refs'], ['chat', 'pv.chat'], ['video', 'pv.reels'], ['trash', 'pv.delete'], ['alert', 'pv.disc']];
+const SECTIONS = [['eyeoff', 'pv.anon'], ['lock', 'pv.phone'], ['shield', 'pv.who'], ['image', 'pv.img'], ['book', 'pv.refs'], ['chat', 'pv.chat'], ['check', 'pv.mine'], ['video', 'pv.reels'], ['trash', 'pv.delete'], ['alert', 'pv.disc']];
 
 export default async function privacy(view, ctx) {
   ctx.setTitle(t('privacy.title'), t('pv.intro'));

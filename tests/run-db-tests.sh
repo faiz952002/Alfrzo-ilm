@@ -35,6 +35,7 @@ for t in "${SEL[@]}"; do
     e2elibrary) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/library.test.mjs ;;   # the articles of every category: pages, reading tools, numbers of 028
     e2emarks) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/bookmarks-sync.test.mjs ;;   # Quran / hadith / dua bookmarks with the account (026)
     e2eqprogress) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/quran-progress.test.mjs ;;   # Quran reading progress with the account (027)
+    e2eworship) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/worship.test.mjs ;;   # prayer record with the account (030), Ramadan, quiz, hifz, photo card, mosques, inheritance
     e2ebundle) node --test tests/e2e/bundle.test.mjs ;;   # all JavaScript as one file: same exports per module, two JS requests per page (no database)
     e2epay) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/payments.test.mjs ;;   # payment screens with a FAKE Razorpay (no real keys)
     calls-audio) bash tests/reset-db.sh main >/dev/null; node --test tests/e2e/calls-audio.test.mjs ;;   # real app screens + real LiveKit TEST server: two-way audio (needs LIVEKIT_TEST_*)

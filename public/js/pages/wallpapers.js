@@ -18,7 +18,7 @@ export const TEXTS = [['none', ''], ['bismillah', BISMILLAH], ...PHRASES];
 export const DESIGNS = ['star8', 'star6', 'arch', 'crescent'];
 
 // ---- patterns. Every function draws on ctx for a w x h picture; `s` is the tile size.
-function star8(c, w, hgt, p, s) {
+export function star8(c, w, hgt, p, s) {
   c.strokeStyle = p.line; c.lineWidth = Math.max(1.5, s / 40);
   const r = s * 0.36;
   for (let y = -s; y < hgt + s; y += s) for (let x = -s; x < w + s; x += s) {

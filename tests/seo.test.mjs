@@ -65,7 +65,7 @@ test('S1: every public page gets its own canonical address, title and share pict
 });
 
 test('S2: private pages and unknown addresses are never indexed (and have no canonical)', async () => {
-  for (const p of ['/login', '/signup', '/ask', '/search', '/settings', '/dashboard', '/admin', '/messages/abc', '/consult/abc', '/write/abc', '/hub', '/my-articles', '/become-scholar', '/notifications']) {
+  for (const p of ['/login', '/signup', '/ask', '/search', '/settings', '/dashboard', '/admin', '/messages/abc', '/consult/abc', '/write/abc', '/hub', '/my-articles', '/become-scholar', '/notifications', '/inheritance']) {
     const h = await headOf(p);
     assert.match(h, /<meta name="robots" content="noindex">/, p);
     assert.ok(!h.includes('rel="canonical"'), p);
@@ -73,7 +73,7 @@ test('S2: private pages and unknown addresses are never indexed (and have no can
   assert.match(await headOf('/no-such-page', false), /noindex/);
   // every app route is either public or private on purpose
   const pub = APP_ROUTES.filter(r => !PRIVATE_RE.test(r.replace(/:\w+/g, 'x')));
-  assert.deepEqual(pub.sort(), ['/', '/articles/:id', '/c/:group', '/c/:group/:sub', '/categories', '/explore', '/premium', '/privacy', '/terms', '/refund', '/contact', '/q/:id', '/qa', '/reels', '/scholar/:id', '/scholars', '/ulama', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', '/hadith/:c', '/hadith/:c/:b', '/dua', '/dua/:cat', '/learn', '/rulings', '/rulings/:kind', '/rulings/:kind/:id', '/asma-ul-husna', '/quran', '/quran/:s'].sort());
+  assert.deepEqual(pub.sort(), ['/', '/articles/:id', '/c/:group', '/c/:group/:sub', '/categories', '/explore', '/premium', '/privacy', '/terms', '/refund', '/contact', '/q/:id', '/qa', '/reels', '/scholar/:id', '/scholars', '/ulama', '/namaz', '/ramadan', '/quiz', '/hifz', '/mosques', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/hadith', '/hadith/:c', '/hadith/:c/:b', '/dua', '/dua/:cat', '/learn', '/rulings', '/rulings/:kind', '/rulings/:kind/:id', '/asma-ul-husna', '/quran', '/quran/:s'].sort());
 });
 
 test('S3: a published question: its own title, escaped; QAPage data with the scholar answer; never who asked', async () => {

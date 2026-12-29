@@ -115,6 +115,8 @@ test('W6: alert words are the app\'s own sentences in the member\'s language (Hi
   assert.equal(alertLink('/messages/5'), '/messages/5');
   for (const bad of ['https://evil.example', '//evil.example/x', 'javascript:alert(1)', '/a/../../x', null, '/x"onload'])
     assert.equal(alertLink(bad), '/notifications', String(bad));
+  assert.equal(alertText({ type: 'call', data: { msg: 'scholar_free', name: 'Mufti Z' } }, 'en'), 'Mufti Z is free for a call now'); assert.match(alertText({ type: 'call', data: { msg: 'scholar_free', name: 'Mufti Z' } }, 'ar'), /متفرّغ للمكالمة الآن/);
+  assert.equal(alertText({ type: 'consult', data: { msg: 'note' } }, 'en'), 'The scholar wrote a note about your consultation.'); assert.match(alertText({ type: 'consult', data: { msg: 'note' } }, 'ur'), /عالم نے/);
   assert.deepEqual(alertPayload({ notification_id: 'n1', type: 'message', data: {}, link: '#/messages/9' }, 'en'),
     { title: 'Alfrzo Ilm', body: 'You have a new message.', url: '/messages/9', tag: 'n-n1' });
 });

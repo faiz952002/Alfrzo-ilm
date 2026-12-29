@@ -8,6 +8,7 @@ import { pageTitle } from '../components.js';
 import { today } from '../dailydata.js';
 import { foldAr, foldTr } from '../quransearch.js';
 import { noteMark } from '../bookmarksync.js';
+import { photoCard } from '../photocard.js';
 
 export const DUA_CATS = ['morning-dhikr', 'evening-dhikr', 'dhikr-after-salah', 'daily-dua', 'selected-dua'];
 const CAT_ICON = { 'morning-dhikr': 'star', 'evening-dhikr': 'clock', 'dhikr-after-salah': 'dome', 'daily-dua': 'lotus', 'selected-dua': 'heart' };
@@ -45,6 +46,7 @@ function duaCard(cat, i, d) {
         const on = toggleMark(cat, i + 1); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(t(on ? 'qr.marked' : 'qr.unmarked'));
       } }, icon('bookmark')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('hd.copy'), title: t('hd.copy'), onclick: copy }, icon('copy')),
+      h('button.iconbtn.sm', { type: 'button', 'data-card': '', 'aria-label': t('pc.make'), title: t('pc.make'), onclick: () => photoCard({ ar: d.arabic, text: d.meaning, lang: 'en', dir: 'ltr', ref: d.title, src: d.source, file: `dua-${i + 1}` }) }, icon('image')),
       h('button.iconbtn.sm', { type: 'button', 'aria-label': t('share'), title: t('share'), onclick: share }, icon('share'))),
     h('p.hd-ar', { lang: 'ar', dir: 'rtl' }, d.arabic),
     d.latin ? h('p.du-lat', { lang: 'ar-Latn' }, d.latin) : null,
