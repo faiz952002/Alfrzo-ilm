@@ -47,22 +47,22 @@ const topics = () => [['family', tileHref('family', '/qa?cat=family'), t('h9.fam
 const learning = () => [['dua', '/dua', t('du.title'), 218, 23], ['qa', '/qa', t('ln.qa'), 207, 17], ['rulings', '/rulings', t('rl.title'), 217, 20], ['names', '/asma-ul-husna', t('an.title'), 208, 17],
   ['cats', '/categories', t('home.cats'), 218, 22, -8], ['scholar', '/ulama', t('ln.ask'), 207, 17, -8], ['quran', '/quran', t('qr.title'), 217, 19, -3], ['hadith', '/hadith', t('hd.title'), 208, 17, -8]];
 
-// the daily tools: link, picture, title key, colour
+// the daily tools (the owner's picture): link, photo with its size, title key, colour
 export const TOOLS = [
-  ['/prayer', 'prayer', 'pt.title', 'green'], ['/calendar', 'hijri', 'hc.title', 'blue'], ['/tasbeeh', 'tasbeeh', 'tb.title', 'orange'],
-  ['/qibla', 'qibla', 'qb.title', 'teal'], ['/zakat', 'zakat', 'zk.title', 'violet'], ['/wallpapers', 'wallpapers', 'wp.title', 'pink'],
+  ['/prayer', 'prayer', 'pt.title', 'green', 473, 370], ['/calendar', 'hijri', 'hc.title', 'blue', 375, 375], ['/tasbeeh', 'tasbeeh', 'tb.title', 'orange', 467, 364],
+  ['/qibla', 'qibla', 'qb.title', 'teal', 432, 362], ['/zakat', 'zakat', 'zk.title', 'violet', 475, 364], ['/wallpapers', 'wallpapers', 'wp.title', 'pink', 421, 359],
 ];
 // under Prayer times the next prayer (once a place is chosen) and under Hijri calendar today's date, both calculated on the device
 function liveLine(href) {
   const ds = settings(), d0 = today();
   try {
-    if (href === '/prayer' && ds.place) { const np = nextPrayer(new Date(), ds.place, { method: ds.method, asr: ds.asr }); return np ? `${t('pt.next')}: ${t(np.name === 'asr' ? 'pt.asrN' : 'pt.' + np.name)} ${fmtTime(np.at, ds.place.tz)}` : null; }
+    if (href === '/prayer' && ds.place) { const np = nextPrayer(new Date(), ds.place, { method: ds.method, asr: ds.asr }); return np ? `${t('pt.next')}: ${t(np.name === 'asr' ? 'pt.asrN' : 'pt.' + np.name)} ${fmtTime(np.at, ds.place.tz).replace(/\s/g, '\u00a0')}` : null; }
     if (href === '/calendar' && hijriSupported()) { const hj = toHijri(d0.y, d0.m, d0.d, ds.hijriAdj); return `${hj.d} ${t('hm.' + hj.m)}`; }
   } catch { return null; }
   return null;
 }
-const tool = ([href, pic, key, tone]) => { const line = liveLine(href); return h(`a.h8-tool.h8-${tone}`, { href },
-  h('img', { src: `/img/home8/${pic}.webp`, alt: '', width: 141, height: 108, loading: 'lazy', decoding: 'async' }),
+const tool = ([href, pic, key, tone, width, height]) => { const line = liveLine(href); return h(`a.h8-tool.h8-${tone}`, { href },
+  h('img', { src: `/img/home10/${pic}.webp`, alt: '', width, height, loading: 'lazy', decoding: 'async' }),
   h('span.h8-tn', h('b', t(key)), line ? h('small', line) : null), h('span.h8-go', icon('chev'))); };
 
 export default async function home(view, ctx) {
@@ -80,7 +80,7 @@ export default async function home(view, ctx) {
     // below the picture
     h('div.h8.h9-more',
       h('section.h9-lang', { 'aria-label': t('lang.pick') }, h('b', icon('globe'), t('lang.pick')), langRow(c => S.setAppLang(c))),
-      h('h2.ln-h.h8-h', icon('clock'), t('ln.daily')),
+      h('div.h8-hd', h('h2.ln-h.h8-h', icon('clock'), t('ln.daily')), h('a.h8-all', { href: '/daily', 'aria-label': `${t('h9.all')}: ${t('ln.daily')}` }, t('h9.all'), icon('chev'))),
       h('nav.h8-tools', { 'aria-label': t('ln.daily') }, TOOLS.map(tool)),
       articlesSection(ctx, null, { limit: 3, emptyArt: true }),
       verse));
