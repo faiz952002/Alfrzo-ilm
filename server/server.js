@@ -83,7 +83,7 @@ export function createServer(cfg = loadConfig(), log = console) {
       try {
         const st = await fs.stat(file);
         if (st.isFile()) {
-          const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache'
+          const cache = ext === '.html' || ext === '.webmanifest' || file.endsWith('sw.js') ? 'no-cache'
             : pathname === '/css/app.css' && cssV && version === cssV ? YEAR
               : pathname.startsWith('/fonts/') || (pathname.startsWith('/data/lang/') && version) ? YEAR   // the version is in the name / address
                 : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');

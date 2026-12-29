@@ -101,6 +101,7 @@ test('B3: admin filters and search; the card shows the new fields', async () => 
   await ADM.waitForSelector('text=No applications match.');
   await ADM.click('.adm-filter .chip[data-filter="pending"]');
   await ADM.waitForFunction(() => document.querySelectorAll('.adm-app').length === 2);
+  await ADM.waitForTimeout(400);   // clearing the search draws the list once more after 200 ms: B4 must not choose a reason on the old one
   await shot(ADM, 'onboard-admin');
 });
 

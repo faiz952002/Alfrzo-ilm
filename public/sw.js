@@ -10,7 +10,7 @@
 //   * phone / desktop alerts (Web Push, migration 022): show the alert; a tap opens the right page. The alert of an
 //     incoming call stays until it is answered or over, and open pages are told so that they ring at once.
 const OFFLINE = 'alfrzo-offline-v2';
-const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=3'];
+const OFFLINE_FILES = ['/offline.html', '/icons/icon-192.png?v=4'];
 const READ = 'alfrzo-read-v1';
 const READ_PAGES = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat)(\/|$)|^\/articles\/[a-z][a-z-]*$/;   // pages that work offline
 const READ_FILES = /^\/(data\/(quran|hadith|dua|names|rulings|lang|articles)\/|img\/(rulings|quran|qibla|articles)\/|fonts\/|js\/|css\/)/;      // what they need (code, styles, texts)
@@ -97,7 +97,7 @@ self.addEventListener('push', event => {
   const title = typeof d.title === 'string' && d.title ? d.title.slice(0, 80) : 'Alfrzo Ilm';
   const o = {
     body: typeof d.body === 'string' ? d.body.slice(0, 240) : '',
-    icon: '/icons/icon-192.png?v=3', badge: '/icons/badge-96.png',
+    icon: '/icons/icon-192.png?v=4', badge: '/icons/badge-96.png',
     tag: typeof d.tag === 'string' ? d.tag.slice(0, 64) : undefined,
     data: { url: safeUrl(d.url) },
   };
