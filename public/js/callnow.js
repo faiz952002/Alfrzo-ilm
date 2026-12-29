@@ -3,7 +3,7 @@ import { t } from './i18n.js';
 import './i18n.callnow.js';
 import { h, icon, toast, modal, busy, fmtMoney } from './ui.js';
 import { containsContactInfo } from './rules.js';
-import { api, callsOn, startCall } from './call.js';
+import { api, callsOn, expectCall, startCall } from './call.js';
 import { askWhen, mayAsk, readyToRing, startRing, stopRing } from './ring.js';
 import { nameChoice } from './namechoice.js';
 import { payForConsultation } from './pages/consult.js';
@@ -78,7 +78,7 @@ async function openTime(scholar, kind) {
   return open.find(k => k.kind === kind) || open[0] || null;
 }
 
-// the asker waits (up to 2 minutes): the state is read every 3 seconds
+// the asker waits (up to 2 minutes): the state is read every 2 seconds
 function waitFor(id, s) {
   const name = s.display_name;
   modal((sheet, close) => {
@@ -107,7 +107,7 @@ function waitFor(id, s) {
       if (st.status === 'accepted' && st.consultation_status === 'confirmed') {
         if (!callsOn()) return finish('accepted', t('cn.accepted.off', { name }), h('a.btn.sm', { href: '/consultations', onclick: shut }, t('menu.consults')));
         finish('accepted', t('cn.accepted', { name }));
-        setTimeout(() => { shut(); startCall(st.consultation_id, st.kind === 'video', name); }, 600);
+        setTimeout(() => { shut(); startCall(st.consultation_id, st.kind === 'video', name, true); }, 300);
         return;
       }
       if (st.status === 'accepted' && st.consultation_status === 'pending_payment') {
@@ -124,7 +124,7 @@ function waitFor(id, s) {
       finish('gone', t('cn.in.gone'));
     };
     sheet.append(h('h2', t('cn.title', { name })), ring, msg, left, acts);
-    timer = setInterval(tick, 3000); tick();
+    timer = setInterval(tick, 2000); tick();
     // closing the sheet any other way (Esc, tap outside) also withdraws a request still waiting
     const obs = new MutationObserver(() => { if (!sheet.isConnected) { obs.disconnect(); if (!done) { stop(); S.sb.rpc('call_request_cancel', { p_request: id }).catch(() => null); } } });
     obs.observe(document.body, { childList: true });
@@ -144,17 +144,28 @@ function requestBox(rq) {
     rq.topic ? h('p.small', { dir: 'auto', style: 'margin:6px 0 0' }, rq.topic) : null);
   const answer = async yes => {
     box.querySelectorAll('button').forEach(b => { b.disabled = true; }); stopRing(rq.id);
+    // a free call starts by itself now: Accept is pressed once. A paid one rings when the member has paid
+    const call = yes && callsOn() && !(rq.price_paise > 0) ? expectCall({ name: rq.caller_name, video: rq.kind === 'video' }, how => { shut(); if (how === false && !call.refuse) toast(t('cn.in.nocall', { name: rq.caller_name || t('cn.in.anon') }), true); }) : null;
     const r = await S.sb.rpc('call_request_respond', { p_request: rq.id, p_accept: yes });
-    shut();
+    if (call && !r.error && r.data?.status === 'accepted') return connecting(call);
+    call?.end(null); shut();
     if (r.error) return toast(/BUSY/.test(r.error.message || '') ? t('cn.in.busy') : errMsg(r.error), true);
     if (r.data?.status === 'gone') return toast(t('cn.in.gone'), true);
     if (r.data?.status === 'accepted') toast(r.data.price_paise > 0 ? t('cn.in.accepted.pay') : t('cn.in.accepted'));
+  };
+  // accepted: the box stays until the member's call is there (a few seconds)
+  const connecting = call => {
+    if (!box.isConnected) return;   // the call was faster than the answer
+    clearTimeout(late); boxes.delete(rq.id); box.dataset.due = '';
+    box.replaceChildren(h('div.cn-ring', { 'aria-hidden': 'true' }, icon(rq.kind === 'video' ? 'video' : 'phone')),
+      h('strong', { role: 'status' }, t('cn.in.connect', { name: rq.caller_name || t('cn.in.anon') })),
+      h('div.row', { style: 'gap:8px;margin-top:8px' }, h('button.btn.ghost.sm', { type: 'button', 'data-answer': 'stop', onclick: () => { call.refuse = true; shut(); } }, t('cn.cancel'))));
   };
   box.append(h('div.row', { style: 'gap:8px;margin-top:8px' },
     h('button.btn.sm', { type: 'button', 'data-answer': 'accept', onclick: () => answer(true) }, icon('phone'), t('cn.in.accept')),
     h('button.btn.ghost.sm', { type: 'button', 'data-answer': 'decline', onclick: () => answer(false) }, t('cn.in.decline'))));
   document.body.append(box); boxes.set(rq.id, shut); startRing(rq.id);
-  setTimeout(shut, Math.max(1000, new Date(rq.expires_at) - Date.now()));
+  const late = setTimeout(shut, Math.max(1000, new Date(rq.expires_at) - Date.now()));
 }
 async function pollRequests(n = 0) {
   // requests reach only a scholar who switched "available now" on (018); nothing to ask for otherwise
