@@ -378,7 +378,7 @@ async function rejoin(c, LK) {
 }
 
 // connect to the LiveKit room of call `id` (the database already allowed it: call_join inside /token)
-async function connect(id, { title, fallback = null }) {
+async function connect(id, { title, fallback = null, accepted = false }) {
   stopRing();
   if (cur) await cleanup();
   // LiveKit itself failed (not a refusal by the database): end the in-app call, then offer the booking's Jitsi room
@@ -391,7 +391,7 @@ async function connect(id, { title, fallback = null }) {
   const c = cur;
   c.ui = overlay(); c.ui.title.textContent = title || t('call.active'); setStatus(t('call.connecting')); renderControls();
   let tok;
-  try { tok = await api('token', { call_id: id }); }
+  try { tok = await api('token', accepted ? { call_id: id, accepted } : { call_id: id }); }
   catch (e) { if (e?.status === 503 && /unavailable/.test(e.message)) return mediaFailed(); toast(errText(e), true); return cleanup(); }
   if (cur !== c) return;
   c.group = !!tok.group; c.cameraAllowed = !!tok.camera_allowed && !c.group; c.cam = c.wantCam = c.cameraAllowed && !!tok.camera_on_start;
@@ -413,7 +413,8 @@ async function connect(id, { title, fallback = null }) {
 // ---------------------------------------------------------------- entry points ------------------------------
 // one-to-one call from a booking (kind audio -> voice; kind video -> voice or video)
 let starting = false;   // one call_start at a time (a second tap while it runs does nothing)
-export async function startCall(consultationId, video, title) {
+// accepted: the other person has just said yes to this call ("call now"): their app answers by itself, see expectCall
+export async function startCall(consultationId, video, title, accepted = false) {
   if (starting) return;
   starting = true;
   let r;
@@ -425,7 +426,7 @@ export async function startCall(consultationId, video, title) {
     if (/CALL_NOT_ALLOWED|CALL_/.test(m)) return toast(t('call.err.window'), true);
     return toast(errMsg(r.error), true);
   }
-  return connect(r.data, { title, fallback: { consultationId, video: !!video } });
+  return connect(r.data, { title, accepted, fallback: { consultationId, video: !!video } });
 }
 
 // The booking's Jitsi room (POST /api/v1/calls/fallback runs call_fallback_room: the same rules as an in-app call).
@@ -451,6 +452,26 @@ export const joinCall = (callId, title) => connect(callId, { title });
 
 // ---------------------------------------------------------------- incoming calls ----------------------------
 let pollId = null, shown = new Set(); const boxes = new Map();   // call -> takes its box away
+async function take(call) {
+  const r = await S.sb.rpc('call_answer', { p_call: call.call_id, p_accept: true });
+  if (r.error || r.data === 'gone') { if (!call.is_group || r.error) return toast(t('call.missed'), true); }
+  connect(call.call_id, { title: call.is_group ? call.title : call.caller_name });
+}
+// "Call now" (js/callnow.js): the scholar has pressed Accept, the member's app starts the call a few seconds later. That one
+// call - the same name, voice or video as accepted - is taken when it comes and does not ring a second time. Not in time
+// (or after a new page load): it rings like any other call. over(true | false | null): it came | did not | nobody waits any more
+let due = null;
+export function expectCall({ name, video }, over, ms = 40_000) {
+  due?.end(null);
+  const d = due = { name: name || '', video, refuse: false, end: how => { if (due !== d) return; due = null; clearInterval(ask); clearTimeout(last); over(how); } };
+  const ask = setInterval(() => { pollIncoming().catch(() => {}); }, 1000), last = setTimeout(() => d.end(false), ms);
+  return d;
+}
+function takeDue(d, call) {
+  d.end(true);
+  if (d.refuse) return S.sb.rpc('call_answer', { p_call: call.call_id, p_accept: false });
+  return take(call);
+}
 function incomingBox(call) {
   const shut = () => { box.remove(); boxes.delete(call.call_id); stopRing(call.call_id); };
   const box = h('div.card.call-in', { role: 'alertdialog', 'aria-label': t('call.incoming'),
@@ -459,12 +480,7 @@ function incomingBox(call) {
     h('strong', call.is_group ? t('call.incoming.group') : t('call.incoming')),
     h('div', call.is_group ? (call.title || '') : (call.caller_name || t('call.anon')), call.video ? ' · ' + t('call.video') : ' · ' + t('call.voice')),
     h('div.row', { style: 'gap:8px;margin-top:8px' },
-      h('button.btn.sm', { type: 'button', onclick: async () => {
-        shut();
-        const r = await S.sb.rpc('call_answer', { p_call: call.call_id, p_accept: true });
-        if (r.error || r.data === 'gone') { if (!call.is_group || r.error) return toast(t('call.missed'), true); }
-        connect(call.call_id, { title: call.is_group ? call.title : call.caller_name });
-      } }, icon('phone'), t('call.accept')),
+      h('button.btn.sm', { type: 'button', onclick: () => { shut(); take(call); } }, icon('phone'), t('call.accept')),
       h('button.btn.ghost.sm', { type: 'button', onclick: async () => { shut(); await S.sb.rpc('call_answer', { p_call: call.call_id, p_accept: false }); } }, t('call.decline'))));
   document.body.append(box); boxes.set(call.call_id, shut); startRing(call.call_id);
   setTimeout(shut, 60_000);
@@ -474,7 +490,10 @@ async function pollIncoming(n = 0) {
   const r = await S.sb.rpc('call_incoming');
   if (r.error || cur) return;
   for (const [id, shut] of boxes) if (!(r.data || []).some(c => c.call_id === id)) shut();   // answered on another device, or the caller hung up
-  for (const c of r.data || []) if (!shown.has(c.call_id)) { shown.add(c.call_id); incomingBox(c); }
+  for (const c of r.data || []) if (!shown.has(c.call_id)) {
+    shown.add(c.call_id);
+    if (due && !c.is_group && c.video === due.video && (c.caller_name || '') === due.name) takeDue(due, c); else incomingBox(c);
+  }
 }
 // the page is closed during a one-to-one call: tell the database, or both people would count as "on another call". A browser
 // often drops the last request of a page that has a service worker: the worker, which stays, sends it as well (twice is harmless)

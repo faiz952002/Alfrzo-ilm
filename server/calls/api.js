@@ -14,6 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const MAX_BODY = 4096;
 const TIMEOUT = 8000;
 const MINUTE = 60_000;
+const SETTLE = 5000;
 
 const refusal = { CALL_NOT_ALLOWED: [403, 'not allowed'], FORBIDDEN: [403, 'not allowed'], SESSION_FULL: [409, 'session full'],
   NOT_AUTHENTICATED: [401, 'login required'] };
@@ -71,6 +72,9 @@ export function callsApi(cfg, { lk, log = console }) {
   // phones whose app is closed (ring.js); the answer to the person who calls never waits for it
   const phones = ringer(cfg, { log, read: async path => { const r = await sbFetch(path, { service: true }); if (!r.ok || !Array.isArray(r.data)) throw Object.assign(new Error('read'), { status: r.status }); return r.data; } });
   const ringing = async id => { const r = await sbFetch(`/rest/v1/call_participants?call_id=eq.${id}&status=eq.ringing&select=user_id`, { service: true }); return r.ok && Array.isArray(r.data) ? r.data.map(x => x.user_id) : []; };
+  // "call now": the scholar pressed Accept a moment ago and their app takes the call by itself. Their devices are alerted only
+  // if that did not happen (the browser may say so: it can only make its own call ring later)
+  const stillRinging = async id => { await new Promise(r => setTimeout(r, calls.settleMs ?? SETTLE)); return ringing(id); };
   const livekitRoom = room => calls.roomPrefix + room;
 
   // POST /api/v1/calls/token {call_id} - first token and every renewal: call_join again as the person (D2)
@@ -89,7 +93,8 @@ export function callsApi(cfg, { lk, log = console }) {
     catch (e) { log.warn?.('calls: LiveKit room could not be prepared', e?.status || ''); return send(res, 503, { error: 'calls unavailable' }); }
     const tok = participantToken({ apiKey: calls.livekit.apiKey, apiSecret: calls.livekit.apiSecret, identity: 'p_' + j.participant,
       name: j.name, room, cameraAllowed, ttlS: calls.tokenTtlS });
-    if (j.host === true) phones.ring({ id: f.body.call_id, what: group ? 'group' : j.video === true ? 'video' : 'audio', name: j.name, users: () => ringing(f.body.call_id), seconds: 45 });
+    if (j.host === true) phones.ring({ id: f.body.call_id, what: group ? 'group' : j.video === true ? 'video' : 'audio', name: j.name,
+      users: () => (f.body.accepted === true && !group ? stillRinging : ringing)(f.body.call_id), seconds: 45 });
     return send(res, 200, { url: calls.livekit.url, token: tok, expires_in: calls.tokenTtlS, group, camera_allowed: cameraAllowed,
       camera_on_start: cameraAllowed && j.camera_on_start === true });
   }

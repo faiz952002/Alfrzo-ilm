@@ -35,6 +35,7 @@ addStrings({
   'cn.in.accept': 'मानें', 'cn.in.decline': 'मना करें',
   'cn.in.accepted': 'मान लिया। सदस्य के कॉल करते ही घंटी बजेगी।',
   'cn.in.accepted.pay': 'मान लिया। सदस्य के पेमेंट के बाद कॉल होगी।',
+  'cn.in.connect': 'मान लिया। {name} से जोड़ रहे हैं…', 'cn.in.nocall': '{name} की कॉल नहीं आई। वे दोबारा कॉल कर सकते हैं।',
   'cn.in.gone': 'यह रिक्वेस्ट अब नहीं है',
   'cn.in.busy': 'आपकी इस समय दूसरी बुकिंग है',
   // switch camera
@@ -91,6 +92,7 @@ addStrings({
   'cn.in.accept': 'Accept', 'cn.in.decline': 'Decline',
   'cn.in.accepted': 'Accepted. Your phone rings as soon as the member calls.',
   'cn.in.accepted.pay': 'Accepted. The call happens after the member pays.',
+  'cn.in.connect': 'Accepted. Connecting you with {name}…', 'cn.in.nocall': 'The call from {name} did not come. They can call again.',
   'cn.in.gone': 'This request is no longer open',
   'cn.in.busy': 'You have another booking at this time',
   'call.flip': 'Switch camera', 'call.err.flip': 'Could not switch the camera',

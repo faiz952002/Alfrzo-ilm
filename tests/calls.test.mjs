@@ -181,6 +181,9 @@ test('phone alert: rung when the host gets the token (once per call), never for 
   assert.equal((await tok()).status, 200); await later();
   assert.equal(sbState.reads[0], `call_participants?call_id=eq.${CALL}&status=eq.ringing&select=user_id`); assert.equal(sbState.reads.length, 3); assert.ok(sbState.reads.slice(1).every(x => x.includes(USER['tok.ali']) && !x.includes(USER['tok.host'])));
   assert.equal((await tok()).status, 200); await later(); assert.equal(sbState.reads.length, 3, 'a renewed token does not ring again');
+  // "call now" just accepted: the scholar's app takes the call by itself, so the devices are asked for a little later
+  const S2 = '88888888-8888-4888-8888-888888888888'; a.cfg.calls.settleMs = 300; sbState.reads = []; assert.equal((await a.post('/api/v1/calls/token', { token: 'tok.host', json: { call_id: S2, accepted: true } })).status, 200); await later(); assert.deepEqual(sbState.reads, []); await later(); await later(); await later();
+  assert.equal(sbState.reads[0], `call_participants?call_id=eq.${S2}&status=eq.ringing&select=user_id`, 'still ringing: the devices are alerted');
   reset(); const ring = (token, id) => a.post('/api/v1/calls/ring', { token, json: { request_id: id } });
   assert.equal((await ring('tok.host', BOOKING)).status, 403, 'not their request'); assert.equal((await ring('tok.ali', CALL)).status, 403); assert.equal((await ring('tok.ali', 'x')).status, 400); assert.equal((await ring('bad', BOOKING)).status, 401);
   assert.ok(sbState.reads.every(x => x.startsWith(USER['tok.ali']) || x.startsWith(USER['tok.host'])), 'the request is read as the person, never with the service key');

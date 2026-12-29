@@ -519,7 +519,7 @@ test('call test screen: the microphone level moves, a recording plays back, choi
 });
 
 // ---- Phase 6: "call now" (migration 019), the camera switch and the missed-call notification ----
-test('call now: a member asks an available scholar; the scholar accepts; the call rings; switch camera; caller hangs up -> missed-call notice', async () => {
+test('call now: a member asks an available scholar; ONE Accept starts the call; switch camera; a later call that is not answered -> missed-call notice', async () => {
   const C = uid('callclient@example.org'), H = uid('callscholar@example.org');
   // the earlier booking is over; the scholar offers a free 15-minute video call and switches "available now" on
   sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active');
@@ -545,11 +545,14 @@ test('call now: a member asks an available scholar; the scholar accepts; the cal
   await sp.waitForFunction(() => window.__ring.on === 1);   // a request rings as well
   assert.match(await sp.locator('.cn-in').innerText(), /would like a video call now[\s\S]*Free[\s\S]*15 min[\s\S]*prayer times/);
   const before = (await rec(cp))?.connects.length || 0;
-  await sp.click('.cn-in [data-answer="accept"]');
-  // the member's app starts the call by itself; the scholar's phone rings
+  await sp.evaluate(() => { window.__rangAgain = 0; new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList?.contains('call-in')) window.__rangAgain++; }))).observe(document.body, { childList: true }); });
+  await sp.click('.cn-in [data-answer="accept"]'); await sp.waitForSelector('.cn-in[data-due]:has-text("Connecting you with")');
+  // the member's app starts the call by itself; the scholar's app takes it by itself: no second ring, no second Accept
   await cp.waitForFunction(n => (window.__lk?.connects?.length || 0) > n, before, { timeout: 15000 });
   assert.equal(sql(`select r.status||'|'||k.status||'|'||k.kind||'|'||k.price_paise from call_requests r join consultations k on k.id = r.consultation_id where r.user_id='${C}'`), 'accepted|confirmed|video|0');
-  await sp.waitForSelector('[role=alertdialog]:has-text("Incoming call")', { timeout: 15000 });
+  await sp.waitForSelector('[role=dialog] [data-mic="on"]', { timeout: 15000 }); await sp.waitForFunction(() => !document.querySelector('.cn-in'));
+  assert.deepEqual(await sp.evaluate(() => [window.__rangAgain, window.__ring.on, window.__ring.all]), [0, 0, 1], 'it rang once, for the request');
+  assert.equal(sql(`select c.status||'|'||c.video||'|'||(select count(*) from call_participants p where p.call_id = c.id and p.status = 'joined') from calls c order by created_at desc limit 1`), 'active|true|2');
   // switch camera: only the camera track is restarted, the microphone is not touched
   await cp.waitForSelector('[role=dialog] button[data-flip="user"]');
   const micBefore = (await rec(cp)).mic.length;
@@ -564,7 +567,12 @@ test('call now: a member asks an available scholar; the scholar accepts; the cal
   await cp.waitForFunction(() => /Could not switch the camera/.test(document.getElementById('toasts').textContent));
   assert.equal(await cp.locator('[role=dialog] button[data-flip="user"]').count(), 1, 'a failed switch keeps the camera it had');
   await cp.evaluate(() => { window.__lkFlipError = false; });
-  // the member hangs up before the scholar answered: the scholar is told about the missed call
+  await cp.click('[role=dialog] button:has-text("Leave")');
+  for (const p of [cp, sp]) await p.waitForFunction(() => !document.querySelector('[role=dialog] [data-mic]'), null, { timeout: 12000 });
+  assert.equal(Number(missed()), missed0, 'an answered call is not missed');
+  // a later call in the same booking was not accepted before: it rings. The member hangs up first: the scholar is told about the missed call
+  await go(cp, '/consultations'); await cp.waitForSelector('button[data-call]'); await cp.locator('button[data-call]').last().click(); await cp.waitForSelector('[role=dialog] [data-mic]');
+  await sp.waitForSelector('[role=alertdialog]:has-text("Incoming call")', { timeout: 15000 }); await sp.waitForFunction(() => window.__ring.on === 1);
   await cp.click('[role=dialog] button:has-text("Leave")');
   await cp.waitForFunction(() => !document.querySelector('[role=dialog] [data-mic]'));
   assert.equal(Number(missed()), missed0 + 1, 'exactly one new missed-call notice');
@@ -610,6 +618,21 @@ test('call now: a declined request tells the member to try later', async () => {
        update consultations set status = 'confirmed' where id = '${K}'`);
 });
 
+test('call now: after Accept only the call of that member is taken by itself, anybody else rings; Cancel refuses it', async () => {
+  const H = uid('callscholar@example.org'), sp = scholar.page, cp = client.page;
+  sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active'); update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'; delete from call_requests; update calls set created_at = created_at - interval '1 hour'`);
+  await go(sp, '/dashboard'); await go(cp, `/scholar/${H}`); await cp.waitForSelector('button.sp-callnow'); await cp.click('button.sp-callnow'); await cp.click('.sheet [data-cn-send]');
+  await sp.waitForSelector('.cn-in[role=alertdialog]', { timeout: 15000 }); const name = await sp.locator('.cn-in').innerText();
+  // another person's call comes first (a stand-in answer): it rings and nothing is opened by itself
+  let go1; const held = new Promise(r => { go1 = r; }); await cp.route(/\/rpc\/call_start$/, async r => { await held; await r.fallback(); });   // the member's call waits for this test
+  let first = true; await sp.route(/\/rpc\/call_incoming$/, r => { if (!first) return r.fallback(); first = false; return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ call_id: '99999999-9999-4999-8999-999999999999', video: true, is_group: false, caller_name: 'Somebody else', title: null }]) }); });
+  await sp.click('.cn-in [data-answer="accept"]'); await sp.waitForSelector('.call-in:has-text("Somebody else")', { timeout: 8000 }); assert.equal(await sp.locator('[role=dialog] [data-mic]').count(), 0); assert.ok(!name.includes('Somebody else'));
+  // the scholar changes their mind: the call is refused when it comes
+  await sp.waitForFunction(() => !document.querySelector('.call-in')); await sp.click('.cn-in[data-due] [data-answer="stop"]'); assert.equal(await sp.locator('.cn-in').count(), 0); go1(); await cp.waitForSelector('[role=dialog]', { timeout: 15000 });
+  const end = Date.now() + 12000, last = () => sql(`select status from calls order by created_at desc limit 1`); while (Date.now() < end && last() !== 'declined') await new Promise(r => setTimeout(r, 200));
+  assert.equal(last(), 'declined'); assert.equal(await sp.locator('[role=dialog] [data-mic]').count(), 0); await cp.waitForFunction(() => !document.querySelector('[role=dialog] [data-mic]'), null, { timeout: 12000 }); await sp.unroute(/\/rpc\/call_incoming$/); await cp.unroute(/\/rpc\/call_start$/);
+});
+
 test('call now again: a short call does not block the scholar for the rest of the hour (029); before 029 the app uses the open time', async () => {
   const C = uid('callclient@example.org'), H = uid('callscholar@example.org'), sp = scholar.page, cp = client.page;
   sql(`update calls set status = 'ended', ended_at = now() where status in ('ringing','active'); update consultations set status = 'completed' where scholar_id = '${H}' and status = 'confirmed'; delete from call_requests`);
@@ -618,7 +641,7 @@ test('call now again: a short call does not block the scholar for the rest of th
   const askNow = async () => { await go(cp, `/scholar/${H}`); await cp.waitForSelector('button.sp-callnow'); await cp.click('button.sp-callnow'); await cp.click('.sheet [data-cn-send]'); };
   const until = async (f, want, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end && f() !== want) await new Promise(r => setTimeout(r, 150)); return f(); };
   await go(sp, '/dashboard'); await askNow(); await cp.waitForSelector('.sheet [data-cn-state="waiting"]');
-  await sp.click('.cn-in [data-answer="accept"]', { timeout: 15000 }); await sp.click('.call-in button:has-text("Accept")', { timeout: 15000 });
+  await sp.click('.cn-in [data-answer="accept"]', { timeout: 15000 }); await sp.waitForSelector('[role=dialog] [data-mic]', { timeout: 15000 });
   await cp.waitForSelector('[role=dialog] [data-mic]'); assert.equal(await until(last, 'active'), 'active');
   assert.equal(await until(() => sql(`select count(*) from call_participants where seen_at is not null and status = 'joined'`), '2'), '2', 'the database sees both apps in the call');
   // the member closes the page in the middle of the call: the call ends for both
