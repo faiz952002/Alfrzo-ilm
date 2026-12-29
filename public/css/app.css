@@ -1904,3 +1904,18 @@ html[lang=ar] .h9-rulings .h9-lb b{font-size:calc(20.5*var(--u)*var(--fs,1));lin
 @media(min-width:900px){.rd-tools{top:82px}}
 @media(max-width:560px){.rd-tools{gap:4px;flex-wrap:nowrap;padding:6px} .rd-tools>div{gap:4px;flex:2 1 0;min-width:0} .rd-tools>div:first-child{flex:3.2 1 0} .rd-tools>div:nth-child(3){flex:1 1 0} .rd-tools>.speak{flex:3 1 0!important} .rd-t{flex:1 1 0;min-width:0;height:44px;padding:0} .rd-listen span{display:none}}
 @media(prefers-reduced-motion:reduce){.lb-card,.lb-card *,.lb-sect *,.rd-bar i{transition:none!important}}
+/* a running call: window at the bottom, or small (the page can be read), its messages, the scholar's note */
+.call-box{position:fixed;inset:auto 12px 12px 12px;max-width:520px;max-height:calc(100dvh - 24px);overflow:auto;margin:0 auto;z-index:1000;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.call-head{display:flex;align-items:flex-start;gap:8px} .call-line{display:flex;gap:10px;align-items:baseline} .call-time{font-variant-numeric:tabular-nums;font-weight:700} .call-min{flex:none;touch-action:manipulation} .call-min svg{width:20px;height:20px}
+.call-net:empty{display:none} .call-net{margin-top:4px;padding:6px 10px;border-radius:10px;background:var(--gold-100,#fff3d6);color:#6a4b00;font-weight:600}
+.call-box [data-shared]{grid-column:1/-1;max-height:56dvh;object-fit:contain;background:#000;border-radius:10px}
+@media(max-height:560px){.call-box:not([data-mini]) video:not([data-shared]){max-height:38dvh;object-fit:contain}}
+.call-chat{margin:8px 0;border-top:1px solid var(--line);padding-top:8px} .call-chat[hidden]{display:none} .cc-list{max-height:min(34dvh,260px);overflow:auto} .cc-list a{color:var(--link,#1d4ed8);text-decoration:underline} .cc-none{margin:0} .cc-page{margin-bottom:8px} .cc-form{display:flex;gap:8px} .cc-form input{flex:1;min-width:0}
+.call-box[data-mini]{inset:auto auto calc(var(--call-b,86px) + env(safe-area-inset-bottom)) auto;right:10px;width:176px;margin:0;padding:8px;border-radius:16px;overflow:hidden;cursor:grab;touch-action:none;z-index:85;transition:none}
+.call-box[data-mini][data-side=left]{right:auto;left:10px}
+.call-box[data-mini] :is(.call-net,.call-mic,.call-remote,.call-cam,.call-who,.call-chat,ul,[data-self],.btn:not([data-mic],[data-leave],.call-sound)),.call-box[data-mini] .call-line>div{display:none}
+.call-box[data-mini] h3{font-size:calc(14px*var(--fs,1));margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .call-box[data-mini] .call-head>.grow{min-width:0} .call-box[data-mini] video{height:auto;max-height:150px;object-fit:cover;border-radius:10px;pointer-events:none}
+.call-box[data-mini] .row{margin-top:6px!important;flex-wrap:nowrap!important} .call-box[data-mini] .row .btn{flex:1;min-width:0;padding:8px 0;font-size:0;gap:0;justify-content:center} .call-box[data-mini] .row .btn svg{width:20px;height:20px;margin:0}
+.call-box[data-mini]:has([data-chat].btn:not(.ghost))::after{content:"";position:absolute;top:6px;left:6px;width:10px;height:10px;border-radius:50%;background:#e11d48}
+.cnote-card{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--em-50,#f1f6ff);border-inline-start:4px solid var(--gold,#c79a2b)} .cnote-card b{display:flex;align-items:center;gap:6px} .cnote-card b svg{width:16px;height:16px} .cnote-card p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere} .qn-night .cnote-card{background:#101d40}
+.free-alert:empty{display:none}

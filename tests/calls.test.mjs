@@ -138,7 +138,7 @@ test('A3 / A4 / A12: token - one room, app identity, 120 s, microphone only for 
   // 1:1 video booking: camera allowed
   sbState.joinResult = { ...sbState.joinResult, video: true, camera_allowed: true, camera_on_start: true };
   const v = verifyJwt((await (await a.post('/api/v1/calls/token', { token: 'tok.ali', json: { call_id: CALL } })).json()).token, LK_SECRET);
-  assert.deepEqual(v.video.canPublishSources, ['microphone', 'camera']);
+  assert.deepEqual(v.video.canPublishSources, ['microphone', 'camera', 'screen_share', 'screen_share_audio']);
 });
 
 test('A11 / safeguard 1: a group token never has camera permission - even if the database said so - host included', async () => {

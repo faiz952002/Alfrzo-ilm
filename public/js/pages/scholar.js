@@ -7,6 +7,7 @@ import { withReelSrc } from './reels.js';
 import { avatarEl } from '../avatar.js';
 import { has018, stars } from '../ulama.js';
 import { callNowReady, callNowButton } from '../callnow.js';
+import { freeAlert } from '../freealert.js';
 
 // Public profile of a verified scholar: cover, real counts, follow / book, then answers, reels and about.
 export default async function scholar(view, ctx) {
@@ -50,7 +51,8 @@ export default async function scholar(view, ctx) {
       sc.city || sc.state ? h('li.sp-city', icon('pin'), h('span', { dir: 'auto' }, [sc.city, sc.state].filter(Boolean).join(', '))) : null,
       h('li', icon('badge'), h('span', t('sch.verifiednote')))),
     h('div.sp-actions', btn, h('a.btn.ghost', { href: `/consult/${id}` }, icon('calendar'), t('consult.title')),
-      ...(cn && sc.available_now && id !== S.user?.id ? [callNowButton(sc, '.sp-callnow')] : [])),
+      ...(cn && sc.available_now && id !== S.user?.id ? [callNowButton(sc, '.sp-callnow')] : []),
+      ...(cn && has018(sc) && !sc.available_now ? [freeAlert(sc)] : [])),
     tabs, body);
 
   async function show() {

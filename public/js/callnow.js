@@ -6,6 +6,7 @@ import { containsContactInfo } from './rules.js';
 import { api, callsOn, expectCall, startCall } from './call.js';
 import { askWhen, mayAsk, readyToRing, startRing, stopRing } from './ring.js';
 import { nameChoice } from './namechoice.js';
+import { freeAlert } from './freealert.js';
 import { payForConsultation } from './pages/consult.js';
 
 // "Call now" (migration 019): a member asks an available scholar for a call; the scholar accepts within 2 minutes;
@@ -49,7 +50,7 @@ export async function openCallNow(s) {
     };
     paint();
     const topic = h('textarea.cn-topic', { maxlength: 300, rows: 2, dir: 'auto', placeholder: t('cn.topic'), 'aria-label': t('cn.topic') });
-    const err = h('div.err', { role: 'alert' });
+    const err = h('div.err', { role: 'alert' }), free = h('div');
     const send = h('button.btn.sm', { type: 'button', 'data-cn-send': '' }, icon('phone'), t('cn.send'));
     send.onclick = async () => {
       err.textContent = '';
@@ -61,11 +62,11 @@ export async function openCallNow(s) {
         const k = await openTime(s.id, kind).catch(() => null);
         if (k && callsOn()) { close(); toast(t('cn.again')); return startCall(k.id, kind === 'video' && k.kind === 'video', s.display_name); }
       }
-      if (r.error) { err.textContent = reqErr(r.error); return; }
+      if (r.error) { err.textContent = reqErr(r.error); if (/BUSY|SCHOLAR_UNAVAILABLE/.test(r.error.message || '')) free.replaceChildren(freeAlert(s)); return; }
       close(); waitFor(r.data, s);
       api('ring', { request_id: r.data }).catch(() => {});   // the scholar's phone, if the app is closed there
     };
-    sheet.append(h('h2', t('cn.title', { name: s.display_name })), kinds, paidNote, topic, nameChoice(), h('p.small.muted', t('cn.note')), err,
+    sheet.append(h('h2', t('cn.title', { name: s.display_name })), kinds, paidNote, topic, nameChoice(), h('p.small.muted', t('cn.note')), err, free,
       h('div.row', { style: 'justify-content:flex-end;gap:8px;margin-top:12px' }, h('button.btn.ghost.sm', { type: 'button', onclick: close }, t('cn.cancel')), send));
   });
 }
@@ -119,8 +120,8 @@ function waitFor(id, s) {
         } }, t('cn.pay'));
         return finish('pay', t('cn.accepted.pay', { name }), pay);
       }
-      if (st.status === 'declined') return finish('declined', t('cn.declined', { name }));
-      if (st.status === 'expired') return finish('expired', t('cn.expired', { name }));
+      if (st.status === 'declined') return finish('declined', t('cn.declined', { name }), freeAlert(s));
+      if (st.status === 'expired') return finish('expired', t('cn.expired', { name }), freeAlert(s));
       finish('gone', t('cn.in.gone'));
     };
     sheet.append(h('h2', t('cn.title', { name })), ring, msg, left, acts);

@@ -17,9 +17,9 @@ let browser, stack, lkServer, lkPort; const lkCalls = []; const errors = [];
 // stand-in for livekit-client: records what the app asks for; never touches a camera or microphone
 const FAKE_LIB = `(() => {
   const rec = window.__lk = { connects: [], mic: [], micOpts: [], cam: [], camOpts: [], camNow: null, flips: [], disconnects: 0, rooms: [], stopped: 0, detached: 0, startAudio: 0 };
-  const Source = { Microphone: 'microphone', Camera: 'camera' };
+  const Source = { Microphone: 'microphone', Camera: 'camera', ScreenShare: 'screen_share' };
   const RoomEvent = { TrackSubscribed: 'ts', TrackUnsubscribed: 'tu', Reconnecting: 'rc', Reconnected: 'rd', Disconnected: 'dc',
-    TrackMuted: 'tm', TrackUnmuted: 'tum', LocalTrackPublished: 'ltp', LocalTrackUnpublished: 'ltu', AudioPlaybackStatusChanged: 'aps' };
+    TrackMuted: 'tm', TrackUnmuted: 'tum', LocalTrackPublished: 'ltp', LocalTrackUnpublished: 'ltu', AudioPlaybackStatusChanged: 'aps', ConnectionQualityChanged: 'cq' };
   const room = () => rec.rooms.at(-1);
   const fire = (r, ev, ...a) => (r.h[ev] || []).slice().forEach(f => f(...a));
   // test hook: the connection is lost for good (what LiveKit reports with the Disconnected event)
@@ -31,10 +31,13 @@ const FAKE_LIB = `(() => {
     const r = room(); const p = r.remote; let t = p.tracks.get(id);
     if (!t) { t = { kind, sid: id, attachedElements: [], attach() { const el = document.createElement(kind); el.dataset.fake = id; this.attachedElements.push(el); return el; },
       detach() { rec.detached++; const els = this.attachedElements; this.attachedElements = []; return els; } };
-      p.tracks.set(id, t); p.pubs.set(id, { source: kind === 'audio' ? Source.Microphone : Source.Camera, kind, isMuted: false, track: t }); }
+      p.tracks.set(id, t); p.pubs.set(id, { source: kind === 'audio' ? Source.Microphone : /screen/.test(id) ? Source.ScreenShare : Source.Camera, kind, isMuted: false, track: t }); }
     fire(r, RoomEvent.TrackSubscribed, t, p.pubs.get(id), p);
   };
   rec.remoteMute = (muted, id = 'r-audio') => { const r = room(), p = r.remote, pub = p.pubs.get(id); pub.isMuted = muted; fire(r, muted ? RoomEvent.TrackMuted : RoomEvent.TrackUnmuted, pub, p); };
+  // test hooks: whose network is weak; the other side shows a screen
+  rec.quality = (q, who) => { const r = room(); fire(r, RoomEvent.ConnectionQualityChanged, q, who === 'me' ? r.localParticipant : r.remote); };
+  rec.remoteScreen = () => { rec.remote('video', 'r-screen'); };
   // test hook: the phone itself pauses the microphone (another app, a phone call): LiveKit reports TrackMuted for our track
   rec.localPause = () => { const r = room(), lp = r.localParticipant; lp.state.micMuted = true; fire(r, RoomEvent.TrackMuted, { source: Source.Microphone }, lp); };
   class Room {
@@ -64,6 +67,8 @@ const FAKE_LIB = `(() => {
           state.micMuted = !v;
           (this.h[v ? RoomEvent.TrackUnmuted : RoomEvent.TrackMuted] || []).slice().forEach(f => f({ source: Source.Microphone }, this.localParticipant));
         },
+        get isScreenShareEnabled() { return !!state.screen; },
+        setScreenShareEnabled: async (v, o) => { (rec.screen ||= []).push([v, o]); if (window.__lkScreenError) throw Object.assign(new Error('x'), { name: window.__lkScreenError }); state.screen = v; },
         setCameraEnabled: async (v, o) => {
           rec.cam.push(v); rec.camOpts.push(o === undefined ? null : o);
           if (window.__lkCamError) { const e = new Error('camera failed'); e.name = window.__lkCamError; throw e; }
@@ -88,6 +93,8 @@ const mk = async who => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(() => {
     try { localStorage.setItem('askdeen.lang', 'en'); } catch {}
+    // the screen lock of the phone: how many are held now, how often it was asked for
+    window.__wake = { held: 0, asked: 0 }; try { Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { window.__wake.asked++; window.__wake.held++; const l = new EventTarget(); l.release = async () => { if (l.done) return; l.done = true; window.__wake.held--; l.dispatchEvent(new Event('release')); }; return l; } } }); } catch {}
     // what rings: loops playing now, and vibration
     window.__ring = { on: 0, all: 0, buzz: [] }; const P = AudioContext.prototype, make = P.createBufferSource; navigator.vibrate = x => { window.__ring.buzz.push(x); return true; };
     P.createBufferSource = function () { const n = make.call(this), start = n.start, stop = n.stop; n.start = function (...a) { if (this.loop) { window.__ring.on++; window.__ring.all++; window.__ring.len = this.buffer.duration; } return start.apply(this, a); }; n.stop = function (...a) { if (this.loop) window.__ring.on--; return stop.apply(this, a); }; return n; };
@@ -164,7 +171,7 @@ test('a confirmed video booking shows in-app voice + video buttons instead of th
   assert.equal(c.iss, 'APIe2etest'); assert.match(c.sub, /^p_[0-9a-f-]{36}$/);
   assert.ok(c.exp - c.nbf <= 130, 'short-lived token');
   assert.match(c.video.room, /^e2e-c_[0-9a-f]{32}$/);
-  assert.deepEqual([...c.video.canPublishSources].sort(), ['camera', 'microphone']);
+  assert.deepEqual([...c.video.canPublishSources].sort(), ['camera', 'microphone', 'screen_share', 'screen_share_audio']);
   for (const k of ['roomAdmin', 'roomRecord', 'canPublishData', 'canUpdateOwnMetadata', 'hidden']) assert.ok(c.video[k] !== true, k + ' must not be granted');
   assert.deepEqual(r.mic, [true]);
   assert.deepEqual(r.micOpts, [null], 'nothing chosen on /call-test: the library defaults, exactly as before');
@@ -330,6 +337,50 @@ test('connection lost for good: the app asks for a NEW token (database re-check)
   await page.waitForFunction(() => /In call/.test(document.querySelector('[role=dialog]')?.textContent || ''));
 });
 
+test('during the call: the window gets small and the app can be used behind it, the screen stays on, weak network and a shared screen are shown', async () => {
+  const { page } = client, box = page.locator('.call-box');
+  assert.deepEqual(await page.evaluate(() => [window.__wake.held, window.__wake.asked]), [1, 1], 'the phone does not go dark');
+  await page.waitForFunction(() => /^\d+:\d\d$/.test(document.querySelector('.call-time').textContent), null, { timeout: 8000 });
+  // small: only the picture, the name, Mute and Leave; the page behind can be used and changed, the call goes on
+  await page.click('.call-min'); assert.equal(await box.getAttribute('aria-modal'), 'false');
+  const r = await box.boundingBox(); assert.ok(r.width <= 180 && r.height <= 260, JSON.stringify(r)); assert.ok(r.y + r.height <= 844 - 70, 'above the menu');
+  assert.deepEqual(await page.locator('.call-box button:visible').evaluateAll(b => b.map(x => x.dataset.mic || ('leave' in x.dataset ? 'leave' : x.dataset.min))), ['on', 'on', 'leave']);
+  const rooms = await page.evaluate(() => window.__lk.rooms.length);
+  await page.locator('.bottomnav a[href="/quran"]').click(); await page.waitForFunction(() => location.pathname === '/quran'); await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => window.__lk.rooms.length), rooms, 'the same connection'); assert.equal((await micUi(page)).lk, true); assert.ok(await box.isVisible());
+  // moved to the other side with the finger; a tap makes it big again
+  const at = await box.boundingBox(); await page.mouse.move(at.x + 60, at.y + 14); await page.mouse.down(); await page.mouse.move(70, 300, { steps: 6 }); await page.mouse.up();
+  const to = await box.boundingBox(); assert.ok(to.x <= 12 && to.y < at.y, JSON.stringify([at, to])); assert.equal(await box.getAttribute('data-mini'), '', 'moving does not open it');
+  await page.mouse.click(to.x + 60, to.y + 14); assert.equal(await box.getAttribute('data-mini'), null); assert.equal(await box.getAttribute('aria-modal'), 'true');
+  // whose network is weak
+  await page.evaluate(() => window.__lk.quality('poor', 'other')); assert.match(await page.locator('.call-net').innerText(), /other person's network is weak/);
+  await page.evaluate(() => window.__lk.quality('lost', 'me')); assert.match(await page.locator('.call-net').innerText(), /Your network is weak/);
+  await page.evaluate(() => { window.__lk.quality('good', 'me'); window.__lk.quality('excellent', 'other'); }); assert.equal(await page.locator('.call-net').innerText(), '');
+  // the screen of a computer: shown and ended; a closed browser window says nothing; the other side's screen is large
+  const scr = page.locator('.call-box [data-screen]'); await scr.click(); await page.waitForSelector('.call-box [data-screen=on]'); assert.match(await page.locator('.call-cam').innerText(), /You are showing your screen/);
+  assert.deepEqual((await rec(page)).screen, [[true, { audio: true }]]); await scr.click(); await page.waitForSelector('.call-box [data-screen=off]');
+  const before = await toastText(page); await page.evaluate(() => { window.__lkScreenError = 'NotAllowedError'; }); await scr.click(); await page.waitForTimeout(200); assert.equal(await toastText(page), before, 'the person changed their mind'); assert.equal(await scr.getAttribute('data-screen'), 'off');
+  await page.evaluate(() => { window.__lkScreenError = 0; window.__lk.remoteScreen(); }); assert.equal(await page.locator('.call-box video[data-shared]').count(), 1); assert.equal((await micUi(page)).lk, true);
+  assert.equal(await scholar.page.evaluate(() => !!document.querySelector('.call-box [data-screen]')), true, 'both may show their screen');
+});
+
+test('during the call: messages go into the chat of the consultation; a page of the app is sent with one tap; no phone numbers', async () => {
+  const a = client.page, b = scholar.page;
+  if (!sql(`select 1 from conversations where consultation_id='${K}'`).trim()) sql(`insert into conversations(consultation_id, user_id, scholar_id) select id, user_id, scholar_id from consultations where id='${K}'`);
+  for (const p of [a, b]) await p.waitForSelector('.call-box [data-chat=shut]', { timeout: 15000 });
+  await a.click('.call-box [data-chat]'); await a.fill('.cc-form input', 'my number is 9876543210'); await a.press('.cc-form input', 'Enter'); await a.waitForFunction(() => /phone/i.test(document.querySelector('#toasts')?.textContent || ''));
+  assert.equal(await a.locator('.call-chat .bub').count(), 0, 'not sent');
+  await a.fill('.cc-form input', 'Which surah did you say?'); await a.press('.cc-form input', 'Enter'); await a.waitForSelector('.call-chat .bub.me'); assert.equal(await a.inputValue('.cc-form input'), '');
+  // the other side: a number on the button, then the message
+  await b.waitForFunction(() => /\(1\)/.test(document.querySelector('.call-box [data-chat]')?.textContent || ''), null, { timeout: 15000 }); await b.click('.call-box [data-chat]');
+  assert.match(await b.locator('.call-chat .bub').innerText(), /Which surah did you say/); assert.ok(!/\(1\)/.test(await b.locator('.call-box [data-chat]').innerText()));
+  await b.locator('.call-chat .cc-page').click(); await b.waitForFunction(() => /Open a page of the Quran/.test(document.querySelector('#toasts')?.textContent || ''), null, { timeout: 5000 });
+  await b.evaluate(() => { history.pushState({}, '', '/quran/2?v=255'); }); await b.locator('.call-chat .cc-page').click(); await b.waitForSelector('.call-chat .bub.me a[href="/quran/2?v=255"]');
+  // a tap on it opens the page behind the call, which gets small
+  const link = a.locator('.call-chat .bub a[href="/quran/2?v=255"]'); await link.waitFor({ timeout: 10000 }); await link.click(); await a.waitForFunction(() => location.pathname === '/quran/2'); assert.equal(await a.locator('.call-box[data-mini]').count(), 1); assert.equal((await micUi(a)).lk, true);
+  await a.click('.call-min'); assert.equal(sql(`select count(*) from messages m join conversations c on c.id = m.conversation_id where c.consultation_id = '${K}'`).trim(), '2', 'kept in the chat');
+});
+
 test('leaving ends the 1:1 call for both: overlay gone, room disconnected', async () => {
   await client.page.click('[role=dialog] button:has-text("Leave")');
   await client.page.waitForFunction(() => !document.querySelector('[role=dialog]'));
@@ -338,11 +389,24 @@ test('leaving ends the 1:1 call for both: overlay gone, room disconnected', asyn
   const r = await rec(client.page);
   assert.ok(r.stopped >= 1, 'local microphone/camera stopped'); assert.ok(r.detached >= 1, 'remote tracks detached');
   assert.equal(await client.page.locator('audio, video').count(), 0);
-  await scholar.page.waitForFunction(() => !document.querySelector('[role=dialog]'), null, { timeout: 10000 });
+  await scholar.page.waitForFunction(() => !document.querySelector('.call-box'), null, { timeout: 10000 });
   assert.equal(sql(`select status from calls where consultation_id='${K}' order by created_at desc limit 1`).trim(), 'ended');
   const q = await rec(scholar.page);
   assert.ok(q.disconnects >= 1 && q.stopped >= 1 && q.detached >= 1, 'the other side cleaned up too');
   assert.equal(await scholar.page.locator('audio, video').count(), 0);
+  assert.equal(await client.page.evaluate(() => window.__wake.held), 0, 'the phone may go dark again');
+});
+
+test('after the call the scholar writes a note (030): only the two of them read it, it can be changed; the member is told', async () => {
+  const b = scholar.page, a = client.page;
+  await b.waitForSelector('.cnote textarea', { timeout: 10000 }); assert.match(await b.locator('.cnote h2').innerText(), /Note for (Call Client|Anonymous)/);
+  await b.fill('.cnote textarea', 'write to me: me@example.org'); await b.click('[data-note-save]'); assert.match(await b.locator('.cnote .err').innerText(), /phone/i);
+  await b.fill('.cnote textarea', 'Make up the missed prayers in order.'); await b.click('[data-note-save]'); await b.waitForSelector('.cnote', { state: 'detached' });
+  await go(a, '/notifications'); await a.waitForFunction(() => /The scholar wrote a note/.test(document.body.innerText));
+  await go(a, '/consultations'); await a.waitForSelector('.cnote-card'); assert.match(await a.locator('.cnote-card').innerText(), /Note from the scholar\s+Make up the missed prayers in order\./); assert.equal(await a.locator('[data-note]').count(), 0, 'the member cannot change it');
+  await go(b, '/dashboard?tab=consults'); if (!(await b.locator('[data-note]').count())) await b.locator('button[role=tab], .chip', { hasText: /Consult/ }).first().click(); await b.waitForSelector(`[data-note="${K}"]`);
+  await b.click(`[data-note="${K}"]`); assert.equal(await b.inputValue('.cnote textarea'), 'Make up the missed prayers in order.'); await b.fill('.cnote textarea', 'Make up the missed prayers in order, then pray the present one.'); await b.click('[data-note-save]'); await b.waitForFunction(() => /then pray the present one/.test(document.querySelector('.cnote-card')?.textContent || ''));
+  assert.equal(sql(`select count(*) from notifications where type='consult' and data->>'msg'='note'`).trim(), '1');
 });
 
 test('LiveKit fails to connect (1:1): the in-app call is hung up and the booking\'s Jitsi room is offered (CALLS_FALLBACK=jitsi)', async () => {
@@ -610,6 +674,12 @@ test('call now: a declined request tells the member to try later', async () => {
   await cp.waitForSelector('.sheet [data-cn-state="declined"]', { timeout: 10000 });
   assert.match(await cp.locator('.sheet').innerText(), /cannot take a call right now/);
   assert.equal(await cp.locator(`.sheet a[href="/consult/${H}"]`).count(), 0, 'no booked times any more');
+  // "tell me when free" (030): asked for here, seen on the profile when the scholar is away; told once when the scholar is back
+  await cp.click('.sheet [data-free=off]'); await cp.waitForSelector('.sheet [data-free=on]'); await cp.waitForFunction(() => /as soon as Call Scholar is free/.test(document.querySelector('#toasts').textContent)); await cp.waitForTimeout(4500);
+  assert.equal(sql(`select count(*) from notifications where data->>'msg'='scholar_free'`), '0', 'declined a moment ago: not yet'); sql(`update scholars set available_now = false where id = '${H}'`);
+  await go(cp, `/scholar/${H}`); await cp.waitForSelector('.sp-actions [data-free=on]'); assert.equal(await cp.locator('button.sp-callnow').count(), 0);
+  sql(`update scholars set available_now = true where id = '${H}'`); for (let i = 0; i < 40 && sql(`select count(*) from notifications where data->>'msg'='scholar_free'`) !== '1'; i++) await cp.waitForTimeout(250);
+  await go(cp, '/notifications'); await cp.locator(`a.notif[href="/scholar/${H}"]`).waitFor(); assert.match(await cp.locator(`a.notif[href="/scholar/${H}"]`).innerText(), /Call Scholar is free for a call now/); assert.equal(sql('select count(*) from scholar_free_alerts'), '0'); sql(`delete from notifications where data->>'msg'='scholar_free'`);
   assert.equal(sql(`select status from call_requests where user_id='${C}' order by created_at desc limit 1`), 'declined');
   await go(cp, '/notifications'); await cp.waitForSelector('a.notif');
   assert.match(await cp.locator('a.notif').first().innerText(), /could not take your call now/);
