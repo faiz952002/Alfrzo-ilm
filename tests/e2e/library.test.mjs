@@ -143,3 +143,21 @@ test('LB5: "Popular" and "Most read" come from real reads only; before migration
   assert.equal(asked, 1, 'asked once, then not again that day'); assert.ok(!(await heads(b.page)).some(x => /Popular|Most read/.test(x))); assert.equal(errors.length, skip);
   await b.ctx.close();
 });
+
+test('LB6: Home shows the newest articles, the same as Learn; "See All" goes to the library; without the list the section is gone', async () => {
+  const { ctx, page } = await device({ lang: 'hi' });
+  await page.goto(stack.url + '/'); await page.waitForSelector('.lb-home'); await page.locator('.lb-home').scrollIntoViewIfNeeded(); await page.waitForSelector('.lb-home .lb-card');
+  const slugs = sel => page.$$eval(sel + ' .lb-card', x => x.map(e => e.dataset.s)), home = await slugs('.lb-home');
+  assert.equal(home.length, 10); assert.equal(await page.locator('.lb-home h2').innerText(), 'नए लेख');
+  assert.equal((await titles(page, '.lb-home'))[0], LIST.find(a => a.s === home[0]).t.hi, 'in the language of the app');
+  assert.equal(await page.locator('.art-empty').count(), 0, 'no "no articles yet"'); assert.equal(await page.locator('.art-sec h2').count(), 0, 'articles by scholars: only when there are some');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'nothing wider than the phone');
+  await page.click('.lb-home .h8-all'); await page.waitForURL('**/learn#library'); await page.waitForSelector('.lb-learn .lb-sect');
+  const top = await until(() => page.evaluate(() => Math.round(document.querySelector('#library').getBoundingClientRect().top)), v => v >= 0 && v < 200); assert.ok(top >= 0 && top < 200, 'the library is in view: ' + top);
+  assert.deepEqual(await page.evaluate(() => [...[...document.querySelectorAll('.lb-learn .lb-h')].find(e => /नए लेख/.test(e.textContent)).nextElementSibling.querySelectorAll('.lb-card')].map(e => e.dataset.s)), home);
+  await page.goto(stack.url + '/'); await page.waitForSelector('.lb-home'); await page.locator('.lb-home').scrollIntoViewIfNeeded();
+  await page.click('.lb-home .lb-card .btn'); await page.waitForSelector('.rd h1'); assert.equal(new URL(page.url()).pathname, '/articles/' + home[0]);
+  await page.route('**/data/articles/index.json.gz', r => r.abort());
+  await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool'); await page.locator('.h8-tools').scrollIntoViewIfNeeded(); await page.waitForSelector('.lb-home', { state: 'detached' });
+  await ctx.close();
+});

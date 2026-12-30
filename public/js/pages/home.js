@@ -9,6 +9,7 @@ import '../i18n.daily.js';
 import '../i18n.articles.js';
 import { h, icon, bullets } from '../ui.js';
 import { articlesSection } from '../articles.js';
+import { homeLibrary } from '../catlibrary.js';
 import { today, settings, fmtTime } from '../dailydata.js';
 import { toHijri, hijriSupported } from '../hijri.js';
 import { nextPrayer } from '../prayer.js';
@@ -43,6 +44,7 @@ const card = ([key, href, title, w, x = 19, dy = 0]) => h('a.h9-c.h9-' + key, { 
   h('img', { src: `/img/home9/${key}.webp`, srcset: `/img/home9/${key}.webp ${Math.round(w * 1.4)}w, /img/home9/${key}-l.webp ${w * 2}w`, sizes: `(min-width:900px) ${w}px, ${Math.ceil(w / 9.41)}vw`, alt: '', width: w, height: 170, decoding: 'async' }),
   h('span.h9-lb', h('b', title), h('i.h9-go', icon('arrowR'))));
 const head = (sign, title, href) => h('div.h9-h', sign, h('h2', title), h('a', { href, 'aria-label': `${t('h9.all')}: ${title}` }, t('h9.all'), icon('arrowR')));
+const head8 = (ic, title, href) => h('div.h8-hd', h('h2.ln-h.h8-h', icon(ic), title), h('a.h8-all', { href, 'aria-label': `${t('h9.all')}: ${title}` }, t('h9.all'), icon('chev')));
 const topics = () => [['family', tileHref('family', '/qa?cat=family'), t('h9.family'), 293, 27], ['health', tileHref('health-wellness', '/search?q=health'), t('h9.health'), 281, 24], ['money', tileHref('personal-finance', '/search?q=money'), t('h9.money'), 292, 27]];
 const learning = () => [['dua', '/dua', t('du.title'), 218, 23], ['qa', '/qa', t('ln.qa'), 207, 17], ['rulings', '/rulings', t('rl.title'), 217, 20], ['names', '/asma-ul-husna', t('an.title'), 208, 17],
   ['cats', '/categories', t('home.cats'), 218, 22, -8], ['scholar', '/ulama', t('ln.ask'), 207, 17, -8], ['quran', '/quran', t('qr.title'), 217, 19, -3], ['hadith', '/hadith', t('hd.title'), 208, 17, -8]];
@@ -80,9 +82,10 @@ export default async function home(view, ctx) {
     // below the picture
     h('div.h8.h9-more',
       h('section.h9-lang', { 'aria-label': t('lang.pick') }, h('b', icon('globe'), t('lang.pick')), langRow(c => S.setAppLang(c))),
-      h('div.h8-hd', h('h2.ln-h.h8-h', icon('clock'), t('ln.daily')), h('a.h8-all', { href: '/daily', 'aria-label': `${t('h9.all')}: ${t('ln.daily')}` }, t('h9.all'), icon('chev'))),
+      head8('clock', t('ln.daily'), '/daily'),
       h('nav.h8-tools', { 'aria-label': t('ln.daily') }, TOOLS.map(tool)),
-      articlesSection(ctx, null, { limit: 3, emptyArt: true }),
+      homeLibrary(ctx, head8('book', t('art.latest'), '/learn#library')),
+      articlesSection(ctx, null, { limit: 3, title: 'art.scholars' }),   // written in the app by scholars: only when there are some
       verse));
 
   // the verse of the day: the same one as on the Learn page, with the reader's chosen translation

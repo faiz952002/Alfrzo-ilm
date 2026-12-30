@@ -59,7 +59,7 @@ export function found(list, q, max = 40) {
 }
 // Learn page: search in all articles, continue reading, saved, latest, the eight sections
 export function learnLibrary(ctx) {
-  const el = h('section.lb-sec.lb-learn', { hidden: true }), out = h('div'), body = h('div');
+  const el = h('section.lb-sec.lb-learn', { hidden: true, id: 'library' }), out = h('div'), body = h('div');
   const input = h('input', { type: 'search', placeholder: t('lb.search'), 'aria-label': t('lb.search'), maxlength: 80, enterkeyhint: 'search' });
   let list = [], reads = null;
   const search = () => { const q = input.value.trim(); body.hidden = !!q; out.replaceChildren(...(q ? [found(list, q) || empty('search', t('lb.none', { q }))] : [])); };
@@ -73,8 +73,20 @@ export function learnLibrary(ctx) {
   loadLibrary().then(async l => {
     list = l.filter(a => S.cats.some(c => c.slug === a.c)); if (!list.length || !ctx.alive()) return;
     el.append(h('h2.ln-h', icon('book'), t('lb.title')), h('p.ln-sub', t('lb.sub')), h('form.searchbar', { role: 'search', onsubmit: e => { e.preventDefault(); search(); } }, icon('search', 'i'), input, h('button.go', { type: 'submit', 'aria-label': t('search') }, icon('arrowR'))), h('div.lb-bar', langChips(() => { paint(); search(); })), out, body);
-    el.hidden = false; paint(); reads = await loadReads(); if (reads && ctx.alive()) paint();
+    el.hidden = false; paint(); if (location.hash === '#library') el.scrollIntoView(); reads = await loadReads(); if (reads && ctx.alive()) paint();
   }).catch(() => {});
+  return el;
+}
+// Home: the newest articles, the same ones in the same order as on the Learn page. The list is loaded when the section comes
+// near; its place is kept free, so nothing jumps. Without the list (no connection) the section is taken away
+export function homeLibrary(ctx, head) {
+  const strip = h('div.lb-wait'), el = h('section.lb-sec.lb-home', head, strip);
+  const show = () => loadLibrary().then(l => {
+    const x = byDate(l.filter(a => S.cats.some(c => c.slug === a.c))).slice(0, 10); if (!ctx.alive()) return;
+    if (x.length) strip.replaceWith(libStrip(x)); else el.remove();
+  }).catch(() => el.remove());
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); show(); } }, { rootMargin: '800px' });
+  near.observe(el);
   return el;
 }
 // Saved page: the articles bookmarked on this device

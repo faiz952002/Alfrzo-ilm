@@ -2,7 +2,7 @@
 import { addStrings } from './i18n.js';
 
 addStrings({
-  'art.title': 'लेख', 'art.articles': 'लेख', 'art.latest': 'नए लेख', 'art.none': 'इस श्रेणी में अभी कोई लेख नहीं है।',
+  'art.title': 'लेख', 'art.articles': 'लेख', 'art.latest': 'नए लेख', 'art.scholars': 'आलिमों के लेख', 'art.none': 'इस श्रेणी में अभी कोई लेख नहीं है।',
   'art.by': '{name} का लेख', 'art.byadmin': 'Alfrzo Ilm टीम', 'art.read': 'पढ़ें', 'art.save': 'लेख सेव करें', 'art.unsave': 'सेव से हटाएँ',
   'art.saved': 'लेख सेव हो गया', 'art.removed': 'सेव से हटा दिया', 'art.share': 'शेयर करें', 'art.notfound': 'यह लेख नहीं मिला',
   'art.write': 'लेख लिखें', 'art.edit': 'लेख बदलें', 'art.mine': 'मेरे लेख', 'art.mine.empty': 'आपने अभी कोई लेख नहीं लिखा।',
@@ -17,7 +17,7 @@ addStrings({
   'art.preview': 'यह लेख अभी सबको नहीं दिखता ({st})।', 'art.savedlist': 'सेव किए लेख', 'art.lang.hi': 'हिन्दी', 'art.lang.en': 'English',
   'art.len': '{n} अक्षर', 'art.cancel': 'रहने दें', 'art.min': '{n} मिनट में पढ़ें',
 }, {
-  'art.title': 'Article', 'art.articles': 'Articles', 'art.latest': 'Latest articles', 'art.none': 'No articles in this category yet.',
+  'art.title': 'Article', 'art.articles': 'Articles', 'art.latest': 'Latest articles', 'art.scholars': 'Articles by scholars', 'art.none': 'No articles in this category yet.',
   'art.by': 'By {name}', 'art.byadmin': 'Alfrzo Ilm team', 'art.read': 'Read', 'art.save': 'Save article', 'art.unsave': 'Remove from saved',
   'art.saved': 'Article saved', 'art.removed': 'Removed from saved', 'art.share': 'Share', 'art.notfound': 'This article was not found',
   'art.write': 'Write an article', 'art.edit': 'Edit article', 'art.mine': 'My articles', 'art.mine.empty': 'You have not written any articles yet.',
