@@ -201,9 +201,11 @@ test('A8: without internet a page load shows the offline page (only app code is 
   assert.deepEqual(cached.filter(x => x.startsWith('alfrzo-offline-v2 ')), ['alfrzo-offline-v2 /icons/icon-192.png', 'alfrzo-offline-v2 /offline.html']);
   // no reading page opened yet: the reading copy holds only the app page itself, its code and styles, the pictures of the
   // design (the same public files for everyone, on every page: js/night.js) and the public Quran files of the verse of the
-  // day that Home shows (js/pages/home.js), and the three small fonts of Home - never an API answer or anything personal
+  // day that Home shows (js/pages/home.js), the three small fonts of Home, and the list and small photos of the newest articles that Home shows -
+  // never an API answer or anything personal
   assert.deepEqual(cached.filter(x => !x.startsWith('alfrzo-offline-v2 ') && !/^alfrzo-read-v1 \/(js|css)\//.test(x) && !/^alfrzo-read-v1 \/img\/quran\/[a-z-]+\.webp$/.test(x) && x !== 'alfrzo-read-v1 /__read-shell'
     && !/^alfrzo-read-v1 \/fonts\/(Carlito-[47]00|Caladea-700)\.woff2$/.test(x)
+    && !/^alfrzo-read-v1 \/(data\/articles\/index\.json\.gz|img\/articles\/[a-z-]+-s\.webp)$/.test(x)
     && !/^alfrzo-read-v1 \/data\/quran\/(\d+\.json\.gz|index\.json|tr\/index\.json|tr\/[a-z_]+\/\d+\.json\.gz)$/.test(x)), []);
   await ctx.setOffline(true);
   await page.goto(stack.url + '/scholars').catch(() => {});
@@ -237,7 +239,7 @@ test('A9: a surah or hadith book read once can be read again without internet, t
   await go('/hadith/nawawi/1'); await page.waitForSelector('.hd-card');
   const kept = await page.evaluate(async () => (await (await caches.open('alfrzo-read-v1')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/__read-shell', '/data/quran/index.json', '/data/quran/112.json.gz', '/data/hadith/nawawi/1.json.gz']) assert.ok(kept.includes(f), f);
-  assert.ok(kept.every(p => /^\/(__read-shell|js\/|css\/|fonts\/|img\/quran\/|data\/(quran|hadith|dua|names)\/)/.test(p)), 'nothing else is kept: ' + kept.join(' '));
+  assert.ok(kept.every(p => /^\/(__read-shell|js\/|css\/|fonts\/|img\/quran\/|data\/(quran|hadith|dua|names)\/|data\/articles\/index\.json\.gz$|img\/articles\/[a-z-]+-s\.webp$)/.test(p)), 'nothing else is kept: ' + kept.join(' '));
 
   await ctx.setOffline(true);
   await page.goto(stack.url + '/quran/112'); await page.waitForSelector('.qr-aya', { timeout: 8000 });

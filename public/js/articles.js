@@ -45,14 +45,14 @@ export async function toggleArticleSave(id, on) {
 }
 
 // a section with the newest articles of some categories; empty / before 017: nothing at all
-export function articlesSection(ctx, cats, { limit = 5, writeCat = null, emptyArt = false } = {}) {
+export function articlesSection(ctx, cats, { limit = 5, writeCat = null, emptyArt = false, title = 'art.latest' } = {}) {
   const box = h('div.art-sec');
   (async () => {
     let r; try { r = await fetchArticles({ cats, limit }); } catch { return; }
     if (!ctx.alive() || r.off) return;
     const write = canWrite() ? h('a.btn.ghost.sm', { href: '/write' + (writeCat ? `?cat=${encodeURIComponent(writeCat.slug)}` : '') }, icon('edit'), t('art.write')) : null;
     if (!r.items.length && !write && !emptyArt) return;
-    box.append(h('div.section-h', h('h2', t('art.latest')), write),
+    box.append(h('div.section-h', h('h2', t(title)), write),
       r.items.length ? h('div.art-list', r.items.map(articleCard))
         : emptyArt ? h('div.art-empty', h('img', { src: '/img/learn/article-mosque.webp', alt: '', width: 96, height: 74, loading: 'lazy' }), h('p.small.muted', t('art.none')), h('span.art-go', icon('chev')))
         : h('p.small.muted', t('art.none')));

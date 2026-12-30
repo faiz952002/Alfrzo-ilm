@@ -65,7 +65,7 @@ test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning 
   assert.deepEqual(await hrefs('.h8-tool'), ['/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers']);
   // the owner's picture of the daily tools: its six photos, "See All", cards of one height, no word cut
   assert.deepEqual(await page.locator('.h8-tool img').evaluateAll(l => l.map(i => i.getAttribute('src'))), ['prayer', 'hijri', 'tasbeeh', 'qibla', 'zakat', 'wallpapers'].map(k => `/img/home10/${k}.webp`));
-  assert.deepEqual(await hrefs('.h8-hd a'), ['/daily']);
+  assert.deepEqual(await hrefs('.h8-hd a'), ['/daily', '/learn#library']);   // the daily tools, the newest articles of the Learn page
   assert.deepEqual(await page.locator('.h8-tool').evaluateAll(l => [new Set(l.map(e => Math.round(e.getBoundingClientRect().height))).size, l.filter(e => { const n = e.querySelector('.h8-tn'); return n.scrollWidth > n.clientWidth + 1; }).length]), [1, 0]);
   await page.waitForSelector('a.h8-verse .h8-ar');
   assert.match(await page.locator('a.h8-verse').getAttribute('href'), /^\/quran\/\d+#v-\d+$/, 'the verse of the day opens its verse');
@@ -105,7 +105,7 @@ test('home opens in Hindi for a visitor who chose Hindi: brand, Quran and Hadith
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
   assert.match(await page.locator('.h9').innerText(), /इस्लाम सीखें[\s\S]*लोकप्रिय विषय[\s\S]*परिवार की रहनुमाई[\s\S]*क़ुरआन मजीद[\s\S]*हदीस/);
   assert.match(await page.locator('.h8-tools').innerText(), /तस्बीह[\s\S]*क़िब्ला[\s\S]*ज़कात कैलकुलेटर[\s\S]*इस्लामी वॉलपेपर/);
-  assert.match(await page.locator('h2.h8-h').innerText(), /रोज़ के काम/);
+  assert.deepEqual((await page.locator('h2.h8-h').allInnerTexts()).map(x => x.trim()), ['रोज़ के काम', 'नए लेख']);
   assert.match(await page.locator('a.h9-rem').innerText(), /रोज़ की इस्लामी नसीहत/);
   await page.click('.h9-hadith'); await page.waitForURL('**/hadith'); await page.waitForSelector('.hd-coll');
   await page.goBack(); await page.waitForSelector('.h8-tool');
