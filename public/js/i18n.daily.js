@@ -289,3 +289,18 @@ addStrings({
   'qb.c.N': 'ش', 'qb.c.E': 'ق', 'qb.c.S': 'ج', 'qb.c.W': 'غ',
   'qb.d.n': 'شمال', 'qb.d.ne': 'شمال شرقي', 'qb.d.e': 'شرق', 'qb.d.se': 'جنوب شرقي', 'qb.d.s': 'جنوب', 'qb.d.sw': 'جنوب غربي', 'qb.d.w': 'غرب', 'qb.d.nw': 'شمال غربي'
 });
+
+// Tasbeeh device: skins and sound (pages/tasbeeh.js)
+addStrings({
+  'tb.skin': 'रंग बदलें', 'tb.settings': 'सेटिंग्स', 'tb.sound': 'क्लिक की आवाज़',
+  'tb.sk.rose': 'बैंगनी फूल', 'tb.sk.clay': 'मिट्टी', 'tb.sk.wave': 'नीली लहर', 'tb.sk.stone': 'पत्थर', 'tb.sk.ruby': 'लाल', 'tb.sk.emerald': 'हरा',
+}, {
+  'tb.skin': 'Change look', 'tb.settings': 'Settings', 'tb.sound': 'Click sound',
+  'tb.sk.rose': 'Purple flowers', 'tb.sk.clay': 'Clay', 'tb.sk.wave': 'Blue wave', 'tb.sk.stone': 'Stone', 'tb.sk.ruby': 'Ruby', 'tb.sk.emerald': 'Emerald',
+}, {
+  'tb.skin': 'رنگ بدلیں', 'tb.settings': 'ترتیبات', 'tb.sound': 'کلک کی آواز',
+  'tb.sk.rose': 'جامنی پھول', 'tb.sk.clay': 'مٹی', 'tb.sk.wave': 'نیلی لہر', 'tb.sk.stone': 'پتھر', 'tb.sk.ruby': 'سرخ', 'tb.sk.emerald': 'سبز',
+}, {
+  'tb.skin': 'تغيير المظهر', 'tb.settings': 'الإعدادات', 'tb.sound': 'صوت النقر',
+  'tb.sk.rose': 'زهور بنفسجية', 'tb.sk.clay': 'طين', 'tb.sk.wave': 'موجة زرقاء', 'tb.sk.stone': 'حجر', 'tb.sk.ruby': 'أحمر', 'tb.sk.emerald': 'زمرد',
+});

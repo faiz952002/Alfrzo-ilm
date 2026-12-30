@@ -55,6 +55,23 @@ test('T1: tasbeeh counts, keeps the count after a reload, phrases and target; th
   await ctx.close();
 });
 
+test('T1b: tasbeeh device: the LCD shows the count, the small button resets, the chosen look is kept', async () => {
+  const { ctx, page } = await open('en', '/tasbeeh');
+  for (let i = 0; i < 12; i++) await page.click('.tb-btn');
+  assert.equal(await page.locator('.tb-num').innerText(), '12');
+  // the two lit digits on the LCD are 1 and 2 (segments b,c and a,b,g,e,d)
+  const lit = await page.locator('.tbd-digit').evaluateAll(gs => gs.map(g => [...g.querySelectorAll('rect.on')].map(r => r.dataset.s).sort().join('')));
+  assert.deepEqual(lit, ['', '', 'bc', 'abdeg']);
+  await page.click('button[aria-label="Change look"]');
+  await page.click('.tb-sw[data-skin="clay"]');
+  assert.equal(await page.locator('.tbd-body').getAttribute('fill'), 'url(#d-sk-clay)');
+  page.once('dialog', d => d.accept()); await page.click('.tb-reset');
+  assert.equal(await page.locator('.tb-num').innerText(), '0');
+  await page.reload(); await page.waitForSelector('.tbd-body');
+  assert.equal(await page.locator('.tbd-body').getAttribute('fill'), 'url(#d-sk-clay)');
+  await ctx.close();
+});
+
 test('T2: prayer times for a chosen city (Hindi and English), method and Asr change the times, next prayer marked', async () => {
   const { ctx, page } = await open('en', '/prayer');
   assert.match(await text(page), /Choose your city or share your location/);
