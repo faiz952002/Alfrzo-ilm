@@ -61,7 +61,7 @@ create table public.wallpapers (
   featured boolean not null default false,
   views bigint not null default 0 check (views >= 0),
   downloads bigint not null default 0 check (downloads >= 0),
-  created_by uuid default auth.uid() references public.profiles(id) on delete set null,
+  created_by uuid default auth.uid(),   -- who added it (no foreign key: removing an account never removes photos)
   created_at timestamptz not null default now(),
   published_at timestamptz,
   constraint wallpapers_rights check (not published or (
