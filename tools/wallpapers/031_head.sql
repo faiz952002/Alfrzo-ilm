@@ -50,7 +50,7 @@ create table public.wallpapers (
   thumb_url text not null check (thumb_url ~ '^(/wallpapers/[a-z0-9/_.-]+\.(webp|jpg|jpeg|png)|https://[a-z0-9.-]+/storage/v1/object/public/wallpapers/[A-Za-z0-9/_.-]+)$'),
   width integer not null check (width between 200 and 10000),
   height integer not null check (height between 200 and 10000),
-  source_url text check (char_length(source_url) <= 500),
+  source_url text check (source_url is null or (char_length(source_url) <= 500 and source_url ~ '^https://\S+$')),
   photographer text check (char_length(photographer) <= 200),
   license text check (char_length(license) <= 40),
   license_url text check (license_url is null or license_url ~ '^https://\S+$'),
