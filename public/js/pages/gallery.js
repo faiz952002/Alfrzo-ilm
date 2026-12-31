@@ -34,6 +34,7 @@ function growingList(list, g, key, layout = 'grid', ctx) {
   return h('div', box, end);
 }
 
+const put = (el, x) => { if (x) el.append(x); };
 const row = (title, list, g, href, cls = '') => list.length ? h('section.wpg-sec', h('div.wpg-head', h('h2', title), href ? h('a.small', { href }, t('wpg.all'), icon('chev')) : null),
   h('div.wpg-row' + cls, ...list.map(w => card(w, g)))) : null;
 
@@ -77,17 +78,17 @@ async function home(view, ctx, g) {
     h('div.wpg-daily-t', h('small', icon('sun'), t('wpg.daily')), h('b', d.title), h('span', catName(g.catOf(d.cat))))));
 
   const feat = g.items.filter(w => w.featured);
-  view.append(row(t('wpg.featured'), feat.slice(0, 12), g, null, '.wpg-row-tall'));
+  put(view, row(t('wpg.featured'), feat.slice(0, 12), g, null, '.wpg-row-tall'));
   view.append(h('section.wpg-sec', h('div.wpg-head', h('h2', t('wpg.cats'))), h('div.wpg-cats', ...g.cats.map(c => catCard(c, g)))));
   const rec = recentIds().map(id => g.byId.get(id)).filter(Boolean);
-  view.append(row(t('wpg.recent'), rec.slice(0, 10), g, '/wallpapers?tab=recent'));
-  view.append(row(t('wpg.latest'), latest(g).slice(0, 10), g, null));
-  if (g.items.some(w => w.views)) view.append(row(t('wpg.popular'), popular(g).slice(0, 10), g, null));
-  if (g.items.some(w => w.downloads)) view.append(row(t('wpg.downloaded'), mostDownloaded(g).slice(0, 10), g, null));
+  put(view, row(t('wpg.recent'), rec.slice(0, 10), g, '/wallpapers?tab=recent'));
+  put(view, row(t('wpg.latest'), latest(g).slice(0, 10), g, null));
+  if (g.items.some(w => w.views)) put(view, row(t('wpg.popular'), popular(g).slice(0, 10), g, null));
+  if (g.items.some(w => w.downloads)) put(view, row(t('wpg.downloaded'), mostDownloaded(g).slice(0, 10), g, null));
   const f = await favourites();
   if (!ctx.alive()) return;
   const favs = [...f].map(id => g.byId.get(id)).filter(Boolean);
-  if (favs.length) view.append(row(t('wpg.favs'), favs.slice(0, 10), g, '/wallpapers?tab=favorites'));
+  if (favs.length) put(view, row(t('wpg.favs'), favs.slice(0, 10), g, '/wallpapers?tab=favorites'));
   view.append(h('a.wpg-make', { href: '/wallpapers/make' }, icon('image'), h('div', h('b', t('wpg.make')), h('small', t('wpg.makeHint'))), icon('chev')));
   view.append(h('p.small.muted.wpg-note', t('wpg.licNote')));
 }
