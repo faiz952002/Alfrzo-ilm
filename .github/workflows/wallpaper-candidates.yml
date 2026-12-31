@@ -2,14 +2,14 @@ name: Wallpaper candidates
 on:
   push:
     branches: [wallpaper-assets]
-    paths: [tools/wallpapers/queries.json, tools/wallpapers/candidates.py]
+    paths: [tools/wallpapers/queries2.json]
 jobs:
   find:
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/wallpapers/candidates.py tools/wallpapers/queries.json candidates
+      - run: PER_Q=4 python3 tools/wallpapers/candidates.py tools/wallpapers/queries2.json candidates2 candidates/index.json
       - run: |
           git config user.name "wallpaper bot"; git config user.email "bot@users.noreply.github.com"
-          git add candidates && git commit -m "Wallpaper candidates" && git push
+          git add candidates2 && git commit -m "Wallpaper candidates" && git push

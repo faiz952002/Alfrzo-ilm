@@ -9,6 +9,9 @@ BAD = re.compile(r'ai[- ]generated|stable diffusion|midjourney|dall-?e|generativ
 Q = json.load(open(sys.argv[1]))
 out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 seen = set(); index = {}
+PER_Q = int(os.environ.get('PER_Q', '99'))
+for prev in sys.argv[3:]:
+    for v in json.load(open(prev)).values(): seen.update(m['title'] for m in v)
 def get(params):
     q = urllib.parse.urlencode({**params, 'format': 'json'})
     for i in range(8):
@@ -22,7 +25,8 @@ def get(params):
 for cat, queries in Q.items():
     k = 0; index[cat] = []
     for q in queries:
-        d = get({'action': 'query', 'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': f'{q} filetype:bitmap', 'gsrlimit': 50,
+        kq = 0
+        d = get({'action': 'query', 'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': f'{q} filetype:bitmap', 'gsrlimit': 30,
                  'prop': 'imageinfo|categories', 'cllimit': 50, 'iiprop': 'url|extmetadata|size|mime', 'iiurlwidth': 400})
         pages = sorted(d.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 0))
         for p in pages:
@@ -33,7 +37,8 @@ for cat, queries in Q.items():
             if p['title'] in seen or not FREE.match(lic) or 'nc' in lic.lower() or 'nd' in lic.lower().split('-'): continue
             if ii.get('mime') != 'image/jpeg' or h < 2560 or w < 1440: continue
             if BAD.search(p['title'] + ' ' + cats + ' ' + m.get('ImageDescription', {}).get('value', '')[:400]): continue
-            seen.add(p['title']); k += 1; name = f'{cat}-{k:02d}'
+            if kq >= PER_Q: break
+            seen.add(p['title']); k += 1; kq += 1; name = f'{cat}-{k:02d}'
             try:
                 with urllib.request.urlopen(urllib.request.Request(ii['thumburl'], headers=UA), timeout=60) as r: open(f'{out}/{name}.jpg', 'wb').write(r.read())
             except Exception as e:
