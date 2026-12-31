@@ -114,11 +114,11 @@ function bell(to, t0, loud) {
     const o = ac.createOscillator(), e = ac.createGain(); o.frequency.value = hz; e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(v * loud, t0 + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t0 + len); o.connect(e).connect(to); o.start(t0); o.stop(t0 + len + 0.02);
   }
 }
-/** scene: the mosque sounds a little deeper and with some echo; vol 0-100; full: the number is complete. */
-export function beadSound(scene, vol, full) {
+/** scene: the mosque sounds a little deeper and with some echo; vol 0-100; full: the number is complete; deep: below 1 = deeper (wood). */
+export function beadSound(scene, vol, full, deep = 1) {
   if (!(vol > 0)) return;
   try {
-    ready(); const out = ac.createGain(), t0 = ac.currentTime + 0.002, hall = scene === 'masjid', low = hall ? 0.82 : 1; out.gain.value = 1.1 * (vol / 100) ** 1.4; out.connect(ac.destination);
+    ready(); const out = ac.createGain(), t0 = ac.currentTime + 0.002, hall = scene === 'masjid', low = hall ? 0.82 : deep; out.gain.value = 1.1 * (vol / 100) ** 1.4; out.connect(ac.destination);
     knock(out, t0, 0.55, low); knock(out, t0 + 0.045, 0.3, low * 1.06);
     if (hall) { const d = ac.createDelay(0.4), v = ac.createGain(), f = ac.createBiquadFilter(); d.delayTime.value = 0.085; v.gain.value = 0.26; f.type = 'lowpass'; f.frequency.value = 2400; out.connect(d).connect(f).connect(v); v.connect(d); v.connect(ac.destination); setTimeout(() => { try { v.disconnect(); d.disconnect(); out.disconnect(); } catch { /* gone */ } }, 2600); }
     if (full) bell(out, t0 + 0.08, 0.6);

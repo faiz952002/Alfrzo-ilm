@@ -22,12 +22,15 @@ export function recentDays(days, t0 = today()) {
 const dateOf = ms => { const g = new Date(ms); return { y: g.getUTCFullYear(), m: g.getUTCMonth() + 1, d: g.getUTCDate() }; };
 
 // merge the account's counts into the device's: the higher count wins. Returns true when something changed.
-export function mergeDays(days, remote) {
+// less: beads taken back on this device after they were counted, by day and phrase (the server keeps the higher number, so
+// it may still hold them: they are not added again).
+export function mergeDays(days, remote, less = {}) {
   let changed = false;
   for (const [k, v] of Object.entries(remote || {})) for (const [p, n] of Object.entries(v || {})) {
     if (!PHRASES.includes(p) || !Number.isInteger(n)) continue;
+    const there = n - (less[k]?.[p] || 0); if (there <= 0) continue;
     days[k] ||= {};
-    if ((days[k][p] || 0) < n) { days[k][p] = n; changed = true; }
+    if ((days[k][p] || 0) < there) { days[k][p] = there; changed = true; }
   }
   return changed;
 }
@@ -43,12 +46,12 @@ export function syncTasbeeh() {
     const s = tasbeeh(), me = S.user.id;
     // counts left on this device by another account are not added to this one: start from this account's counts
     // (the device belongs to this account from now on, even if this sync fails: its new counts are not wiped again)
-    if (s.owner && s.owner !== me) { s.days = {}; s.counter = 0; s.owner = me; saveTasbeeh(); }
+    if (s.owner && s.owner !== me) { s.days = {}; s.less = {}; s.counter = 0; s.owner = me; saveTasbeeh(); }
     let r;
     try { r = await S.sb.rpc('tasbeeh_sync', { p_days: recentDays(s.days) }); } catch { return 'error'; }
     if (r.error) { if (missing(r.error)) off = true; return off ? 'off' : 'error'; }
     if (S.user?.id !== me) return 'off';
-    mergeDays(s.days, r.data); s.owner = me; saveTasbeeh();
+    mergeDays(s.days, r.data, s.less); s.owner = me; saveTasbeeh();
     return 'ok';
   })().finally(() => { busy = null; if (dirty) syncSoon(); });
   return busy;

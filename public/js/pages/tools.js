@@ -1,12 +1,11 @@
-// /qibla (direction of the Kaaba, with the phone's compass when it has one) and /zakat (calculator).
-// Both work on the device only; nothing is sent to the server. Maths: js/prayer.js (qibla), js/zakat.js.
+// /qibla: the direction of the Kaaba, with the phone's compass when it has one. It works on the device only; nothing is
+// sent to the server. Maths: js/prayer.js.
 import { t } from '../i18n.js';
 import '../i18n.daily.js';
 import { h, icon } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { qibla, kaabaKm } from '../prayer.js';
 import { layout, mapPicture } from '../qiblamap.js';
-import { zakat, NISAB_G, RATE } from '../zakat.js';
 import { settings } from '../dailydata.js';
 import { placePicker } from './daily.js';
 
@@ -115,40 +114,4 @@ function qiblaPage(view, ctx) {
   view.append(pageTitle(t('qb.title')), body, h('div.notice', icon('info'), h('div', t('qb.note'))));
 }
 
-function zakatPage(view, ctx) {
-  ctx.setTitle(t('zk.title'), t('zk.intro'));
-  const v = { basis: 'silver' };
-  const money = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n || 0);
-  const result = h('section.card.zk-res', { 'aria-live': 'polite' });
-  const field = (k, unit) => h('label.dy-lbl', t('zk.f.' + k), h('div.zk-in', h('input', { type: 'number', inputmode: 'decimal', min: '0', step: 'any', name: k, placeholder: '0',
-    oninput: e => { v[k] = e.target.value; calc(); } }), h('span.muted.small', unit)));
-  const calc = () => {
-    const r = zakat(v);
-    const rows = [['zk.r.assets', r.assets], ['zk.f.debts', -(r.assets - r.net) || 0], ['zk.r.net', r.net]];
-    // (replaceChildren would write a null part as the text "null": the empty parts are left out)
-    result.replaceChildren(...[h('h2.dy-h', icon('scales'), t('zk.result')),
-      ...rows.map(([k, n]) => h('p.zk-row', h('span', t(k)), h('b', money(n)))),
-      h('p.zk-row', h('span', t('zk.r.nisab', { g: NISAB_G[r.basis], m: t('zk.' + r.basis) })), h('b', r.nisab == null ? t('zk.r.needPrice', { m: t('zk.' + r.basis) }) : money(r.nisab))),
-      r.missing.length ? h('div.notice.zk-miss', icon('info'), h('div', r.missing.map(m => t('zk.r.needPrice', { m: t('zk.' + m) })).join(' · '))) :
-      r.nisab == null ? null : r.due
-        ? h('div.zk-due', h('small', t('zk.r.due', { p: RATE * 100 })), h('b', money(r.amount)))
-        : h('div.notice', icon('info'), h('div', t('zk.r.below')))].filter(Boolean));
-  };
-  const basis = h('select', { name: 'basis', onchange: e => { v.basis = e.target.value; calc(); } },
-    h('option', { value: 'silver', selected: true }, t('zk.b.silver')), h('option', { value: 'gold' }, t('zk.b.gold')));
-  view.append(pageTitle(t('zk.title')), h('p.muted', t('zk.intro')),
-    h('div.dy-grid',
-      h('form.card', { onsubmit: e => e.preventDefault(), autocomplete: 'off' },
-        h('h2.dy-h', icon('crown'), t('zk.have')), field('cash', '₹'),
-        field('goldG', t('zk.g')), field('goldPrice', '₹/' + t('zk.g')), field('silverG', t('zk.g')), field('silverPrice', '₹/' + t('zk.g')),
-        field('business', '₹'), field('owed', '₹'), h('h2.dy-h', { style: 'margin-top:6px' }, icon('alert'), t('zk.owe')), field('debts', '₹'),
-        h('label.dy-lbl', t('zk.basis'), basis), h('p.small.muted', t('zk.basisD'))),
-      result),
-    h('div.notice', icon('help'), h('div', t('zk.note'), ' ', h('a', { href: '/ask' }, t('zk.ask')))),
-    h('p.small.muted.center', t('zk.private')));
-  calc();
-}
-
-export default async function tools(view, ctx) {
-  return ctx.path.replace(/\/$/, '') === '/zakat' ? zakatPage(view, ctx) : qiblaPage(view, ctx);
-}
+export default async function tools(view, ctx) { return qiblaPage(view, ctx); }

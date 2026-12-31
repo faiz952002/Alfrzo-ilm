@@ -331,3 +331,41 @@ addStrings({
   'tb.history': 'السجل', 'tb.sum': 'المجموع', 'tb.all60': 'المجموع في آخر 60 يومًا', 'tb.days': 'أيام الذكر', 'tb.best': 'الأكثر في يوم واحد', 'tb.duaT': 'اختر الذكر',
   'tb.duaI': 'اضغط على الذكر الذي تريد عدّه.', 'tb.allDua': 'كل الأدعية', 'tb.histI': 'أعدادك في آخر 60 يومًا، الأحدث أولًا.', 'tb.histNo': 'لا أعداد بعد. اضغط على الخرز للبدء.', 'tb.day0': 'اليوم',
 });
+
+// Tasbeeh of beads on a string (pages/tasbeeh.js, js/tbstring.js)
+addStrings({
+  'tb.look.string': 'धागा', 'tb.s.hint': 'गिनने के लिए कहीं भी दबाएँ', 'tb.s.hint2': 'दाएँ से बाएँ खींचने पर एक कम होगा', 'tb.s.loop': 'दौर {n}', 'tb.s.start': 'ज़िक्र शुरू करें', 'tb.s.all': 'सब देखें', 'tb.s.set': 'लगाएँ',
+  'tb.sb.wood': 'लकड़ी', 'tb.sb.rose': 'शीशम', 'tb.sb.jade': 'हरा जेड', 'tb.sb.howlite': 'हल्का फ़िरोज़ा', 'tb.sb.turquoise': 'फ़िरोज़ा', 'tb.sb.lapis': 'लाजवर्द', 'tb.sb.amethyst': 'जामुनी नीलम', 'tb.sb.crystal': 'बिल्लौर', 'tb.sb.pearl': 'मोती', 'tb.sb.amber': 'कहरुबा', 'tb.sb.aqeeq': 'अक़ीक़', 'tb.sb.onyx': 'काला अक़ीक़', 'tb.sb.tiger': 'टाइगर आई',
+}, {
+  'tb.look.string': 'String', 'tb.s.hint': 'Tap anywhere to count', 'tb.s.hint2': 'swipe from right to left to take one back', 'tb.s.loop': 'Loop {n}', 'tb.s.start': 'Start Dhikr', 'tb.s.all': 'View All', 'tb.s.set': 'Set',
+  'tb.sb.wood': 'Wood', 'tb.sb.rose': 'Rosewood', 'tb.sb.jade': 'Jade', 'tb.sb.howlite': 'Pale turquoise', 'tb.sb.turquoise': 'Turquoise', 'tb.sb.lapis': 'Lapis lazuli', 'tb.sb.amethyst': 'Amethyst', 'tb.sb.crystal': 'Crystal', 'tb.sb.pearl': 'Pearl', 'tb.sb.amber': 'Amber', 'tb.sb.aqeeq': 'Aqeeq', 'tb.sb.onyx': 'Black onyx', 'tb.sb.tiger': "Tiger's eye",
+}, {
+  'tb.look.string': 'دھاگا', 'tb.s.hint': 'گننے کے لیے کہیں بھی دبائیں', 'tb.s.hint2': 'دائیں سے بائیں کھینچنے پر ایک کم ہوگا', 'tb.s.loop': 'دور {n}', 'tb.s.start': 'ذکر شروع کریں', 'tb.s.all': 'سب دیکھیں', 'tb.s.set': 'لگائیں',
+  'tb.sb.wood': 'لکڑی', 'tb.sb.rose': 'شیشم', 'tb.sb.jade': 'سبز جیڈ', 'tb.sb.howlite': 'ہلکا فیروزہ', 'tb.sb.turquoise': 'فیروزہ', 'tb.sb.lapis': 'لاجورد', 'tb.sb.amethyst': 'جامنی یاقوت', 'tb.sb.crystal': 'بلور', 'tb.sb.pearl': 'موتی', 'tb.sb.amber': 'کہربا', 'tb.sb.aqeeq': 'عقیق', 'tb.sb.onyx': 'سیاہ عقیق', 'tb.sb.tiger': 'ٹائیگر آئی',
+}, {
+  'tb.look.string': 'الخيط', 'tb.s.hint': 'اضغط في أي مكان للعدّ', 'tb.s.hint2': 'اسحب من اليمين إلى اليسار لإنقاص واحدة', 'tb.s.loop': 'الدورة {n}', 'tb.s.start': 'ابدأ الذكر', 'tb.s.all': 'عرض الكل', 'tb.s.set': 'تعيين',
+  'tb.sb.wood': 'خشب', 'tb.sb.rose': 'خشب الورد', 'tb.sb.jade': 'يشم', 'tb.sb.howlite': 'فيروز فاتح', 'tb.sb.turquoise': 'فيروز', 'tb.sb.lapis': 'لازورد', 'tb.sb.amethyst': 'جمشت', 'tb.sb.crystal': 'بلّور', 'tb.sb.pearl': 'لؤلؤ', 'tb.sb.amber': 'كهرمان', 'tb.sb.aqeeq': 'عقيق', 'tb.sb.onyx': 'عقيق أسود', 'tb.sb.tiger': 'عين النمر',
+});
+
+// The zakat page after the owner's picture (pages/zakat.js)
+addStrings({
+  'zk.h': 'ज़कात कैलकुलेटर', 'zk.sub1': 'अपना माल पाक करें', 'zk.sub2': 'ज़रूरतमंद को दें', 'zk.tab': 'आपका माल', 'zk.info': 'ज़कात के बारे में जानकारी',
+  'zk.a.cash': 'नक़द और बैंक का पैसा', 'zk.a.cashD': 'हाथ में और बैंक में', 'zk.a.metal': 'सोना और चाँदी', 'zk.a.metalD': 'सोने-चाँदी की क़ीमत', 'zk.a.business': 'कारोबार का माल', 'zk.a.businessD': 'बेचने का सामान', 'zk.a.other': 'दूसरा माल', 'zk.a.otherD': 'दूसरी क़ीमती चीज़ें',
+  'zk.nisab': 'निसाब', 'zk.notCount': 'अपने रहने का घर, अपनी गाड़ी और घर का सामान इसमें न लिखें।', 'zk.more': 'वज़न, उधार और क़र्ज़ लिखें', 'zk.dueT': 'ज़कात', 'zk.dueD': '(ज़कात वाले माल का {p}%)', 'zk.r.why': 'यह भाव लिखें, तभी पता चलेगा कि माल निसाब तक पहुँचा या नहीं।',
+  'zk.aboutT': 'ज़कात क्या है', 'zk.aboutD': 'ज़कात निसाब वाले माल पर फ़र्ज़ है। यह माल को पाक करती है और ग़रीब व ज़रूरतमंद की मदद करती है।', 'zk.calc': 'हिसाब करें', 'zk.reset': 'रीसेट',
+}, {
+  'zk.h': 'Zakat Calculator', 'zk.sub1': 'Purify Your Wealth', 'zk.sub2': 'Share with the Needy', 'zk.tab': 'Your Assets', 'zk.info': 'About this calculator',
+  'zk.a.cash': 'Cash & Bank Balance', 'zk.a.cashD': 'Money in hand & bank', 'zk.a.metal': 'Gold & Silver', 'zk.a.metalD': 'Value of gold & silver', 'zk.a.business': 'Business Assets', 'zk.a.businessD': 'Stock & business value', 'zk.a.other': 'Other Assets', 'zk.a.otherD': 'Other valuable assets',
+  'zk.nisab': 'Nisab', 'zk.notCount': 'Leave out the house you live in, your own car and household goods.', 'zk.more': 'Add weights, money owed and debts', 'zk.dueT': 'Zakat Due', 'zk.dueD': '({p}% of eligible wealth)', 'zk.r.why': 'Enter this price to see whether your wealth reaches the nisab.',
+  'zk.aboutT': 'About Zakat', 'zk.aboutD': 'Zakat is a compulsory charity on eligible wealth. It purifies your wealth and helps the needy and poor.', 'zk.calc': 'Calculate', 'zk.reset': 'Reset',
+}, {
+  'zk.h': 'زکوٰۃ کیلکولیٹر', 'zk.sub1': 'اپنا مال پاک کریں', 'zk.sub2': 'ضرورت مند کو دیں', 'zk.tab': 'آپ کا مال', 'zk.info': 'زکوٰۃ کے بارے میں معلومات',
+  'zk.a.cash': 'نقد اور بینک کا پیسہ', 'zk.a.cashD': 'ہاتھ میں اور بینک میں', 'zk.a.metal': 'سونا اور چاندی', 'zk.a.metalD': 'سونے چاندی کی قیمت', 'zk.a.business': 'کاروبار کا مال', 'zk.a.businessD': 'بیچنے کا سامان', 'zk.a.other': 'دوسرا مال', 'zk.a.otherD': 'دوسری قیمتی چیزیں',
+  'zk.nisab': 'نصاب', 'zk.notCount': 'اپنے رہنے کا گھر، اپنی گاڑی اور گھر کا سامان اس میں نہ لکھیں۔', 'zk.more': 'وزن، ادھار اور قرض لکھیں', 'zk.dueT': 'زکوٰۃ', 'zk.dueD': '(زکوٰۃ والے مال کا {p}%)', 'zk.r.why': 'یہ بھاؤ لکھیں، تبھی پتا چلے گا کہ مال نصاب تک پہنچا یا نہیں۔',
+  'zk.aboutT': 'زکوٰۃ کیا ہے', 'zk.aboutD': 'زکوٰۃ نصاب والے مال پر فرض ہے۔ یہ مال کو پاک کرتی ہے اور غریب و ضرورت مند کی مدد کرتی ہے۔', 'zk.calc': 'حساب کریں', 'zk.reset': 'ری سیٹ',
+}, {
+  'zk.h': 'حاسبة الزكاة', 'zk.sub1': 'طهّر مالك', 'zk.sub2': 'وأعطِ المحتاجين', 'zk.tab': 'أموالك', 'zk.info': 'عن هذه الحاسبة',
+  'zk.a.cash': 'النقد والرصيد البنكي', 'zk.a.cashD': 'ما في اليد وفي البنك', 'zk.a.metal': 'الذهب والفضة', 'zk.a.metalD': 'قيمة الذهب والفضة', 'zk.a.business': 'أموال التجارة', 'zk.a.businessD': 'البضاعة وقيمتها', 'zk.a.other': 'أموال أخرى', 'zk.a.otherD': 'أشياء ثمينة أخرى',
+  'zk.nisab': 'النصاب', 'zk.notCount': 'لا تكتب بيت سكنك ولا سيارتك ولا أثاث بيتك.', 'zk.more': 'أضف الوزن والديون', 'zk.dueT': 'الزكاة الواجبة', 'zk.dueD': '({p}% من المال الزكوي)', 'zk.r.why': 'اكتب هذا السعر لتعرف هل بلغ مالك النصاب.',
+  'zk.aboutT': 'عن الزكاة', 'zk.aboutD': 'الزكاة فريضة على المال الذي بلغ النصاب. تطهّر المال وتعين الفقراء والمحتاجين.', 'zk.calc': 'احسب', 'zk.reset': 'تصفير',
+});
