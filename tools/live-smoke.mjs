@@ -3,8 +3,8 @@
 //   node tools/live-smoke.mjs https://alfrzo-ilm.onrender.com [--shots DIR] [--json]
 // What it does: opens public pages in Chromium (phone size), reads /api/health and the public /js/config.js, checks the
 // security headers, and records page errors, failed requests and sideways scrolling. It infers which migrations are
-// present from what the pages themselves request (017 articles, 018 profile/reviews, 019 call now, 021 search), and
-// asks the database directly, as a visitor, for the members-only functions of 022 - 027 (each must exist and refuse
+// present from what the pages themselves request (017 articles, 018 profile/reviews, 021 search), and
+// asks the database directly, as a visitor, for the members-only functions of 019 and 022 - 027 (each must exist and refuse
 // visitors; the tables must refuse visitors too).
 // What it never does: sign in, submit a form, click a button that changes something, or send any key of its own.
 // The browser key is only checked for its TYPE (publishable / anon) and never printed. Exit code 1 if a check fails.
@@ -126,7 +126,6 @@ for (const [m, v] of [['014 scholar photo', has('scholar_directory', 'avatar_pat
 if (publicReel) warn('migration 015 trust & safety', 'NOT present: reel videos are still served from the public bucket address');
 const mig = {
   '017 articles': st('GET /rest/v1/article_feed'),
-  '019 call now': st('GET /rest/v1/call_requests'),
   '021 search': st('POST /rest/v1/rpc/scholar_cities'),
 };
 for (const [m, s] of Object.entries(mig)) {
@@ -135,11 +134,12 @@ for (const [m, s] of Object.entries(mig)) {
   else if (s < 400 || s === 401 || s === 403) ok('migration ' + m, s < 400 ? 'present' : `present (visitors are refused: ${s})`);
   else warn('migration ' + m, `answer ${s}`);
 }
-// members-only functions (022 - 027): called as a visitor with the site's own public key and empty values. A function
+// members-only functions (019, 022 - 027): called as a visitor with the site's own public key and empty values. A function
 // that exists refuses visitors ("permission denied"), so nothing runs; one that is missing is "not found" (PGRST202).
 // Anything else means visitors may run it: a failure. Without the key nothing can be told, which is also a failure
 // (an answer without a key is "no API key", not "refused").
 const MEMBER_ONLY = [
+  ['019 call now', 'call_request_state', { p_request: null }, 'call_requests'],
   ['022 phone alerts', 'push_subscribe', { p_endpoint: null, p_p256dh: null, p_auth: null }, 'push_subscriptions'],
   ['024 prayer reminders', 'prayer_reminder_set', { p_lat: null, p_lng: null, p_tz: null, p_method: null, p_asr: null, p_prayers: null, p_minutes: null }, 'prayer_reminders'],
   ['025 tasbeeh sync', 'tasbeeh_sync', { p_days: null }, 'tasbeeh_counts'],
@@ -147,7 +147,7 @@ const MEMBER_ONLY = [
   ['027 Quran progress sync', 'quran_progress_sync', { p: null }, 'quran_progress'],
 ];
 const sbUrl = String(pub.SUPABASE_URL || '').replace(/\/+$/, '');
-if (!key || !/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(sbUrl + '/')) fail('members-only functions', 'no database address / public key in /js/config.js: cannot check 022 - 027');
+if (!key || !/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(sbUrl + '/')) fail('members-only functions', 'no database address / public key in /js/config.js: cannot check 019, 022 - 027');
 else for (const [m, fn, body, table] of MEMBER_ONLY) {
   const h = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
   let r, j = {};
@@ -157,7 +157,7 @@ else for (const [m, fn, body, table] of MEMBER_ONLY) {
   // only the database's own refusal counts: a function that visitors may run answers NOT_SIGNED_IN with the same code
   const refused = (res, body) => (res.status === 401 || res.status === 403) && body.code === '42501' && /^permission denied for /.test(String(body.message));
   if (!refused(r, j)) { fail('migration ' + m, `visitors are not refused: ${r.status} ${String(j.code || j.message || '').slice(0, 60)}`); continue; }
-  const t = await fetch(`${sbUrl}/rest/v1/${table}?select=user_id&limit=1`, { headers: h }).catch(() => null);
+  const t = await fetch(`${sbUrl}/rest/v1/${table}?select=*&limit=0`, { headers: h }).catch(() => null);
   const tj = t ? await t.json().catch(() => ({})) : {};
   if (t && refused(t, tj)) ok('migration ' + m, 'present (visitors are refused: function and table)');
   else fail('migration ' + m, `table ${table} does not refuse visitors: ${t ? t.status : 'no answer'}`);
