@@ -102,4 +102,22 @@ test('D6: zakat: 2.5% of net wealth at or above the nisab; nothing below it; no 
   assert.deepEqual([r.nisab, r.due], [612360, false]);
   r = zakat({ cash: '-500', debts: 'abc', silverPrice: 100 });    // nonsense input counts as 0
   assert.deepEqual([r.assets, r.net, r.amount], [0, 0, 0]);
+  r = zakat({ cash: 80000, metal: 70000, business: 20000, other: 5000, silverPrice: 100 });    // gold and silver as one value, other goods
+  assert.deepEqual([r.assets, r.missing, r.due, r.amount], [175000, [], true, 4375]);
+});
+
+test('D6b: beads on a string: none lies in another, the bead on its way pushes the counted ones, and a bead taken back is not added again by the account', async () => {
+  globalThis.window ??= {}; const { beadPlaces } = await import('../public/js/tbstring.js'), { mergeDays } = await import('../public/js/tasbeehsync.js');
+  const d = 40, from = 150, to = 320, end = 420; let before = null;
+  for (let at = 5; at <= 7; at = Math.round((at + 0.05) * 100) / 100) {
+    const l = beadPlaces(at, from, to, d, end), x = Object.fromEntries(l);
+    for (let i = 1; i < l.length; i++) { assert.ok(l[i][1] - l[i - 1][1] >= d - 1e-9, `at ${at}: beads ${l[i - 1]} and ${l[i]}`); assert.equal(l[i - 1][0], l[i][0] + 1, 'one after the other'); }
+    assert.ok(l[0][1] <= 0 && l.at(-1)[1] >= end - d, 'the string is full at both ends');
+    if (before) for (const [n, s] of l) if (n in before) assert.ok(s >= before[n] - 1e-9 && s - before[n] < 20, `bead ${n} moves on without a jump`);
+    before = x;
+  }
+  assert.deepEqual(beadPlaces(5, from, to, d, end).filter(([n]) => n === 5 || n === 4), [[5, 150], [4, 320]]);    // five are counted: the next one waits on the left
+  const days = { '2026-12-31': { subhan: 9 } }; assert.equal(mergeDays(days, { '2026-12-31': { subhan: 10, hamd: 3 } }, { '2026-12-31': { subhan: 1 } }), true);
+  assert.deepEqual(days, { '2026-12-31': { subhan: 9, hamd: 3 } }); mergeDays(days, { '2026-12-31': { subhan: 15 } }, { '2026-12-31': { subhan: 1 } }); assert.equal(days['2026-12-31'].subhan, 14);
+  mergeDays(days, { '2026-12-31': { subhan: 20 } }); assert.equal(days['2026-12-31'].subhan, 20);
 });

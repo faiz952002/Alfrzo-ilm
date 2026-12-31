@@ -207,15 +207,17 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
 
   await page.goto(stack.url + '/zakat');
   await page.waitForSelector('h1:has-text("Zakat calculator")');
+  assert.equal(await page.locator('.zk-res').isVisible(), false); await page.click('.zk-go');
   assert.match(await page.locator('.zk-res').innerText(), /Enter the silver price/);
   assert.doesNotMatch(await page.locator('.zk-res').innerText(), /\bnull\b/, 'no stray "null" before a price is given');
+  await page.click('.zk-more');
   for (const [k, val] of [['cash', '80000'], ['goldG', '10'], ['goldPrice', '7000'], ['silverPrice', '100'], ['business', '20000'], ['owed', '5000'], ['debts', '15000']])
     await page.fill(`input[name="${k}"]`, val);
   const res = await page.locator('.zk-res').innerText();
   assert.match(res, /Total assets\s+₹1,75,000/); assert.match(res, /Zakatable wealth\s+₹1,60,000/); assert.match(res, /Nisab \(612\.36 g silver\)\s+₹61,236/);
-  assert.match(await page.locator('.zk-due').innerText(), /Zakat due \(2\.5%\)\s+₹4,000/);
+  assert.match(await page.locator('.zk-say.ok').innerText(), /Zakat due \(2\.5%\)\s+₹4,000/); assert.equal(await page.locator('.zk-sum').innerText(), '₹ 4,000');
   await page.selectOption('select[name="basis"]', 'gold');
-  assert.match(await page.locator('.zk-res').innerText(), /below the nisab/);
+  assert.match(await page.locator('.zk-res').innerText(), /below the nisab/); assert.equal(await page.locator('.zk-sum').innerText(), '₹ 0');
   assert.equal(await page.locator('.notice a[href="/ask"]').count(), 1);
   await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
   assert.equal(await page.locator('.dy-links a[href="/qibla"]').count(), 1);
@@ -708,7 +710,7 @@ test('T11c: the design on every page, the same one in both modes (only the colou
     const moved = all.filter((e, i) => night[i].some((v, k) => (k < 4 ? Math.abs(v - day[i][k]) > 1 : v !== day[i][k]))).map(e => e.className?.baseVal ?? e.className ?? e.tagName);
     return { moved: moved.slice(0, 5), wider, recoloured: dark !== light };
   });
-  const seen = { '/learn': '.ln-row', '/hadith': '.hd-coll', '/dua': '.du-cat', '/asma-ul-husna': '.an-grid .an-card', '/rulings': '.rl-card', '/rulings/haram': '.rl-card', '/daily': '.dy-card', '/tasbeeh': '.tb-btn', '/calendar': '.day.now', '/zakat': 'main input', '/categories': 'main h1', '/qa': 'main .chip', '/search': '.searchbar', '/login': 'form.card' };
+  const seen = { '/learn': '.ln-row', '/hadith': '.hd-coll', '/dua': '.du-cat', '/asma-ul-husna': '.an-grid .an-card', '/rulings': '.rl-card', '/rulings/haram': '.rl-card', '/daily': '.dy-card', '/tasbeeh': '.tb-btn', '/calendar': '.day.now', '/categories': 'main h1', '/qa': 'main .chip', '/search': '.searchbar', '/login': 'form.card' };
   // Home is the owner's picture (design v6), light in both modes, with one banner picture: the size this screen needs
   await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool'); assert.equal((await look()).mode, 'qn-day'); assert.equal((await look()).wider, false); assert.deepEqual([...heroes], ['/img/home9/hero.webp']);
   for (const [path, sel] of Object.entries(seen)) {
@@ -717,6 +719,8 @@ test('T11c: the design on every page, the same one in both modes (only the colou
     assert.deepEqual(await twin(), { moved: [], wider: false, recoloured: true }, path + ': the same design in both modes');
     if (path === '/rulings/haram') assert.doesNotMatch(await page.evaluate(() => getComputedStyle(document.querySelector('.rl-hero'), '::after').backgroundImage), /quran\/hero/, 'an open Quran is not shown behind the sign');
   }
+  // the zakat page is the owner's picture, light in both modes; the page around it changes
+  await page.goto(stack.url + '/zakat'); await page.waitForSelector('main input'); const zk = await look(); assert.deepEqual([zk.wider, zk.mode], [false, 'qn-night']); assert.ok(zk.light.every(c => /^zk/.test(c)), 'light outside the picture: ' + zk.light); assert.deepEqual(await twin(), { moved: [], wider: false, recoloured: true });
   // phones: a long page title is shown whole, and a switch that is off is still seen
   for (const w of [320, 360, 390]) {
     await page.setViewportSize({ width: w, height: 844 });
@@ -1099,7 +1103,7 @@ test('T19: the Quran download: few requests, the bar never goes back, a lost con
 test('T20: tasbeeh of beads - garden and mosque beside the digital one: the same counts, six beads, sound on / off and volume, style, stats, dua, history, target, kept after a reload', async () => {
   const heard = p => p.addInitScript(() => { window.knocks = 0; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.knocks++; return s.apply(this, a); }; });
   const { ctx, page } = await open('en', '/tasbeeh', {}, heard); const num = () => page.locator('.tb-num').innerText(), knocks = () => page.evaluate(() => { const n = window.knocks; window.knocks = 0; return n; });
-  await page.click('.tb-btn'); assert.equal(await num(), '1'); assert.deepEqual(await page.locator('.tb-look').evaluateAll(l => l.map(b => b.dataset.look)), ['digital', 'garden', 'masjid']);
+  await page.click('.tb-btn'); assert.equal(await num(), '1'); assert.deepEqual(await page.locator('.tb-look').evaluateAll(l => l.map(b => b.dataset.look)), ['digital', 'garden', 'masjid', 'string']);
   // the garden: the count goes on, tapping the beads counts and is heard
   await page.click('[data-look="garden"]'); await page.waitForSelector('.tbb[data-scene="garden"] canvas[data-beads="marble"]'); assert.equal(await num(), '1'); assert.equal(await page.locator('h1').innerText(), 'Tasbeeh'); assert.equal(await page.locator('h1').count(), 1);
   for (let i = 0; i < 31; i++) await page.click('.tb-btn', { position: { x: 30, y: 118 } }); assert.equal(await num(), '32'); assert.equal(await knocks(), 62, 'two knocks for every bead');
@@ -1127,4 +1131,61 @@ test('T20: tasbeeh of beads - garden and mosque beside the digital one: the same
     assert.deepEqual(await p.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.tbb-in button > span, .tbb-title > *, .tbb-total')].filter(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || a.bottom > b.bottom + 1; }).map(e => e.textContent)]), [l, true, []], `${l} ${w}`); await o.ctx.close();
   }));
   await page.click('[data-look="digital"]'); await page.waitForSelector('.tbd-body'); assert.equal(await num(), '0'); await ctx.close();
+});
+
+test('T21: tasbeeh of beads on a string - a tap or a swipe to the right counts, a swipe to the left takes one back, loops, own target, 13 beads, dhikr, sound, stats and history, kept after a reload', async () => {
+  const heard = p => p.addInitScript(() => { window.knocks = 0; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.knocks++; return s.apply(this, a); }; });
+  const { ctx, page } = await open('en', '/tasbeeh', { viewport: { width: 412, height: 892 } }, heard), T = '.tbs > .tb-btn', num = () => page.locator('.tb-num').innerText(), knocks = () => page.evaluate(() => { const n = window.knocks; window.knocks = 0; return n; });
+  const at = () => page.locator('.tbs-cord').getAttribute('data-at'), days = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('az.tasbeeh.v1')).days)[0]);
+  await page.click('[data-look="string"]'); await page.waitForSelector('.tbs-cord[data-beads="wood"]'); assert.equal(await page.locator('h1').innerText(), 'Tasbeeh'); assert.equal(await page.locator('.tbs-loop').innerText(), 'Loop 1'); assert.equal(await num(), '0');
+  // the row of beads is on the screen of a phone at once, and nothing lies over anything else
+  assert.deepEqual(await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), nav = b('.bottomnav').top, hit = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom; return [b('.tbs-bead').bottom < nav, hit(b('.tb-num'), b('.tbs-side.l')), hit(b('.tbs-of'), b('.tbs-side.r')), document.documentElement.scrollWidth <= innerWidth]; }), [true, false, false, true]);
+  // taps, on any free place; the beads have moved over as many as were counted
+  await knocks(); for (const [x, y] of [[200, 60], [30, 330], [380, 420], [206, 260]]) await page.click(T, { position: { x, y } }); assert.equal(await num(), '4'); assert.equal(await knocks(), 8, 'two knocks for every bead'); await page.waitForFunction(() => document.querySelector('.tbs-cord').dataset.at === '4.00');
+  // swipes with the finger down: the bead goes with it; right = one more, left = one back; a short pull changes nothing
+  const swipe = async (from, to) => { const b = await page.locator(T).boundingBox(), y = b.y + 250; await page.mouse.move(b.x + from, y); await page.mouse.down(); await page.mouse.move(b.x + (from + to) / 2, y, { steps: 4 }); const mid = +(await at()); await page.mouse.move(b.x + to, y, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(80); return mid; };
+  const mid = await swipe(120, 260); assert.ok(mid > 4.2 && mid < 4.8, 'the bead is on its way: ' + mid); assert.equal(await num(), '5'); assert.deepEqual(await days(), { subhan: 5 });
+  const back = await swipe(300, 140); assert.ok(back < 4.8 && back > 4.2, 'and back: ' + back); assert.equal(await num(), '4'); assert.deepEqual(await days(), { subhan: 4 }); await swipe(200, 222); assert.equal(await num(), '4'); await page.waitForFunction(() => document.querySelector('.tbs-cord').dataset.at === '4.00');
+  // the arrow keys do the same; below nothing there is nothing
+  await page.focus(T); for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft'); assert.equal(await num(), '0'); assert.deepEqual(await days(), {}); await swipe(300, 140); assert.equal(await num(), '0'); await page.keyboard.press('ArrowRight'); assert.equal(await num(), '1');
+  // a loop: 33 of 33, then 1 of 33 in the second
+  for (let i = 0; i < 32; i++) await page.click(T, { position: { x: 200, y: 330 } }); assert.deepEqual([await num(), await page.locator('.tbs-of span').innerText(), await page.locator('.tbs-loop').innerText()], ['33', '/ 33', 'Loop 1']); await page.waitForSelector('text=MashaAllah! 33 completed'); await page.click(T, { position: { x: 200, y: 330 } });
+  assert.deepEqual([await num(), await page.locator('.tbs-loop').innerText(), await page.locator('.tbs-day').innerText()], ['1', 'Loop 2', 'Today in total: 34']); await page.waitForFunction(() => document.querySelector('.tbs-cord').dataset.at === '34.00', null, { timeout: 4000 }).catch(async () => assert.fail('the beads stand at ' + await at()));
+  // the pencil: an own number, and "no limit"
+  await page.click('.tbs-of'); await page.fill('.tb-own input', '40'); await page.click('.tb-own .btn'); assert.deepEqual([await num(), await page.locator('.tbs-of span').innerText()], ['34', '/ 40']); await page.click('.tbs-of'); await page.click('.tb-targets [data-n="0"]'); assert.equal(await page.locator('.tbs-loop').isVisible(), false); assert.match(await page.locator('.tbs-of').innerText(), /No limit/);
+  // beads and words of the lower part; sound off is silent
+  assert.equal(await page.locator('.tbs-bead').count(), 13); await page.click('.tbs-bead[data-bead="lapis"]'); await page.waitForSelector('.tbs-cord[data-beads="lapis"]'); await page.click('.tbs-dhikr[data-k="hamd"]'); assert.equal(await num(), '0'); assert.equal(await page.locator('.tbs-now .tb-ar').innerText(), 'ٱلْحَمْدُ لِلَّٰهِ');
+  await page.click('[data-tb="sound"]'); await knocks(); await page.click(T, { position: { x: 200, y: 330 } }); assert.equal(await knocks(), 0); await page.click('[data-tb="sound"]'); await page.click('[data-tb="dua"]'); assert.equal(await page.locator('.tb-duas button').count(), 6); await page.keyboard.press('Escape');
+  await page.click('[data-tb="stats"]'); assert.match(await page.locator('.tb-sheet').innerText(), /Today in total: 35 \/ 100/); await page.keyboard.press('Escape'); await page.click('[data-tb="history"]'); assert.match((await page.locator('.tb-hist li').innerText()).replace(/\s+/g, ' '), /^Today 35 SubhanAllah 34 Alhamdulillah 1$/); await page.keyboard.press('Escape');
+  await page.click('.tbs-gear'); await page.click('.tb-sheet .chip[data-n="99"]'); await page.keyboard.press('Escape'); await page.reload(); await page.waitForSelector('.tbs-cord[data-beads="lapis"]'); assert.deepEqual([await num(), await page.locator('.tbs-of span').innerText()], ['1', '/ 99']);
+  page.once('dialog', d => d.accept()); await page.click('.tbs [data-tb="reset"]'); assert.equal(await num(), '0'); assert.equal(await page.locator('.tbs-day').innerText(), 'Today in total: 35', 'reset clears the counter, not the day');
+  // four languages, narrow and wide: nothing wider than the screen, no label cut off
+  await Promise.all([['ur', 360], ['ar', 412], ['en', 360], ['hi', 1366]].map(async ([l, w]) => {
+    const o = await open(l, '/tasbeeh', { viewport: { width: w, height: 800 } }, p => p.addInitScript(() => localStorage.setItem('az.tb.look', 'string'))), p = o.page; await p.waitForSelector('.tbs-cord[data-beads]');
+    assert.deepEqual(await p.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.tbs-side button > span, .tb-look span, .tbs-ph > *')].filter(e => { const a = e.getBoundingClientRect(), b = (e.closest('.tb-look') || e.closest('.tbs')).getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'; }).map(e => e.textContent)]), [l, true, []], `${l} ${w}`); await o.ctx.close();
+  }));
+  await ctx.close(); assert.deepEqual(errors, []);
+});
+
+test("T22: the zakat page after the owner's picture - value or weight of gold and silver, the price for the nisab, large amounts, reset, the same numbers in another language, four languages", async () => {
+  const { ctx, page } = await open('en', '/zakat', { viewport: { width: 412, height: 892 } }), sum = () => page.locator('.zk-sum').innerText(), fill = (k, x) => page.fill(`input[name="${k}"]`, String(x));
+  await page.waitForFunction(() => [...document.querySelectorAll('.zk-hero img, .zk-asset img, .zk-duebar img')].every(i => i.complete && i.naturalWidth > 0)); assert.equal(await page.locator('.zk-asset > img').count(), 4); assert.equal(await sum(), '₹ 0');
+  // a value without the price of silver: no answer yet; "Calculate" goes to the price
+  await fill('cash', 50000); await fill('metal', 60000); assert.equal(await sum(), '₹ ?'); await page.click('.zk-go'); assert.equal(await page.evaluate(() => document.activeElement.name), 'silverPrice'); await fill('silverPrice', 100); assert.equal(await sum(), '₹ 2,750');
+  // by weight instead: the value is worked out and takes the place of the typed one; typing a value again clears the weight
+  await page.click('.zk-more'); await fill('goldG', 10); assert.equal(await sum(), '₹ ?'); assert.match(await page.locator('.zk-res').innerText(), /Enter the gold price/); await fill('goldPrice', 7000); assert.equal(await page.inputValue('input[name=metal]'), '70000'); assert.equal(await sum(), '₹ 3,000');
+  await fill('silverG', 50); assert.equal(await page.inputValue('input[name=metal]'), '75000'); await fill('metal', 40000); assert.deepEqual([await page.inputValue('input[name=goldG]'), await page.inputValue('input[name=silverG]'), await sum()], ['', '', '₹ 2,250']);
+  // the nisab of gold: its price comes into the open row
+  await page.selectOption('select[name="basis"]', 'gold'); assert.equal(await page.locator('.zk-nisab > .zk-asset input').getAttribute('name'), 'goldPrice'); assert.equal(await sum(), '₹ 0'); await page.selectOption('select[name="basis"]', 'silver');
+  // the information, and another language chosen there: the numbers stay
+  await page.click('.zk-inf'); await page.waitForSelector('[data-sheet="zkinfo"]:has-text("one Islamic year")'); await page.click('[data-sheet="zkinfo"] .lang-chip'); await page.click('[data-lang="hi"]'); await page.waitForSelector('[data-sheet="zkinfo"] h2:has-text("ज़कात के बारे में")'); await page.keyboard.press('Escape'); assert.equal(await page.inputValue('input[name=cash]'), '50000'); assert.equal(await sum(), '₹ 2,250');
+  // a very large amount stays inside its frame; reset empties everything
+  await fill('other', 98765432109); assert.equal(await sum(), '₹ 2,46,91,38,052.73'); assert.ok(await page.evaluate(() => { const a = document.querySelector('.zk-sum').getBoundingClientRect(), b = document.querySelector('.zk-pill').getBoundingClientRect(); return a.left >= b.left && a.right <= b.right; }));
+  await page.click('.zk-clear'); assert.equal(await sum(), '₹ 0'); assert.deepEqual(await page.locator('.zk input').evaluateAll(l => l.map(i => i.value).filter(Boolean)), []); assert.equal(await page.locator('.zk-res').isVisible(), false); assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes('98765432109')), false, 'nothing is kept on the device');
+  await Promise.all([['ur', 360], ['ar', 412], ['en', 320], ['hi', 1366]].map(async ([l, w]) => {
+    const o = await open(l, '/zakat', { viewport: { width: w, height: 800 } }), p = o.page; await p.waitForSelector('.zk-go'); await p.click('.zk-more');
+    assert.deepEqual(await p.evaluate(() => { const out = (e, b) => { const a = e.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1; };
+      return [document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.zk-arch > *, .zk-tab > *:not(svg), .zk-tx > *, .zk-in > *, .zk-duet > *, .zk-btns button')].filter(e => out(e, e.parentElement.getBoundingClientRect())).map(e => e.className + ' ' + e.textContent)]; }), [l, true, []], `${l} ${w}`); await o.ctx.close();
+  }));
+  await ctx.close(); assert.deepEqual(errors, []);
 });

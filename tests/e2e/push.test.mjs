@@ -255,7 +255,7 @@ test('A9: a surah or hadith book read once can be read again without internet, t
   await page.goto(stack.url + '/quran/113'); await page.waitForSelector('text=The Quran could not be loaded', { timeout: 8000 });
   // the daily tools work on the phone alone: they open offline too (prayer times, calendar, tasbeeh, Qibla, zakat)
   await page.evaluate(() => localStorage.setItem('az.daily.v1', JSON.stringify({ place: { name: 'Dhanbad', lat: 23.7957, lng: 86.4304, tz: 'Asia/Kolkata' } })));
-  for (const [p, sel] of [['/daily', '.dy-links a'], ['/prayer', '.dy-times li'], ['/calendar', '.dy-cal'], ['/tasbeeh', '.tb-num'], ['/qibla', '.qb-dial'], ['/zakat', '.zk-res']]) {
+  for (const [p, sel] of [['/daily', '.dy-links a'], ['/prayer', '.dy-times li'], ['/calendar', '.dy-cal'], ['/tasbeeh', '.tb-num'], ['/qibla', '.qb-dial'], ['/zakat', '.zk-pill']]) {
     await page.goto(stack.url + p).catch(() => {}); await page.waitForSelector(sel, { timeout: 8000 });
   }
   assert.equal(await page.locator('text=You are offline').count(), 0);

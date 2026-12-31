@@ -18,13 +18,14 @@ export function saveSettings(patch) { mem = { ...settings(), ...patch }; write(K
 export const today = (tz = deviceTz()) => dayAt(new Date(), tz);
 export const dayKey = ({ y, m, d }) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-// ---- tasbeeh: { phrase, target, vibrate, goal, days: { 'YYYY-MM-DD': { phraseId: count } }, counter, owner (account the days were last synced with) }
+// ---- tasbeeh: { phrase, target, vibrate, goal, days: { 'YYYY-MM-DD': { phraseId: count } }, counter, owner (account the days were last synced with), less }
 const TDEF = { phrase: 'subhan', target: 33, vibrate: true, goal: 100, days: {}, counter: 0 };
 let tmem = null;
 export function tasbeeh() { if (!tmem) { tmem = { ...TDEF, ...(read(TKEY) || {}) }; tmem.days ||= {}; } return tmem; }
 export function saveTasbeeh() {
   const s = tasbeeh(), keep = Object.keys(s.days).sort().slice(-60); // two months of history is enough
   s.days = Object.fromEntries(keep.map(k => [k, s.days[k]]));
+  if (s.less) s.less = Object.fromEntries(keep.filter(k => s.less[k]).map(k => [k, s.less[k]])); // beads taken back (js/tasbeehsync.js)
   write(TKEY, s);
 }
 export const dayTotal = key => Object.values(tasbeeh().days[key] || {}).reduce((a, b) => a + b, 0);

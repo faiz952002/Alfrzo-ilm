@@ -4,12 +4,12 @@
 export const RATE = 0.025;
 export const NISAB_G = { gold: 87.48, silver: 612.36 };
 
-// v: { cash, goldG, goldPrice, silverG, silverPrice, business, owed, debts, basis: 'silver'|'gold' } (rupees, grams)
+// v: { cash, metal (gold and silver as one value, instead of weight and price), other, goldG, goldPrice, silverG, silverPrice, business, owed, debts, basis: 'silver'|'gold' } (rupees, grams)
 // result.missing: metals with a weight but no price (then due is false and the page asks for the price)
 export function zakat(v) {
   const n = k => { const x = Number(v[k]); return Number.isFinite(x) && x > 0 ? x : 0; };
   const gold = n('goldG') * n('goldPrice'), silver = n('silverG') * n('silverPrice');
-  const assets = n('cash') + gold + silver + n('business') + n('owed');
+  const assets = n('cash') + n('metal') + gold + silver + n('business') + n('other') + n('owed');
   const net = Math.max(0, assets - n('debts'));
   const basis = v.basis === 'gold' ? 'gold' : 'silver';
   const price = basis === 'gold' ? n('goldPrice') : n('silverPrice');
