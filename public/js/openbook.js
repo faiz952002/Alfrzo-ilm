@@ -10,7 +10,7 @@ import { h, icon, modal, toast } from './ui.js';
 import { drawLeaf, fold, path } from './pageturn.js';
 import { THEMES, art, bookSvg, frameSvg, headSvg, svgUrl, themeOf } from './mushaflook.js';
 import { setNight } from './night.js';
-import { pageSound, soundOn, setSound } from './pagesound.js';
+import { pageSound, setSound, setVolume, soundOn, volume } from './pagesound.js';
 
 export const STEPS = [1, 1.15, 1.3, 1.5, 1.75, 2.1, 2.5];      // the size of the letters
 export const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -47,10 +47,20 @@ export const seg = (label, opts, cur, pick) => {
   const g = h('div.mq-seg', { role: 'group', 'aria-label': label }), paint = v => { for (const b of g.children) b.setAttribute('aria-pressed', String(b.dataset.v === String(v))); };
   for (const [v, x] of opts) g.append(h('button', { type: 'button', 'data-v': v, onclick: () => { paint(v); pick(v); } }, x)); paint(cur); return g;
 };
-// the sound of paper: on or off, the same for both readers
-export function soundBtn() {
-  const b = h('button.mq-sound', { type: 'button', onclick: () => { setSound(!soundOn()); paint(); if (soundOn()) pageSound(); toast(t(soundOn() ? 'mq.soundOn' : 'mq.soundOff')); } });
-  const paint = () => { const on = soundOn(); b.replaceChildren(icon(on ? 'sound' : 'soundoff')); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t('mq.sound')); b.title = t('mq.sound'); };
+const headOf = (key, ic, title, close) => h('div.qn-shead', h('h2', ic, title), h('div.qn-sbtns', langChip(close, key), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x'))));
+// the sound of paper: on or off and how loud, the same for both readers. sheet(close): the page's list of open popups
+export function soundBtn(sheet) {
+  const b = h('button.mq-sound', { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': t('mq.sound'), title: t('mq.sound'), onclick: () => modal((el, close) => {
+    sheet(close); el.classList.add('qn-sheet', 'mq-sheet'); el.dataset.sheet = 'sound';
+    const n = h('b.mq-vn', { 'aria-hidden': 'true' }), bar = h('input', { type: 'range', min: 0, max: 100, step: 5, 'data-vol': 'bar', 'aria-label': t('mq.vol'), oninput: () => pick(+bar.value, false), onchange: () => pageSound() });
+    const step = (d, label, sign) => h('button.mq-sz', { type: 'button', 'data-vol': sign, 'aria-label': label, onclick: () => pick(Math.max(0, Math.min(100, +bar.value + d))) }, sign);
+    const less = step(-10, t('mq.quieter'), '−'), more = step(10, t('mq.louder'), '+'), sw = h('div');
+    const show = () => { const on = soundOn(), v = on ? volume() : 0; bar.value = v; bar.setAttribute('aria-valuetext', `${v}%`); n.textContent = `${v}%`; less.disabled = !v; more.disabled = v === 100; sw.replaceChildren(seg(t('mq.sound'), [['on', t('mq.vOn')], ['off', t('mq.vOff')]], on ? 'on' : 'off', x => { setSound(x === 'on'); show(); pageSound(); })); paint(); };
+    // while the finger moves the bar only the number changes; the page is heard when it is let go
+    function pick(v, hear = true) { setVolume(v); show(); if (hear) pageSound(); }
+    el.append(headOf('sound', icon('sound'), t('mq.sound'), close), sw, h('div.mq-szrow.mq-vol', less, h('label', h('span', t('mq.vol'), n), bar), more), h('p.small.muted', t('mq.volNote'))); show();
+  }) });
+  const paint = () => { const on = soundOn(); b.replaceChildren(icon(on ? 'sound' : 'soundoff')); b.dataset.on = String(on); };
   paint(); return b;
 }
 
@@ -279,7 +289,7 @@ export function openBook(ctx, o) {
   }
 
   // ---- sheets ----
-  const box = (key, title, ic, build) => { modal((el, close) => { o.sheet(close); el.classList.add('qn-sheet', 'mq-sheet'); el.dataset.sheet = key; el.append(h('div.qn-shead', h('h2', art(ic), title), h('div.qn-sbtns', langChip(close, key), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x'))))); build(el, close); }); };
+  const box = (key, title, ic, build) => { modal((el, close) => { o.sheet(close); el.classList.add('qn-sheet', 'mq-sheet'); el.dataset.sheet = key; el.append(headOf(key, art(ic), title, close)); build(el, close); }); };
   function sizeSheet() {
     box('size', t('mq.t.size'), 'size', el => {
       const dots = h('div.mq-dots', ...STEPS.map((_, i) => h('i', { 'data-i': i }))), sample = h('p.mq-sample', { lang: 'ar', dir: 'rtl', style: `font-family:${o.font.family},Amiri,serif` }, o.sample()), note = h('p.small.muted.center');
@@ -319,7 +329,7 @@ export function openBook(ctx, o) {
     let seen = true; try { seen = sessionStorage.getItem('mq.hint') === '1'; sessionStorage.setItem('mq.hint', '1'); } catch { /* private mode */ }
     if (!seen) setTimeout(() => { if (alive && scrollY < 200) { hint(true, 1, 1); setTimeout(() => hint(false), 900); } }, 1600);
     // the language was changed in one of the popups: it is opened again, in the new language
-    const k = takeReopen(); if (k) setTimeout(() => { if (alive) (o.again?.[k] || (() => root.querySelector(`.mq-tool[data-t="${k === 'saved' ? 'bookmark' : k}"]`)?.click()))(); }, 60);
+    const k = takeReopen(); if (k) setTimeout(() => { if (alive) (o.again?.[k] || (() => root.querySelector(k === 'sound' ? '.mq-sound' : `.mq-tool[data-t="${k === 'saved' ? 'bookmark' : k}"]`)?.click()))(); }, 60);
   }
   dress();
   return {

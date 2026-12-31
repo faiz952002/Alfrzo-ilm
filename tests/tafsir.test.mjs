@@ -14,7 +14,9 @@ const tf = (id, n) => JSON.parse(zlib.gunzipSync(fs.readFileSync(DIR + `tafsir/$
 globalThis.document ??= { documentElement: {}, addEventListener() {} }; globalThis.window ??= globalThis; globalThis.location ??= { origin: 'https://example.org' };
 const { tafsirOf } = await import('../public/js/qurantafsir.js');
 const { RECITERS, verseNo, audioUrl } = await import('../public/js/quranaudio.js');
-const { MB, ARABIC, trFiles, tfFiles } = await import('../public/js/quranoffline.js');
+const { MB } = await import('../public/js/quranoffline.js');
+const { ALL, ARABIC, SURAHS, trFiles, tfFiles, jobsFor } = await import('../public/js/quranfiles.js');
+const { packs } = await import('../tools/quran-pack.mjs');
 
 test('TF1: the import keeps the text as it is and refuses anything unexpected', () => {
   const v = n => ({ result: Array.from({ length: n }, (_, i) => ({ sura: '3', aya: String(i + 1), translation: ` text ${i + 1} `, footnotes: null })) });
@@ -73,12 +75,30 @@ test('TF4: the recitation: the CDN\'s verse numbers, sound allowed from that one
 });
 
 test('TF5: "download": every file on the list exists, and the sizes shown are right', () => {
-  const size = l => l.reduce((n, f) => n + fs.statSync(new URL('../public' + f, import.meta.url)).size, 0) / 1e6;
-  const near = (id, l) => assert.ok(Math.abs(size(l) - MB[id]) < 0.35, `${id}: ${size(l).toFixed(2)} MB, shown as ${MB[id]}`);
-  near('arabic', ARABIC.filter(f => !f.startsWith('/img/'))); assert.ok(size(ARABIC) < 1.8);
+  const index = JSON.parse(fs.readFileSync(DIR + 'pack/index.json')), size = l => jobsFor(l, index).reduce((n, j) => n + j.size[0], 0) / 1e6;
+  const near = (id, l) => { assert.ok(Math.abs(size(l) - MB[id]) <= 0.05, `${id}: ${size(l).toFixed(2)} MB, shown as ${MB[id]}`); for (const f of l) assert.ok(fs.existsSync(new URL('../public' + f, import.meta.url)), f); };
+  near('arabic', ARABIC);
   for (const x of JSON.parse(fs.readFileSync(DIR + 'tr/index.json'))) near(x.id, trFiles(x.id));
   for (const x of JSON.parse(fs.readFileSync(DIR + 'tafsir/index.json'))) near(x.id, tfFiles(x.id));
   const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
   assert.match(sw, /const READ = 'alfrzo-read-v1'/, 'the cache the page writes to is the one the service worker reads');
   const kept = new RegExp(sw.match(/const READ_FILES = \/(.+)\/;/)[1]); for (const f of ARABIC) assert.match(f, kept);
+  assert.ok(!kept.test('/data/quran/pack/mushaf-1.json.gz') && !kept.test('/data/quran/pack/index.json'), 'a pack is not kept a second time');
+});
+
+test('TF6: the packs of the download hold exactly the files, and the phone can take them apart', () => {
+  const pub = f => fs.readFileSync(new URL('../public' + f, import.meta.url)), un = f => zlib.gunzipSync(pub(f)).toString('utf8');
+  const index = JSON.parse(pub('/data/quran/pack/index.json')), ids = d => JSON.parse(pub(`/data/quran/${d}/index.json`)).map(x => x.id);
+  const all = [...ARABIC, ...ids('tr').flatMap(trFiles), ...ids('tafsir').flatMap(tfFiles)], jobs = jobsFor(all, index);
+  assert.deepEqual(jobs.flatMap(j => j.gives).sort(), [...all].sort(), 'every file comes once'); assert.ok(jobsFor([...ARABIC, ...trFiles('hindi_omari'), ...tfFiles('hindi_mokhtasar')], index).length <= 26, 'few trips to the server');
+  for (const j of jobs) {
+    const body = pub(j.u), text = j.u.endsWith('.gz') ? un(j.u) : null;
+    assert.equal(text == null ? body.length : Buffer.byteLength(text), j.size[1], j.u); if (!j.u.endsWith('.ttf')) assert.equal(body.length, j.size[0], j.u);
+    if (!j.pack) continue;
+    const l = text.split('\n'); assert.equal(l[0], '{'); assert.equal(l.length, j.gives.length + 3); JSON.parse(text);
+    j.gives.forEach((f, i) => assert.equal(l[i + 1].replace(/,$/, ''), `${JSON.stringify(f)}:${un(f)}`, f));
+  }
+  JSON.parse(un(ALL)).forEach((s, i) => assert.equal(JSON.stringify(s), un(SURAHS[i]), `surah ${i + 1} from the file with all of them`));
+  // built from the files as they are now (tools/quran-pack.mjs)
+  for (const [u, b] of packs()) if (u.endsWith('.gz')) assert.equal(un(u), zlib.gunzipSync(b).toString('utf8'), `${u}: run node tools/quran-pack.mjs`); else assert.deepEqual(index.packs, JSON.parse(b).packs);
 });

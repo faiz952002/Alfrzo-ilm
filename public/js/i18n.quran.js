@@ -18,7 +18,7 @@ addStrings({
   'qt.open': 'सूरह में देखें', 'qt.note': 'बिना किसी बदलाव के', 'qt.by': 'स्रोत:',
   'qo.title': 'ऑफ़लाइन के लिए सेव करें', 'qo.intro': 'सेव होने के बाद क़ुरआन इस फ़ोन या कंप्यूटर पर बिना इंटरनेट भी खुलेगा।', 'qo.arabic': 'अरबी क़ुरआन (सभी 114 सूरह)', 'qo.tr': 'तर्जुमा', 'qo.tf': 'तफ़सीर',
   'qo.none': 'नहीं चाहिए', 'qo.size': 'लगभग {n} MB', 'qo.start': 'डाउनलोड करें', 'qo.progress': '{n}% सेव हुआ', 'qo.done': 'सेव हो गया। अब यह बिना इंटरनेट भी खुलेगा।', 'qo.fail': 'पूरा सेव नहीं हो सका। इंटरनेट जाँचकर दोबारा कोशिश करें।',
-  'qo.no': 'यह ब्राउज़र ऑफ़लाइन सेव नहीं कर सकता (प्राइवेट मोड में ऐसा होता है)।', 'qo.saved': 'इस डिवाइस पर सेव है:', 'qo.remove': 'सेव की हुई कॉपी हटाएँ', 'qo.removed': 'सेव की हुई कॉपी हट गई', 'qo.audio': 'तिलावत इसमें शामिल नहीं है, उसके लिए इंटरनेट चाहिए।',
+  'qo.goOn': 'डाउनलोड चल रहा है। यह खिड़की बंद करके पढ़ना जारी रख सकते हैं, बस ऐप खुला रखें।', 'qo.no': 'यह ब्राउज़र ऑफ़लाइन सेव नहीं कर सकता (प्राइवेट मोड में ऐसा होता है)।', 'qo.saved': 'इस डिवाइस पर सेव है:', 'qo.remove': 'सेव की हुई कॉपी हटाएँ', 'qo.removed': 'सेव की हुई कॉपी हट गई', 'qo.audio': 'तिलावत इसमें शामिल नहीं है, उसके लिए इंटरनेट चाहिए।',
 }, {
   'qn.h1a': 'The Holy', 'qn.h1b': 'Quran', 'qn.tag': 'Guidance for a Better Life', 'qn.rul': 'Read • Understand • Follow', 'qn.explore': 'Explore Quran',
   'qn.dua': 'Dua', 'qn.hadith': 'Hadith', 'qn.more': 'More', 'qn.nav': 'Top menu', 'qn.dayRead': 'Read the whole verse in its surah', 'qn.listen': 'Listen', 'qn.tafsir': 'Tafsir',
@@ -35,7 +35,7 @@ addStrings({
   'qt.open': 'Open in the surah', 'qt.note': 'unchanged', 'qt.by': 'Source:',
   'qo.title': 'Save for offline', 'qo.intro': 'Once saved, the Quran opens on this phone or computer without internet too.', 'qo.arabic': 'The Quran in Arabic (all 114 surahs)', 'qo.tr': 'Translation', 'qo.tf': 'Tafsir',
   'qo.none': 'None', 'qo.size': 'about {n} MB', 'qo.start': 'Download', 'qo.progress': '{n}% saved', 'qo.done': 'Saved. It now opens without internet too.', 'qo.fail': 'Not everything could be saved. Check the internet and try again.',
-  'qo.no': 'This browser cannot save for offline use (private windows cannot).', 'qo.saved': 'Saved on this device:', 'qo.remove': 'Remove the saved copy', 'qo.removed': 'The saved copy is removed', 'qo.audio': 'The recitation is not included; it needs internet.',
+  'qo.goOn': 'The download is running. You can close this window and go on reading; just keep the app open.', 'qo.no': 'This browser cannot save for offline use (private windows cannot).', 'qo.saved': 'Saved on this device:', 'qo.remove': 'Remove the saved copy', 'qo.removed': 'The saved copy is removed', 'qo.audio': 'The recitation is not included; it needs internet.',
 }, {
   'qn.h1a': 'قرآن', 'qn.h1b': 'مجید', 'qn.tag': 'بہتر زندگی کی رہنمائی', 'qn.rul': 'پڑھیں • سمجھیں • عمل کریں', 'qn.explore': 'قرآن پڑھیں',
   'qn.dua': 'دعا', 'qn.hadith': 'حدیث', 'qn.more': 'مزید', 'qn.nav': 'اوپر کا مینو', 'qn.dayRead': 'پوری آیت سورۃ میں پڑھیں', 'qn.listen': 'سنیں', 'qn.tafsir': 'تفسیر',
@@ -52,7 +52,7 @@ addStrings({
   'qt.open': 'سورۃ میں دیکھیں', 'qt.note': 'بغیر کسی تبدیلی کے', 'qt.by': 'ماخذ:',
   'qo.title': 'آف لائن کے لیے محفوظ کریں', 'qo.intro': 'محفوظ ہونے کے بعد قرآن اس فون یا کمپیوٹر پر بغیر انٹرنیٹ بھی کھلے گا۔', 'qo.arabic': 'عربی قرآن (تمام 114 سورتیں)', 'qo.tr': 'ترجمہ', 'qo.tf': 'تفسیر',
   'qo.none': 'نہیں چاہیے', 'qo.size': 'تقریباً {n} MB', 'qo.start': 'ڈاؤن لوڈ کریں', 'qo.progress': '{n}% محفوظ', 'qo.done': 'محفوظ ہو گیا۔ اب یہ بغیر انٹرنیٹ بھی کھلے گا۔', 'qo.fail': 'پورا محفوظ نہیں ہو سکا۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔',
-  'qo.no': 'یہ براؤزر آف لائن محفوظ نہیں کر سکتا (پرائیویٹ موڈ میں ایسا ہوتا ہے)۔', 'qo.saved': 'اس ڈیوائس پر محفوظ ہے:', 'qo.remove': 'محفوظ کاپی ہٹائیں', 'qo.removed': 'محفوظ کاپی ہٹا دی گئی', 'qo.audio': 'تلاوت اس میں شامل نہیں، اس کے لیے انٹرنیٹ چاہیے۔',
+  'qo.goOn': 'ڈاؤن لوڈ چل رہا ہے۔ یہ کھڑکی بند کر کے پڑھنا جاری رکھ سکتے ہیں، بس ایپ کھلی رکھیں۔', 'qo.no': 'یہ براؤزر آف لائن محفوظ نہیں کر سکتا (پرائیویٹ موڈ میں ایسا ہوتا ہے)۔', 'qo.saved': 'اس ڈیوائس پر محفوظ ہے:', 'qo.remove': 'محفوظ کاپی ہٹائیں', 'qo.removed': 'محفوظ کاپی ہٹا دی گئی', 'qo.audio': 'تلاوت اس میں شامل نہیں، اس کے لیے انٹرنیٹ چاہیے۔',
   // the Quran texts of i18n.daily.js
   'qr.title': 'قرآن مجید', 'qr.menu': 'قرآن', 'qr.intro': 'پورا قرآن عربی میں، ہندی، اردو اور انگریزی ترجمے کے ساتھ - 114 سورتیں، 30 پارے۔ کسی سورۃ پر دبائیں یا آیت تلاش کریں۔',
   'qr.surahs': 'سورتیں', 'qr.juzs': 'پارے', 'qr.juz': 'پارہ {n}', 'qr.find': 'سورۃ کا نام یا نمبر', 'qr.none': 'کوئی سورۃ نہیں ملی۔', 'qr.ayas': '{n} آیتیں',
@@ -81,7 +81,7 @@ addStrings({
   'qt.error': 'تعذر تحميل التفسير. تحقق من الإنترنت وحاول مرة أخرى.', 'qt.noEn': 'التفسير متوفر بالهندية والأردية والعربية.', 'qt.open': 'افتح في السورة', 'qt.note': 'دون أي تغيير', 'qt.by': 'المصدر:',
   'qo.title': 'الحفظ للقراءة بلا إنترنت', 'qo.intro': 'بعد الحفظ يفتح القرآن على هذا الجهاز بلا إنترنت.', 'qo.arabic': 'القرآن بالعربية (114 سورة)', 'qo.tr': 'الترجمة', 'qo.tf': 'التفسير',
   'qo.none': 'بدون', 'qo.size': 'نحو {n} MB', 'qo.start': 'تنزيل', 'qo.progress': 'تم حفظ {n}%', 'qo.done': 'تم الحفظ. يفتح الآن بلا إنترنت أيضًا.', 'qo.fail': 'لم يُحفظ كل شيء. تحقق من الإنترنت وحاول مرة أخرى.',
-  'qo.no': 'لا يستطيع هذا المتصفح الحفظ للاستخدام بلا إنترنت.', 'qo.saved': 'محفوظ على هذا الجهاز:', 'qo.remove': 'حذف النسخة المحفوظة', 'qo.removed': 'حُذفت النسخة المحفوظة', 'qo.audio': 'التلاوة غير مشمولة، فهي تحتاج إلى الإنترنت.',
+  'qo.goOn': 'التنزيل جارٍ. يمكنك إغلاق هذه النافذة ومتابعة القراءة، فقط أبقِ التطبيق مفتوحًا.', 'qo.no': 'لا يستطيع هذا المتصفح الحفظ للاستخدام بلا إنترنت.', 'qo.saved': 'محفوظ على هذا الجهاز:', 'qo.remove': 'حذف النسخة المحفوظة', 'qo.removed': 'حُذفت النسخة المحفوظة', 'qo.audio': 'التلاوة غير مشمولة، فهي تحتاج إلى الإنترنت.',
   'qr.title': 'القرآن الكريم', 'qr.menu': 'القرآن', 'qr.intro': 'القرآن كاملًا بالعربية مع ترجمات هندية وأردية وإنجليزية - 114 سورة و30 جزءًا. اختر سورة أو ابحث في الآيات.',
   'qr.surahs': 'السور', 'qr.juzs': 'الأجزاء', 'qr.juz': 'الجزء {n}', 'qr.find': 'اسم السورة أو رقمها', 'qr.none': 'لم توجد سورة.', 'qr.ayas': '{n} آية',
   'qr.makki': 'مكية', 'qr.madani': 'مدنية', 'qr.continue': 'تابع القراءة', 'qr.contAt': '{s}، الآية {v}', 'qr.go': 'اذهب إلى الآية', 'qr.ayaPh': 'رقم الآية',

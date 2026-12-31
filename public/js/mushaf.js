@@ -65,7 +65,7 @@ export function mushafReader(ctx, dep) {
   const cartA = h('b.mq-sname', '…'), cartB = h('span.mq-ayaof');
   const cart = roundBtn('.mq-cart', t('mq.index'), () => indexSheet(), h('span.mq-cartin', cartA, cartB));
   const head = h('div.mq-head', roundBtn('.mq-round.mq-ayap', t('mq.ayaPrev'), () => stepAya(-1), icon('chev', 'flipx')), cart, roundBtn('.mq-round.mq-ayan', t('mq.ayaNext'), () => stepAya(1), icon('chev')));
-  const where = h('p.mq-where', { 'aria-live': 'polite' }), under = h('div.mq-line', where, soundBtn());
+  const where = h('p.mq-where', { 'aria-live': 'polite' }), under = h('div.mq-line', where, soundBtn(f => dep.sheet(f)));
   const prevB = h('button.mq-turn.prev', { type: 'button', onclick: () => go(-1) }, art('back2'), h('span', t('mq.prev'))), nextB = h('button.mq-turn.next', { type: 'button', onclick: () => go(1) }, h('span', t('mq.next')), art('next2'));
   const playIc = h('span.mq-playic', icon('play')), playT = h('span', t('mq.audio'));
   const playB = h('button.mq-play', { type: 'button', onclick: () => { follow = true; const a = now(); if (a && (a.playing || (a.s === at.s && (a.v || 1) === at.v))) toggle(); else if (index) playFrom(index, at.s, at.v); } }, playIc, playT);
