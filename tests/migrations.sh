@@ -18,6 +18,7 @@ hcf()    { $G run "$1" -q -t -A < supabase/DATABASE_HEALTH_CHECK.sql | grep '|f|
 fp()     { $G dump "$1" | grep -v '^--' | grep -vE '^.(un)?restrict ' | md5sum | cut -c1-12; }
 fpns()   { $G dump "$1" | grep -v '^--' | grep -vE '^.(un)?restrict ' | grep -v 'pg_catalog.setval(' | md5sum | cut -c1-12; }   # without sequence counters (never transactional in PostgreSQL)
 sfp()    { $G dump "$1" --schema-only | grep -v '^--' | grep -vE '^.(un)?restrict ' | md5sum | cut -c1-12; }
+sfps()   { $G dump "$1" --schema-only | grep -v '^--' | grep -vE '^.(un)?restrict ' | sort | md5sum | cut -c1-12; }   # the order of lines ignored (a permission taken away and given back moves to the end of the list)
 props()  { q "$1" "select l.lanname||'|'||p.provolatile::text||'|'||p.proisstrict||'|'||p.prosecdef||'|'||p.proparallel::text||'|'||coalesce(array_to_string(p.proconfig, ','), '(none)')||'|'||coalesce(p.proacl::text, '(default)')||'|'||md5(p.prosrc)
                 from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.contains_contact_info(text)'::regprocedure"; }
 baseline_ok() {   # number of fixture cases whose answer on database $1 differs from their 'baseline' (migration 001 behaviour)
@@ -65,6 +66,10 @@ M029=$M/029_call_now_busy.sql
 RB029=supabase/rollback/029_revert_call_now_busy.sql
 M030=$M/030_notes_alerts_worship.sql
 RB030=supabase/rollback/030_revert_notes_alerts_worship.sql
+M031=$M/031_wallpapers.sql
+RB031=supabase/rollback/031_revert_wallpapers.sql
+M032=$M/032_wallpapers_privacy.sql
+RB032=supabase/rollback/032_revert_wallpapers_privacy.sql
 # body md5 + attributes + ACL of the five call functions 011 replaces
 f011() { q "$1" "select string_agg(p.proname||'|'||md5(p.prosrc)||'|'||p.provolatile::text||'|'||p.prosecdef||'|'||coalesce(array_to_string(p.proconfig, ','), '')||'|'||coalesce(p.proacl::text, ''), ';' order by p.proname)
                 from pg_proc p where p.oid = any (array['public.call_answer(uuid, boolean)','public.group_session_respond(uuid, boolean)','public.group_call_start(uuid)','public.call_join(uuid)','public.call_incoming()']::regprocedure[])"; }
@@ -1113,6 +1118,38 @@ expect "R30-5 030 re-applied after rollback: health" "$(hc "$K")" "41 of 41 chec
 inject_failure "$RB030"
 f1="$(fpns "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "R30-6 broken rollback must fail" "applied" "refused"; fi; f2="$(fpns "$K")"
 expect "R30-6 failed rollback changed nothing" "$f2" "$f1"
+
+# R32: the corrections to the photo gallery on the same database (001-030 + data): order, second run, failure, rollback
+say "[031, 032 and their rollbacks on m_rb010]"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$M032")"; f2="$(fp "$K")"
+expect "M32-1 032 before 031 refused" "$(echo "$msg" | grep -o MISSING_PREVIOUS | head -1)" "MISSING_PREVIOUS"
+expect "M32-1 database unchanged" "$f2" "$f1"
+G0="$(sfp "$K")"; d0="$(data "$K")"
+run "$K" "$M031" || { say "  FAIL applying 031"; cat "$TMPD/err"; exit 1; }
+expect "M31-1 with 031: health" "$(hc "$K")" "41 of 41 checks passed"
+expect "M31-1 existing data unchanged" "$(data "$K")" "$d0"
+F0="$(sfps "$K")"
+inject_failure "$M032"
+f1="$(fpns "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "M32-2 broken 032 must fail" "applied" "refused"; fi; f2="$(fpns "$K")"
+expect "M32-2 rolled back completely" "$f2" "$f1"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB032")"; f2="$(fp "$K")"
+expect "R32-1 rollback without 032 refused" "$(echo "$msg" | grep -o NOT_APPLIED | head -1)" "NOT_APPLIED"
+expect "R32-1 database unchanged" "$f2" "$f1"
+w0="$(q "$K" "select md5(string_agg(w::text, '' order by id)) from wallpapers w")"
+run "$K" "$M032" || { say "  FAIL applying 032"; cat "$TMPD/err"; exit 1; }
+expect "M32-3 with 032: health" "$(hc "$K")" "41 of 41 checks passed"
+expect "M32-3 no photo changed" "$(q "$K" "select md5(string_agg(w::text, '' order by id)) from wallpapers w")" "$w0"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$M032")"; f2="$(fp "$K")"
+expect "M32-4 second run of 032 refused" "$(echo "$msg" | grep -o ALREADY_APPLIED | head -1)" "ALREADY_APPLIED"
+expect "M32-4 database unchanged" "$f2" "$f1"
+run "$K" "$RB032" || { say "  FAIL 032 rollback"; cat "$TMPD/err"; exit 1; }
+expect "R32-2 schema equals the one before 032" "$(sfps "$K")" "$F0"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB032")"; f2="$(fp "$K")"
+expect "R32-3 second rollback refused" "$(echo "$msg" | grep -o ALREADY_REVERTED | head -1)" "ALREADY_REVERTED"
+expect "R32-3 database unchanged" "$f2" "$f1"
+run "$K" "$RB031" || { say "  FAIL 031 rollback"; cat "$TMPD/err"; exit 1; }
+expect "R31-1 schema fingerprint equals the one before 031" "$(sfp "$K")" "$G0"
+expect "R31-1 existing data unchanged" "$(data "$K")" "$d0"
 
 # H1: a database with 001-008 only (production today) - the health check runs without error and reports exactly the 009 items
 say "[health check before 009]"
