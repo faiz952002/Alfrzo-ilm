@@ -12,7 +12,7 @@ Real photographs only, from Wikimedia Commons, each with a licence that allows r
 
 ## Deploy
 
-1. Supabase SQL editor: run `supabase/migrations/031_wallpapers.sql` once (after 030). Rollback (never automatic): `supabase/rollback/031_revert_wallpapers.sql`.
+1. Supabase SQL editor: run `supabase/migrations/031_wallpapers.sql` once (after 030), then `032_wallpapers_privacy.sql` once (after the site version that has it is live). Rollback (never automatic): `supabase/rollback/031_revert_wallpapers.sql`.
 2. Render: Manual Deploy → Deploy latest commit.
 
 ## Photo credits (135 photos)

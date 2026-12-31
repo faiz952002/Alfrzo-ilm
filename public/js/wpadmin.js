@@ -40,14 +40,18 @@ async function resized(file, maxW, maxH, crop, quality) {
 export default async function adminWallpapers(body, { live, show }) {
   const [c, w] = await Promise.all([
     S.sb.from('wallpaper_categories').select('*').order('sort_order'),
-    S.sb.from('wallpapers').select('*').order('created_at', { ascending: false }).limit(1000),
+    S.sb.from('wallpapers').select('id,category,title,description,full_url,thumb_url,width,height,source_url,photographer,license,license_url,attribution,rights_verified,published,featured,views,downloads,created_at,published_at').order('created_at', { ascending: false }).limit(1000),
   ]);
+  // who allowed a photo, and when, is for admins only (migration 032); before 032 it is a readable column
+  let notes = w.error ? null : await S.sb.rpc('wallpaper_admin_notes');
+  if (notes?.error) notes = await S.sb.from('wallpapers').select('id,permission_note').limit(1000);
   if (!live()) return; clear(body);
   if (c.error || w.error) {
     const missing = /wallpaper|relation|schema cache|404/i.test((c.error || w.error).message || '');
     return body.append(missing ? h('div.notice.warn', icon('info'), h('div', 'Run supabase/migrations/031_wallpapers.sql in the Supabase SQL editor first. Until then the gallery shows the photos shipped with the site.')) : errorBox(show));
   }
-  const cats = c.data, items = w.data;
+  const note = new Map((notes?.data || []).map(x => [x.id, x.permission_note]));
+  const cats = c.data, items = w.data.map(x => ({ ...x, permission_note: note.get(x.id) ?? null }));
   const catLabel = s => cats.find(x => x.slug === s)?.name || s;
 
   // ---- upload ----

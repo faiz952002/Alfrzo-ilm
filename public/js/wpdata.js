@@ -25,9 +25,21 @@ async function fromFile() {
   return { cats: d.categories.map(catRow), items: d.wallpapers.map(fromRow) };
 }
 
+// Names of the photos and the categories' short texts in Hindi, Urdu and Arabic (/data/wallpaper-names.json). They are
+// found by the English text, so a photo that an admin adds or renames simply shows the name it was given.
+const NAME_AT = { hi: 0, ur: 1, ar: 2 };
+let names = null;
+async function loadNames() {
+  if (names || !(getLang() in NAME_AT)) return;
+  try { const r = await fetch('/data/wallpaper-names.json', { cache: 'no-cache' }); if (r.ok) names = await r.json(); } catch { /* the English names stay */ }
+}
+export const photoName = w => names?.titles[w.title]?.[NAME_AT[getLang()]] || w.title;
+export const catBlurb = c => names?.blurbs[c.blurb]?.[NAME_AT[getLang()]] || c.blurb;
+
 /** Everything published: { cats, items }. Read once per visit (a few hundred small rows). */
 export async function loadGallery(force = false) {
-  if (cache && !force) return cache;
+  const named = loadNames();
+  if (cache && !force) { await named; return cache; }
   let out = null;
   if (S.sb) {
     try {
@@ -46,6 +58,7 @@ export async function loadGallery(force = false) {
   out.byId = new Map(out.items.map(w => [w.id, w]));
   out.catOf = slug => out.cats.find(c => c.slug === slug);
   cache = out;
+  await named;
   return out;
 }
 export const usingDb = () => fromDb;
@@ -61,12 +74,14 @@ export const latest = g => [...g.items].sort((a, b) => String(b.at).localeCompar
 export const popular = g => [...g.items].sort((a, b) => b.views - a.views || b.downloads - a.downloads);
 export const mostDownloaded = g => [...g.items].sort((a, b) => b.downloads - a.downloads || b.views - a.views);
 export const inCat = (g, slug) => g.items.filter(w => w.cat === slug);
+// accents, the nuqta and Arabic vowel signs do not matter: काबा / क़ुबा / कुबा, चाँद / चांद, القبّة / القبة
+const plain = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u093c\u064b-\u065f\u0670]/g, '').replace(/\u0901/g, '\u0902');
 export function search(g, q) {
-  const words = q.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean);
+  const words = plain(q).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return g.items.filter(w => {
     const c = g.catOf(w.cat);
-    const hay = [w.title, w.desc, c?.name, c?.hi, c?.ur, c?.ar, catName(c)].join(' ').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    const hay = plain([w.title, ...(names?.titles[w.title] || []), w.desc, c?.name, c?.hi, c?.ur, c?.ar, catName(c)].join(' '));
     return words.every(x => hay.includes(x));
   });
 }

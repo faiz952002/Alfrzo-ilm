@@ -161,6 +161,21 @@ test('security headers are sent', async () => {
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.ok(!/script-src[^;]*unsafe-inline/.test(csp));
 });
+test('after signing in only a page of this site is opened', async () => {
+  const { safeNext } = await import('../public/js/safenext.js'), at = n => safeNext(n, 'https://site.example');
+  for (const bad of ['//evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/.//evil.example', '\\\\evil.example', 'https://evil.example/', 'javascript:alert(1)', 'admin', '', null, undefined, '/login', '/signup?next=/x', '/x/../login'])
+    assert.equal(at(bad), '/', JSON.stringify(bad));
+  for (const ok of ['/', '/ask?x=1#a', '/admin', '/qa?tab=following', '/consult/abc', '/%2f/evil.example']) assert.equal(at(ok), ok);
+});
+
+test('a broken address gets a 400 with the security headers, not a server error', async () => {
+  const net = await import('node:net'), { port } = new URL(base);
+  for (const target of ['//', 'http://a:99999/', '//[']) {
+    const answer = await new Promise((ok, no) => { let b = ''; const s = net.connect(Number(port), '127.0.0.1', () => s.write(`GET ${target} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`)); s.on('data', d => { b += d; }); s.on('close', () => ok(b)); s.on('error', no); });
+    assert.match(answer, /^HTTP\/1\.1 400 /, target); assert.match(answer, /content-security-policy: /i); assert.match(answer, /x-content-type-options: nosniff/i);
+  }
+});
+
 test('path traversal, dotfiles and server code are never served', async () => {
   for (const p of ['/../server/config.js', '/%2e%2e/server/config.js', '/js/..%2f..%2fserver%2fconfig.js', '/%00', '/.env', '/js/../../package.json', '/..%5cserver%5cconfig.js'])
   { const r = await call(p), b = await r.text(); assert.ok([400, 404].includes(r.status) || (/<!doctype html>/i.test(b) && !/SERVICE|SECRET|KEY=/.test(b)), p); }

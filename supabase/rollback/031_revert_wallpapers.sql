@@ -17,6 +17,9 @@ begin
     raise exception 'NOT_APPLIED: 031_wallpapers.sql is not applied on this project. Nothing was changed.';
   end if;
 end $$;
+-- the two things 032 adds, when it was not reverted first
+drop policy if exists wallpapers_obj_select on storage.objects;
+drop function if exists public.wallpaper_admin_notes();
 drop policy if exists wallpapers_obj_insert on storage.objects;
 drop policy if exists wallpapers_obj_update on storage.objects;
 drop policy if exists wallpapers_obj_delete on storage.objects;

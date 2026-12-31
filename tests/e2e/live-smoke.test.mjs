@@ -20,7 +20,7 @@ after(async () => { await stack?.stop(); });
 
 const fingerprint = () => sql(`select (select count(*) from profiles)||'|'||(select count(*) from questions)||'|'||(select count(*) from reels where status='published')||'|'||(select count(*) from audit_logs)||'|'||(select count(*) from scholars where city is not null)`);
 
-test('LS1: passes on the healthy test site, sees 017/018/019/021, the members-only functions of 022 - 027 and the reel without a file; changes nothing', async () => {
+test('LS1: passes on the healthy test site, sees 017/018/019/021, the members-only functions of 019, 022 - 027 and the reel without a file; changes nothing', async () => {
   const before = fingerprint();
   // spawn (not execFileSync): the test site runs in THIS process and must keep answering while the tool runs
   const { out, code } = await new Promise(res => {
@@ -30,8 +30,8 @@ test('LS1: passes on the healthy test site, sees 017/018/019/021, the members-on
   });
   assert.equal(code, 0, out);
   for (const re of [/ok\s+health/, /ok\s+browser key is public/, /ok\s+no secret in public config/, /ok\s+migration 017 articles\s+-\s+present/,
-    /ok\s+migration 019 call now\s+-\s+present/, /ok\s+migration 018 profile\/reviews\s+-\s+present/, /ok\s+migration 021 search\s+-\s+present/, /ok\s+migration 014 scholar photo\s+-\s+present/, /ok\s+migration 016 category groups\s+-\s+present/, /WARN\s+reels\s+-\s+1 published reel/, /0 failed/]) assert.match(out, re);
-  for (const m of ['022 phone alerts', '024 prayer reminders', '025 tasbeeh sync', '026 bookmarks sync', '027 Quran progress sync'])
+    /ok\s+migration 018 profile\/reviews\s+-\s+present/, /ok\s+migration 021 search\s+-\s+present/, /ok\s+migration 014 scholar photo\s+-\s+present/, /ok\s+migration 016 category groups\s+-\s+present/, /WARN\s+reels\s+-\s+1 published reel/, /0 failed/]) assert.match(out, re);
+  for (const m of ['019 call now', '022 phone alerts', '024 prayer reminders', '025 tasbeeh sync', '026 bookmarks sync', '027 Quran progress sync'])
     assert.match(out, new RegExp(`ok\\s+migration ${m}\\s+-\\s+present \\(visitors are refused: function and table\\)`), m);
   assert.doesNotMatch(out, /migration 015 trust & safety/, 'reels are signed after 015');
   assert.equal(fingerprint(), before, 'read-only: no row added or changed');

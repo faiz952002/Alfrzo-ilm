@@ -121,3 +121,14 @@ test('D6b: beads on a string: none lies in another, the bead on its way pushes t
   assert.deepEqual(days, { '2026-12-31': { subhan: 9, hamd: 3 } }); mergeDays(days, { '2026-12-31': { subhan: 15 } }, { '2026-12-31': { subhan: 1 } }); assert.equal(days['2026-12-31'].subhan, 14);
   mergeDays(days, { '2026-12-31': { subhan: 20 } }); assert.equal(days['2026-12-31'].subhan, 20);
 });
+
+test('D6c: every photo and category of the wallpaper gallery has its name in Hindi, Urdu and Arabic, in the right script', async () => {
+  const fs = await import('node:fs'), read = f => JSON.parse(fs.readFileSync(new URL('../public/data/' + f, import.meta.url), 'utf8'));
+  const g = read('wallpapers.json'), n = read('wallpaper-names.json');
+  const script = [/^[\u0900-\u097f\s\d,:।()ﷺ-]+$/, /^[\u0600-\u06ff\s\d():\ufdfa-]+$/, /^[\u0600-\u06ff\s\d(),:.\ufdfa-]+$/];
+  for (const [what, list, table] of [['photo', g.wallpapers.map(w => w.title), n.titles], ['category', g.categories.map(c => c.blurb), n.blurbs]]) {
+    assert.deepEqual(Object.keys(table).sort(), [...new Set(list)].sort(), what + ': none missing, none left over');
+    for (const [en, l] of Object.entries(table)) { assert.equal(l.length, 3, en); l.forEach((x, i) => assert.match(x, script[i], `${en} [${['hi', 'ur', 'ar'][i]}]`)); }
+    for (const i of [0, 1, 2]) { const v = Object.values(table).map(l => l[i]); assert.equal(new Set(v).size, v.length, 'no two alike'); }
+  }
+});

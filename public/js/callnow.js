@@ -14,6 +14,7 @@ import { payForConsultation } from './pages/consult.js';
 // then the call starts exactly like a booked one. Before 019 none of this is shown.
 let ready = null;
 export function callNowReady() {
+  if (!S.user) return Promise.resolve(true);   // a guest may not read this table: not asked; the button leads to the login
   ready ??= S.sb.from('call_requests').select('id').limit(1).then(r => !r.error || !/does not exist|schema cache|404|PGRST20/.test(`${r.error.message} ${r.error.code}`), () => false);
   return ready;
 }
