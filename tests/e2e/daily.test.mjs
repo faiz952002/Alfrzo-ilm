@@ -1161,7 +1161,7 @@ test('T21: tasbeeh of beads on a string - a tap or a swipe to the right counts, 
   page.once('dialog', d => d.accept()); await page.click('.tbs [data-tb="reset"]'); assert.equal(await num(), '0'); assert.equal(await page.locator('.tbs-day').innerText(), 'Today in total: 35', 'reset clears the counter, not the day');
   // four languages, narrow and wide: nothing wider than the screen, no label cut off
   await Promise.all([['ur', 360], ['ar', 412], ['en', 360], ['hi', 1366]].map(async ([l, w]) => {
-    const o = await open(l, '/tasbeeh', { viewport: { width: w, height: 800 } }, p => p.addInitScript(() => localStorage.setItem('az.tb.look', 'string'))), p = o.page; await p.waitForSelector('.tbs-cord[data-beads]');
+    const o = await open(l, '/tasbeeh', { viewport: { width: w, height: 800 } }, p => p.addInitScript(() => localStorage.setItem('az.tb.look', 'string'))), p = o.page; await p.waitForSelector('.tbs-cord[data-beads]'); await p.evaluate(() => document.fonts.ready);
     assert.deepEqual(await p.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.tbs-side button > span, .tb-look span, .tbs-ph > *')].filter(e => { const a = e.getBoundingClientRect(), b = (e.closest('.tb-look') || e.closest('.tbs')).getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'; }).map(e => e.textContent)]), [l, true, []], `${l} ${w}`); await o.ctx.close();
   }));
   await ctx.close(); assert.deepEqual(errors, []);
@@ -1183,7 +1183,7 @@ test("T22: the zakat page after the owner's picture - value or weight of gold an
   await fill('other', 98765432109); assert.equal(await sum(), '₹ 2,46,91,38,052.73'); assert.ok(await page.evaluate(() => { const a = document.querySelector('.zk-sum').getBoundingClientRect(), b = document.querySelector('.zk-pill').getBoundingClientRect(); return a.left >= b.left && a.right <= b.right; }));
   await page.click('.zk-clear'); assert.equal(await sum(), '₹ 0'); assert.deepEqual(await page.locator('.zk input').evaluateAll(l => l.map(i => i.value).filter(Boolean)), []); assert.equal(await page.locator('.zk-res').isVisible(), false); assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes('98765432109')), false, 'nothing is kept on the device');
   await Promise.all([['ur', 360], ['ar', 412], ['en', 320], ['hi', 1366]].map(async ([l, w]) => {
-    const o = await open(l, '/zakat', { viewport: { width: w, height: 800 } }), p = o.page; await p.waitForSelector('.zk-go'); await p.click('.zk-more');
+    const o = await open(l, '/zakat', { viewport: { width: w, height: 800 } }), p = o.page; await p.waitForSelector('.zk-go'); await p.click('.zk-more'); await p.evaluate(() => document.fonts.ready);   // measured in the page's own letters
     assert.deepEqual(await p.evaluate(() => { const out = (e, b) => { const a = e.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1; };
       return [document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.zk-arch > *, .zk-tab > *:not(svg), .zk-tx > *, .zk-in > *, .zk-duet > *, .zk-btns button')].filter(e => out(e, e.parentElement.getBoundingClientRect())).map(e => e.className + ' ' + e.textContent)]; }), [l, true, []], `${l} ${w}`); await o.ctx.close();
   }));

@@ -256,7 +256,7 @@ jobs:
           grep -qx '# pass 4' "$RUNNER_TEMP/e2elegal.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2elegal.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2elegal.txt"
-      - name: Daily features (prayer times, Hijri calendar, tasbeeh, Qibla, zakat, wallpapers, Home strip, farz-wajib-sunnat pictures, Quran page, page sound, Quran download, bead tasbeeh) - must be 23 passed
+      - name: Daily features (prayer times, Hijri calendar, tasbeeh, Qibla, zakat, wallpapers, Home strip, farz-wajib-sunnat pictures, Quran page, page sound, Quran download, bead tasbeehs, zakat page) - must be 25 passed
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2edaily 2>&1 | tee "$RUNNER_TEMP/e2edaily.txt"
