@@ -25,7 +25,7 @@ const routes = [
   ['/premium', 'premium'], ['/privacy', 'privacy'], ['/terms', 'legal'], ['/refund', 'legal'], ['/contact', 'legal'],
   ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'], ['/call-test', 'calltest'],
   ['/articles/:id', 'article'], ['/write', 'write'], ['/write/:id', 'write'], ['/my-articles', 'myarticles'], ['/ulama', 'ulama'], ['/hub', 'hub'],
-  ['/daily', 'daily'], ['/prayer', 'daily'], ['/calendar', 'daily'], ['/tasbeeh', 'tasbeeh'], ['/qibla', 'tools'], ['/zakat', 'tools'], ['/wallpapers', 'wallpapers'],
+  ['/daily', 'daily'], ['/prayer', 'daily'], ['/calendar', 'daily'], ['/tasbeeh', 'tasbeeh'], ['/qibla', 'tools'], ['/zakat', 'tools'], ['/wallpapers', 'gallery'], ['/wallpapers/make', 'wallpapers'], ['/wallpapers/c/:cat', 'gallery'], ['/wallpapers/w/:id', 'gallery'],
   ['/namaz', 'worship'], ['/ramadan', 'worship'], ['/quiz', 'quiz'], ['/hifz', 'hifz'], ['/mosques', 'mosques'], ['/inheritance', 'inheritance'],
   ['/hadith', 'hadith'], ['/hadith/:c', 'hadith'], ['/hadith/:c/:b', 'hadith'], ['/dua', 'dua'], ['/dua/:cat', 'dua'], ['/learn', 'learn'], ['/rulings', 'rulings'], ['/rulings/:kind', 'rulings'], ['/rulings/:kind/:id', 'rulings'], ['/asma-ul-husna', 'names'], ['/quran', 'quran'], ['/quran/:s', 'quran'],
 ].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
@@ -275,7 +275,7 @@ addEventListener('alfrzo:quran', () => { if (location.pathname === '/quran') ren
 let offline = false;
 // pages that need no database (their texts are static files; the service worker keeps a copy for reading offline);
 // the daily tools are worked out on the phone (only a signed-in member's alerts and tasbeeh sync use the database)
-const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat|namaz|ramadan|quiz|hifz|mosques|inheritance)(\/|$)/;
+const NO_DB = /^\/(quran|hadith|dua|asma-ul-husna|rulings|daily|prayer|calendar|tasbeeh|qibla|zakat|namaz|ramadan|quiz|hifz|mosques|inheritance|wallpapers)(\/|$)/;
 async function connect() {
   try { await Promise.all([loadProfile(), loadCategories()]); offline = false; }
   catch (e) { console.error('Could not reach the database:', e?.message || e); offline = true; }
