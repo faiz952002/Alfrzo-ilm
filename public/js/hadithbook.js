@@ -54,7 +54,7 @@ export function hadithReader(ctx, dep, c, index) {
   const cartA = h('b.mq-sname', /^(ur|ar)$/.test(getLang()) ? arName : name), cartB = h('span.mq-ayaof');
   const cart = roundBtn('.mq-cart', t('hb.index'), () => indexSheet(), h('span.mq-cartin', cartA, cartB));
   const head = h('div.mq-head', roundBtn('.mq-round.mq-ayap', t('hb.hPrev'), () => step(-1), icon('chev', 'flipx')), cart, roundBtn('.mq-round.mq-ayan', t('hb.hNext'), () => step(1), icon('chev')));
-  const where = h('p.mq-where', { 'aria-live': 'polite' }), under = h('div.mq-line', where, soundBtn());
+  const where = h('p.mq-where', { 'aria-live': 'polite' }), under = h('div.mq-line', where, soundBtn(f => dep.sheet(f)));
   const prevB = h('button.mq-turn.prev', { type: 'button', onclick: () => go(-1) }, art('back2'), h('span', t('mq.prev'))), nextB = h('button.mq-turn.next', { type: 'button', onclick: () => go(1) }, h('span', t('mq.next')), art('next2'));
   const bar = h('div.mq-bar', prevB, h('button.mq-play', { type: 'button', onclick: () => B.ready && indexSheet('number') }, h('span.mq-playic', icon('search')), h('span', t('hb.number'))), nextB);
   const tool = (key, ic, f, more = '') => toolBtn(key, ic, () => { if (B.ready || key === 'mode') f(); }, more);

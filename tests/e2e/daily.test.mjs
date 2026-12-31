@@ -320,7 +320,7 @@ test('T7: hadith - the day\'s hadith, the collections, a chapter as a book with 
   // it opens as a book, at this hadith: pages turn (with the sound of paper), ten colours, and an honest word about translations
   await page.waitForSelector('.mq.ready .mq-page [data-h$=":521"].on'); assert.equal(new URL(page.url()).pathname + new URL(page.url()).hash, '/hadith/bukhari/9#h-521');
   assert.match(await page.locator('.mq-where').innerText(), /^Times of the Prayers · Chapter 9\/97 · Pages? 1/); assert.equal(await page.locator('.mq-ayaof').innerText(), 'Hadith 521');
-  await page.click('.mq-turn.next'); await page.waitForFunction(() => /Pages? [34]/.test(document.querySelector('.mq-where').textContent)); assert.equal(await page.getAttribute('.mq-sound', 'aria-pressed'), 'true');
+  await page.click('.mq-turn.next'); await page.waitForFunction(() => /Pages? [34]/.test(document.querySelector('.mq-where').textContent)); assert.equal(await page.getAttribute('.mq-sound', 'data-on'), 'true');
   await page.click('.mq-turn.prev'); await page.waitForFunction(() => /Pages? 1/.test(document.querySelector('.mq-where').textContent) && !document.querySelector('.mq-leaf:not([hidden])'));
   await page.click('[data-t="colours"]'); assert.equal(await page.locator('.mq-col').count(), 10); await page.keyboard.press('Escape');
   await page.click('[data-t="translation"]'); assert.deepEqual(await page.locator('.mq-sheet [data-tr]').evaluateAll(l => l.map(b => b.dataset.tr)), JSON.parse(fs.readFileSync(new URL('../../public/data/hadith/tr.json', import.meta.url))).reduce((a, x) => (x.c.includes('bukhari') ? [...a, x.id] : a), ['none']));
@@ -712,7 +712,7 @@ test('T11b: the Quran page of the design - verse of the day in three languages, 
   // offline copy: every file of the chosen parts is really in the cache the service worker reads; removable
   await page.click('[data-f="download"]'); await page.waitForSelector('.qo-size'); await page.waitForFunction(() => document.querySelectorAll('[data-pick="tf"] option').length === 4);
   await page.selectOption('[data-pick="tr"]', 'hindi_omari'); await page.selectOption('[data-pick="tf"]', 'hindi_mokhtasar');
-  assert.match(await page.locator('.qo-size').innerText(), /^about 3\.3 MB$/);
+  assert.match(await page.locator('.qo-size').innerText(), /^about 2\.9 MB$/);
   await page.click('.qn-form button[type="submit"]'); await page.waitForSelector('[data-saved="hindi_mokhtasar"]', { timeout: 60000 });
   assert.deepEqual(await page.locator('[data-saved]').evaluateAll(a => a.map(x => x.dataset.saved)), ['arabic', 'hindi_omari', 'hindi_mokhtasar']);
   const kept = () => page.evaluate(async () => (await (await caches.open('alfrzo-read-v1')).keys()).map(r => new URL(r.url).pathname));
@@ -1096,4 +1096,80 @@ test('T16: no stray "null" and no page wider than the screen on any public page,
   };
   for (let i = 0; i < RUNS.length; i += 2) await Promise.all(RUNS.slice(i, i + 2).map(r => run(...r)));      // two at a time
   assert.deepEqual(found, []);
+});
+
+test('T18: the sound of a turning page can be made louder and quieter, in the Quran and in the hadith books; it is kept, and 0 is off', async () => {
+  const heard = p => p.addInitScript(() => { window.gains = []; const g = AudioContext.prototype.createGain; AudioContext.prototype.createGain = function () { const n = g.call(this); queueMicrotask(() => window.gains.push(n.gain.value)); return n; }; });
+  const { ctx, page } = await open('hi', '/quran', {}, heard); await page.waitForSelector('.mq.ready');
+  const last = () => page.evaluate(() => window.gains.at(-1)), count = () => page.evaluate(() => window.gains.length), near = (a, b, what) => assert.ok(Math.abs(a - b) < 0.002, `${what}: ${a} instead of ${b}`);
+  const turn = async () => { const n = await count(); await page.click('.mq-turn.next'); await page.waitForTimeout(1100); return await count() - n; };
+  assert.equal(await turn(), 1); near(await last(), 0.34, 'as loud as before when nothing was chosen');
+  await page.click('.mq-sound'); await page.waitForSelector('[data-sheet="sound"]'); assert.equal(await page.inputValue('[data-vol="bar"]'), '50'); assert.equal(await page.locator('.mq-vn').innerText(), '50%');
+  for (let i = 0; i < 5; i++) await page.click('[data-vol="+"]'); assert.equal(await page.inputValue('[data-vol="bar"]'), '100'); assert.equal(await page.locator('[data-vol="+"]').isDisabled(), true); near(await last(), 0.34 * 2 ** 1.6, 'heard at once, three times as strong');
+  await page.locator('[data-vol="bar"]').fill('20'); near(await last(), 0.34 * 0.4 ** 1.6, 'the bar'); assert.equal(await page.locator('.mq-vn').innerText(), '20%');
+  await page.keyboard.press('Escape'); assert.equal(await turn(), 1); near(await last(), 0.34 * 0.4 ** 1.6, 'the next page');
+  // the same choice in a hadith book, after a new page load; 0 is off, and "on" brings the last volume back
+  await page.goto(stack.url + '/hadith/nawawi/1'); await page.waitForSelector('.mq.ready'); assert.equal(await turn(), 1); near(await last(), 0.34 * 0.4 ** 1.6, 'hadith');
+  await page.click('.mq-sound'); await page.click('[data-vol="−"]'); await page.click('[data-vol="−"]'); assert.equal(await page.locator('.mq-vn').innerText(), '0%'); assert.equal(await page.getAttribute('.mq-sound', 'data-on'), 'false'); assert.equal(await page.getAttribute('[data-sheet="sound"] [data-v="off"]', 'aria-pressed'), 'true');
+  await page.keyboard.press('Escape'); assert.equal(await turn(), 0, 'silent');
+  await page.click('.mq-sound'); await page.click('[data-sheet="sound"] [data-v="on"]'); assert.equal(await page.inputValue('[data-vol="bar"]'), '10'); await page.keyboard.press('Escape'); assert.equal(await turn(), 1);
+  await ctx.close();
+});
+
+test('T19: the Quran download: few requests, the bar never goes back, a lost connection is tried again, it goes on with the popup closed, everything opens offline', async () => {
+  const { gunzipSync } = await import('node:zlib'), disk = f => gunzipSync(fs.readFileSync(new URL('../../public' + f, import.meta.url))).toString('utf8');
+  const { ctx, page } = await open('en', '/quran'); await page.waitForSelector('.mq.ready'); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  let asked = []; ctx.on('request', r => { const p = new URL(r.url()).pathname; if (r.serviceWorker() == null && /^\/(data|img)\/quran\/|^\/fonts\/Uthmanic/.test(p)) asked.push(p); });
+  const sheet = async () => { await page.click('[data-f="download"]'); await page.waitForFunction(() => document.querySelectorAll('[data-pick="tf"] option').length === 4); };
+  const pct = () => page.evaluate(() => { const b = document.querySelector('.qo-bar'); window.seen ||= []; new MutationObserver(() => window.seen.push(+b.getAttribute('aria-valuenow'))).observe(b, { attributes: true, attributeFilter: ['aria-valuenow'] }); });
+  // one pack cannot be had: said so after three tries, everything else is kept
+  let refuse = 99; await page.route('**/pack/tafsir-hindi_mokhtasar-2.json.gz', async r => { if (refuse-- > 0) await r.abort(); else { await new Promise(x => setTimeout(x, 1500)); await r.continue(); } });
+  await sheet(); await page.selectOption('[data-pick="tr"]', 'hindi_omari'); await page.selectOption('[data-pick="tf"]', 'hindi_mokhtasar'); await pct(); await page.waitForTimeout(300); asked = [];
+  await page.click('.qn-form button[type="submit"]'); assert.equal(await page.locator('.qn-form button[type="submit"]').isDisabled(), true);
+  await page.waitForSelector('.qn-form >> text=Not everything could be saved', { timeout: 20000 }); assert.ok(asked.length <= 32, `${asked.length} requests`); assert.equal(asked.filter(f => /mokhtasar-2/.test(f)).length, 3);
+  const seen = await page.evaluate(() => window.seen); assert.ok(seen.length > 5 && seen.every((v, i) => !i || v >= seen[i - 1]) && seen.at(-1) < 100, seen.join());
+  // again: only what is missing; one more lost connection does not matter; the popup is closed meanwhile and opened again
+  asked = []; refuse = 1; await page.click('.qn-form button[type="submit"]'); await page.waitForFunction(() => +document.querySelector('.qo-bar').getAttribute('aria-valuenow') > 60); await page.keyboard.press('Escape'); await page.waitForSelector('.qo-bar', { state: 'detached' });
+  await sheet(); await page.waitForSelector('.qo-bar:visible'); assert.equal(await page.locator('.qn-form button[type="submit"]').isDisabled(), true); assert.equal(await page.inputValue('[data-pick="tf"]'), 'hindi_mokhtasar'); assert.ok(await page.locator('text=The download is running').isVisible());
+  await page.keyboard.press('Escape'); await page.waitForSelector('.toast >> text=Saved. It now opens without internet too.', { timeout: 15000 });
+  assert.deepEqual([...new Set(asked.filter(f => f.startsWith('/data/quran/pack/')))].sort(), ['/data/quran/pack/index.json', '/data/quran/pack/tafsir-hindi_mokhtasar-2.json.gz']);
+  // word for word what is on the server
+  const files = ['/data/quran/2.json.gz', '/data/quran/114.json.gz', '/data/quran/all.json.gz', '/data/quran/mushaf/17.json.gz', '/data/quran/tr/hindi_omari/50.json.gz', '/data/quran/tr/hindi_omari/text.json.gz', '/data/quran/tafsir/hindi_mokhtasar/1.json.gz', '/data/quran/tafsir/hindi_mokhtasar/114.json.gz'];
+  const kept = await page.evaluate(async l => { const c = await caches.open('alfrzo-read-v1'); return [await Promise.all(l.map(async f => (await c.match(f))?.text())), (await c.keys()).filter(r => r.url.includes('/pack/')).length]; }, files);
+  files.forEach((f, i) => assert.equal(kept[0][i], disk(f), f)); assert.equal(kept[1], 0, 'no pack is kept');
+  await ctx.setOffline(true); await page.goto(stack.url + '/quran?p=300'); await page.waitForSelector('.mq.ready .mq-page[data-p="300"]'); await page.goto(stack.url + '/quran/50'); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('.qr-aya').count(), 45);
+  await ctx.close();
+});
+
+test('T20: tasbeeh of beads - garden and mosque beside the digital one: the same counts, six beads, sound on / off and volume, style, stats, dua, history, target, kept after a reload', async () => {
+  const heard = p => p.addInitScript(() => { window.knocks = 0; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.knocks++; return s.apply(this, a); }; });
+  const { ctx, page } = await open('en', '/tasbeeh', {}, heard); const num = () => page.locator('.tb-num').innerText(), knocks = () => page.evaluate(() => { const n = window.knocks; window.knocks = 0; return n; });
+  await page.click('.tb-btn'); assert.equal(await num(), '1'); assert.deepEqual(await page.locator('.tb-look').evaluateAll(l => l.map(b => b.dataset.look)), ['digital', 'garden', 'masjid']);
+  // the garden: the count goes on, tapping the beads counts and is heard
+  await page.click('[data-look="garden"]'); await page.waitForSelector('.tbb[data-scene="garden"] canvas[data-beads="marble"]'); assert.equal(await num(), '1'); assert.equal(await page.locator('h1').innerText(), 'Tasbeeh'); assert.equal(await page.locator('h1').count(), 1);
+  for (let i = 0; i < 31; i++) await page.click('.tb-btn', { position: { x: 30, y: 118 } }); assert.equal(await num(), '32'); assert.equal(await knocks(), 62, 'two knocks for every bead');
+  await page.click('.tb-btn'); await page.waitForSelector('text=MashaAllah! 33 completed'); assert.equal(await page.locator('.tb-of').innerText(), '/ 33'); assert.equal(await page.locator('.tbb-total').innerText(), 'Total: 33');
+  // the beads are painted, and move on by one with a count
+  const spot = () => page.evaluate(() => { const c = document.querySelector('.tbb-string'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 40) n += d[i] > 200; return n / (d.length / 40); }); assert.ok(await spot() > 0.15, 'sixteen beads on the canvas');
+  // sound off and on; the picture says which
+  await page.click('[data-tb="sound"]'); await knocks(); assert.equal(await page.getAttribute('[data-tb="sound"]', 'aria-pressed'), 'false'); await page.click('.tb-btn'); assert.equal(await knocks(), 0); await page.click('[data-tb="sound"]'); assert.equal(await knocks(), 2, 'heard as soon as it is on');
+  // another bead, by the panel and by "Style"
+  await page.click('.tbb-bead[data-bead="onyx"]'); await page.waitForSelector('canvas[data-beads="onyx"]'); await page.click('[data-tb="style"]'); await page.click('.tb-sheet .tb-beads [data-bead="golden"]'); await page.waitForSelector('canvas[data-beads="golden"]'); assert.equal(await page.getAttribute('.tbb-bead[data-bead="golden"]', 'aria-pressed'), 'true');
+  await page.click('.tb-sheet [data-look="masjid"]'); await page.waitForSelector('.tbb[data-scene="masjid"] canvas[data-beads="golden"]'); assert.equal(await page.locator('.tb-sheet').count(), 0); assert.equal(await num(), '34');
+  // dua: another dhikr begins at 0; stats and history know both
+  await page.click('[data-tb="dua"]'); assert.equal(await page.locator('.tb-duas button').count(), 6); await page.click('.tb-duas [data-k="hamd"]'); assert.equal(await num(), '0'); assert.equal(await page.locator('.tb-now .tb-ar').innerText(), 'ٱلْحَمْدُ لِلَّٰهِ');
+  for (let i = 0; i < 6; i++) await page.click('.tb-btn');
+  await page.click('[data-tb="stats"]'); assert.match(await page.locator('.tb-sheet').innerText(), /Today in total: 40 \/ 100/); assert.deepEqual(await page.locator('.tb-per b').allInnerTexts(), ['34', '6']); assert.equal(await page.locator('.tb-week span').count(), 7); await page.keyboard.press('Escape');
+  await page.click('[data-tb="history"]'); assert.match((await page.locator('.tb-hist li').innerText()).replace(/\s+/g, ' '), /^Today 40 SubhanAllah 34 Alhamdulillah 6$/); await page.keyboard.press('Escape');
+  // settings: target, volume; the language can be changed inside the window and it opens again
+  await page.click('.tbb-gear'); await page.click('.tb-sheet .chip[data-n="99"]'); await page.locator('.tb-vol input').fill('30'); assert.equal(await page.locator('.tb-vol b').innerText(), '30%'); await page.click('.tb-sheet .lang-chip'); await page.click('.tb-sheet [data-lang="hi"]'); await page.waitForSelector('.tb-sheet h2:has-text("सेटिंग्स")'); await page.selectOption('.tb-goalrow select', '300'); await page.keyboard.press('Escape'); await page.click('[data-tb="stats"]'); assert.match(await page.locator('.tb-sheet .tb-stats').innerText(), /40 \/ 300/); await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.tb-of').innerText(), '/ 99');
+  await page.reload(); await page.waitForSelector('.tbb[data-scene="masjid"] canvas[data-beads="golden"]'); assert.equal(await num(), '6'); await page.click('.tbb-gear'); assert.equal(await page.inputValue('.tb-vol input'), '30'); await page.keyboard.press('Escape');
+  page.once('dialog', d => d.accept()); await page.click('.tb-reset'); assert.equal(await num(), '0'); assert.equal(await page.locator('.tbb-total').innerText(), 'Total: 40', 'reset clears the counter, not the day');
+  // four languages, narrow and wide: nothing wider than the screen, no label cut off, the picture has loaded
+  await Promise.all([['ur', 360], ['ar', 412], ['en', 360], ['hi', 1366]].map(async ([l, w]) => {
+    const o = await open(l, '/tasbeeh', { viewport: { width: w, height: 800 } }, p => p.addInitScript(k => localStorage.setItem('az.tb.look', k), w === 360 ? 'garden' : 'masjid')), p = o.page; await p.waitForSelector('canvas[data-beads]'); await p.waitForFunction(() => document.querySelector('.tbb-bg').complete && document.querySelector('.tbb-bg').naturalWidth > 0);
+    assert.deepEqual(await p.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.tbb-in button > span, .tbb-title > *, .tbb-total')].filter(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || a.bottom > b.bottom + 1; }).map(e => e.textContent)]), [l, true, []], `${l} ${w}`); await o.ctx.close();
+  }));
+  await page.click('[data-look="digital"]'); await page.waitForSelector('.tbd-body'); assert.equal(await num(), '0'); await ctx.close();
 });

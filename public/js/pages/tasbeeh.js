@@ -1,13 +1,17 @@
 // /tasbeeh: a digital tasbeeh (counter for dhikr). Counts are kept on this device (js/dailydata.js), per day and phrase,
 // and for signed-in members also with their account (js/tasbeehsync.js, migration 025).
+// Three looks count the same counts: the digital counter (js/tbdevice.js) and a string of beads in a garden or before a
+// mosque (js/tbbeads.js), where the settings, the numbers, the words and the last days open in small windows.
 import { t } from '../i18n.js';
 import '../i18n.daily.js';
-import { h, icon, toast } from '../ui.js';
+import { h, icon, modal, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { tasbeeh, saveTasbeeh, today, dayKey, dayTotal, streak, fmtDate } from '../dailydata.js';
 import { S } from '../store.js';
 import { syncTasbeeh, syncSoon, syncPending, syncAvailable } from '../tasbeehsync.js';
 import { SKINS, deviceSvg, showNumber, setSkin, swatchSvg, tick } from '../tbdevice.js';
+import { BEADS, SCENES, beadImg, beadSound, beadStage, tbIcon } from '../tbbeads.js';
+import { langChip, takeReopen } from '../langsheet.js';
 
 // The common words of remembrance (Arabic with full vowel marks). Meanings: i18n.daily.js.
 export const PHRASES = [
@@ -22,6 +26,12 @@ export default async function tasbeehPage(view, ctx) {
   const s = tasbeeh();
   if (!PHRASES.some(([k]) => k === s.phrase)) s.phrase = 'subhan';
   const key = () => dayKey(today());
+  const looks = ['digital', ...SCENES], look = looks.includes(localStorage.getItem('az.tb.look')) ? localStorage.getItem('az.tb.look') : 'digital', beads = look !== 'digital';
+  const setLook = k => { if (k === look) return; localStorage.setItem('az.tb.look', k); view.replaceChildren(); tasbeehPage(view, ctx); };
+  const lookBtns = (first = null) => h('div.tb-looks', { role: 'group', 'aria-label': t('tb.look') }, ...looks.map(k => {
+    const b = h('button.tb-look', { type: 'button', 'data-look': k, 'aria-pressed': String(k === look), onclick: () => { first?.(); setLook(k); } }, k === 'digital' ? h('i') : h('i', h('img', { src: `/img/tasbeeh/${k}-t.webp`, alt: '', width: 112, height: 112, decoding: 'async' })), h('span', t('tb.look.' + k)));
+    if (k === 'digital') b.firstChild.innerHTML = swatchSvg(localStorage.getItem('az.tb.skin') || 'rose'); return b;
+  }));
 
   const arabic = h('p.tb-ar', { lang: 'ar', dir: 'rtl' }), name = h('b.tb-name'), mean = h('small.muted');
   // the device: an SVG counter with the real buttons laid over its drawn buttons
@@ -32,7 +42,9 @@ export default async function tasbeehPage(view, ctx) {
   const lcdBtn = h('button.tb-reset', { type: 'button', 'aria-label': t('tb.reset'), title: t('tb.reset') });
   dev.append(of, btn, lcdBtn);
   let skin = localStorage.getItem('az.tb.skin') || 'rose';
-  let sound = localStorage.getItem('az.tb.sound') === '1';
+  let sound = localStorage.getItem('az.tb.sound') ? localStorage.getItem('az.tb.sound') === '1' : beads;       // the beads are heard until it is switched off
+  let vol = Math.min(100, Math.max(5, Number(localStorage.getItem('az.tb.vol')) || 60));
+  const play = full => (beads ? beadSound(look, vol, full) : tick(full, vol / 60));
   setSkin(svg, skin);
   const skins = h('div.tb-skins', { role: 'group', 'aria-label': t('tb.skin'), hidden: true }, ...SKINS.map(k => {
     const b = h('button.tb-sw', { type: 'button', 'data-skin': k, 'aria-label': t('tb.sk.' + k), title: t('tb.sk.' + k),
@@ -57,8 +69,8 @@ export default async function tasbeehPage(view, ctx) {
   function draw() {
     const ph = PHRASES.find(([k]) => k === s.phrase);
     arabic.textContent = ph[1]; name.textContent = t('tb.p.' + ph[0]); mean.textContent = t('tb.m.' + ph[0]);
-    num.textContent = String(s.counter); of.textContent = s.target ? '/ ' + s.target : '';
-    showNumber(svg, s.counter);
+    if (beads) stage.show(s.counter, s.target, `${t('tb.sum')}: ${dayTotal(key())}`);
+    else { num.textContent = String(s.counter); of.textContent = s.target ? '/ ' + s.target : ''; showNumber(svg, s.counter); }
     chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === s.phrase)));
     tchips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.n === s.target)));
     totalEl.textContent = `${dayTotal(key())} / ${s.goal}`;
@@ -70,35 +82,72 @@ export default async function tasbeehPage(view, ctx) {
       h('i', { class: v >= s.goal ? 'met' : '', style: `height:${Math.max(3, Math.round(v / max * 84))}px` }), h('small', fmtDate(g, 'UTC', { weekday: 'narrow' })))));
   }
 
-  btn.onclick = () => {
+  const count = () => {
     const k = key(); s.days[k] ||= {}; s.days[k][s.phrase] = (s.days[k][s.phrase] || 0) + 1; s.counter++;
     const hit = s.target && s.counter % s.target === 0;
     if (s.vibrate && navigator.vibrate) try { navigator.vibrate(hit ? [120, 60, 120] : 15); } catch { /* not supported */ }
-    if (sound) tick(hit);
+    if (sound) play(hit);
     if (hit) toast(t('tb.done', { n: s.counter }));
     saveTasbeeh(); draw(); syncSoon(4000, showSync);
-    dev.classList.remove('pop'); void dev.offsetWidth; dev.classList.add('pop');
+    if (beads) stage.next(); else { dev.classList.remove('pop'); void dev.offsetWidth; dev.classList.add('pop'); }
   };
+  btn.onclick = count;
   const doReset = () => { if (s.counter && !confirm(t('tb.resetQ'))) return; s.counter = 0; saveTasbeeh(); draw(); };
   lcdBtn.onclick = doReset;
   const reset = h('button.btn.ghost.sm', { type: 'button', onclick: doReset }, icon('trash'), t('tb.reset'));
-  const snd = h('label.row.small', h('input', { type: 'checkbox', checked: sound, style: 'width:auto;min-height:0',
-    onchange: e => { sound = e.target.checked; localStorage.setItem('az.tb.sound', sound ? '1' : '0'); if (sound) tick(false); } }), t('tb.sound'));
+  const sndBox = h('input', { type: 'checkbox', checked: sound, style: 'width:auto;min-height:0', onchange: e => setSound(e.target.checked) });
+  const snd = h('label.row.small', sndBox, t(beads ? 'tb.soundBeads' : 'tb.sound'));
+  function setSound(on) { sound = on; localStorage.setItem('az.tb.sound', on ? '1' : '0'); sndBox.checked = on; volRow.hidden = !on; if (beads) stage.sound(on); if (on) play(false); }
+  const volNo = h('b', vol + '%'), volRow = h('label.tb-vol', { hidden: !sound }, h('span', t('tb.vol')), h('input', { type: 'range', min: 5, max: 100, step: 5, value: vol, 'aria-label': t('tb.vol'),
+    oninput: e => { vol = +e.target.value; volNo.textContent = vol + '%'; }, onchange: () => { localStorage.setItem('az.tb.vol', String(vol)); play(false); } }), volNo);
   const vib = h('label.row.small', h('input', { type: 'checkbox', checked: s.vibrate, style: 'width:auto;min-height:0', onchange: e => { s.vibrate = e.target.checked; saveTasbeeh(); } }), t('tb.vibrate'));
-  const goal = h('select', { 'aria-label': t('tb.goal'), onchange: e => { s.goal = +e.target.value; saveTasbeeh(); draw(); } },
+  const setGoal = v => { s.goal = +v; goal.value = String(v); saveTasbeeh(); draw(); };
+  const goal = h('select', { 'aria-label': t('tb.goal'), onchange: e => setGoal(e.target.value) },
     ...[33, 100, 300, 500, 1000].map(n => h('option', { value: n, selected: s.goal === n }, String(n))));
 
   const syncEl = h('p.small.muted.center.tb-sync');
   if (!S.user) syncEl.replaceChildren(t('tb.sync.login'), ' ', h('a', { href: '/login?next=/tasbeeh' }, t('login')));
   else syncEl.textContent = t('dy.device');
-  settingsCard.append(h('h2.dy-h', icon('star'), t('tb.target')), tchips, h('div.row.tb-ctl', reset, vib, snd));
-  view.append(pageTitle(t('tb.title')), chips,
-    h('section.tb-stage', topbar, skins, h('div.tb-phrase', arabic, name, mean), dev, num, h('small.tb-hint', t('tb.tap'))),
-    settingsCard,
-    h('section.card', h('div.row', h('span.grow', t('tb.today'), ': ', totalEl), h('label.row.small', t('tb.goal'), goal)), streakEl,
-      h('h3.small.muted', { style: 'margin-top:10px' }, t('tb.week')), bars),
-    syncEl);
-  draw();
+  settingsCard.append(h('h2.dy-h', icon('star'), t('tb.target')), tchips, h('div.row.tb-ctl', beads ? '' : reset, vib, snd), volRow);
+  const statsCard = h('section.card.tb-stats', h('div.row', h('span.grow', t('tb.today'), ': ', totalEl), h('label.row.small', t('tb.goal'), goal)), streakEl,
+    h('h3.small.muted', { style: 'margin-top:10px' }, t('tb.week')), bars);
+  const phraseBox = h('div.tb-phrase', arabic, name, mean);
+
+  // the small windows of the bead tasbeeh
+  const win = { tbset: () => sheet('tbset', 'gear', t('tb.settings'), () => [settingsCard, h('label.row.small.tb-goalrow', h('span.grow', t('tb.goal')), goalCopy())]), tbstyle: styleSheet, tbstats: statsSheet, tbdua: duaSheet, tbhist: historySheet };
+  function sheet(k, ic, title, build) {
+    return modal((el, close) => { el.classList.add('qn-sheet', 'tb-sheet'); el.dataset.sheet = k;
+      el.append(h('div.qn-shead', h('h2', tbIcon(ic), title), h('div.qn-sbtns', langChip(close, k), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x')))), ...build(close).filter(Boolean)); });
+  }
+  const goalCopy = () => { const g = goal.cloneNode(true); g.value = String(s.goal); g.addEventListener('change', () => setGoal(g.value)); return g; };
+  const dayOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
+  const daysNow = () => Object.keys(s.days).filter(k => dayTotal(k) > 0).sort().reverse();
+  function styleSheet() {
+    return sheet('tbstyle', 'style', t('tb.style'), close => { const list = h('div.tb-beads', { role: 'group', 'aria-label': t('tb.choose') }, ...BEADS.map(k => h('button', { type: 'button', 'data-bead': k, 'aria-pressed': String(k === bead), onclick: () => { setBead(k); stage.bead(k); list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bead === k))); } }, h('img', { src: beadImg(k), alt: '', width: 96, height: 96 }), h('span', t('tb.b.' + k)))));
+      return [h('h3', t('tb.look')), lookBtns(close), h('h3', t('tb.choose')), list]; });
+  }
+  function statsSheet() {
+    return sheet('tbstats', 'stats', t('tb.stats'), () => { const l = daysNow(), sum = l.reduce((n, k) => n + dayTotal(k), 0), best = l.reduce((a, k) => (a && dayTotal(a) >= dayTotal(k) ? a : k), ''), per = PHRASES.map(([k]) => [k, l.reduce((n, d) => n + (s.days[d][k] || 0), 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+      return [statsCard, h('div.tb-facts', ...[[t('tb.all60'), sum], [t('tb.days'), l.length], [t('tb.best'), best ? `${dayTotal(best)} · ${fmtDate(dayOf(best), 'UTC', { day: 'numeric', month: 'short' })}` : '-']].map(([a, b]) => h('div', h('b', String(b)), h('small', a)))),
+        per.length ? h('div.tb-per', ...per.map(([k, n]) => h('div', h('span', t('tb.p.' + k)), h('b', String(n)), h('i', { style: `--w:${Math.max(3, Math.round(n / per[0][1] * 100))}%` })))) : null]; });
+  }
+  function duaSheet() {
+    return sheet('tbdua', 'dua', t('tb.duaT'), close => [h('p.small.muted', t('tb.duaI')), h('div.tb-duas', ...PHRASES.map(([k, ar]) => h('button', { type: 'button', 'data-k': k, 'aria-pressed': String(k === s.phrase), onclick: () => { if (k !== s.phrase) { s.phrase = k; s.counter = 0; saveTasbeeh(); draw(); } close(); } },
+      h('span.tb-ar', { lang: 'ar', dir: 'rtl' }, ar), h('b', t('tb.p.' + k)), h('small', t('tb.m.' + k)), (s.days[key()] || {})[k] ? h('em', `${t('tb.today')}: ${s.days[key()][k]}`) : null))), h('a.btn.gold', { href: '/dua', onclick: close }, icon('book'), t('tb.allDua'))]);
+  }
+  function historySheet() {
+    return sheet('tbhist', 'history', t('tb.history'), () => { const l = daysNow(); return [h('p.small.muted', t(l.length ? 'tb.histI' : 'tb.histNo')), h('ul.tb-hist', ...l.map(k => h('li', { 'data-day': k }, h('div', h('b', k === key() ? t('tb.day0') : fmtDate(dayOf(k), 'UTC', { weekday: 'short', day: 'numeric', month: 'long' })), h('strong', String(dayTotal(k)))),
+      h('p', ...PHRASES.filter(([p]) => s.days[k][p]).map(([p]) => h('span', t('tb.p.' + p), ' ', h('b', String(s.days[k][p]))))))))]; });
+  }
+  let bead = BEADS.includes(localStorage.getItem('az.tb.bead')) ? localStorage.getItem('az.tb.bead') : 'marble';
+  const setBead = k => { bead = k; localStorage.setItem('az.tb.bead', k); };
+  const stage = beads ? beadStage({ scene: look, bead, sound,
+    text: { title: t('tb.title'), sub: t('tb.sub'), choose: t('tb.choose'), tap: t('tb.tap'), back: t('back'), settings: t('tb.settings'), style: t('tb.style'), reset: t('tb.resetB'), sound: t('tb.soundB'), stats: t('tb.stats'), dua: t('tb.dua'), history: t('tb.history'), beads: Object.fromEntries(BEADS.map(k => [k, t('tb.b.' + k)])) },
+    on: { count, reset: doReset, bead: setBead, sound: () => setSound(!sound), style: win.tbstyle, settings: win.tbset, stats: win.tbstats, dua: win.tbdua, history: win.tbhist, back: () => (history.length > 1 ? history.back() : S.go('/')) } }) : null;
+
+  if (beads) view.append(lookBtns(), h('div.tb-two', stage, h('section.card.tb-now', phraseBox, chips)), syncEl);
+  else view.append(pageTitle(t('tb.title')), lookBtns(), chips, h('section.tb-stage', topbar, skins, phraseBox, dev, num, h('small.tb-hint', t('tb.tap'))), settingsCard, statsCard, syncEl);
+  draw(); if (beads) win[takeReopen()]?.();                                      // the language was changed inside a small window
   // signed in: the same counts on every device (quietly; the counter works the same without it)
   function showSync(state) {
     if (state === 'ok') { syncEl.className = 'small muted center tb-sync ok'; syncEl.replaceChildren(icon('check'), ' ', t('tb.sync.ok')); }
@@ -107,5 +156,5 @@ export default async function tasbeehPage(view, ctx) {
   if (syncAvailable()) syncTasbeeh().then(st => { if (view.isConnected) { showSync(st); draw(); } });
   if (!flushOn) { flushOn = true; addEventListener('pagehide', syncPending); document.addEventListener('visibilitychange', () => { if (document.hidden) syncPending(); }); }
   // keyboard: space/enter on the page counts too (button focus), handy on a laptop
-  if (matchMedia('(pointer:fine)').matches) btn.focus({ preventScroll: true });
+  if (matchMedia('(pointer:fine)').matches) { const b = beads ? stage.querySelector('.tb-btn') : btn; if (beads) { b.classList.add('quiet'); b.onblur = () => b.classList.remove('quiet'); } b.focus({ preventScroll: true }); }
 }

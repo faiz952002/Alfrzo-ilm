@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DEFAULT_TONE, RATE, TONES, render, toneOf } from '../public/js/ringtones.js';
-import { paperTurn } from '../public/js/pagesound.js';
+import { loudness, paperTurn } from '../public/js/pagesound.js';
 import { CLIP, OWN_RATE, isOwn, mp3Part, shape } from '../public/js/ringown.js';
 import { ringPayload, ringer } from '../server/calls/ring.js';
 
@@ -63,6 +63,8 @@ test('own ringtone: its texts are there in the four languages, and nothing of it
 });
 
 test('the sound of paper: as long as the turn, never silent, three different ones', () => {
+  // how loud: 50 as it always was; more is louder, and even the hardest turn at 100 stays below the limit of the loudspeaker (samples end at 0.9)
+  assert.equal(loudness(50), 0.34); for (let v = 10; v <= 100; v += 5) assert.ok(loudness(v) > loudness(v - 5)); assert.ok(loudness(100, 1.2) * 0.9 <= 1);
   for (const ms of [420, 820]) { const l = [1, 2, 3].map(s => paperTurn(16000, s, ms)); for (const d of l) { assert.ok(d.length / 16 > ms * 0.8 && d.length / 16 < ms * 1.35); assert.ok(d.some(v => Math.abs(v) > 0.5)); assert.ok(d.every(v => Math.abs(v) <= 1)); } assert.notDeepEqual(l[0].slice(0, 200), l[1].slice(0, 200)); }
 });
 
