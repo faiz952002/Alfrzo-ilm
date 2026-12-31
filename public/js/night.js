@@ -11,11 +11,26 @@ const NIGHT = 'alfrzo.quran.night';
 export const isNight = () => { try { return localStorage.getItem(NIGHT) !== 'false'; } catch { return true; } };
 // Home is the owner's picture (design v6) in both: its colours never change, only those of the other pages
 export function applyNight(on = isNight()) { const c = document.body.classList; if (c.contains('is-home')) on = false; c.add('qn-on'); c.toggle('qn-night', on); c.toggle('qn-day', !on); }
+// a picture of the header or the bottom bar: /img/home9/<file> on Home, /img/look/<file> on the other pages; the right one from the start
+export const lookImg = (tag, file, o) => { const src = `/img/look/${file}`, home = `/img/home9/${file}`; return h(tag, { src: location.pathname === '/' ? home : src, 'data-src': src, 'data-home': home, alt: '', ...o }); };
+// both looks are fetched once the page is there and nothing else is waiting, and held: the change between Home and another page is at once
+let held = null;
+function holdLooks() {
+  if (held) return; held = [];
+  const go = () => (window.requestIdleCallback || setTimeout)(() => { held = [...document.querySelectorAll('img[data-home]')].flatMap(i => [i.dataset.home, i.dataset.src]).map(u => { const p = new Image(); p.src = u; return p; }); });
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+}
 // on Home the logo, the Premium button and the five signs of the bottom bar are those of the picture (data-home), and the
 // phone's own bar at the top takes the colour of the page
 export function homeLook(on) {
   document.body.classList.toggle('is-home', on); applyNight();
-  document.querySelectorAll('img[data-home]').forEach(i => { i.dataset.src ||= i.getAttribute('src'); const u = on ? i.dataset.home : i.dataset.src; if (i.getAttribute('src') !== u) i.src = u; });
+  document.querySelectorAll('img[data-home]').forEach(i => {
+    const u = on ? i.dataset.home : i.dataset.src; if (i.getAttribute('src') === u) return;
+    // a new element: a browser goes on showing the old picture of an <img> until the new one is there
+    const n = document.createElement('img'); for (const a of i.attributes) if (a.name !== 'src') n.setAttribute(a.name, a.value);
+    n.src = u; i.replaceWith(n);
+  });
+  holdLooks();
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', on ? '#dbe7fd' : '#0a1836');
 }
 export function setNight(on) {
