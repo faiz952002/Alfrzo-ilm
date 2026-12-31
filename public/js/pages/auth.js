@@ -3,7 +3,7 @@ import { t } from '../i18n.js';
 import { h, logo, toast, clear } from '../ui.js';
 import { codeForm } from '../mfa.js';
 
-const safeNext = n => (n && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/login') && !n.startsWith('/signup')) ? n : '/';
+import { safeNext } from '../safenext.js';
 
 export default async function auth(view, ctx) {
   const mode = ctx.path.replace('/', '');

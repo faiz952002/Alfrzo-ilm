@@ -161,6 +161,13 @@ test('security headers are sent', async () => {
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.ok(!/script-src[^;]*unsafe-inline/.test(csp));
 });
+test('after signing in only a page of this site is opened', async () => {
+  const { safeNext } = await import('../public/js/safenext.js'), at = n => safeNext(n, 'https://site.example');
+  for (const bad of ['//evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/.//evil.example', '\\\\evil.example', 'https://evil.example/', 'javascript:alert(1)', 'admin', '', null, undefined, '/login', '/signup?next=/x', '/x/../login'])
+    assert.equal(at(bad), '/', JSON.stringify(bad));
+  for (const ok of ['/', '/ask?x=1#a', '/admin', '/qa?tab=following', '/consult/abc', '/%2f/evil.example']) assert.equal(at(ok), ok);
+});
+
 test('a broken address gets a 400 with the security headers, not a server error', async () => {
   const net = await import('node:net'), { port } = new URL(base);
   for (const target of ['//', 'http://a:99999/', '//[']) {

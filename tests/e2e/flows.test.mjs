@@ -956,8 +956,8 @@ test('admin two-step verification: set up with an authenticator, made compulsory
 
   // a new sign-in: the password alone is not enough for admin work
   const fresh = await mk('en', 'admin2fa'); const p = fresh.page;
-  await go(p, '/login'); await p.fill('#em', 'boss@example.com'); await p.fill('#pw', PW); await p.click('form button[type=submit]');
-  await p.waitForSelector('#mfac');
+  await go(p, '/login?next=/%5Cevil.example'); await p.fill('#em', 'boss@example.com'); await p.fill('#pw', PW); await p.click('form button[type=submit]');   // another site as the page to return to: ignored
+  await p.waitForSelector('#mfac'); assert.equal(await p.locator('a:has-text("Later")').getAttribute('href'), '/');
   await p.click('a:has-text("Later")'); await atHome(p);
   const denied = await api(p, '/rest/v1/rpc/admin_stats', { method: 'POST', body: '{}' });
   assert.ok(denied.status >= 400 && /FORBIDDEN/.test(await denied.text()), 'the database refuses admin work without the code');
