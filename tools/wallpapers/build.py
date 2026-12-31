@@ -69,3 +69,4 @@ for cat in cats:
 json.dump({'categories': [{k: c[k] for k in ('slug', 'name', 'name_hi', 'name_ur', 'name_ar', 'blurb', 'layout', 'accent', 'sort_order')} for c in cats], 'wallpapers': out},
           open('public/data/wallpapers.json', 'w'), ensure_ascii=False, indent=1)
 print('total', len(out))
+# rebuild
