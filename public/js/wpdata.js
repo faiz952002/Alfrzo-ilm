@@ -36,28 +36,37 @@ async function loadNames() {
 export const photoName = w => names?.titles[w.title]?.[NAME_AT[getLang()]] || w.title;
 export const catBlurb = c => names?.blurbs[c.blurb]?.[NAME_AT[getLang()]] || c.blurb;
 
-/** Everything published: { cats, items }. Read once per visit (a few hundred small rows). */
-export async function loadGallery(force = false) {
-  const named = loadNames();
-  if (cache && !force) { await named; return cache; }
-  let out = null;
-  if (S.sb) {
-    try {
-      const [c, w] = await Promise.all([
-        S.sb.from('wallpaper_categories').select('*').order('sort_order').order('slug'),
-        S.sb.from('wallpapers').select('id,category,title,description,full_url,thumb_url,width,height,source_url,photographer,license,license_url,attribution,featured,views,downloads,published_at,created_at')
-          .eq('published', true).order('published_at', { ascending: false }).limit(2000),
-      ]);
-      if (!c.error && !w.error && c.data.length) { out = { cats: c.data.map(catRow), items: w.data.map(fromRow) }; fromDb = true; }
-    } catch { /* not reachable: the shipped list below */ }
-  }
-  if (!out) { out = await fromFile(); fromDb = false; }
+async function fromDatabase() {
+  try {
+    const [c, w] = await Promise.all([
+      S.sb.from('wallpaper_categories').select('*').order('sort_order').order('slug'),
+      S.sb.from('wallpapers').select('id,category,title,description,full_url,thumb_url,width,height,source_url,photographer,license,license_url,attribution,featured,views,downloads,published_at,created_at')
+        .eq('published', true).order('published_at', { ascending: false }).limit(2000),
+    ]);
+    if (!c.error && !w.error && c.data.length) return { cats: c.data.map(catRow), items: w.data.map(fromRow) };
+  } catch { /* not reachable: the shipped list */ }
+  return null;
+}
+
+function keep(out, db) {
   out.cats.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
   const order = new Map(out.cats.map((c, i) => [c.slug, i]));
   out.items = out.items.filter(w => order.has(w.cat));
   out.byId = new Map(out.items.map(w => [w.id, w]));
   out.catOf = slug => out.cats.find(c => c.slug === slug);
-  cache = out;
+  fromDb = db; cache = out;
+  return out;
+}
+
+/** Everything published: { cats, items }. Read once per visit (a few hundred small rows). */
+const DB_WAIT = 6000;   // a database that does not answer must not hold the page: the shipped list is shown, and the database's answer is used from the next page on
+export async function loadGallery(force = false) {
+  const named = loadNames();
+  if (cache && !force) { await named; return cache; }
+  const db = S.sb ? fromDatabase() : null, late = Symbol('late');
+  let timer; const got = db ? await Promise.race([db, new Promise(r => { timer = setTimeout(r, DB_WAIT, late); })]) : null; clearTimeout(timer);
+  const out = got && got !== late ? keep(got, true) : keep(await fromFile(), false);
+  if (got === late) db.then(r => { if (r) keep(r, true); });
   await named;
   return out;
 }
