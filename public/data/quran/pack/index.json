@@ -1,0 +1,38 @@
+{
+"packs": {
+"mushaf": [{"u":"/data/quran/pack/mushaf-1.json.gz","from":1,"to":31,"size":[321853,1502638]}],
+"tr/hindi_omari": [{"u":"/data/quran/pack/tr-hindi_omari-1.json.gz","from":1,"to":32,"size":[381509,2111157]},{"u":"/data/quran/pack/tr-hindi_omari-2.json.gz","from":33,"to":114,"size":[196926,1085081]}],
+"tr/urdu_junagarhi": [{"u":"/data/quran/pack/tr-urdu_junagarhi-1.json.gz","from":1,"to":6,"size":[377665,1461654]},{"u":"/data/quran/pack/tr-urdu_junagarhi-2.json.gz","from":7,"to":19,"size":[393612,1509601]},{"u":"/data/quran/pack/tr-urdu_junagarhi-3.json.gz","from":20,"to":39,"size":[396324,1506161]},{"u":"/data/quran/pack/tr-urdu_junagarhi-4.json.gz","from":40,"to":114,"size":[360782,1365213]}],
+"tr/english_rwwad": [{"u":"/data/quran/pack/tr-english_rwwad-1.json.gz","from":1,"to":85,"size":[352457,1099187]},{"u":"/data/quran/pack/tr-english_rwwad-2.json.gz","from":86,"to":114,"size":[9541,25768]}],
+"tafsir/hindi_mokhtasar": [{"u":"/data/quran/pack/tafsir-hindi_mokhtasar-1.json.gz","from":1,"to":18,"size":[393595,2314989]},{"u":"/data/quran/pack/tafsir-hindi_mokhtasar-2.json.gz","from":19,"to":82,"size":[364161,2145390]},{"u":"/data/quran/pack/tafsir-hindi_mokhtasar-3.json.gz","from":83,"to":114,"size":[19646,108090]}],
+"tafsir/urdu_saadi": [{"u":"/data/quran/pack/tafsir-urdu_saadi-1.json.gz","from":1,"to":3,"size":[403775,1628865]},{"u":"/data/quran/pack/tafsir-urdu_saadi-2.json.gz","from":4,"to":6,"size":[387528,1585397]},{"u":"/data/quran/pack/tafsir-urdu_saadi-3.json.gz","from":7,"to":11,"size":[387256,1568081]},{"u":"/data/quran/pack/tafsir-urdu_saadi-4.json.gz","from":12,"to":19,"size":[378087,1511375]},{"u":"/data/quran/pack/tafsir-urdu_saadi-5.json.gz","from":20,"to":27,"size":[392447,1546872]},{"u":"/data/quran/pack/tafsir-urdu_saadi-6.json.gz","from":28,"to":39,"size":[402194,1604776]},{"u":"/data/quran/pack/tafsir-urdu_saadi-7.json.gz","from":40,"to":58,"size":[379695,1506465]},{"u":"/data/quran/pack/tafsir-urdu_saadi-8.json.gz","from":59,"to":114,"size":[268208,1047079]}],
+"tafsir/arabic_saadi": [{"u":"/data/quran/pack/tafsir-arabic_saadi-1.json.gz","from":1,"to":4,"size":[349671,1246918]},{"u":"/data/quran/pack/tafsir-arabic_saadi-2.json.gz","from":5,"to":11,"size":[399802,1396054]},{"u":"/data/quran/pack/tafsir-arabic_saadi-3.json.gz","from":12,"to":23,"size":[402852,1364731]},{"u":"/data/quran/pack/tafsir-arabic_saadi-4.json.gz","from":24,"to":38,"size":[378436,1294085]},{"u":"/data/quran/pack/tafsir-arabic_saadi-5.json.gz","from":39,"to":70,"size":[384864,1332705]},{"u":"/data/quran/pack/tafsir-arabic_saadi-6.json.gz","from":71,"to":114,"size":[103581,355076]}]
+},
+"files": {
+"/data/quran/index.json": [14042,14042],
+"/data/quran/all.json.gz": [259596,1320639],
+"/data/quran/LICENSE.txt": [2793,2793],
+"/data/quran/tr/index.json": [510,510],
+"/data/quran/tafsir/index.json": [790,790],
+"/fonts/UthmanicHafs-v3.ttf": [125019,301396],
+"/data/quran/mushaf/index.json": [4816,4816],
+"/data/quran/mushaf/LICENSE.txt": [877,877],
+"/img/quran/hero.webp": [160168,160168],
+"/img/quran/hero-s.webp": [78616,78616],
+"/img/quran/lantern.webp": [22418,22418],
+"/img/quran/niche.webp": [34134,34134],
+"/img/quran/foot-l.webp": [14160,14160],
+"/img/quran/foot-r.webp": [13390,13390],
+"/img/quran/mq-lantern.webp": [17444,17444],
+"/img/quran/mq-plant.webp": [28332,28332],
+"/data/quran/tr/hindi_omari/INFO.txt": [737,737],
+"/data/quran/tr/hindi_omari/text.json.gz": [381048,2216178],
+"/data/quran/tr/urdu_junagarhi/INFO.txt": [937,937],
+"/data/quran/tr/urdu_junagarhi/text.json.gz": [349407,1458552],
+"/data/quran/tr/english_rwwad/INFO.txt": [917,917],
+"/data/quran/tr/english_rwwad/text.json.gz": [257944,850876],
+"/data/quran/tafsir/hindi_mokhtasar/INFO.txt": [273,273],
+"/data/quran/tafsir/urdu_saadi/INFO.txt": [271,271],
+"/data/quran/tafsir/arabic_saadi/INFO.txt": [318,318]
+}
+}
