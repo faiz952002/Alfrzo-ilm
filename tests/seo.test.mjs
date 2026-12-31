@@ -183,8 +183,8 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
   for (const r of drawn) { const s = fs.readFileSync(path.join(PUB, r), 'utf8'); assert.ok(s.length < 3000 && !/<image|data:|<script/.test(s), r + ': a small drawing'); }
   for (const r of [...refs, ...css]) assert.ok(fs.existsSync(path.join(PUB, r)), r);
   // the picture cards (js/look.js builds the name from the key) and nothing heavy among them
-  for (const k of ['card-dua', 'card-qa', 'card-rulings', 'card-names', 'card-cats', 'card-ask', 'quran', 'hadith']) assert.ok(fs.statSync(path.join(PUB, `img/look/${k}.webp`)).size < 60_000, k);
-  for (const k of ['dua', 'qa', 'rulings', 'names', 'cats', 'ask']) { // sharp and large screens: at least 1200 px wide; both sizes have the height js/look.js reserves for them
+  for (const k of ['card-dua', 'card-qa', 'card-rulings', 'card-names', 'card-cats', 'card-ask', 'card-quran', 'hadith']) assert.ok(fs.statSync(path.join(PUB, `img/look/${k}.webp`)).size < 60_000, k);
+  for (const k of ['dua', 'qa', 'rulings', 'names', 'cats', 'ask', 'quran']) { // sharp and large screens: at least 1200 px wide; both sizes have the height js/look.js reserves for them
     const size = f => { const b = fs.readFileSync(path.join(PUB, 'img/look', f)); assert.ok(b.length < 100_000, f); assert.equal(b.toString('latin1', 12, 16), 'VP8X', f); return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; };
     const [w, ht] = size(`card-${k}.webp`), [W, H] = size(`card-${k}-l.webp`), kept = Number(fs.readFileSync(path.join(PUB, 'js/look.js'), 'utf8').match(new RegExp(`HEIGHT = \\{[^}]*\\b${k}: (\\d+)`))[1]);
     assert.deepEqual([w, W, ht], [640, 1200, kept], k); assert.ok(Math.abs(H / W - ht / w) < 0.002, k);

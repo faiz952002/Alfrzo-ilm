@@ -11,9 +11,9 @@ addStrings({ 'lk.seek': 'इल्म हासिल करें…', 'lk.life
 export const lookBanner = () => h('div.lk-hero', h('p', h('b', t('lk.seek')), h('span', t('lk.life')), h('i')));
 
 // the picture above (its lower edge is a wave with a line, so the heights differ), then the title, one line and the round
-// arrow. The six photos come in two sizes: a small one for phones and a big one for sharp and large screens
+// arrow. The seven photos come in two sizes: a small one for phones and a big one for sharp and large screens
 const HEIGHT = { dua: 337, qa: 334, rulings: 313, names: 313, cats: 285, ask: 283, quran: 371, hadith: 371 };
-const PHOTOS = ['dua', 'qa', 'rulings', 'names', 'cats', 'ask'];
+const PHOTOS = ['dua', 'qa', 'rulings', 'names', 'cats', 'ask', 'quran'];
 const card = (href, key, title, sub) => h('a.ln-big.lk-' + key, { href, 'data-k': key },
   h('img.ln-pic', PHOTOS.includes(key) ? { src: `/img/look/card-${key}.webp`, srcset: `/img/look/card-${key}.webp 640w, /img/look/card-${key}-l.webp 1200w`, sizes: '(min-width:700px) 32vw, 48vw', alt: '', width: 640, height: HEIGHT[key], loading: 'lazy', decoding: 'async' }
     : { src: `/img/look/${key}.webp`, alt: '', width: 640, height: HEIGHT[key], loading: 'lazy', decoding: 'async' }),
