@@ -122,6 +122,7 @@ export function setSkin(svg, skin) {
 
 /** A small round swatch of a skin for the chooser. */
 export function swatchSvg(skin) {
+  if (!SKINS.includes(skin)) skin = 'rose';   // the name goes into markup: only our own names
   return `<svg viewBox="0 0 300 420" aria-hidden="true"><defs>${skinDefs('s' + skin + '-')}</defs><path d="${BODY}" fill="url(#s${skin}-sk-${skin})"/></svg>`;
 }
 

@@ -155,8 +155,8 @@ async function photo(view, ctx, g, id) {
 
   const credit = h('div.wpg-credit',
     h('p', h('b', t('wpg.photoBy')), ' ', w.by || t('wpg.unknown')),
-    h('p', h('b', t('wpg.licence')), ' ', w.licUrl ? h('a', { href: w.licUrl, target: '_blank', rel: 'noopener license' }, w.lic) : w.lic),
-    w.src ? h('p', h('b', t('wpg.source')), ' ', h('a', { href: w.src, target: '_blank', rel: 'noopener' }, new URL(w.src, location.href).hostname)) : null,
+    h('p', h('b', t('wpg.licence')), ' ', /^https:\/\//.test(w.licUrl) ? h('a', { href: w.licUrl, target: '_blank', rel: 'noopener license' }, w.lic) : w.lic),
+    /^https:\/\//.test(w.src) ? h('p', h('b', t('wpg.source')), ' ', h('a', { href: w.src, target: '_blank', rel: 'noopener' }, new URL(w.src).hostname)) : null,   // links only to https pages
     w.attr ? h('p.small', w.attr) : null,
     h('p.small.muted', t('wpg.cropNote')));
   view.append(
