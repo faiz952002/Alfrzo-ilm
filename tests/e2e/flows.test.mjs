@@ -24,6 +24,7 @@ const mk = async (lang = 'en', who = 'x') => {
 };
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${name}.png` }); } };
 const go = (page, p) => page.goto(stack.url + p);
+const until = async (fn, ok, ms = 9000) => { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (ok(v)) return v; await new Promise(r => setTimeout(r, 100)); } return v; };
 const atHome = page => page.waitForFunction(() => location.pathname === '/', null, { timeout: 8000 });
 const signup = async (page, name, email) => {
   await go(page, '/signup');
@@ -86,6 +87,40 @@ test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning 
   const pics = () => page.evaluate(() => [document.querySelector('.brand-logo'), ...document.querySelectorAll('.bottomnav img')].map(i => i.getAttribute('src').split('/')[2]));
   assert.deepEqual(new Set(await pics()), new Set(['home9']));
   await page.click('.h8-tool[href="/qibla"]'); await page.waitForURL('**/qibla'); assert.deepEqual(new Set(await pics()), new Set(['look']));
+  await ctx.close();
+});
+
+// the header and the bottom bar have other pictures on Home than on the other pages. On a slow connection the wrong ones must
+// not be seen, not even for a moment: every frame is looked at while the right ones are still on their way
+test('slow connection: Home never shows the pictures of the other pages in its header and bottom bar, nor the other way round', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  // an <img> has its new address at once but goes on showing the old picture: only the width of the picture tells which one is seen
+  const WIDTHS = { home: [375, 330, 198], others: [248, 216, 120] };   // logo, Premium, the five signs
+  await ctx.addInitScript(WIDTHS => {
+    window.wrong = []; window.looked = 0;
+    const look = () => { const other = document.body?.classList.contains('is-home') ? WIDTHS.others : WIDTHS.home; window.looked++; document.querySelectorAll('img[data-home]').forEach(i => { if (other.includes(i.naturalWidth)) window.wrong.push(`${location.pathname} ${i.dataset.home} ${i.naturalWidth}`); }); requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  }, WIDTHS);
+  const page = await ctx.newPage(); const asked = []; page.on('request', r => { const p = new URL(r.url()).pathname; if (/^\/img\/(look|home9)\/(nav-|logo|premium)/.test(p)) asked.push(p); });
+  // the right pictures come late, the wrong ones at once, and the page waits for its first data (as on the live site)
+  let ready = new Promise(x => setTimeout(x, 2500)); await page.route(/\/img\/home9\/(nav-|logo|premium)/, async r => { await ready; await r.continue().catch(() => {}); });
+  await page.route(/\/rest\/v1\/categories/, async r => { await new Promise(x => setTimeout(x, 500)); await r.continue(); });
+  const seen = async look => { await page.waitForFunction(() => { const l = [...document.querySelectorAll('img[data-home]')]; return window.looked > 5 && l.length === 7 && l.every(i => i.complete && i.naturalWidth); }, null, { timeout: 9000 }); assert.deepEqual(await page.$$eval('img[data-home]', l => [...new Set(l.map(i => i.naturalWidth))]), WIDTHS[look], look); return page.evaluate(() => { const w = [...new Set(window.wrong)]; window.wrong.length = 0; return w; }); };
+  await page.goto(stack.url + '/'); await page.waitForSelector('.bottomnav img');
+  assert.deepEqual(await seen('home'), []);
+  assert.deepEqual(new Set(asked.slice(0, 7)), new Set(['logo', 'premium', 'nav-home', 'nav-quran', 'nav-reels', 'nav-learn', 'nav-profile'].map(f => `/img/home9/${f}.webp`)), 'on Home its own pictures are asked for first');
+  await page.click('.bottomnav a[href="/learn"]'); await page.waitForFunction(() => !document.body.classList.contains('is-home')); assert.deepEqual(await seen('others'), []);
+  // once both looks are there, the change is at once: no picture is missing in the first moment on Home
+  await until(() => page.evaluate(() => performance.getEntriesByType('resource').filter(e => /\/img\/(look|home9)\/(nav-|logo|premium)/.test(e.name)).length), n => n >= 14);
+  const gone = await page.evaluate(async () => { document.querySelector('.bottomnav a[href="/"]').click(); while (!document.body.classList.contains('is-home')) await new Promise(r => setTimeout(r, 5)); await new Promise(r => requestAnimationFrame(r)); return [...document.querySelectorAll('img[data-home]')].filter(i => !i.complete || !i.naturalWidth).length; });
+  assert.equal(gone, 0); assert.deepEqual(await seen('home'), []);
+  // straight from another page to Home, while the pictures of Home are still on their way: nothing is painted in their place. (Here
+  // the browser would paint the old ones although the <img> says otherwise, so the screen itself is compared with one without pictures)
+  let send; ready = new Promise(x => { send = x; });
+  await page.goto(stack.url + '/learn'); assert.deepEqual(await seen('others'), []); await page.evaluate(() => document.querySelector('.bottomnav a[href="/"]').click()); await page.waitForSelector('.h8-tool');
+  const icons = async () => { const l = await page.locator('.bottomnav img').evaluateAll(l => l.map(i => { const r = i.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })); const x = l[0][0], y = l[0][1]; return (await page.screenshot({ animations: 'disabled', clip: { x, y, width: l.at(-1)[2] - x, height: l[0][3] - y } })).toString('base64'); };
+  const waiting = await icons(), hide = await page.addStyleTag({ content: '.bottomnav img{visibility:hidden}' }), none = await icons(); assert.ok(waiting === none, 'the old signs are still painted'); await hide.evaluate(e => e.remove());
+  send(); assert.deepEqual(await seen('home'), []); assert.ok(await icons() !== none, 'then the right ones');
   await ctx.close();
 });
 

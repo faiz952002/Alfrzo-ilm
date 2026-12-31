@@ -232,6 +232,8 @@ test('E2: pages carry their head, preload list and an ETag; unknown pages are 40
   const letters = x => [...x.matchAll(/<link rel="preload" as="font" type="font\/woff2" href="([^"]+)" crossorigin>/g)].map(m => m[1]);
   assert.deepEqual(letters(home), ['/fonts/Carlito-700.woff2', '/fonts/Caladea-700.woff2'], 'the letters of the picture'); for (const f of letters(home)) assert.ok(fs.existsSync(path.join(PUB, f)), f);
   assert.deepEqual(letters(html), [], 'on Home only');
+  const signs = [...home.matchAll(/<link rel="preload" as="image" type="image\/webp" href="([^"]+)">/g)].map(m => m[1]);
+  assert.deepEqual(signs, ['logo', 'premium', 'nav-home', 'nav-quran', 'nav-reels', 'nav-learn', 'nav-profile'].map(f => `/img/home9/${f}.webp`), 'the pictures of the header and the bottom bar'); for (const f of signs) assert.ok(fs.existsSync(path.join(PUB, f)), f);
   for (const w of banner[1].split(', ')) assert.ok(fs.existsSync(path.join(PUB, w.split(' ')[0])), w);
   assert.match(home, /<body class="qn-on qn-day is-home">/); assert.match(home, /name="theme-color" content="#dbe7fd"/);
   assert.match(html, /<body class="qn-on qn-night">/); assert.match(html, /name="theme-color" content="#0a1836"/);

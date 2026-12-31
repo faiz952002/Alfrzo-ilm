@@ -132,11 +132,13 @@ export function createServer(cfg = loadConfig(), log = console) {
     const dataPre = qn >= 1 && qn <= 114 ? `<link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/${qn}.json.gz" crossorigin>` : '';
     // /quran: the letters of the Mushaf and its list of pages (js/mushaf.js)
     const bookPre = /^\/quran\/?$/.test(pathname) ? '<link rel="preload" as="font" type="font/ttf" href="/fonts/UthmanicHafs-v3.ttf" crossorigin><link rel="preload" as="fetch" href="/data/quran/index.json" crossorigin><link rel="preload" as="fetch" href="/data/quran/mushaf/index.json" crossorigin>' : '';
-    // home (design v6): its banner and letters start loading with the page (the same sizes to choose from as in js/pages/home.js), and
+    // home (design v6): its banner (the same sizes to choose from as in js/pages/home.js), its letters (another font is wider than the
+    // labels of the cards) and the pictures of its header and bottom bar (lookImg in js/night.js) start loading with the page, and
     // the page is in its light colours from the first moment (homeLook in js/night.js)
     const home = pathname === '/';
     const heroPre = home ? '<link rel="preload" as="image" imagesrcset="/img/home9/hero.webp 1200w, /img/home9/hero-l.webp 2000w" imagesizes="(min-width:900px) 1000px, 96vw" type="image/webp" fetchpriority="high">'
-      + ['Carlito-700', 'Caladea-700'].map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}.woff2" crossorigin>`).join('') : '';   // its letters too: another font is wider than the labels of the cards
+      + ['Carlito-700', 'Caladea-700'].map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}.woff2" crossorigin>`).join('')
+      + ['logo', 'premium', 'nav-home', 'nav-quran', 'nav-reels', 'nav-learn', 'nav-profile'].map(f => `<link rel="preload" as="image" type="image/webp" href="/img/home9/${f}.webp">`).join('') : '';
     if (home) html = html.replace('<body class="qn-on qn-night">', '<body class="qn-on qn-day is-home">').replace('<meta name="theme-color" content="#0a1836">', '<meta name="theme-color" content="#dbe7fd">');
     // an article of the library: its cover, its text and the list are fetched at once, not after the JavaScript ran
     const am = pathname.match(/^\/articles\/([a-z][a-z-]*)\/?$/);
