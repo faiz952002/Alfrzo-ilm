@@ -8,7 +8,7 @@ import { tiles, rangeChips, barChart, hbars, downloadCsv, missingFn } from '../c
 // Admin panel. The UI check below is only for convenience: every action is an RPC / table write that the
 // database authorises with is_admin() (see supabase/schema.sql), so a non-admin gets "FORBIDDEN" from the server.
 // Admin tooling is English-only on purpose (operator-facing).
-const TABS = [['overview', 'Overview'], ['analytics', 'Analytics'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['articles', 'Articles'], ['reviews', 'Reviews'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
+const TABS = [['overview', 'Overview'], ['analytics', 'Analytics'], ['moderation', 'Questions'], ['reports', 'Reports'], ['reels', 'Reels'], ['articles', 'Articles'], ['reviews', 'Reviews'], ['scholars', 'Scholars'], ['consults', 'Consultations'], ['users', 'Users'], ['categories', 'Categories'], ['wallpapers', 'Wallpapers'], ['payments', 'Payments'], ['settings', 'Settings'], ['audit', 'Audit log']];
 const ago = d => timeAgo(d, 'en');
 
 export default async function admin(view, ctx) {
@@ -30,7 +30,7 @@ export default async function admin(view, ctx) {
   const paintTabs = () => { clear(chips); TABS.forEach(([k, l]) => chips.append(h('button.chip', { type: 'button', 'aria-pressed': String(tab === k), onclick: () => { tab = k; history.replaceState(null, '', '/admin?tab=' + k); paintTabs(); show(); } }, l))); };
   const live = () => ctx.alive();
   const loading = () => { clear(body); body.append(...skeletons(2)); };
-  const show = () => { loading(); const fn = { overview, analytics, moderation, reports, reels, articles, reviews, scholars, consults, users, categories, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
+  const show = () => { loading(); const fn = { overview, analytics, moderation, reports, reels, articles, reviews, scholars, consults, users, categories, wallpapers, payments, settings, audit }[tab]; fn().catch(e => { if (live()) { clear(body); body.append(errorBox(show)); console.error(e); } }); };
   // run an RPC, toast the result, then refresh the current tab
   const act = async (btn, fn, args, ok) => {
     busy(btn, true); const r = await S.sb.rpc(fn, args); busy(btn, false);
@@ -445,6 +445,9 @@ export default async function admin(view, ctx) {
         h('div', btn('Save', '', e => save(c.id, { name_hi: hi.value.trim(), name_en: en.value.trim(), icon: ic.value.trim() || '📖', sort_order: Number(ord.value) || 0, active: act2.checked, ...(par ? { parent_id: Number(par.value) || null } : {}) })))));
     });
   }
+
+  // photo wallpapers (031): its own module, loaded only here
+  async function wallpapers() { const m = await import('../wpadmin.js'); await m.default(body, { live, show }); }
 
   // ---------------------------------------------------------------------------
   async function payments() {

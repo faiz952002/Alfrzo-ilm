@@ -1,0 +1,142 @@
+// Photo wallpapers: where the list comes from, favourites, recently viewed, and the two counters.
+// The list is read from Supabase (migration 031: wallpaper_categories, wallpapers). Before 031 is applied, or when the
+// database cannot be reached, the same published photos are read from /data/wallpapers.json, which is shipped with the
+// site, so the gallery always works. Every photo carries its source, photographer and licence.
+import { S } from './store.js';
+import { t, getLang } from './i18n.js';
+
+let cache = null, fromDb = false;
+const LS = { fav: 'az.wp.fav', recent: 'az.wp.recent', seen: 'az.wp.seen' };
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: kept for this visit only */ } };
+
+// one row in the shape the pages use, whether it came from the database or from the file
+const fromRow = w => ({
+  id: w.id, cat: w.category, title: w.title, desc: w.description || '', full: w.full_url, thumb: w.thumb_url, w: w.width, h: w.height,
+  src: w.source_url || '', by: w.photographer || '', lic: w.license || '', licUrl: w.license_url || '', attr: w.attribution || '',
+  featured: !!w.featured, views: Number(w.views || 0), downloads: Number(w.downloads || 0), at: w.published_at || w.created_at || '',
+});
+const catRow = c => ({ slug: c.slug, name: c.name, hi: c.name_hi, ur: c.name_ur, ar: c.name_ar, blurb: c.blurb || '', layout: c.layout || 'grid', accent: c.accent || '#0a5c47', order: c.sort_order ?? 100 });
+
+async function fromFile() {
+  const r = await fetch('/data/wallpapers.json', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('wallpapers ' + r.status);
+  const d = await r.json();
+  return { cats: d.categories.map(catRow), items: d.wallpapers.map(fromRow) };
+}
+
+/** Everything published: { cats, items }. Read once per visit (a few hundred small rows). */
+export async function loadGallery(force = false) {
+  if (cache && !force) return cache;
+  let out = null;
+  if (S.sb) {
+    try {
+      const [c, w] = await Promise.all([
+        S.sb.from('wallpaper_categories').select('*').order('sort_order').order('slug'),
+        S.sb.from('wallpapers').select('id,category,title,description,full_url,thumb_url,width,height,source_url,photographer,license,license_url,attribution,featured,views,downloads,published_at,created_at')
+          .eq('published', true).order('published_at', { ascending: false }).limit(2000),
+      ]);
+      if (!c.error && !w.error && c.data.length) { out = { cats: c.data.map(catRow), items: w.data.map(fromRow) }; fromDb = true; }
+    } catch { /* not reachable: the shipped list below */ }
+  }
+  if (!out) { out = await fromFile(); fromDb = false; }
+  out.cats.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+  const order = new Map(out.cats.map((c, i) => [c.slug, i]));
+  out.items = out.items.filter(w => order.has(w.cat));
+  out.byId = new Map(out.items.map(w => [w.id, w]));
+  out.catOf = slug => out.cats.find(c => c.slug === slug);
+  cache = out;
+  return out;
+}
+export const usingDb = () => fromDb;
+
+export function catName(c) {
+  if (!c) return '';
+  const l = getLang();
+  return (l === 'hi' && c.hi) || (l === 'ur' && c.ur) || (l === 'ar' && c.ar) || t('wpg.cat.' + c.slug) !== 'wpg.cat.' + c.slug && t('wpg.cat.' + c.slug) || c.name;
+}
+
+// ---------- lists ----------
+export const latest = g => [...g.items].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+export const popular = g => [...g.items].sort((a, b) => b.views - a.views || b.downloads - a.downloads);
+export const mostDownloaded = g => [...g.items].sort((a, b) => b.downloads - a.downloads || b.views - a.views);
+export const inCat = (g, slug) => g.items.filter(w => w.cat === slug);
+export function search(g, q) {
+  const words = q.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return g.items.filter(w => {
+    const c = g.catOf(w.cat);
+    const hay = [w.title, w.desc, c?.name, c?.hi, c?.ur, c?.ar, catName(c)].join(' ').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    return words.every(x => hay.includes(x));
+  });
+}
+/** The same photo for everybody on one calendar day (India time), from all categories. */
+export function daily(g, date = new Date()) {
+  if (!g.items.length) return null;
+  const day = Math.floor((date.getTime() + 5.5 * 3600e3) / 86400e3);
+  const pool = [...g.items].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  return pool[(day * 7919) % pool.length];
+}
+export function related(g, w, n = 8) {
+  const same = inCat(g, w.cat).filter(x => x.id !== w.id);
+  const other = g.items.filter(x => x.cat !== w.cat && x.id !== w.id);
+  const seed = String(w.id).split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  other.sort((a, b) => ((String(a.id).length + seed) % 7) - ((String(b.id).length + seed) % 7) || String(a.id).localeCompare(String(b.id)));
+  return [...same, ...other].slice(0, n);
+}
+
+// ---------- recently viewed (this device) ----------
+export const recentIds = () => read(LS.recent, []);
+export function addRecent(id) { write(LS.recent, [id, ...recentIds().filter(x => x !== id)].slice(0, 30)); }
+
+// ---------- favourites: with the account when signed in (031), otherwise on this device ----------
+let favSet = null;
+export async function favourites() {
+  if (favSet) return favSet;
+  const local = read(LS.fav, []);
+  favSet = new Set(local);
+  if (S.user && S.sb && fromDb) {
+    const r = await S.sb.from('wallpaper_favorites').select('wallpaper_id').order('created_at', { ascending: false }).limit(1000);
+    if (!r.error) {
+      const mine = new Set(r.data.map(x => x.wallpaper_id));
+      // favourites saved on this device before signing in go to the account once
+      const add = local.filter(id => !mine.has(id) && cache?.byId.has(id));
+      if (add.length) { const ins = await S.sb.from('wallpaper_favorites').insert(add.map(wallpaper_id => ({ wallpaper_id }))); if (!ins.error) write(LS.fav, []); }
+      favSet = new Set([...mine, ...add]);
+    }
+  }
+  return favSet;
+}
+export async function setFavourite(id, on) {
+  const set = await favourites();
+  if (S.user && S.sb && fromDb) {
+    const r = on ? await S.sb.from('wallpaper_favorites').insert({ wallpaper_id: id }) : await S.sb.from('wallpaper_favorites').delete().eq('wallpaper_id', id);
+    if (r.error && !/duplicate/i.test(r.error.message || '')) throw r.error;
+  } else write(LS.fav, on ? [id, ...read(LS.fav, []).filter(x => x !== id)] : read(LS.fav, []).filter(x => x !== id));
+  on ? set.add(id) : set.delete(id);
+  return on;
+}
+export function forgetFavourites() { favSet = null; }
+
+// ---------- counters (031): a view once a day per photo and device; every download ----------
+export function countView(id) {
+  if (!S.sb || !fromDb) return;
+  const seen = read(LS.seen, {}), today = new Date().toISOString().slice(0, 10);
+  if (seen[id] === today) return;
+  for (const k of Object.keys(seen)) if (seen[k] !== today) delete seen[k];
+  seen[id] = today; write(LS.seen, seen);
+  S.sb.rpc('wallpaper_seen', { p_id: id }).then(() => {}, () => {});
+}
+export function countDownload(id) {
+  if (!S.sb || !fromDb) return;
+  S.sb.rpc('wallpaper_downloaded', { p_id: id }).then(() => {}, () => {});
+}
+
+/** "1440 × 2560 · 9:16" */
+export function sizeLabel(w) {
+  const g = (a, b) => (b ? g(b, a % b) : a), d = g(w.w, w.h);
+  let r = `${w.w / d}:${w.h / d}`;
+  const k = w.w / w.h;
+  if (Math.abs(k - 9 / 16) < 0.01) r = '9:16'; else if (Math.abs(k - 9 / 19.5) < 0.01) r = '9:19.5'; else if (Math.abs(k - 3 / 4) < 0.01) r = '3:4';
+  return `${w.w} × ${w.h} · ${r}`;
+}

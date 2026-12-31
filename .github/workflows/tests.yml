@@ -133,6 +133,8 @@ jobs:
 
       - name: Notes after a call, tell me when the scholar is free, prayer and fasting record (migration 030)
         run: bash tests/run-db-tests.sh db30
+      - name: Wallpapers - published photos for all, rights before publishing, private favourites, counters (migration 031)
+        run: bash tests/run-db-tests.sh db31
       - name: Calls - concurrent sessions and commits (E1c)
         run: bash tests/run-db-tests.sh e1c
       - name: Contact-info rule identical in database and browser
@@ -256,11 +258,11 @@ jobs:
           grep -qx '# pass 4' "$RUNNER_TEMP/e2elegal.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2elegal.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2elegal.txt"
-      - name: Daily features (prayer times, Hijri calendar, tasbeeh, Qibla, zakat, wallpapers, Home strip, farz-wajib-sunnat pictures, Quran page) - must be 20 passed
+      - name: Daily features (prayer times, Hijri calendar, tasbeeh, Qibla, zakat, wallpapers, photo gallery, Home strip, farz-wajib-sunnat pictures, Quran page) - must be 21 passed
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2edaily 2>&1 | tee "$RUNNER_TEMP/e2edaily.txt"
-          grep -qx '# pass 20' "$RUNNER_TEMP/e2edaily.txt"
+          grep -qx '# pass 21' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2edaily.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2edaily.txt"
       - name: Prayer reminders (card, saved setting, server sends the alert) - must be 4 passed

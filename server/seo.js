@@ -50,7 +50,8 @@ const STATIC = {
   '/quiz': ['इस्लामी क्विज़ · Islamic quiz', 'क़ुरआन की सूरतों, आयतों और अल्लाह के 99 नामों पर सवाल, जवाब की जगह के साथ। Questions on the surahs and verses of the Quran and the 99 Names of Allah.'],
   '/hifz': ['हिफ़्ज़: क़ुरआन याद करें · Memorise the Quran', 'आयतें धीरे-धीरे छुपाकर याद करें और अपना हिफ़्ज़ देखें। Learn verses by heart by hiding them step by step, and see what you know.'],
   '/mosques': ['पास की मस्जिद · Mosque near me', 'अपने आसपास की मस्जिदें नक़्शे में देखें, मस्जिद की दुआओं के साथ। Find mosques around you on the map, with the duas for the mosque.'],
-  '/wallpapers': ['इस्लामी वॉलपेपर · Islamic wallpapers', 'इस्लामी डिज़ाइन, बिस्मिल्लाह और ज़िक्र वाले वॉलपेपर फ़ोन और कंप्यूटर के लिए। Islamic pattern wallpapers with Bismillah and dhikr for phone and computer.'],
+  '/wallpapers': ['इस्लामी वॉलपेपर · Islamic wallpapers', 'मक्का, मदीना, काबा, मस्जिदों, ख़त्ताती और क़ुदरत की असली HD तस्वीरें, फ़ोन के लिए 9:16 वॉलपेपर। Real HD photos of Makkah, Madinah, the Kaaba, mosques, calligraphy and nature as 9:16 phone wallpapers, each with its licence.'],
+  '/wallpapers/make': ['अपना इस्लामी वॉलपेपर बनाएँ · Make an Islamic wallpaper', 'इस्लामी डिज़ाइन, बिस्मिल्लाह और ज़िक्र वाले वॉलपेपर फ़ोन और कंप्यूटर के लिए। Islamic pattern wallpapers with Bismillah and dhikr for phone and computer.'],
   '/hadith': ['हदीस की किताबें · Hadith collections', 'सहीह बुख़ारी, सहीह मुस्लिम, सुनन अबू दाऊद, तिर्मिज़ी, नसाई, इब्न माजा, अरबईन नववी और हदीस क़ुदसी - अरबी में, नंबर के साथ। The six major hadith books, an-Nawawi\'s Forty and Hadith Qudsi in Arabic.'],
 };
 // the hadith collections (public/data/hadith): one page each

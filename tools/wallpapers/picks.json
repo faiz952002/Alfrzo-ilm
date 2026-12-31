@@ -1,0 +1,1076 @@
+{
+ "categories": [
+  {
+   "slug": "makkah",
+   "name": "Makkah Al Mukarramah",
+   "name_hi": "मक्का मुकर्रमा",
+   "name_ur": "مکہ مکرمہ",
+   "name_ar": "مكة المكرمة",
+   "blurb": "The blessed city: Masjid al-Haram and the Clock Tower by day and night.",
+   "layout": "feature",
+   "accent": "#8a6a2b",
+   "sort_order": 10
+  },
+  {
+   "slug": "madinah",
+   "name": "Madinah Munawwarah",
+   "name_hi": "मदीना मुनव्वरा",
+   "name_ur": "مدینہ منورہ",
+   "name_ar": "المدينة المنورة",
+   "blurb": "The city of the Prophet ﷺ: its mosques, minarets and evening skies.",
+   "layout": "masonry",
+   "accent": "#2f6f55",
+   "sort_order": 20
+  },
+  {
+   "slug": "kaaba",
+   "name": "Kaaba",
+   "name_hi": "काबा",
+   "name_ur": "کعبہ",
+   "name_ar": "الكعبة",
+   "blurb": "The House of Allah and the Kiswah, photographed in Masjid al-Haram.",
+   "layout": "strip",
+   "accent": "#2b2a28",
+   "sort_order": 30
+  },
+  {
+   "slug": "nabawi",
+   "name": "Masjid Nabawi",
+   "name_hi": "मस्जिद-ए-नबवी",
+   "name_ur": "مسجد نبوی",
+   "name_ar": "المسجد النبوي",
+   "blurb": "The Green Dome, the minarets and the courtyard umbrellas of the Prophet’s Mosque.",
+   "layout": "feature",
+   "accent": "#1f7a4d",
+   "sort_order": 40
+  },
+  {
+   "slug": "mosques",
+   "name": "Beautiful Mosques",
+   "name_hi": "खूबसूरत मस्जिदें",
+   "name_ur": "خوبصورت مساجد",
+   "name_ar": "مساجد جميلة",
+   "blurb": "Great mosques of the world, from Istanbul to Lahore and Abu Dhabi.",
+   "layout": "grid",
+   "accent": "#3d5a80",
+   "sort_order": 50
+  },
+  {
+   "slug": "quran",
+   "name": "Quran & Islamic Books",
+   "name_hi": "क़ुरआन और इस्लामी किताबें",
+   "name_ur": "قرآن اور اسلامی کتابیں",
+   "name_ar": "القرآن والكتب الإسلامية",
+   "blurb": "Historic manuscripts of the Quran: the Blue Quran, early Hijazi pages and illuminated folios.",
+   "layout": "framed",
+   "accent": "#7a4b1e",
+   "sort_order": 60
+  },
+  {
+   "slug": "calligraphy",
+   "name": "Islamic Calligraphy",
+   "name_hi": "इस्लामी ख़त्ताती",
+   "name_ur": "اسلامی خطاطی",
+   "name_ar": "الخط الإسلامي",
+   "blurb": "Calligraphy on domes, walls and tiles of mosques.",
+   "layout": "masonry",
+   "accent": "#14507a",
+   "sort_order": 70
+  },
+  {
+   "slug": "names",
+   "name": "Allah Names (Asma ul Husna)",
+   "name_hi": "अल्लाह के नाम (अस्मा-उल-हुस्ना)",
+   "name_ur": "اللہ کے نام (اسماء الحسنیٰ)",
+   "name_ar": "أسماء الله الحسنى",
+   "blurb": "The Name of Allah and the Ninety-Nine Names in real calligraphy.",
+   "layout": "framed",
+   "accent": "#6b4f1d",
+   "sort_order": 80
+  },
+  {
+   "slug": "quotes",
+   "name": "Arabic Islamic Quotes",
+   "name_hi": "अरबी इस्लामी इबारतें",
+   "name_ur": "عربی اسلامی عبارتیں",
+   "name_ar": "عبارات إسلامية عربية",
+   "blurb": "Arabic inscriptions carved and painted in historic mosques.",
+   "layout": "grid",
+   "accent": "#4a5a3a",
+   "sort_order": 90
+  },
+  {
+   "slug": "nature",
+   "name": "Islamic Nature",
+   "name_hi": "इस्लामी क़ुदरत",
+   "name_ur": "اسلامی قدرت",
+   "name_ar": "طبيعة إسلامية",
+   "blurb": "Deserts, dunes and quiet skies: signs in creation.",
+   "layout": "strip",
+   "accent": "#b8642e",
+   "sort_order": 100
+  },
+  {
+   "slug": "mountains",
+   "name": "Mountains & Waterfalls",
+   "name_hi": "पहाड़ और झरने",
+   "name_ur": "پہاڑ اور آبشار",
+   "name_ar": "جبال وشلالات",
+   "blurb": "Mountains, valleys and falling water.",
+   "layout": "masonry",
+   "accent": "#2e6b6b",
+   "sort_order": 110
+  },
+  {
+   "slug": "gardens",
+   "name": "Gardens & Flowers",
+   "name_hi": "बाग़ और फूल",
+   "name_ur": "باغ اور پھول",
+   "name_ar": "حدائق وزهور",
+   "blurb": "Mughal and Andalusian gardens, fountains and flowers.",
+   "layout": "grid",
+   "accent": "#5a7a2e",
+   "sort_order": 120
+  },
+  {
+   "slug": "ramadan",
+   "name": "Ramadan",
+   "name_hi": "रमज़ान",
+   "name_ur": "رمضان",
+   "name_ar": "رمضان",
+   "blurb": "Lanterns, crescent and the lights of the blessed month.",
+   "layout": "dark",
+   "accent": "#5b2a5e",
+   "sort_order": 130
+  },
+  {
+   "slug": "eid",
+   "name": "Eid Mubarak",
+   "name_hi": "ईद मुबारक",
+   "name_ur": "عید مبارک",
+   "name_ar": "عيد مبارك",
+   "blurb": "Eid prayers in open grounds and mosques around the world.",
+   "layout": "feature",
+   "accent": "#9a4a1c",
+   "sort_order": 140
+  },
+  {
+   "slug": "architecture",
+   "name": "Islamic Architecture",
+   "name_hi": "इस्लामी इमारतें",
+   "name_ur": "اسلامی فن تعمیر",
+   "name_ar": "العمارة الإسلامية",
+   "blurb": "Muqarnas, tilework and arches from Granada to Samarkand.",
+   "layout": "mosaic",
+   "accent": "#8c5a2b",
+   "sort_order": 150
+  },
+  {
+   "slug": "minimal",
+   "name": "Minimal Islamic",
+   "name_hi": "सादा इस्लामी",
+   "name_ur": "سادہ اسلامی",
+   "name_ar": "إسلامي بسيط",
+   "blurb": "A single minaret against an open sky.",
+   "layout": "strip",
+   "accent": "#3b6ea5",
+   "sort_order": 160
+  },
+  {
+   "slug": "greengold",
+   "name": "Green & Gold Collection",
+   "name_hi": "हरा और सुनहरा",
+   "name_ur": "سبز اور سنہرا",
+   "name_ar": "مجموعة الأخضر والذهبي",
+   "blurb": "Green domes and golden interiors.",
+   "layout": "grid",
+   "accent": "#1d6b45",
+   "sort_order": 170
+  },
+  {
+   "slug": "white",
+   "name": "White & Minimal Collection",
+   "name_hi": "सफ़ेद और सादा",
+   "name_ur": "سفید اور سادہ",
+   "name_ar": "مجموعة الأبيض والبسيط",
+   "blurb": "White marble, light courtyards and calm lines.",
+   "layout": "framed",
+   "accent": "#8f8a7a",
+   "sort_order": 180
+  },
+  {
+   "slug": "dark",
+   "name": "Dark Islamic",
+   "name_hi": "गहरे इस्लामी",
+   "name_ur": "گہرے اسلامی",
+   "name_ar": "إسلامي داكن",
+   "blurb": "Mosques at dusk and by night.",
+   "layout": "dark",
+   "accent": "#1b2a3a",
+   "sort_order": 190
+  },
+  {
+   "slug": "daily",
+   "name": "Daily Islamic Wallpapers",
+   "name_hi": "रोज़ के इस्लामी वॉलपेपर",
+   "name_ur": "روزانہ اسلامی وال پیپر",
+   "name_ar": "خلفيات إسلامية يومية",
+   "blurb": "Sunrise and golden-hour mosques for every day.",
+   "layout": "mosaic",
+   "accent": "#b07a2a",
+   "sort_order": 200
+  }
+ ],
+ "photos": {
+  "makkah": [
+   {
+    "name": "makkah-03",
+    "title": "The Clock Tower in the morning",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "makkah-04",
+    "title": "Makkah Clock Tower by day",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "makkah-06",
+    "title": "Early morning over Masjid al-Haram",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "makkah-10",
+    "title": "The Clock Tower at night",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "makkah-12",
+    "title": "Clock of the Royal Tower",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "makkah-14",
+    "title": "Masjid al-Haram at night",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "madinah": [
+   {
+    "name": "madinah-07",
+    "title": "A mosque in Madinah",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "madinah-09",
+    "title": "Evening sky over Madinah",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "madinah-10",
+    "title": "A street in Madinah",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "madinah-13",
+    "title": "Minarets and umbrellas of the Haram",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "madinah-14",
+    "title": "Minaret of the Prophet’s Mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "madinah2-01",
+    "title": "Quba Mosque at dusk",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "madinah2-02",
+    "title": "Quba Mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "madinah2-03",
+    "title": "Minaret of Quba Mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "madinah2-06",
+    "title": "Masjid al-Qiblatayn",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "madinah2-09",
+    "title": "Mount Uhud",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "kaaba": [
+   {
+    "name": "kaaba-01",
+    "title": "The Kaaba during Hajj",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "kaaba-03",
+    "title": "The Kaaba and the mataf",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "kaaba-04",
+    "title": "The Kaaba from the courtyard",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "kaaba-11",
+    "title": "The door of the Kaaba",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "kaaba-12",
+    "title": "The Kaaba with the Clock Tower",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "kaaba-14",
+    "title": "The Kiswah of the Kaaba",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "nabawi": [
+   {
+    "name": "nabawi-04",
+    "title": "Courtyard of Masjid Nabawi at sunset",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "nabawi-06",
+    "title": "Masjid Nabawi and Madinah from above",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "nabawi-07",
+    "title": "The Green Dome and a minaret",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "nabawi-09",
+    "title": "The Green Dome",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "nabawi-10",
+    "title": "The Green Dome, close",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "nabawi-12",
+    "title": "A minaret of Masjid Nabawi",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "mosques": [
+   {
+    "name": "mosques-14",
+    "title": "Colonnade of the Sheikh Zayed Grand Mosque",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "mosques2-01",
+    "title": "Sultan Ahmed Mosque, Istanbul",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "mosques2-03",
+    "title": "The Blue Mosque and its minarets",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mosques2-04",
+    "title": "Sultan Ahmed Mosque at evening",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mosques2-05",
+    "title": "Badshahi Mosque, Lahore",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "mosques2-08",
+    "title": "Prayer hall of the Badshahi Mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mosques2-14",
+    "title": "Faisal Mosque, Islamabad",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "quran": [
+   {
+    "name": "quran-01",
+    "title": "The Birmingham Quran manuscript",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "quran-02",
+    "title": "An illuminated Quran, 1697",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "quran-03",
+    "title": "A folio of the Blue Quran",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "quran-05",
+    "title": "Surah al-Baqarah, Egyptian National Library",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "quran-09",
+    "title": "An early Quran manuscript",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "quran-11",
+    "title": "A Quran manuscript from al-Andalus",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "calligraphy": [
+   {
+    "name": "calligraphy-01",
+    "title": "Sheikh Lotfollah Mosque, Isfahan",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "calligraphy-03",
+    "title": "Calligraphy inside a mosque, Changsha",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "calligraphy-04",
+    "title": "Calligraphy tiles on a mosque wall",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "calligraphy-11",
+    "title": "Tile calligraphy, Blue Mosque of Yerevan",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "calligraphy-13",
+    "title": "Painted mihrab and calligraphy",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "calligraphy-14",
+    "title": "Calligraphy roundels on marble",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "names": [
+   {
+    "name": "names-01",
+    "title": "The Name of Allah, gilded roundel",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "names-06",
+    "title": "The Ninety-Nine Names of Allah",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "names-08",
+    "title": "Asma ul Husna on a mosque window",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "quotes": [
+   {
+    "name": "quotes-04",
+    "title": "Inscription, Khuzam Mosque, Mosul",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "quotes-05",
+    "title": "Inscription, Mosque of Prophet Shith, Mosul",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "quotes-07",
+    "title": "Inscription, Nabi Jarjis Mosque, Mosul",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "quotes-08",
+    "title": "Arabic inscriptions, Adina Mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "quotes-14",
+    "title": "Stone inscription, Imam Muhsin Mosque",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "nature": [
+   {
+    "name": "nature-01",
+    "title": "Red rocks of Wadi Rum",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "nature-05",
+    "title": "Evening in the Wadi Rum desert",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "nature-06",
+    "title": "Dusk over the desert",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "nature-09",
+    "title": "Wadi Rum in flower",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "nature-12",
+    "title": "Desert valley, Wadi Rum",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "nature-14",
+    "title": "A small plant in the desert",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "mountains": [
+   {
+    "name": "mountains-03",
+    "title": "Mealt Waterfall, Isle of Skye",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains-05",
+    "title": "Forest waterfall",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "mountains-06",
+    "title": "Tad Hang waterfalls at sunset",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains-07",
+    "title": "Mountain waterfall, Cogne Valley",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains-13",
+    "title": "Turquoise pool below a waterfall",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains-14",
+    "title": "Autumn waterfall, Shypit",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains2-01",
+    "title": "Hunza Valley from Eagle’s Nest",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "mountains2-03",
+    "title": "Hunza Valley",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains2-05",
+    "title": "Nanga Parbat from Fairy Meadows",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "mountains2-06",
+    "title": "Nanga Parbat",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains2-11",
+    "title": "Atlas Mountains, Morocco",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "mountains2-13",
+    "title": "Attabad Lake, Karakoram",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "gardens": [
+   {
+    "name": "gardens-05",
+    "title": "Pavilion and fountains, Shalimar Gardens",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "gardens-10",
+    "title": "The water channel, Shalimar Gardens",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "gardens2-04",
+    "title": "Flowers of the Generalife, Granada",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "gardens2-05",
+    "title": "Shalimar Bagh, Srinagar",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "gardens2-11",
+    "title": "Nishat Bagh, Srinagar",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "gardens2-12",
+    "title": "Terraces of Nishat Bagh",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "gardens2-13",
+    "title": "Tulip garden in Kashmir",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "gardens2-14",
+    "title": "Rows of tulips, Srinagar",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "ramadan": [
+   {
+    "name": "ramadan-03",
+    "title": "Ramadan lanterns",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan-04",
+    "title": "Crescent and lantern",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan-05",
+    "title": "Ramadan lights",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan-14",
+    "title": "A Ramadan fanoos",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan2-03",
+    "title": "Dates and melon for iftar",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan2-06",
+    "title": "The new crescent of Ramadan",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan2-09",
+    "title": "Ramadan lights in an old street",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan2-10",
+    "title": "Stars and lights of Ramadan",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "ramadan2-11",
+    "title": "A lit alley in Ramadan",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "eid": [
+   {
+    "name": "eid-01",
+    "title": "Eid al-Fitr prayer at a mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "eid-02",
+    "title": "Eid prayer, Sholakia Eidgah",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "eid-03",
+    "title": "Rows of worshippers, Sholakia Eidgah",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "eid-04",
+    "title": "Eid prayer in the open",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "eid-08",
+    "title": "Eid prayer under a wide sky",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "architecture": [
+   {
+    "name": "architecture-01",
+    "title": "Bibi-Khanym, Samarkand",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "architecture-02",
+    "title": "Ceiling of Chehel Sotoun",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "architecture-04",
+    "title": "Muqarnas, Nasir al-Mulk, Shiraz",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "architecture-06",
+    "title": "Muqarnas of the Sidi Bellahsen mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "architecture-10",
+    "title": "Mirador de Lindaraja, Alhambra",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "minimal": [
+   {
+    "name": "minimal-04",
+    "title": "A lone old minaret",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "minimal-07",
+    "title": "Minaret silhouette at dusk",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "minimal-08",
+    "title": "Minaret of the Charminar",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "minimal-10",
+    "title": "A minaret of Jama Masjid",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "minimal-13",
+    "title": "Minaret in Muscat",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "greengold": [
+   {
+    "name": "greengold-01",
+    "title": "Green dome of a mosque",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "greengold-04",
+    "title": "The Green Dome of Madinah",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "greengold-06",
+    "title": "Golden dome, Green Mosque, Bursa",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "greengold-09",
+    "title": "Dome of the Green Mosque, Bursa",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "greengold2-01",
+    "title": "Chandelier, Sultan Qaboos Grand Mosque",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "greengold2-03",
+    "title": "Golden chandelier, Muscat",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "greengold2-09",
+    "title": "A golden dome",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "greengold2-10",
+    "title": "Golden dome over the water, Brunei",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "greengold2-12",
+    "title": "Sultan Omar Ali Saifuddien Mosque",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "white": [
+   {
+    "name": "white-07",
+    "title": "Courtyard of al-Azhar Mosque",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "white-09",
+    "title": "Minarets of al-Azhar, Cairo",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "white2-02",
+    "title": "Taj Mahal reflected",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "white2-04",
+    "title": "Taj Mahal, Agra",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "white2-05",
+    "title": "White minaret, Sabancı Mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "white2-07",
+    "title": "Sabancı Central Mosque, Adana",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "white2-08",
+    "title": "Minarets of the Sabancı Mosque",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "dark": [
+   {
+    "name": "dark-01",
+    "title": "A mosque at night",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "dark-02",
+    "title": "Blue Mosque courtyard at dusk",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "dark-03",
+    "title": "Sultan Omar Ali Saifuddien Mosque at blue hour",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "dark2-01",
+    "title": "Sultan Ahmed Mosque by night",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "dark2-03",
+    "title": "The Blue Mosque at dusk",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "dark2-05",
+    "title": "Badshahi Mosque at night",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "dark2-09",
+    "title": "Faisal Mosque at night",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "dark2-11",
+    "title": "Faisal Mosque plaza at night",
+    "featured": false,
+    "x": 0.5
+   }
+  ],
+  "daily": [
+   {
+    "name": "daily-01",
+    "title": "Sunrise over King Abdullah I Mosque",
+    "featured": true,
+    "x": 0.5
+   },
+   {
+    "name": "daily-03",
+    "title": "Faisal Mosque at sunrise",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "daily-04",
+    "title": "Sultan Qaboos Grand Mosque",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "daily-07",
+    "title": "Edirne at sunrise",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "daily-09",
+    "title": "Minarets of Edirne at dawn",
+    "featured": false,
+    "x": 0.5
+   },
+   {
+    "name": "daily-11",
+    "title": "Kota Kinabalu City Mosque at sunrise",
+    "featured": false,
+    "x": 0.5
+   }
+  ]
+ }
+}
