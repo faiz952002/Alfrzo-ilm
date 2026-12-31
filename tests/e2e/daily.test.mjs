@@ -1095,3 +1095,36 @@ test('T19: the Quran download: few requests, the bar never goes back, a lost con
   await ctx.setOffline(true); await page.goto(stack.url + '/quran?p=300'); await page.waitForSelector('.mq.ready .mq-page[data-p="300"]'); await page.goto(stack.url + '/quran/50'); await page.waitForSelector('.qr-aya'); assert.equal(await page.locator('.qr-aya').count(), 45);
   await ctx.close();
 });
+
+test('T20: tasbeeh of beads - garden and mosque beside the digital one: the same counts, six beads, sound on / off and volume, style, stats, dua, history, target, kept after a reload', async () => {
+  const heard = p => p.addInitScript(() => { window.knocks = 0; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.knocks++; return s.apply(this, a); }; });
+  const { ctx, page } = await open('en', '/tasbeeh', {}, heard); const num = () => page.locator('.tb-num').innerText(), knocks = () => page.evaluate(() => { const n = window.knocks; window.knocks = 0; return n; });
+  await page.click('.tb-btn'); assert.equal(await num(), '1'); assert.deepEqual(await page.locator('.tb-look').evaluateAll(l => l.map(b => b.dataset.look)), ['digital', 'garden', 'masjid']);
+  // the garden: the count goes on, tapping the beads counts and is heard
+  await page.click('[data-look="garden"]'); await page.waitForSelector('.tbb[data-scene="garden"] canvas[data-beads="marble"]'); assert.equal(await num(), '1'); assert.equal(await page.locator('h1').innerText(), 'Tasbeeh'); assert.equal(await page.locator('h1').count(), 1);
+  for (let i = 0; i < 31; i++) await page.click('.tb-btn', { position: { x: 30, y: 118 } }); assert.equal(await num(), '32'); assert.equal(await knocks(), 62, 'two knocks for every bead');
+  await page.click('.tb-btn'); await page.waitForSelector('text=MashaAllah! 33 completed'); assert.equal(await page.locator('.tb-of').innerText(), '/ 33'); assert.equal(await page.locator('.tbb-total').innerText(), 'Total: 33');
+  // the beads are painted, and move on by one with a count
+  const spot = () => page.evaluate(() => { const c = document.querySelector('.tbb-string'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 40) n += d[i] > 200; return n / (d.length / 40); }); assert.ok(await spot() > 0.15, 'sixteen beads on the canvas');
+  // sound off and on; the picture says which
+  await page.click('[data-tb="sound"]'); await knocks(); assert.equal(await page.getAttribute('[data-tb="sound"]', 'aria-pressed'), 'false'); await page.click('.tb-btn'); assert.equal(await knocks(), 0); await page.click('[data-tb="sound"]'); assert.equal(await knocks(), 2, 'heard as soon as it is on');
+  // another bead, by the panel and by "Style"
+  await page.click('.tbb-bead[data-bead="onyx"]'); await page.waitForSelector('canvas[data-beads="onyx"]'); await page.click('[data-tb="style"]'); await page.click('.tb-sheet .tb-beads [data-bead="golden"]'); await page.waitForSelector('canvas[data-beads="golden"]'); assert.equal(await page.getAttribute('.tbb-bead[data-bead="golden"]', 'aria-pressed'), 'true');
+  await page.click('.tb-sheet [data-look="masjid"]'); await page.waitForSelector('.tbb[data-scene="masjid"] canvas[data-beads="golden"]'); assert.equal(await page.locator('.tb-sheet').count(), 0); assert.equal(await num(), '34');
+  // dua: another dhikr begins at 0; stats and history know both
+  await page.click('[data-tb="dua"]'); assert.equal(await page.locator('.tb-duas button').count(), 6); await page.click('.tb-duas [data-k="hamd"]'); assert.equal(await num(), '0'); assert.equal(await page.locator('.tb-now .tb-ar').innerText(), 'ٱلْحَمْدُ لِلَّٰهِ');
+  for (let i = 0; i < 6; i++) await page.click('.tb-btn');
+  await page.click('[data-tb="stats"]'); assert.match(await page.locator('.tb-sheet').innerText(), /Today in total: 40 \/ 100/); assert.deepEqual(await page.locator('.tb-per b').allInnerTexts(), ['34', '6']); assert.equal(await page.locator('.tb-week span').count(), 7); await page.keyboard.press('Escape');
+  await page.click('[data-tb="history"]'); assert.match((await page.locator('.tb-hist li').innerText()).replace(/\s+/g, ' '), /^Today 40 SubhanAllah 34 Alhamdulillah 6$/); await page.keyboard.press('Escape');
+  // settings: target, volume; the language can be changed inside the window and it opens again
+  await page.click('.tbb-gear'); await page.click('.tb-sheet .chip[data-n="99"]'); await page.locator('.tb-vol input').fill('30'); assert.equal(await page.locator('.tb-vol b').innerText(), '30%'); await page.click('.tb-sheet .lang-chip'); await page.click('.tb-sheet [data-lang="hi"]'); await page.waitForSelector('.tb-sheet h2:has-text("सेटिंग्स")'); await page.selectOption('.tb-goalrow select', '300'); await page.keyboard.press('Escape'); await page.click('[data-tb="stats"]'); assert.match(await page.locator('.tb-sheet .tb-stats').innerText(), /40 \/ 300/); await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.tb-of').innerText(), '/ 99');
+  await page.reload(); await page.waitForSelector('.tbb[data-scene="masjid"] canvas[data-beads="golden"]'); assert.equal(await num(), '6'); await page.click('.tbb-gear'); assert.equal(await page.inputValue('.tb-vol input'), '30'); await page.keyboard.press('Escape');
+  page.once('dialog', d => d.accept()); await page.click('.tb-reset'); assert.equal(await num(), '0'); assert.equal(await page.locator('.tbb-total').innerText(), 'Total: 40', 'reset clears the counter, not the day');
+  // four languages, narrow and wide: nothing wider than the screen, no label cut off, the picture has loaded
+  await Promise.all([['ur', 360], ['ar', 412], ['en', 360], ['hi', 1366]].map(async ([l, w]) => {
+    const o = await open(l, '/tasbeeh', { viewport: { width: w, height: 800 } }, p => p.addInitScript(k => localStorage.setItem('az.tb.look', k), w === 360 ? 'garden' : 'masjid')), p = o.page; await p.waitForSelector('canvas[data-beads]'); await p.waitForFunction(() => document.querySelector('.tbb-bg').complete && document.querySelector('.tbb-bg').naturalWidth > 0);
+    assert.deepEqual(await p.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.tbb-in button > span, .tbb-title > *, .tbb-total')].filter(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || a.bottom > b.bottom + 1; }).map(e => e.textContent)]), [l, true, []], `${l} ${w}`); await o.ctx.close();
+  }));
+  await page.click('[data-look="digital"]'); await page.waitForSelector('.tbd-body'); assert.equal(await num(), '0'); await ctx.close();
+});

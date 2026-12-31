@@ -127,12 +127,12 @@ export function swatchSvg(skin) {
 
 // a soft click (Web Audio), only when sound is on
 let ac;
-export function tick(strong) {
+export function tick(strong, loud = 1) {
   try {
     ac ||= new (window.AudioContext || window.webkitAudioContext)();
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = 'square'; o.frequency.value = strong ? 880 : 1400;
-    g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(strong ? 0.12 : 0.06, ac.currentTime + 0.005);
+    g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime((strong ? 0.12 : 0.06) * loud, ac.currentTime + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (strong ? 0.25 : 0.04));
     o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + (strong ? 0.26 : 0.05));
   } catch { /* no audio */ }
