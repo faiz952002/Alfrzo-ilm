@@ -193,6 +193,13 @@ test('D5: admin Overview figures link to their tabs; Analytics charts, period, t
   await p.click('.dash-range [data-days="365"]'); await p.waitForFunction(() => document.querySelectorAll('.dash-chart').length === 8 && document.querySelector('.dash-range [data-days="365"]').getAttribute('aria-pressed') === 'true');
   await p.waitForSelector('.dash-chart[data-series="users"]');
   assert.ok(await p.locator('.dash-chart[data-series="users"] rect').count() <= 53, 'a year is drawn per week');
+  // Wallpapers tab: the permission note is not public (032), but the admin still reads and changes it
+  await go(p, '/admin?tab=wallpapers'); await p.waitForSelector('.card[data-id] summary');
+  const id = await p.locator('.card[data-id]').first().getAttribute('data-id'), one = p.locator(`.card[data-id="${id}"]`), note = one.locator('input[placeholder="Permission note"]');
+  await one.locator('summary').click(); await note.fill('Allowed by letter, 1 May'); await one.locator('button:has-text("Save")').click(); await p.waitForSelector('.toast:has-text("Saved")');
+  assert.equal(sql(`select permission_note from wallpapers where id = '${id}'`), 'Allowed by letter, 1 May');
+  await go(p, '/admin?tab=wallpapers'); await p.waitForSelector(`.card[data-id="${id}"]`);
+  assert.equal(await note.inputValue(), 'Allowed by letter, 1 May');
 });
 
 test('D6: Hindi: hub and the scholar tabs are translated', async () => {

@@ -154,8 +154,9 @@ export function createServer(cfg = loadConfig(), log = console) {
   }
 
   async function handler(req, res) {
-    const url = new URL(req.url, 'http://x'); const p = url.pathname;
     for (const [k, v] of Object.entries(securityHeaders(cfg, req))) res.setHeader(k, v);
+    let url; try { url = new URL(req.url, 'http://x'); } catch { return text(res, 400, 'Bad request', 'text/plain'); }   // e.g. "GET //"
+    const p = url.pathname;
     const ip = clientIp(req, cfg.trustProxy);
 
     if (p.startsWith('/api/')) {

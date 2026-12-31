@@ -1,4 +1,4 @@
-// Real-PostgreSQL tests for supabase/migrations/031_wallpapers.sql: the photo wallpaper gallery.
+// Real-PostgreSQL tests for supabase/migrations/031_wallpapers.sql and 032_wallpapers_privacy.sql: the photo wallpaper gallery.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -80,7 +80,7 @@ test('W5: views and downloads are counted only by the two functions, only for pu
   assert.equal(n(), `${v0 + 2}|${d0 + 2}`, 'counts cannot be set by hand');
   as('u1', `select wallpaper_seen('${D}')`); as('u1', `select wallpaper_downloaded('${D}')`);
   assert.equal(root(`select views || '|' || downloads from wallpapers where id = '${D}'`), '0|0', 'a draft is not counted');
-  assert.equal(root('select count(*) from wallpaper_downloads'), '2');
+  assert.equal(root('select count(*) from wallpaper_downloads'), '1', 'a guest is counted, but leaves no row (032)');
   assert.equal(as('u1', 'select count(*) from wallpaper_downloads'), '1', 'a member sees only their own downloads');
   fails(() => as('u1', `insert into wallpaper_downloads (wallpaper_id) values ('${P}')`), /permission denied/);
   fails(() => as(null, 'select count(*) from wallpaper_downloads', 'anon'), /permission denied/);
@@ -90,6 +90,39 @@ test('W6: storage: only admins may upload to the wallpapers bucket', () => {
   assert.equal(root(`select public from storage.buckets where id = 'wallpapers'`), 't');
   fails(() => as('u1', `insert into storage.objects (bucket_id, name, owner) values ('wallpapers', 'x/full.webp', '${U.u1}')`), /row-level security/);
   as('a1', `insert into storage.objects (bucket_id, name, owner) values ('wallpapers', 'y/full.webp', '${U.a1}')`);
+  // 032: only the admin can delete a picture (Storage needs the read rule for it) or list the bucket
+  assert.equal(as('u1', `with x as (delete from storage.objects where bucket_id = 'wallpapers' returning 1) select count(*) from x`), '0');
+  assert.equal(as('u1', `select count(*) from storage.objects where bucket_id = 'wallpapers'`), '0');
+  assert.equal(as(null, `select count(*) from storage.objects where bucket_id = 'wallpapers'`, 'anon'), '0');
+  assert.equal(as('a1', `with x as (delete from storage.objects where bucket_id = 'wallpapers' and name = 'y/full.webp' returning 1) select count(*) from x`), '1');
   root(`delete from storage.objects where bucket_id = 'wallpapers'`);
   root(`delete from wallpapers where id = '${D}'`);
+});
+
+test('W7 (032): who allowed a photo and which admin added it is not public; only admins read the note', () => {
+  root(`update wallpapers set permission_note = 'Asked by phone', created_by = '${U.a1}' where id = '${P}'`);
+  for (const col of ['permission_note', 'created_by', '*']) {
+    fails(() => as(null, `select ${col} from wallpapers where id = '${P}'`, 'anon'), /permission denied/);
+    fails(() => as('u1', `select ${col} from wallpapers where id = '${P}'`), /permission denied/);
+  }
+  assert.equal(as(null, `select title from wallpapers where id = '${P}'`, 'anon'), SHIP.wallpapers[0].title);
+  assert.equal(as('a1', `select permission_note from wallpaper_admin_notes() where id = '${P}'`), 'Asked by phone');
+  assert.equal(as('u1', 'select count(*) from wallpaper_admin_notes()'), '0');
+  fails(() => as(null, 'select count(*) from wallpaper_admin_notes()', 'anon'), /permission denied/);
+  as('a1', `update wallpapers set permission_note = 'Letter of 1 May' where id = '${P}'`);   // the admin page writes it as before
+  assert.equal(as('a1', `select permission_note from wallpaper_admin_notes() where id = '${P}'`), 'Letter of 1 May');
+  root(`update wallpapers set permission_note = null, created_by = null where id = '${P}'`);
+});
+
+test('W8 (032): downloads cannot fill the database: nothing stored for guests, one row per photo and day and at most 200 a day for a member', () => {
+  root('delete from wallpaper_downloads'); const d0 = Number(root(`select downloads from wallpapers where id = '${P}'`));
+  as(null, `select count(wallpaper_downloaded('${P}')) from generate_series(1, 300)`, 'anon');
+  assert.equal(root('select count(*) from wallpaper_downloads'), '0');
+  as('u1', `select count(wallpaper_downloaded('${P}')) from generate_series(1, 5)`);
+  assert.equal(root('select count(*) from wallpaper_downloads'), '1');
+  assert.equal(root(`select downloads from wallpapers where id = '${P}'`), String(d0 + 305), 'every download is counted');
+  root(`insert into wallpaper_downloads (wallpaper_id, user_id) select '${P}', '${U.u1}' from generate_series(1, 199)`);
+  as('u1', `select wallpaper_downloaded('${SHIP.wallpapers[1].id}')`);
+  assert.equal(root('select count(*) from wallpaper_downloads'), '200');
+  root('delete from wallpaper_downloads');
 });
