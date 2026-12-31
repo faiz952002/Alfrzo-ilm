@@ -1,0 +1,22 @@
+{
+ "makkah": ["Mecca skyline Masjid al-Haram", "Makkah Royal Clock Tower", "Masjid al-Haram aerial", "Mecca city view"],
+ "madinah": ["Medina city skyline", "Medina Saudi Arabia street", "Quba Mosque", "Medina Saudi Arabia"],
+ "kaaba": ["Kaaba", "Kaaba tawaf", "Kaaba Masjid al-Haram"],
+ "nabawi": ["Al-Masjid an-Nabawi", "Prophet's Mosque Medina umbrellas", "Green Dome Medina", "Masjid Nabawi minaret"],
+ "mosques": ["Sheikh Zayed Grand Mosque", "Sultan Ahmed Mosque", "Shah Mosque Isfahan", "Badshahi Mosque", "Hassan II Mosque", "Faisal Mosque", "Jama Masjid Delhi"],
+ "quran": ["Quran manuscript", "Quran open page", "Qur'an book", "Islamic manuscript library"],
+ "calligraphy": ["Islamic calligraphy mosque wall", "Arabic calligraphy tile", "thuluth calligraphy", "Hagia Sophia calligraphy roundel"],
+ "names": ["Allah calligraphy mosque", "Muhammad calligraphy roundel", "Ninety-nine names of Allah", "Allah name calligraphy dome"],
+ "quotes": ["Arabic inscription mosque", "Kufic inscription", "Quranic inscription tile", "Arabic inscription stone"],
+ "nature": ["Wadi Rum desert", "sand dunes sunset", "Rub al Khali", "desert oasis palm"],
+ "mountains": ["waterfall", "Hunza Valley", "Karakoram mountains", "Swat valley waterfall"],
+ "gardens": ["Shalimar Gardens Lahore", "Generalife garden", "Mughal garden", "Nishat Bagh", "Alhambra garden fountain"],
+ "ramadan": ["Ramadan lantern", "fanous Ramadan", "Ramadan decorations street", "iftar"],
+ "eid": ["Eid prayer", "Eid al-Fitr celebration", "Eid lights", "Eid market"],
+ "architecture": ["muqarnas", "Alhambra", "Registan Samarkand", "mosque dome interior", "Nasir al-Mulk Mosque"],
+ "minimal": ["minaret blue sky", "mosque silhouette", "crescent moon sky", "minaret clear sky"],
+ "greengold": ["green dome mosque", "Sultan Qaboos Grand Mosque chandelier", "golden dome mosque", "mosque gold interior"],
+ "white": ["white marble mosque", "Sheikh Zayed Grand Mosque courtyard", "Taj Mahal marble", "white mosque"],
+ "dark": ["mosque at night", "Blue Mosque night", "minaret night", "mosque night lights"],
+ "daily": ["mosque sunrise", "mosque sunset", "minaret dawn", "mosque golden hour"]
+}

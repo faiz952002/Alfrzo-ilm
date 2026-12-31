@@ -36,7 +36,7 @@ export const APP_ROUTES = ['/', '/explore', '/qa', '/ask', '/q/:id', '/scholars'
   '/my-questions', '/saved', '/following', '/settings', '/notifications', '/login', '/signup', '/forgot', '/reset', '/dashboard',
   '/become-scholar', '/admin', '/premium', '/privacy', '/terms', '/refund', '/contact', '/reels', '/consult/:id', '/consultations', '/messages', '/messages/:id', '/calls', '/call-test',
   '/articles/:id', '/write', '/write/:id', '/my-articles', '/ulama', '/hub',
-  '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/namaz', '/ramadan', '/quiz', '/hifz', '/mosques', '/inheritance', '/hadith', '/hadith/:c', '/hadith/:c/:b', '/dua', '/dua/:cat', '/learn', '/rulings', '/rulings/:kind', '/rulings/:kind/:id', '/asma-ul-husna', '/quran', '/quran/:s'];
+  '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/wallpapers/make', '/wallpapers/c/:cat', '/wallpapers/w/:id', '/namaz', '/ramadan', '/quiz', '/hifz', '/mosques', '/inheritance', '/hadith', '/hadith/:c', '/hadith/:c/:b', '/dua', '/dua/:cat', '/learn', '/rulings', '/rulings/:kind', '/rulings/:kind/:id', '/asma-ul-husna', '/quran', '/quran/:s'];
 const ROUTE_RES = APP_ROUTES.map(p => new RegExp('^' + p.replace(/:\w+/g, '[^/]+') + '/?$'));
 
 export function createServer(cfg = loadConfig(), log = console) {
@@ -86,6 +86,7 @@ export function createServer(cfg = loadConfig(), log = console) {
           const cache = ext === '.html' || ext === '.webmanifest' || file.endsWith('sw.js') ? 'no-cache'
             : pathname === '/css/app.css' && cssV && version === cssV ? YEAR
               : pathname.startsWith('/fonts/') || (pathname.startsWith('/data/lang/') && version) ? YEAR   // the version is in the name / address
+                : pathname.startsWith('/wallpapers/') ? 'public, max-age=2592000'   // gallery photos: a month (a changed photo gets a new name)
                 : (/\/(js|css)\//.test(pathname) ? 'public, max-age=300' : 'public, max-age=86400');
           // an unchanged file is not sent again: the browser checks with its ETag and gets an empty 304
           const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
@@ -95,7 +96,7 @@ export function createServer(cfg = loadConfig(), log = console) {
           if (req.method !== 'HEAD') {
             const c = files.get(file);
             if (c && c.key === key) body = c.body;
-            else { body = await fs.readFile(file); if (st.size <= 2_000_000) files.set(file, { key, body }); }
+            else { body = await fs.readFile(file); if (st.size <= 2_000_000 && !pathname.startsWith('/wallpapers/')) files.set(file, { key, body }); }   // gallery photos are read from disk each time (memory)
           }
           // pre-compressed data (public/data/**/*.json.gz, e.g. the hadith books): JSON sent with Content-Encoding: gzip
           if (file.endsWith('.json.gz')) {

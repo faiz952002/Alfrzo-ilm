@@ -173,7 +173,7 @@ test('D5: admin Overview figures link to their tabs; Analytics charts, period, t
   assert.equal(await p.locator('.kpis .kpi').count(), 17);
   assert.equal(await p.locator('.kpi[data-k="reports"]').getAttribute('href'), '/admin?tab=reports');
   assert.equal(await tile(p, 'refunded30'), '₹300');
-  assert.equal(await p.locator('.chips button.chip').count(), 14, 'the 13 earlier tabs + Analytics');
+  assert.equal(await p.locator('.chips button.chip').count(), 15, 'the 13 earlier tabs + Analytics + Wallpapers');
   await shot(p, 'd7-admin-overview');
   await p.click('.chips button.chip:has-text("Analytics")'); await p.waitForSelector('.dash-chart');
   assert.equal(await p.locator('.dash-chart').count(), 8);

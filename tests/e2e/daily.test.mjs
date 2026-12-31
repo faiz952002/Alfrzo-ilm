@@ -227,7 +227,7 @@ test('T5: Qibla direction with a (simulated) compass, and the zakat calculator',
 });
 
 test('T6: wallpapers are drawn on the device; choices change the picture; the download is a real PNG of the chosen size', async () => {
-  const { ctx, page } = await open('en', '/wallpapers', { acceptDownloads: true });
+  const { ctx, page } = await open('en', '/wallpapers/make', { acceptDownloads: true });
   await page.waitForSelector('canvas.wp-canvas[data-state]');
   assert.equal(await page.locator('h1').innerText(), 'Islamic wallpapers');
   const size = () => page.locator('canvas.wp-canvas').evaluate(c => `${c.width}x${c.height}`);
@@ -251,6 +251,51 @@ test('T6: wallpapers are drawn on the device; choices change the picture; the do
   assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, '1920x1080');
   await page.goto(stack.url + '/daily'); await page.waitForSelector('.dy-links a');
   assert.equal(await page.locator('.dy-links a[href="/wallpapers"]').count(), 1);
+  await ctx.close();
+});
+
+test('T6b: photo gallery - 20 categories from the database, search, a category, a photo with its licence, download, favourite and recently viewed', async () => {
+  const SHIP = JSON.parse((await import('node:fs')).readFileSync(new URL('../../public/data/wallpapers.json', import.meta.url), 'utf8'));
+  const { ctx, page } = await open('en', '/wallpapers', { acceptDownloads: true });
+  await page.waitForSelector('.wpg-cat');
+  assert.equal(await page.locator('h1').innerText(), 'Islamic wallpapers');
+  assert.equal(await page.locator('.wpg-cat').count(), 20, 'every category has its tile');
+  assert.equal(await page.locator('.wpg-daily').count(), 1, "today's wallpaper");
+  await shot(page, 'gallery-home');
+  // every category tile opens a page with its own photos (none empty)
+  for (const slug of ['makkah', 'kaaba', 'quran', 'dark']) {
+    await page.goto(stack.url + '/wallpapers/c/' + slug); await page.waitForSelector('.wpg-hero h1');
+    const n = SHIP.wallpapers.filter(w => w.category === slug).length;
+    assert.ok(n >= 3, slug + ' has photos');
+    assert.equal(await page.locator('.wpg-card').count(), Math.min(n, 12), slug);
+  }
+  await shot(page, 'gallery-category');
+  // search by title and category
+  await page.goto(stack.url + '/wallpapers?q=kaaba'); await page.waitForSelector('.wpg-ltitle');
+  assert.ok(await page.locator('.wpg-card').count() >= 3);
+  await page.goto(stack.url + '/wallpapers?q=zzzzqqq'); await page.waitForSelector('.empty');
+  // one photo
+  const w = SHIP.wallpapers.find(x => x.category === 'kaaba');
+  await page.goto(stack.url + '/wallpapers/w/' + w.id); await page.waitForSelector('.wpg-info h1');
+  assert.equal(await page.locator('.wpg-info h1').innerText(), w.title);
+  assert.equal(await page.locator('.wpg-size').innerText(), '1440 × 2560 · 9:16');
+  assert.equal(await page.locator('.wpg-credit a[rel~="license"]').innerText(), w.license);
+  assert.ok((await page.locator('.wpg-credit').innerText()).includes(w.photographer.slice(0, 20)));
+  await page.waitForFunction(() => document.querySelector('.wpg-full')?.classList.contains('sharp'));
+  assert.equal(await page.locator('.wpg-full').evaluate(i => i.naturalWidth), 1440, 'the full picture arrives');
+  await shot(page, 'gallery-photo');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Download wallpaper")')]);
+  const b = (await import('node:fs')).readFileSync(await dl.path());
+  assert.equal(b.subarray(8, 12).toString(), 'WEBP'); assert.ok(dl.suggestedFilename().startsWith('alfrzo-ilm-kaaba-'));
+  await page.click('.wpg-fav'); assert.equal(await page.locator('.wpg-fav').getAttribute('aria-pressed'), 'true');
+  assert.ok(await page.locator('.wpg-grid .wpg-card').count() >= 6, 'related wallpapers');
+  await page.goto(stack.url + '/wallpapers?tab=favorites'); await page.waitForSelector('.wpg-card');
+  assert.equal(await page.locator('.wpg-card').getAttribute('data-id'), w.id);
+  await page.goto(stack.url + '/wallpapers?tab=recent'); await page.waitForSelector('.wpg-card');
+  assert.equal(await page.locator('.wpg-card').first().getAttribute('data-id'), w.id);
+  // the old maker is still there
+  await page.goto(stack.url + '/wallpapers'); await page.waitForSelector('.wpg-make');
+  await page.click('.wpg-make'); await page.waitForSelector('canvas.wp-canvas');
   await ctx.close();
 });
 
