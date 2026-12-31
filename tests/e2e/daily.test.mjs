@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { startStack } from './harness.mjs';
+import { startStack, sql } from './harness.mjs';
 import { NULL_PARTS, nullProblems } from './nullparts.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
@@ -289,13 +289,28 @@ test('T6b: photo gallery - 20 categories from the database, search, a category, 
   assert.equal(b.subarray(8, 12).toString(), 'WEBP'); assert.ok(dl.suggestedFilename().startsWith('alfrzo-ilm-kaaba-'));
   await page.click('.wpg-fav'); assert.equal(await page.locator('.wpg-fav').getAttribute('aria-pressed'), 'true');
   assert.ok(await page.locator('.wpg-grid .wpg-card').count() >= 6, 'related wallpapers');
-  await page.goto(stack.url + '/wallpapers?tab=favorites'); await page.waitForSelector('.wpg-card');
+  await page.goto(stack.url + '/wallpapers?tab=favorites'); await page.waitForSelector('.wpg-card:not(.wpg-skel)');
   assert.equal(await page.locator('.wpg-card').getAttribute('data-id'), w.id);
-  await page.goto(stack.url + '/wallpapers?tab=recent'); await page.waitForSelector('.wpg-card');
+  await page.goto(stack.url + '/wallpapers?tab=recent'); await page.waitForSelector('.wpg-card:not(.wpg-skel)');
   assert.equal(await page.locator('.wpg-card').first().getAttribute('data-id'), w.id);
   // the old maker is still there
   await page.goto(stack.url + '/wallpapers'); await page.waitForSelector('.wpg-make');
   await page.click('.wpg-make'); await page.waitForSelector('canvas.wp-canvas');
+  await ctx.close();
+});
+
+test('T6d: photo gallery while the database does not answer - the shipped photos after a few seconds, the database again from the next page on', async () => {
+  const { ctx, page } = await open('en', '/privacy', { serviceWorkers: 'block' });   // so that the test can hold the requests
+  let release; const held = new Promise(r => { release = r; });
+  await page.route(/\/rest\/v1\/wallpaper(s|_categories)\?/, async r => { await held; await r.continue().catch(() => {}); });
+  sql(`update wallpapers set title = 'Named by the admin' where title = 'Mount Uhud'`);
+  try {
+    const t0 = Date.now(); await page.goto(stack.url + '/wallpapers/c/madinah'); await page.waitForSelector('.wpg-cap', { timeout: 15000 });
+    const ms = Date.now() - t0; assert.ok(ms >= 5000, `the database is waited for first (${ms} ms)`); assert.ok((await page.locator('.wpg-cap').allTextContents()).includes('Mount Uhud'));
+    const answered = page.waitForResponse(/\/rest\/v1\/wallpapers\?/); release(); await answered; await page.waitForTimeout(300);
+    await page.click('.wpg-crumb'); await page.waitForSelector('.wpg-cat'); await page.locator('a[href="/wallpapers/c/madinah"]').first().click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.wpg-cap')].some(x => x.textContent === 'Named by the admin'));
+  } finally { release(); sql(`update wallpapers set title = 'Mount Uhud' where title = 'Named by the admin'`); }
   await ctx.close();
 });
 
@@ -305,7 +320,7 @@ test('T6c: photo gallery in Hindi, Urdu and Arabic - names of photos and categor
   const uhud = SHIP.wallpapers.find(w => w.title === 'Mount Uhud'), quba = SHIP.wallpapers.find(w => w.title === 'Quba Mosque');
   await Promise.all([['hi', 'कुबा'], ['ur', 'قباء'], ['ar', 'قباء']].map(async ([lang, q], i) => {
     const { ctx, page } = await open(lang, '/wallpapers/c/madinah', { viewport: { width: 320, height: 700 } });
-    await page.waitForSelector('.wpg-card');
+    await page.waitForSelector('.wpg-card:not(.wpg-skel)');
     const shown = await page.locator('.wpg-cap').allTextContents();
     assert.deepEqual(shown.sort(), SHIP.wallpapers.filter(w => w.category === 'madinah').map(w => N.titles[w.title][i]).sort(), lang + ': all ten names');
     assert.equal(await page.locator('.wpg-hero p').innerText(), N.blurbs[SHIP.categories.find(c => c.slug === 'madinah').blurb][i]);
