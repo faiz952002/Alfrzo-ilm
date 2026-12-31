@@ -1,0 +1,16 @@
+name: Wallpaper build
+on:
+  push:
+    branches: [wallpaper-assets]
+    paths: [tools/wallpapers/picks.json, tools/wallpapers/build.py]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow==11.0.0
+      - run: python3 tools/wallpapers/build.py candidates/index.json candidates2/index.json
+      - run: |
+          git config user.name "wallpaper bot"; git config user.email "bot@users.noreply.github.com"
+          git add public/wallpapers public/data/wallpapers.json && git commit -m "Wallpapers built from picks" && git push
