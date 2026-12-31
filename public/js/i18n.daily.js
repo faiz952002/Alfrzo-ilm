@@ -304,3 +304,30 @@ addStrings({
   'tb.skin': 'تغيير المظهر', 'tb.settings': 'الإعدادات', 'tb.sound': 'صوت النقر',
   'tb.sk.rose': 'زهور بنفسجية', 'tb.sk.clay': 'طين', 'tb.sk.wave': 'موجة زرقاء', 'tb.sk.stone': 'حجر', 'tb.sk.ruby': 'أحمر', 'tb.sk.emerald': 'زمرد',
 });
+
+// Tasbeeh of beads: garden and mosque (pages/tasbeeh.js, js/tbbeads.js)
+addStrings({
+  'tb.look': 'तस्बीह चुनें', 'tb.look.digital': 'डिजिटल', 'tb.look.garden': 'बाग़', 'tb.look.masjid': 'मस्जिद', 'tb.sub': 'दिल के सुकून के लिए ज़िक्र', 'tb.choose': 'अपना मोती चुनें',
+  'tb.b.marble': 'संगमरमर', 'tb.b.onyx': 'ओनिक्स', 'tb.b.mahogany': 'महोगनी', 'tb.b.golden': 'सुनहरा नूर', 'tb.b.ivory': 'आइवरी ज़िक्र', 'tb.b.black': 'काला सोना',
+  'tb.style': 'स्टाइल', 'tb.soundB': 'आवाज़', 'tb.resetB': 'रीसेट', 'tb.soundBeads': 'मोती की आवाज़', 'tb.vol': 'आवाज़ कितनी तेज़', 'tb.stats': 'आँकड़े', 'tb.dua': 'दुआ',
+  'tb.history': 'हिस्ट्री', 'tb.sum': 'कुल', 'tb.all60': 'पिछले 60 दिन में कुल', 'tb.days': 'दिन ज़िक्र किया', 'tb.best': 'सबसे ज़्यादा एक दिन', 'tb.duaT': 'ज़िक्र चुनें',
+  'tb.duaI': 'जिसे गिनना है उस पर दबाएँ।', 'tb.allDua': 'सभी दुआएँ', 'tb.histI': 'पिछले 60 दिन की गिनती, नई सबसे ऊपर।', 'tb.histNo': 'अभी कोई गिनती नहीं है। मोतियों पर दबाकर शुरू करें।', 'tb.day0': 'आज',
+}, {
+  'tb.look': 'Choose a tasbeeh', 'tb.look.digital': 'Digital', 'tb.look.garden': 'Garden', 'tb.look.masjid': 'Mosque', 'tb.sub': 'Dhikr for a Peaceful Heart', 'tb.choose': 'Choose Your Bead',
+  'tb.b.marble': 'Marble Grace', 'tb.b.onyx': 'Onyx', 'tb.b.mahogany': 'Mahogany Deen', 'tb.b.golden': 'Golden Noor', 'tb.b.ivory': 'Ivory Dhikr', 'tb.b.black': 'Black Gold',
+  'tb.style': 'Style', 'tb.soundB': 'Sound', 'tb.resetB': 'Reset', 'tb.soundBeads': 'Sound of the beads', 'tb.vol': 'How loud', 'tb.stats': 'Stats', 'tb.dua': 'Dua',
+  'tb.history': 'History', 'tb.sum': 'Total', 'tb.all60': 'Total in the last 60 days', 'tb.days': 'Days with dhikr', 'tb.best': 'Most in one day', 'tb.duaT': 'Choose a dhikr',
+  'tb.duaI': 'Tap the one you want to count.', 'tb.allDua': 'All duas', 'tb.histI': 'Your counts of the last 60 days, newest first.', 'tb.histNo': 'No counts yet. Tap the beads to begin.', 'tb.day0': 'Today',
+}, {
+  'tb.look': 'تسبیح چنیں', 'tb.look.digital': 'ڈیجیٹل', 'tb.look.garden': 'باغ', 'tb.look.masjid': 'مسجد', 'tb.sub': 'دل کے سکون کے لیے ذکر', 'tb.choose': 'اپنا موتی چنیں',
+  'tb.b.marble': 'سنگِ مرمر', 'tb.b.onyx': 'اونیکس', 'tb.b.mahogany': 'مہوگنی', 'tb.b.golden': 'سنہرا نور', 'tb.b.ivory': 'آئیوری ذکر', 'tb.b.black': 'کالا سونا',
+  'tb.style': 'اسٹائل', 'tb.soundB': 'آواز', 'tb.resetB': 'ری سیٹ', 'tb.soundBeads': 'موتیوں کی آواز', 'tb.vol': 'آواز کتنی تیز', 'tb.stats': 'اعداد و شمار', 'tb.dua': 'دعا',
+  'tb.history': 'ہسٹری', 'tb.sum': 'کل', 'tb.all60': 'پچھلے 60 دن میں کل', 'tb.days': 'دن ذکر کیا', 'tb.best': 'ایک دن میں سب سے زیادہ', 'tb.duaT': 'ذکر چنیں',
+  'tb.duaI': 'جسے گننا ہے اس پر دبائیں۔', 'tb.allDua': 'تمام دعائیں', 'tb.histI': 'پچھلے 60 دن کی گنتی، نئی سب سے اوپر۔', 'tb.histNo': 'ابھی کوئی گنتی نہیں۔ موتیوں پر دبا کر شروع کریں۔', 'tb.day0': 'آج',
+}, {
+  'tb.look': 'اختر السبحة', 'tb.look.digital': 'رقمية', 'tb.look.garden': 'الحديقة', 'tb.look.masjid': 'المسجد', 'tb.sub': 'ذكرٌ لقلبٍ مطمئن', 'tb.choose': 'اختر الخرز',
+  'tb.b.marble': 'رخام', 'tb.b.onyx': 'عقيق أسود', 'tb.b.mahogany': 'ماهوغني', 'tb.b.golden': 'نور ذهبي', 'tb.b.ivory': 'ذكر عاجي', 'tb.b.black': 'ذهب أسود',
+  'tb.style': 'المظهر', 'tb.soundB': 'الصوت', 'tb.resetB': 'تصفير', 'tb.soundBeads': 'صوت الخرز', 'tb.vol': 'مستوى الصوت', 'tb.stats': 'إحصاءات', 'tb.dua': 'دعاء',
+  'tb.history': 'السجل', 'tb.sum': 'المجموع', 'tb.all60': 'المجموع في آخر 60 يومًا', 'tb.days': 'أيام الذكر', 'tb.best': 'الأكثر في يوم واحد', 'tb.duaT': 'اختر الذكر',
+  'tb.duaI': 'اضغط على الذكر الذي تريد عدّه.', 'tb.allDua': 'كل الأدعية', 'tb.histI': 'أعدادك في آخر 60 يومًا، الأحدث أولًا.', 'tb.histNo': 'لا أعداد بعد. اضغط على الخرز للبدء.', 'tb.day0': 'اليوم',
+});
