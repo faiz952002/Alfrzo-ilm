@@ -119,6 +119,7 @@ grant select on public.wallpaper_categories, public.wallpapers to anon, authenti
 grant insert, update, delete on public.wallpaper_categories, public.wallpapers to authenticated;
 grant select, insert, delete on public.wallpaper_favorites to authenticated;
 grant select on public.wallpaper_downloads to authenticated;
+revoke all on sequence public.wallpaper_downloads_id_seq from public, anon, authenticated;   -- written only by wallpaper_downloaded()
 
 create policy wpc_read on public.wallpaper_categories for select using (true);
 create policy wpc_admin_ins on public.wallpaper_categories for insert to authenticated with check (public.is_admin());
