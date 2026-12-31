@@ -6,12 +6,12 @@ import '../i18n.wallpapers.js';
 import { S } from '../store.js';
 import { h, icon, toast, clear, debounce } from '../ui.js';
 import { pageTitle, empty, errorBox } from '../components.js';
-import { loadGallery, catName, latest, popular, mostDownloaded, inCat, search, daily, related, recentIds, addRecent, favourites, setFavourite, countView, countDownload, sizeLabel } from '../wpdata.js';
+import { loadGallery, catName, photoName, catBlurb, latest, popular, mostDownloaded, inCat, search, daily, related, recentIds, addRecent, favourites, setFavourite, countView, countDownload, sizeLabel } from '../wpdata.js';
 
 const STEP = 12;
-const thumbImg = (w, eager = false) => h('img', { src: w.thumb, alt: w.title, width: 480, height: Math.round(480 * w.h / w.w), loading: eager ? 'eager' : 'lazy', decoding: 'async', onload: e => e.target.classList.add('loaded'), onerror: e => e.target.classList.add('loaded') });
+const thumbImg = (w, eager = false) => h('img', { src: w.thumb, alt: photoName(w), width: 480, height: Math.round(480 * w.h / w.w), loading: eager ? 'eager' : 'lazy', decoding: 'async', onload: e => e.target.classList.add('loaded'), onerror: e => e.target.classList.add('loaded') });
 const card = (w, g, cls = '') => h('a.wpg-card' + cls, { href: `/wallpapers/w/${w.id}`, 'data-id': w.id, style: `--acc:${g.catOf(w.cat)?.accent || '#0a5c47'}` },
-  h('div.wpg-img', thumbImg(w)), h('span.wpg-cap', w.title));
+  h('div.wpg-img', thumbImg(w)), h('span.wpg-cap', photoName(w)));
 const skel = n => h('div.wpg-grid', ...Array.from({ length: n }, () => h('div.wpg-card.wpg-skel', h('div.wpg-img'))));
 
 // remember where the list was, so coming back from a photo lands at the same place with the same number shown
@@ -74,8 +74,8 @@ async function home(view, ctx, g) {
 
   const d = daily(g);
   if (d) view.append(h('a.wpg-daily', { href: `/wallpapers/w/${d.id}`, 'data-id': d.id },
-    h('img', { src: d.thumb, alt: d.title, width: 480, height: 853, fetchpriority: 'high', decoding: 'async' }),
-    h('div.wpg-daily-t', h('small', icon('sun'), t('wpg.daily')), h('b', d.title), h('span', catName(g.catOf(d.cat))))));
+    h('img', { src: d.thumb, alt: photoName(d), width: 480, height: 853, fetchpriority: 'high', decoding: 'async' }),
+    h('div.wpg-daily-t', h('small', icon('sun'), t('wpg.daily')), h('b', photoName(d)), h('span', catName(g.catOf(d.cat))))));
 
   const feat = g.items.filter(w => w.featured);
   put(view, row(t('wpg.featured'), feat.slice(0, 12), g, null, '.wpg-row-tall'));
@@ -97,12 +97,12 @@ async function home(view, ctx, g) {
 async function category(view, ctx, g, slug) {
   const c = g.catOf(slug);
   if (!c) { view.append(pageTitle(t('wpg.title')), empty('image', t('wpg.noCat'), h('a.btn.ghost.sm', { href: '/wallpapers' }, t('wpg.back')))); return; }
-  ctx.setTitle(catName(c) + ' · ' + t('wpg.title'), c.blurb || t('wpg.intro'));
+  ctx.setTitle(catName(c) + ' · ' + t('wpg.title'), catBlurb(c) || t('wpg.intro'));
   const list = inCat(g, slug);
   const cover = list.find(w => w.featured) || list[0];
   view.append(h(`header.wpg-hero.wpg-h-${c.layout}`, { style: `--acc:${c.accent}` },
     cover ? h('img', { src: cover.thumb, alt: '', decoding: 'async', width: 480, height: 853 }) : null,
-    h('div.wpg-hero-t', h('a.wpg-crumb', { href: '/wallpapers' }, icon('arrowL'), t('wpg.title')), h('h1', catName(c)), c.blurb ? h('p', c.blurb) : null, h('small', t('wpg.count', { n: list.length })))));
+    h('div.wpg-hero-t', h('a.wpg-crumb', { href: '/wallpapers' }, icon('arrowL'), t('wpg.title')), h('h1', catName(c)), c.blurb ? h('p', catBlurb(c)) : null, h('small', t('wpg.count', { n: list.length })))));
   if (!list.length) { view.append(h('div.wpg-empty', { style: `--acc:${c.accent}` }, icon('image'), h('p', t('wpg.soon')))); return; }
   view.append(growingList(list, g, location.pathname, c.layout, ctx));
 }
@@ -112,9 +112,10 @@ async function photo(view, ctx, g, id) {
   const w = g.byId.get(id);
   if (!w) { view.append(pageTitle(t('wpg.title')), empty('image', t('wpg.gone'), h('a.btn.ghost.sm', { href: '/wallpapers' }, t('wpg.back')))); return; }
   const c = g.catOf(w.cat);
-  ctx.setTitle(w.title + ' · ' + t('wpg.title'), `${catName(c)} · ${sizeLabel(w)}`);
+  const name = photoName(w);
+  ctx.setTitle(name + ' · ' + t('wpg.title'), `${catName(c)} · ${sizeLabel(w)}`);
   addRecent(w.id); countView(w.id);
-  const full = h('img.wpg-full', { src: w.thumb, alt: w.title, width: w.w, height: w.h, decoding: 'async' });
+  const full = h('img.wpg-full', { src: w.thumb, alt: name, width: w.w, height: w.h, decoding: 'async' });
   // the thumbnail shows at once; the full picture replaces it when it has arrived
   const big = new Image(); big.decoding = 'async'; big.onload = () => { if (ctx.alive()) { full.src = w.full; full.classList.add('sharp'); } }; big.src = w.full;
   const fileName = `alfrzo-ilm-${w.cat}-${String(w.id).slice(0, 8)}.${/\.png(\?|$)/.test(w.full) ? 'png' : /\.jpe?g(\?|$)/.test(w.full) ? 'jpg' : 'webp'}`;
@@ -132,8 +133,8 @@ async function photo(view, ctx, g, id) {
   const share = h('button.btn.ghost', { type: 'button', onclick: async () => {
     const link = `${location.origin}/wallpapers/w/${w.id}`;
     try {
-      if (navigator.canShare) { const f = await shareFile(); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: w.title, text: link }); return; } }
-      if (navigator.share) { await navigator.share({ title: w.title, url: link }); return; }
+      if (navigator.canShare) { const f = await shareFile(); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name, text: link }); return; } }
+      if (navigator.share) { await navigator.share({ title: name, url: link }); return; }
       await navigator.clipboard.writeText(link); toast(t('wpg.copied'));
     } catch (e) { if (e?.name !== 'AbortError') toast(t('wpg.noShare'), true); }
   } }, icon('share'), t('wpg.share'));
@@ -148,7 +149,7 @@ async function photo(view, ctx, g, id) {
   // "Use as" for a picture; otherwise the picture is saved with a short how-to.
   const setAs = h('button.btn.ghost', { type: 'button', onclick: async () => {
     try {
-      if (navigator.canShare && /Android|iPhone|iPad/i.test(navigator.userAgent)) { const f = await shareFile(); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: w.title }); return; } }
+      if (navigator.canShare && /Android|iPhone|iPad/i.test(navigator.userAgent)) { const f = await shareFile(); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } }
     } catch (e) { if (e?.name === 'AbortError') return; }
     download.click(); toast(t('wpg.setHow'));
   } }, icon('phone'), t('wpg.set'));
@@ -164,7 +165,7 @@ async function photo(view, ctx, g, id) {
       h('a.wpg-crumb', { href: c ? `/wallpapers/c/${c.slug}` : '/wallpapers', onclick: e => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } } }, icon('arrowL'), catName(c) || t('wpg.title')),
       h('div.wpg-stage', full),
       h('div.wpg-info',
-        h('h1', w.title),
+        h('h1', name),
         h('p.wpg-meta', h('a', { href: `/wallpapers/c/${w.cat}` }, catName(c)), ' · ', h('span.wpg-size', sizeLabel(w))),
         w.desc ? h('p.wpg-desc', w.desc) : null,
         h('div.wpg-act', download, share, favBtn, setAs),

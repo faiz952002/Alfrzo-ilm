@@ -299,6 +299,39 @@ test('T6b: photo gallery - 20 categories from the database, search, a category, 
   await ctx.close();
 });
 
+test('T6c: photo gallery in Hindi, Urdu and Arabic - names of photos and categories, search in the own script, a photo renamed by an admin, language change, 320 px', async () => {
+  const N = JSON.parse((await import('node:fs')).readFileSync(new URL('../../public/data/wallpaper-names.json', import.meta.url), 'utf8'));
+  const SHIP = JSON.parse((await import('node:fs')).readFileSync(new URL('../../public/data/wallpapers.json', import.meta.url), 'utf8'));
+  const uhud = SHIP.wallpapers.find(w => w.title === 'Mount Uhud'), quba = SHIP.wallpapers.find(w => w.title === 'Quba Mosque');
+  await Promise.all([['hi', 'कुबा'], ['ur', 'قباء'], ['ar', 'قباء']].map(async ([lang, q], i) => {
+    const { ctx, page } = await open(lang, '/wallpapers/c/madinah', { viewport: { width: 320, height: 700 } });
+    await page.waitForSelector('.wpg-card');
+    const shown = await page.locator('.wpg-cap').allTextContents();
+    assert.deepEqual(shown.sort(), SHIP.wallpapers.filter(w => w.category === 'madinah').map(w => N.titles[w.title][i]).sort(), lang + ': all ten names');
+    assert.equal(await page.locator('.wpg-hero p').innerText(), N.blurbs[SHIP.categories.find(c => c.slug === 'madinah').blurb][i]);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ' fits 320 px');
+    if (lang === 'hi') await shot(page, 'gallery-hi');
+    // search: the word as people type it (also without the dot under the letter)
+    await page.goto(stack.url + '/wallpapers?q=' + encodeURIComponent(q)); await page.waitForSelector('.wpg-ltitle');
+    assert.equal(await page.locator('.wpg-card').count(), 3, lang + ': the three photos of Quba');
+    // one photo; its credit stays as the licence asks
+    await page.goto(stack.url + '/wallpapers/w/' + uhud.id); await page.waitForSelector('.wpg-info h1');
+    assert.equal(await page.locator('.wpg-info h1').innerText(), N.titles['Mount Uhud'][i]);
+    assert.ok((await page.title()).includes(N.titles['Mount Uhud'][i]));
+    assert.ok((await page.locator('.wpg-credit').innerText()).includes(uhud.attribution));
+    await ctx.close();
+  }));
+  // a photo that an admin gave another name shows that name in every language
+  const { ctx, page } = await open('en', '/', {});
+  await page.route(/rest\/v1\/wallpapers\?/, async r => { const res = await r.fetch(); await r.fulfill({ response: res, json: (await res.json()).map(w => w.id === quba.id ? { ...w, title: 'My own name' } : w) }); });
+  await page.goto(stack.url + '/wallpapers/w/' + quba.id); await page.waitForSelector('.wpg-info h1');
+  assert.equal(await page.locator('.wpg-info h1').innerText(), 'My own name');
+  await page.click('.topbar .lang-btn'); await page.click('.lang-sheet [data-lang=hi]'); await page.waitForSelector(`.wpg-cap:has-text("${N.titles['Mount Uhud'][0]}")`);
+  assert.equal(await page.locator('.wpg-info h1').innerText(), 'My own name');
+  assert.ok((await page.locator('.wpg-grid .wpg-cap').allTextContents()).includes(N.titles['Mount Uhud'][0]), 'the others keep theirs');
+  await ctx.close();
+});
+
 test('T7: hadith - the day\'s hadith, the collections, a chapter as a book with pages and as a list, going to a number, more on request; Arabic only', async () => {
   const { ctx, page } = await open('en', '/hadith');
   assert.equal(await page.locator('h1').innerText(), 'Hadith');
