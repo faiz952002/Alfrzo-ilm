@@ -5,13 +5,19 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/alfrzo-ilm-audit-nbyjn7]
-    paths: [.github/workflows/wallpaper-list.yml, tools/wallpapers/cats.txt]
+    paths: [tools/wallpapers/cats.txt]
 permissions:
   contents: read
 jobs:
   list:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
-      - run: if grep -q "$(printf '\t')" tools/wallpapers/cats.txt; then python3 tools/wallpapers/find_cats.py files tools/wallpapers/cats.txt; else python3 tools/wallpapers/find_cats.py names tools/wallpapers/cats.txt; fi
+        with: { sparse-checkout: tools/wallpapers }
+      - run: awk -F'\t' -v p=${{ matrix.part }} '{s+=$2; n[NR]=$0; t[NR]=s} END{for(i=1;i<=NR;i++) if(int((t[i]-1)*4/s)==p) print n[i]}' tools/wallpapers/cats.txt > part.txt; wc -l part.txt; python3 tools/wallpapers/find_cats.py files part.txt
