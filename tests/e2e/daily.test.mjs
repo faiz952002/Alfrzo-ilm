@@ -255,7 +255,7 @@ test('T6: wallpapers are drawn on the device; choices change the picture; the do
 });
 
 test('T6b: photo gallery - 20 categories from the database, search, a category, a photo with its licence, download, favourite and recently viewed', async () => {
-  const SHIP = JSON.parse((await import('node:fs')).readFileSync(new URL('../../public/data/wallpapers.json', import.meta.url), 'utf8'));
+  const SHIP = JSON.parse((await import('node:fs')).readFileSync(new URL('../../public/data/wallpapers.json', import.meta.url), 'utf8')), MORE = JSON.parse((await import('node:fs')).readFileSync(new URL('../../public/data/wallpapers-more.json', import.meta.url), 'utf8'));
   const { ctx, page } = await open('en', '/wallpapers', { acceptDownloads: true });
   await page.waitForSelector('.wpg-cat');
   assert.equal(await page.locator('h1').innerText(), 'Islamic wallpapers');
@@ -265,8 +265,8 @@ test('T6b: photo gallery - 20 categories from the database, search, a category, 
   // every category tile opens a page with its own photos (none empty)
   for (const slug of ['makkah', 'kaaba', 'quran', 'dark']) {
     await page.goto(stack.url + '/wallpapers/c/' + slug); await page.waitForSelector('.wpg-hero h1');
-    const n = SHIP.wallpapers.filter(w => w.category === slug).length;
-    assert.ok(n >= 3, slug + ' has photos');
+    const n = SHIP.wallpapers.filter(w => w.category === slug).length + MORE.photos.filter(x => x[1] === slug).length;   // both sets together
+    assert.ok(n >= 3, slug + ' has photos'); assert.match(await page.locator('.wpg-hero small').innerText(), new RegExp('\\b' + n + '\\b'));
     assert.equal(await page.locator('.wpg-card').count(), Math.min(n, 12), slug);
   }
   await shot(page, 'gallery-category');
@@ -299,6 +299,23 @@ test('T6b: photo gallery - 20 categories from the database, search, a category, 
   await ctx.close();
 });
 
+test('T6e: the second set (not in the database) - a photo with its credit, favourite on the device also for a member, nothing asked of the database; the list grows while scrolling; without the file the first set is there', async () => {
+  const MORE = JSON.parse((await import('node:fs')).readFileSync(new URL('../../public/data/wallpapers-more.json', import.meta.url), 'utf8')), N = MORE.photos.length;
+  const [id, , n, by, lic] = MORE.photos.find(x => x[4].startsWith('CC BY')), full = '00000000-0000-4000-8000-' + id;
+  const { ctx, page } = await open('en', '/wallpapers/w/' + full, { serviceWorkers: 'block' }); const asked = []; page.on('request', r => { if (/wallpaper_(seen|downloaded|favorites)/.test(r.url())) asked.push(r.url()); });
+  await page.waitForSelector('.wpg-info h1'); assert.equal(await page.locator('.wpg-info h1').innerText(), MORE.names[n][0]); assert.equal(await page.locator('.wpg-size').innerText(), '1080 × 1920 · 9:16');
+  const credit = await page.locator('.wpg-credit').innerText(); for (const x of [MORE.by[by], lic, 'commons.wikimedia.org']) assert.ok(credit.includes(x), x);
+  await page.waitForFunction(() => document.querySelector('.wpg-full')?.classList.contains('sharp')); assert.equal(await page.locator('.wpg-full').evaluate(i => i.naturalWidth), 1080);
+  await page.click('.wpg-fav'); await page.waitForSelector('.wpg-fav[aria-pressed=true]'); await page.goto(stack.url + '/wallpapers?tab=favorites'); await page.waitForSelector(`.wpg-card[data-id="${full}"]`); assert.deepEqual(asked.filter(u => /seen|downloaded/.test(u)), []);
+  // a long list comes in steps
+  const big = Object.entries(MORE.photos.reduce((a, x) => ({ ...a, [x[1]]: (a[x[1]] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0]; await page.goto(stack.url + '/wallpapers/c/' + big[0]); await page.waitForSelector('.wpg-card:not(.wpg-skel)');
+  const before = await page.locator('.wpg-card').count(); assert.ok(before <= 36, String(before)); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForFunction(k => document.querySelectorAll('.wpg-card').length > k, before);
+  assert.ok(N >= 1000);
+  // the file does not come: the gallery works with the first set
+  await page.route(/wallpapers-more\.json/, r => r.abort()); await page.goto(stack.url + '/wallpapers/c/kaaba'); await page.waitForSelector('.wpg-card:not(.wpg-skel)'); assert.equal(await page.locator('.wpg-card').count(), 6);
+  await ctx.close();
+});
+
 test('T6d: photo gallery while the database does not answer - the shipped photos after a few seconds, the database again from the next page on', async () => {
   const { ctx, page } = await open('en', '/privacy', { serviceWorkers: 'block' });   // so that the test can hold the requests
   let release; const held = new Promise(r => { release = r; });
@@ -322,13 +339,14 @@ test('T6c: photo gallery in Hindi, Urdu and Arabic - names of photos and categor
     const { ctx, page } = await open(lang, '/wallpapers/c/madinah', { viewport: { width: 320, height: 700 } });
     await page.waitForSelector('.wpg-card:not(.wpg-skel)');
     const shown = await page.locator('.wpg-cap').allTextContents();
-    assert.deepEqual(shown.sort(), SHIP.wallpapers.filter(w => w.category === 'madinah').map(w => N.titles[w.title][i]).sort(), lang + ': all ten names');
+    assert.deepEqual(shown.slice(0, 10).sort(), SHIP.wallpapers.filter(w => w.category === 'madinah').map(w => N.titles[w.title][i]).sort(), lang + ': all ten names');
+    assert.ok(shown.every(x => /[\u0600-\u06ff\u0900-\u097f]/.test(x)), lang + ': also those of the second set');
     assert.equal(await page.locator('.wpg-hero p').innerText(), N.blurbs[SHIP.categories.find(c => c.slug === 'madinah').blurb][i]);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ' fits 320 px');
     if (lang === 'hi') await shot(page, 'gallery-hi');
     // search: the word as people type it (also without the dot under the letter)
     await page.goto(stack.url + '/wallpapers?q=' + encodeURIComponent(q)); await page.waitForSelector('.wpg-ltitle');
-    assert.equal(await page.locator('.wpg-card').count(), 3, lang + ': the three photos of Quba');
+    assert.ok(await page.locator('.wpg-card').count() >= 3, lang + ': the photos of Quba'); for (const x of await page.locator('.wpg-cap').allTextContents()) assert.match(x.replace(/\u093c|क़/g, m => (m === 'क़' ? 'क' : '')), new RegExp(q));
     // one photo; its credit stays as the licence asks
     await page.goto(stack.url + '/wallpapers/w/' + uhud.id); await page.waitForSelector('.wpg-info h1');
     assert.equal(await page.locator('.wpg-info h1').innerText(), N.titles['Mount Uhud'][i]);
