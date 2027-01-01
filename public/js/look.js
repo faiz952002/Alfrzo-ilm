@@ -8,10 +8,10 @@ import { h, icon } from './ui.js';
 addStrings({ 'lk.seek': 'इल्म हासिल करें…', 'lk.life': 'बेहतर ज़िंदगी बनाएँ' }, { 'lk.seek': 'Seek Knowledge…', 'lk.life': 'Build a Better Life' },
   { 'lk.seek': 'علم حاصل کریں…', 'lk.life': 'بہتر زندگی بنائیں' }, { 'lk.seek': 'اطلب العلم…', 'lk.life': 'وابنِ حياة أفضل' });
 
-// the banner: the owner's photo in two sizes, the words on a soft shade
+// the banner: the owner's photo in two sizes and two small lines, nothing else
 export const lookBanner = () => h('div.lk-hero',
   h('img', { src: '/img/look/seek.webp', srcset: '/img/look/seek.webp 1080w, /img/look/seek-l.webp 2000w', sizes: '(min-width:900px) 984px, 96vw', alt: '', width: 1080, height: 386, decoding: 'async', fetchpriority: 'high' }),
-  h('p', h('b', t('lk.seek')), h('span', t('lk.life')), h('i')));
+  h('p', h('b', t('lk.seek')), h('span', t('lk.life'))));
 
 // the picture above (its lower edge is a wave with a line, so the heights differ), then the title, one line and the round
 // arrow. The photos come in two sizes: a small one for phones and a big one for sharp and large screens
