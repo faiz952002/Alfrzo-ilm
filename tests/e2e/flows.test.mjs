@@ -590,6 +590,8 @@ test('reels: only a verified scholar can upload; the video plays for visitors; l
   await s.waitForSelector('.tag.warn:has-text("Waiting for review")');
   const v = visitor.page;
   await go(v, '/reels'); await v.waitForSelector('.empty');
+  await v.waitForFunction(() => document.querySelector('.rl-strip img')?.naturalWidth > 0); assert.equal(await v.locator('.rl-strip h1').innerText(), 'Reels'); // the picture at the top, with a real title and button
+  await go(v, '/learn'); await v.click('nav.bottomnav a[href="/reels"]'); await v.click('.rl-strip .back'); await v.waitForFunction(() => location.pathname === '/learn'); await go(v, '/reels'); await v.waitForSelector('.empty');
   const path = sql('select video_path from reels');
   assert.equal((await fetch(`${cfgUrl}/storage/v1/object/public/reels/${path}`)).status, 400, 'the reels bucket is not public');
   const anonKey = await v.evaluate(() => window.ASKDEEN.SUPABASE_ANON_KEY);
