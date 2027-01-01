@@ -6,6 +6,7 @@ on:
   push:
     branches: [claude/alfrzo-ilm-audit-nbyjn7]
     paths: [tools/wallpapers/wanted.txt.gz]
+concurrency: { group: wallpaper-photos, cancel-in-progress: false }   # never two at the same time
 permissions:
   contents: read
 jobs:
