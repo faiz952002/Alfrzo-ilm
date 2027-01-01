@@ -29,6 +29,9 @@ test('LB1: Learn -> category -> article; levels, search and the reading language
   const { ctx, page } = await device();
   await page.goto(stack.url + '/learn'); await page.waitForSelector('.lb-learn .lb-sect');
   assert.equal(await page.locator('.lb-learn .lb-sect').count(), 8, 'the eight categories');
+  // each is a strip after the owner's picture, with a real name and number that stay inside it
+  const strips = await page.evaluate(() => Promise.all([...document.querySelectorAll('.lb-learn .lb-pix')].map(async a => { const i = a.querySelector('img'), q = a.getBoundingClientRect(), s = a.querySelector('span').getBoundingClientRect(); i.loading = 'eager'; await i.decode(); return [i.naturalWidth, !!a.querySelector('b').textContent, /\d/.test(a.querySelector('small').textContent), s.top >= q.top && s.bottom <= q.bottom && s.right < q.right, !!a.querySelector('.go svg')]; })));
+  assert.deepEqual(strips, Array(8).fill([981, true, true, true, true]));
   // search in every article, also in Hindi and Roman Hindi words
   for (const [q, s] of [['zakat', 'zakat'], ['रोज़ा', 'roza'], ['qarz', 'loans']]) {
     await page.fill('.lb-learn input[type=search]', q);

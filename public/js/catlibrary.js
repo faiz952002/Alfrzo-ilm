@@ -16,6 +16,21 @@ export function headCredit(key) {
   loadCredits().then(c => { const x = c[key]; if (x) { e.append(h('a', { href: x[1], target: '_blank', rel: 'noopener' }, t('lb.photo', { by: x[0] })), ' · CC BY 2.0'); e.hidden = false; } }).catch(() => {});
   return e;
 }
+// The sections on the Learn page. Each has a strip after the owner's picture (img/sections): a small picture, a line, the name
+// and the number of articles, a scene, and a round arrow; the number is the height of the arrow in %. A section that was
+// added later has its photo and its name below it.
+const STRIPS = { 'islamic-spirituality': 64.1, 'health-wellness': 59.2, 'wealth-finance': 54, 'family-life': 60.7, 'career-education': 61.8, 'personal-development': 63.4, 'knowledge-learning': 60, 'lifestyle-daily-life': 60 };
+function section(g, n) {
+  const y = STRIPS[g.slug], words = [h('b', catName(g)), h('small', t('lb.n', { n }))], pic = (src, w, ht) => h('img', { src, alt: '', width: w, height: ht, loading: 'lazy', decoding: 'async', onerror: e => e.currentTarget.remove() });
+  return y ? h(`a.lb-sect.lb-pix.${g.color || 'blue'}`, { href: catHref(g) }, pic(`/img/sections/${g.slug}.webp`, 981, 191), h('span', { dir: 'auto' }, words), h('i.go', { style: `top:${y}%` }, icon('chev')))
+    : h(`a.lb-sect.${g.color || 'blue'}`, { href: catHref(g) }, pic(`/img/articles/group-${g.slug}.webp`, 1024, 448), h('span', h('i.ci', catIcon(g)), words));
+}
+// four photos of the article library are part of the last two strips
+function stripCredit() {
+  const e = h('p.cat-by.lb-by', { hidden: true });
+  loadCredits().then(c => { const x = ['general-knowledge', 'group-knowledge-learning', 'habits', 'group-lifestyle-daily-life'].map(k => c[k]).filter(Boolean); if (x.length) { e.append(t('lb.photo', { by: '' }), ...x.flatMap((p, i) => [i ? ', ' : '', h('a', { href: p[1], target: '_blank', rel: 'noopener' }, p[0])]), ' · CC BY 2.0'); e.hidden = false; } }).catch(() => {});
+  return e;
+}
 // a section's articles. Returns { el, search(q) }: search gives the element with the articles found (or null)
 export function groupLibrary(ctx, g) {
   const el = h('section.lb-sec', { hidden: true }); let list = [], reads = null, level = 0;
@@ -68,7 +83,7 @@ export function learnLibrary(ctx) {
     const x = history(), pick = s => list.find(a => a.s === s), go = Object.keys(x).filter(s => x[s].p < 90).sort((a, b) => x[b].t - x[a].t).map(pick).filter(Boolean).slice(0, 6), marks = libMarks().map(pick).filter(Boolean).slice(0, 12), p = topBy(list, reads, 'now', 8), m = topBy(list, reads, 'all', 8);
     body.replaceChildren(...[go.length ? title('lb.go') : null, go.length ? libStrip(go) : null, marks.length ? title('lb.saved') : null, marks.length ? libStrip(marks) : null,
       p.length ? title('lb.popular') : null, p.length ? libStrip(p) : null, title('lb.latest', h('span.muted.small', t('lb.n', { n: list.length }))), libStrip(byDate(list).slice(0, 10)), m.length ? title('lb.most') : null, m.length ? libStrip(m, { reads }) : null,
-      title('lb.browse'), h('nav.lb-secs', { 'aria-label': t('lb.browse') }, catGroups().filter(g => inCats(list, subsOf(g)).length).map(g => h(`a.lb-sect.${g.color || 'blue'}`, { href: catHref(g) }, h('img', { src: `/img/articles/group-${g.slug}.webp`, alt: '', width: 1024, height: 448, loading: 'lazy', decoding: 'async', onerror: e => e.currentTarget.remove() }), h('span', h('i.ci', catIcon(g)), h('b', catName(g)), h('small', t('lb.n', { n: inCats(list, subsOf(g)).length })))))) ].filter(Boolean));
+      title('lb.browse'), h('nav.lb-secs', { 'aria-label': t('lb.browse') }, catGroups().map(g => [g, inCats(list, subsOf(g)).length]).filter(x => x[1]).map(x => section(...x))), stripCredit() ].filter(Boolean));
   };
   loadLibrary().then(async l => {
     list = l.filter(a => S.cats.some(c => c.slug === a.c)); if (!list.length || !ctx.alive()) return;
