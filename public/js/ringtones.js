@@ -1,7 +1,9 @@
 // The 20 ringtones for incoming calls (js/ring.js plays them, Settings chooses one). They are all made here from simple
 // waves and noise when they are needed: no recordings, nothing under anyone's copyright, nothing to download. No verse,
 // no adhan and no dua is used as a ringtone, out of respect.
-// Each one is a loop: RING[id](put, L) fills L seconds. render(id) gives the samples, checked by tests/ringtones.test.mjs.
+// Each one is a loop: RING[id](put, L) fills L seconds. render(id) gives the samples, checked by tests/ring.test.mjs.
+// 100 more in an Islamic style (daff, voices, ney, oud, nature) are in js/ringislam.js.
+import { ISLAMIC, renderIslamic } from './ringislam.js';
 export const RATE = 22050;
 const TAU = Math.PI * 2;
 let seed = 7;
@@ -50,9 +52,10 @@ const RING = {
 };
 export const TONES = Object.keys(RING);
 export const DEFAULT_TONE = 'classic';
-export const toneOf = id => (TONES.includes(id) ? id : DEFAULT_TONE);
+export const toneOf = id => (TONES.includes(id) || ISLAMIC.includes(id) ? id : DEFAULT_TONE);
 
 export function render(id) {
+  if (ISLAMIC.includes(id)) return renderIslamic(id);
   const [len, make] = RING[toneOf(id)], out = new Float32Array(Math.round(len * RATE)); seed = 7; make(mk(out));
   let top = 0; for (const v of out) top = Math.max(top, Math.abs(v));
   const n = out.length, f = Math.round(RATE * 0.02); for (let i = 0; i < n; i++) out[i] *= (0.92 / top) * Math.min(1, (n - 1 - i) / f);

@@ -178,7 +178,7 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
   for (const r of tiles) assert.ok(fs.statSync(path.join(PUB, r)).size < 30_000, r);
   // the pictures of the design (banner, page headings) are named in the stylesheet
   const css = [...fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8').matchAll(/url\(["']?(\/img\/[^"')]+)/g)].map(m => m[1]);
-  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/head.webp', '/img/quran/head-s.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
+  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/look/dusk.webp', '/img/look/dusk-s.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
   // the owner wants every picture clear: no blur, fade or dark glow over the page heads, the category photos and the wallpapers
   const shades = sheet => [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]])
     .filter(([sel]) => /\.wpg-(cat|hero|cap|card|full)|\.page-title|\.cat-ph|\.lb-photo|\.lb-sect/.test(sel) && !/\.wpg-full\.sharp/.test(sel))

@@ -1,9 +1,10 @@
 // Settings -> Ringtone: on / off, vibration, volume, own ringtones (a piece of a sound file or video of this phone,
-// js/ringown.js) and the 20 ready ones, each with a button to listen. Saved at once, on this device.
+// js/ringown.js) and the ready ones (20 usual, 100 Islamic in five groups), each with a button to listen. Saved at once, on this device.
 import './i18n.ring.js';
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
 import { confirmBox, h, icon, modal, toast } from './ui.js';
 import { DEFAULT_TONE, TONES } from './ringtones.js';
+import { GROUPS, ISLAMIC, islamicOf } from './ringislam.js';
 import { CLIP, addOwn, cut, dropOwn, isOwn, listOwn } from './ringown.js';
 import { ringPrefs, setRing, stopTry, tryRing } from './ring.js';
 
@@ -41,7 +42,7 @@ function pieceSheet(file, done) {
 }
 
 export function ringSettings() {
-  const p = ringPrefs(), rows = new Map(), names = new Map(TONES.map(id => [id, t('ring.n.' + id)])); let playing = '';
+  const p = ringPrefs(), rows = new Map(), names = new Map([...TONES.map(id => [id, t('ring.n.' + id)]), ...ISLAMIC.map(id => [id, islamicOf(id).name[getLang()] || islamicOf(id).name.en])]); let playing = '';
   const paint = () => { for (const [id, b] of rows) { b.replaceChildren(icon(id === playing ? 'x' : 'sound')); b.setAttribute('aria-label', id === playing ? t('ring.stop') : t('ring.play', { n: names.get(id) })); b.closest('.rg-row').classList.toggle('on', id === playing); } };
   const play = id => { if (playing === id) return stopTry(); tryRing(id, () => { playing = ''; paint(); }); playing = id; paint(); };
   const sw = (key, title, desc) => { const i = h('input', { type: 'checkbox', checked: p[key], 'data-ring': key, onchange: () => { setRing({ [key]: i.checked }); if (key === 'on') box.classList.toggle('off', !i.checked); if (key === 'vib' && i.checked) try { navigator.vibrate?.(300); } catch { /* fine */ } } }); return h('label.switch', i, h('span', h('b', title), desc ? h('div.small.muted', desc) : null)); };
@@ -51,7 +52,17 @@ export function ringSettings() {
     const b = h('button.iconbtn.rg-play', { type: 'button', 'data-play': id, onclick: () => play(id) }); rows.set(id, b);
     return h('div.rg-row', h('label', h('input', { type: 'radio', name: 'ringtone', value: id, checked: id === ringPrefs().id, onchange: () => pick(id) }), h('span.rg-no', no), h('b', names.get(id))), b, ...more);
   };
-  const list = h('div.rg-list', TONES.map((id, n) => row(id, String(n + 1))));
+  // one group at a time; the group of the chosen ringtone is open first
+  const groupOf = id => islamicOf(id)?.g || 'usual', inGroup = g => (g === 'usual' ? TONES : ISLAMIC.filter(id => groupOf(id) === g));
+  const list = h('div.rg-list');
+  const open = g => {
+    for (const id of [...TONES, ...ISLAMIC]) rows.delete(id);
+    list.replaceChildren(...inGroup(g).map((id, n) => row(id, String(n + 1)))); note.hidden = g === 'usual'; note.textContent = g === 'usual' ? '' : t('ring.g.d.' + g);
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.group === g)); paint();
+  };
+  const note = h('p.small.muted.rg-note', { hidden: true });
+  const tabs = h('div.chips.rg-tabs', { role: 'group', 'aria-label': t('ring.groups') }, ['usual', ...GROUPS].map(g => h('button.chip', { type: 'button', 'data-group': g, onclick: () => open(g) }, t('ring.g.' + g), h('small', String(inGroup(g).length)))));
+  const usual = () => { const i = list.querySelector(`input[value=${DEFAULT_TONE}]`); if (i) i.checked = true; };
   // own ones
   const mine = h('div.rg-list.rg-own', { hidden: true });
   const add = o => {
@@ -60,7 +71,7 @@ export function ringSettings() {
       if (!await confirmBox(t('ring.own.delq'), o.name, t('ring.own.delok'), t('ring.own.cancel'), true)) return;
       if (playing === o.id) stopTry();
       try { await dropOwn(o.id); } catch { return toast(t('ring.e.nosave'), true); }
-      if (ringPrefs().id === o.id) { setRing({ id: DEFAULT_TONE }); list.querySelector(`input[value=${DEFAULT_TONE}]`).checked = true; }
+      if (ringPrefs().id === o.id) { setRing({ id: DEFAULT_TONE }); usual(); }
       rows.delete(o.id); r.remove(); mine.hidden = !mine.children.length;
     } }, icon('trash')));
     mine.append(r); mine.hidden = false; paint(); return r;
@@ -72,8 +83,8 @@ export function ringSettings() {
   const box = h('div.rg' + (p.on ? '' : '.off'), h('p.small.muted', { style: 'margin:0 0 4px' }, t('ring.d')), sw('on', t('ring.on'), t('ring.on.d')), 'vibrate' in navigator ? sw('vib', t('ring.vib')) : null,
     h('label.rg-vol', icon('sound', ''), h('b', t('ring.vol')), vol), h('b.rg-h', t('ring.pick')),
     h('div', { role: 'radiogroup', 'aria-label': t('ring.pick') },
-      h('button.btn.gold.block.rg-add', { type: 'button', onclick: () => file.click() }, icon('upload'), t('ring.own.add')), file, h('p.small.muted.rg-note', t('ring.own.d')), mine, list), h('p.small.muted', t('ring.closed')));
-  paint();
-  listOwn().then(l => { l.forEach(add); if (isOwn(p.id) && !l.some(o => o.id === p.id)) list.querySelector(`input[value=${DEFAULT_TONE}]`).checked = true; });
+      h('button.btn.gold.block.rg-add', { type: 'button', onclick: () => file.click() }, icon('upload'), t('ring.own.add')), file, h('p.small.muted.rg-note', t('ring.own.d')), mine, tabs, note, list), h('p.small.muted', t('ring.closed')));
+  open(groupOf(p.id));
+  listOwn().then(l => { l.forEach(add); if (isOwn(p.id) && !l.some(o => o.id === p.id)) usual(); });
   return box;
 }

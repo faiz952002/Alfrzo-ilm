@@ -651,6 +651,13 @@ test('call now: a declined request tells the member to try later', async () => {
   assert.equal(await set.locator('#ringtone input[value=classic]').isChecked(), true); await set.click('#ringtone [data-play=doorbell]'); await set.waitForFunction(() => window.__ring.on === 1); await set.click('#ringtone [data-play=doorbell]'); await set.waitForFunction(() => window.__ring.on === 0);
   await set.locator('#ringtone input[value=windchimes]').check(); await set.locator('#ringtone [data-ring=vib]').uncheck(); assert.deepEqual(await set.evaluate(() => JSON.parse(localStorage.getItem('alfrzo.ring'))), { id: 'windchimes', vol: 0.8, vib: false, on: true });
   await set.waitForFunction(() => window.__ring.on === 1 && window.__ring.len === 4);
+  // the 100 Islamic ones: five groups beside the usual 20; one is heard, chosen, and its group is open after a new page load
+  await set.click('#ringtone [data-play=windchimes]'); await set.waitForFunction(() => window.__ring.on === 0);
+  assert.deepEqual(await set.locator('#ringtone .rg-tabs .chip').evaluateAll(l => l.map(b => b.dataset.group + b.querySelector('small').textContent)), ['usual20', 'daff20', 'voice30', 'ney20', 'oud20', 'nature10']);
+  await set.click('#ringtone [data-group=voice]'); assert.equal(await set.locator('#ringtone .rg-row').count(), 30); assert.match(await set.locator('#ringtone .rg-note:not([hidden])').last().innerText(), /no instrument/);
+  await set.locator('#ringtone input[value=i-fajr]').check(); await set.waitForFunction(() => window.__ring.on === 1 && window.__ring.len > 5); assert.equal(await set.evaluate(() => JSON.parse(localStorage.getItem('alfrzo.ring')).id), 'i-fajr');
+  await go(set, '/settings'); await set.waitForSelector('#ringtone [data-group=voice][aria-pressed=true]'); assert.equal(await set.locator('#ringtone input[value=i-fajr]').isChecked(), true);
+  await set.click('#ringtone [data-group=usual]'); assert.equal(await set.locator('#ringtone .rg-row').count(), 20);
   // an own ringtone from a file of the phone: the chosen piece of it, kept on the device only, and chosen at once
   const hz = 8000, sec = 50, wav = Buffer.alloc(44 + hz * sec); wav.write('RIFF', 0); wav.writeUInt32LE(36 + hz * sec, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(hz, 24); wav.writeUInt32LE(hz, 28); wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write('data', 36); wav.writeUInt32LE(hz * sec, 40);
   for (let i = 0; i < hz * sec; i++) wav[44 + i] = 128 + 30 * Math.sin((2 * Math.PI * (i < 20 * hz ? 300 : 700) * i) / hz);

@@ -1390,10 +1390,12 @@ html:has(body.qn-night){color-scheme:dark}
 .qn-night a{color:#9cc3ff} .qn-night h1,.qn-night h2,.qn-night h3{color:var(--ink)} .qn-night ::selection{background:rgba(246,196,69,.35)} .qn-night :focus-visible{outline-color:#f6c445}
 
 /* page heading: a banner with the picture of the design */
-.qn-on .page-title{container-type:inline-size;position:relative;isolation:isolate;gap:12px;min-height:92px;margin:10px 0 18px;padding:14px 16px;border:1.5px solid transparent;border-radius:24px;overflow:hidden;box-shadow:0 0 22px rgba(37,224,200,.14);background:linear-gradient(#03142c,#03142c) padding-box,var(--neon) border-box}
-/* the picture is clear from edge to edge: its own sky goes on behind the title, nothing is faded or shaded */
-.qn-on .page-title::before{--ph:min(100%,calc(25cqw + 14px));content:"";position:absolute;z-index:-1;inset:0;background:url(/img/quran/head-s.webp) 100% 100%/auto var(--ph) no-repeat,linear-gradient(180deg,#03142c,#042c50 45%,#0c3a64) 0 100%/100% var(--ph) no-repeat} @media(min-width:700px){.qn-on .page-title::before{background-image:url(/img/quran/head.webp),linear-gradient(180deg,#03142c,#042c50 45%,#0c3a64)}} [dir=rtl] .qn-on .page-title::before{transform:scaleX(-1)}
-.qn-on .page-title h1{font-family:var(--font-serif);font-size:calc(25px*var(--fs,1));color:#ffd76a;text-align:start!important;text-shadow:none}
+.qn-on .page-title{container-type:inline-size;position:relative;isolation:isolate;gap:12px;min-height:92px;margin:10px 0 18px;padding:14px 16px;border:1.5px solid transparent;border-radius:24px;overflow:hidden;box-shadow:0 0 22px rgba(37,224,200,.14);background:linear-gradient(#27467e,#27467e) padding-box,var(--neon) border-box}
+/* the sky of the picture at its left edge, for the room beside it */
+.qn-on{--sky:linear-gradient(180deg,#27467e 0%,#30538e 20%,#375993 32%,#4e679b 45%,#5b6f9d 58%,#70799a 70%,#8e828c 80%,#a88577 90%,#91736c 100%)}
+/* the picture of the Reels page; its own sky goes on behind the title (same colours at the left edge), nothing is faded or shaded */
+.qn-on .page-title::before{--ph:min(100%,calc(25cqw + 14px));content:"";position:absolute;z-index:-1;inset:0;background:url(/img/look/dusk-s.webp) 100% 100%/auto var(--ph) no-repeat,var(--sky) 0 100%/100% var(--ph) no-repeat} @media(min-width:700px){.qn-on .page-title::before{background-image:url(/img/look/dusk.webp),var(--sky)}} [dir=rtl] .qn-on .page-title::before{transform:scaleX(-1)}
+.qn-on .page-title h1{font-family:var(--font-serif);font-size:calc(25px*var(--fs,1));color:#fff;text-align:start!important;text-shadow:none}
 .qn-on .page-title:not(:has(.btn),.rl-strip) h1:not(.sr-only){min-width:min-content;max-width:calc(72cqw - 52px);margin-inline-end:auto;text-wrap:balance} .qn-on .page-title:not(:has(.btn),:has(.back),.rl-strip) h1:not(.sr-only){max-width:64cqw} @media(max-width:699px){.qn-on .page-title:not(:has(.btn),.rl-strip) h1:not(.sr-only){font-size:calc(23.5px*var(--fs,1))}} @media(max-width:359px){.qn-on .page-title:not(:has(.btn),.rl-strip) h1:not(.sr-only){font-size:calc(20px*var(--fs,1))}}   /* the title stays on the open sky */
 html:not([lang=en]) .qn-on .page-title h1{font-family:inherit}
 /* phones: a long title takes two lines instead of being cut */
@@ -1492,7 +1494,7 @@ html:not([lang=en]) .qn-on .page-title h1{font-family:inherit}
 .qn-night .switch input{background:#33447a;box-shadow:inset 0 0 0 1.5px #7f95cc} .qn-on .switch input:checked{background:#e2a83a;box-shadow:none} .qn-on input[type=checkbox],.qn-on input[type=radio],.qn-on input[type=range]{accent-color:#f0a91c}
 .qn-on .dash-tile .small,.qn-on .stat-grid .stat span{color:var(--n-soft)} .qn-on .dash-tile b{color:var(--n-w)} .qn-on .dash-tile[data-tone] b{color:var(--n-gold)} .qn-on .dash-tile[data-tone]{--c:#e2a83a}
 .qn-on .utabs button[aria-selected=true]{color:var(--n-gold);border-color:#f6c445}
-.qn-on .sp-cover{background:url(/img/quran/banner.webp) 62% 50%/cover} .qn-on .sp-cover svg.dusk{display:none}
+.qn-on .sp-cover{background:url(/img/reels/strip.webp) 70% 60%/cover} .qn-on .sp-cover svg.dusk{display:none}
 
 /* tools */
 .qn-on .dy-cal .day.now{background:linear-gradient(180deg,#ffe08a,#f0a91c);color:#2b1a00;box-shadow:0 0 14px rgba(246,196,69,.5)} .qn-on .dy-cal .day.now small{color:#4a3200}
@@ -1509,7 +1511,7 @@ html:not([lang=en]) .qn-on .page-title h1{font-family:inherit}
 .qn-night [class*=rl-]{--t:color-mix(in srgb,var(--m) 26%,#0a142e)} .qn-night :is(.rlx,.rl-on){--paper:linear-gradient(180deg,#0f1c3e,#0a142e)}
 body.qn-night.rl-on{background:radial-gradient(1100px 700px at 80% 300px,color-mix(in srgb,var(--m) 34%,transparent),transparent 70%),linear-gradient(180deg,#050b1c,#071028 60%,#040817) #050b1c}
 /* the picture without the open Quran: a plaque and the HARAM / MAKRUH signs stand in front of it */
-.qn-night .rl-hero{--hero:url(/img/quran/banner.webp)!important;--hx:68%!important} .qn-night .rl-quote,.qn-night .rl-lang{color:#f2f6ff} .qn-night .rl-lang button[aria-pressed=true]{background:linear-gradient(180deg,#ffe08a,#f0a91c);color:#2b1a00}
+.qn-night .rl-hero{--hero:url(/img/reels/strip-l.webp)!important;--hx:84%!important} @media(min-width:900px){.qn-night .rl-hero::after{width:auto;inset:0;background:url(/img/look/dusk.webp) 100% 100%/auto 100% no-repeat,var(--sky)} [dir=rtl] .qn-night .rl-hero::after{transform:scaleX(-1)}} .qn-night .rl-quote,.qn-night .rl-lang{color:#f2f6ff} .qn-night .rl-lang button[aria-pressed=true]{background:linear-gradient(180deg,#ffe08a,#f0a91c);color:#2b1a00}
 .qn-night .rl-tab{background:linear-gradient(180deg,color-mix(in srgb,var(--m) 34%,#0a142e),#0a142e);color:#f2f6ff;box-shadow:0 0 12px color-mix(in srgb,var(--m) 45%,transparent)} .qn-night .rl-tab[aria-current]{background:linear-gradient(180deg,var(--m),var(--d));color:#fff;box-shadow:0 0 0 1.5px #ffe9a3,0 0 18px color-mix(in srgb,var(--m) 80%,transparent)}
 .qn-night .rl-card{background:linear-gradient(180deg,color-mix(in srgb,var(--m) 24%,#0a142e),#0a142e) padding-box,var(--gold-l) border-box;box-shadow:0 0 16px color-mix(in srgb,var(--m) 45%,transparent)} .qn-night .rl-names{color:#fff} .qn-night .rl-names span[lang=en]{color:#c4d0ec} .qn-night .rl-names span[lang=ur]{color:#ffe9b0}
 .qn-night .rl-more{color:#fff} .qn-night .rl-gold{color:#2a1a02} .qn-night :is(.rl-verse,.rl-ar,.rl-note,.rl-chip,.rl-act,.rl-act-names h2,.rl-step){color:#f2f6ff} .qn-night .rl-verse .qr-tr{color:#dbe6ff} .qn-night :is(.rl-verse .qr-daysrc,.rl-credit,.rl-step small){color:#b4c2e0}
@@ -1726,7 +1728,7 @@ html.mq-lock,html.mq-lock body{overflow:hidden} .mq.full{position:fixed;inset:0;
 .rg-row label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;cursor:pointer} .rg-row input{flex:none;width:20px;height:20px;padding:0;margin:0;accent-color:#f0a91c;box-shadow:none!important} .rg-no{min-width:1.4em;color:var(--muted);font-size:calc(13px*var(--fs,1));text-align:center} .rg-row:has(input:checked){border-color:#f0a91c;box-shadow:inset 0 0 0 1px #f0a91c} .rg-row.on .rg-play{color:#f0a91c} .rg.off .rg-list,.rg.off .rg-vol{opacity:.55}
 @media(prefers-reduced-motion:reduce){:is(.call-in,.cn-in) .cn-ring svg{animation:none}}
 /* an own ringtone: a piece of a file of the phone */
-.rg-add{justify-content:center;gap:8px} .rg-note{margin:8px 0 12px} .rg-own{margin-bottom:14px} .rg-row label b{overflow-wrap:anywhere} .rg-del{color:#d64545}
+.rg-tabs{margin:4px 0 10px} .rg-tabs .chip small{margin-inline-start:6px;opacity:.7} .rg-add{justify-content:center;gap:8px} .rg-note{margin:8px 0 12px} .rg-own{margin-bottom:14px} .rg-row label b{overflow-wrap:anywhere} .rg-del{color:#d64545}
 .rg-sheet form{display:grid;gap:14px;margin:0} .rg-sheet .rg-pos{display:flex;align-items:center;gap:8px;margin-top:8px;direction:ltr} .rg-sheet .rg-pos input{flex:1;min-width:0;height:30px;padding:0;accent-color:#f0a91c;border:0!important;background:none!important;box-shadow:none!important} .rg-sheet .rg-pos .iconbtn{flex:none;font-size:22px;font-weight:700;line-height:1}
 .rg-play30{display:grid;gap:8px} .rg-at{font-variant-numeric:tabular-nums} .rg-bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;direction:ltr} .rg-bar i{display:block;height:100%;width:0;background:#f0a91c;transition:width .25s linear} .rg-msg{margin:0;color:#d64545;font-weight:600} .rg-btns{gap:10px;flex-wrap:wrap} .rg-btns .btn{flex:1 1 auto;justify-content:center;min-height:46px} .rg-where[hidden],.rg-msg[hidden],.rg-own[hidden]{display:none}
 
