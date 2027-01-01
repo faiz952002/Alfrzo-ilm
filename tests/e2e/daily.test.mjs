@@ -510,10 +510,12 @@ test('T9: learn - today\'s hadith and dua (the same as on their pages), reading 
   // the owner's picture: banner, eight picture cards in this order, coloured pictures in the bottom bar - and every one of them loads
   assert.deepEqual(await page.locator('.ln-big').evaluateAll(l => l.map(e => e.dataset.k)), ['dua', 'qa', 'rulings', 'names', 'cats', 'ask', 'quran', 'hadith']);
   assert.match(await page.locator('.lk-hero').innerText(), /Seek Knowledge…\s+Build a Better Life/);
+  await page.waitForFunction(() => document.querySelector('.lk-hero img')?.naturalWidth > 0); // the banner's photo is there
   assert.equal(await page.locator('.brand').evaluate(e => e.querySelector('span').firstChild.data + e.querySelector('em').textContent), 'Alfrzo Ilm');
   const broken = await page.locator('.ln-pic, .bottomnav img, .brand img, .premium-btn img').evaluateAll(async l => { for (const i of l) i.loading = 'eager'; await Promise.all(l.map(i => i.decode().catch(() => {}))); return [l.length, ...l.filter(i => !i.naturalWidth || Math.abs(i.naturalWidth / i.naturalHeight - i.getAttribute('width') / i.getAttribute('height')) > .03).map(i => i.src)]; });
   assert.deepEqual(broken, [15]);
   assert.deepEqual(await page.locator('.ln-rows').evaluateAll(l => l.map(e => e.querySelectorAll('.ln-row').length)), [6, 6], 'daily tools: six rows; worship and learning: six rows');
+  assert.deepEqual(await page.locator('.ln-rows').first().locator('img').evaluateAll(l => l.map(i => i.getAttribute('src'))), ['prayer', 'hijri', 'tasbeeh', 'qibla', 'zakat', 'wallpapers'].map(k => `/img/home10/${k}.webp`), 'the daily tools have the photos of Home');
   await shot(page, 'learn');
   await page.click('.ln-big[data-k="hadith"]'); await page.waitForSelector('h1:has-text("Hadith")');
   const r = await fetch(stack.url + '/learn'); assert.equal(r.status, 200); assert.match(await r.text(), /<title>सीखें · Learn/);
