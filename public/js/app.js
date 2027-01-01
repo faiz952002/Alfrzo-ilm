@@ -1,6 +1,7 @@
 import { S, isConfigured, initClient, loadProfile, loadCategories, isAdmin, isScholarRole } from './store.js';
 import { t, getLang, setLang, initLang, loadLang } from './i18n.js';
 import { followLang, langCode, langSheet } from './langsheet.js';
+import { watchFit } from './fit.js';
 import { applyTextSize } from './textsize.js';
 import './i18n.v2.js';
 import './i18n.ui3.js';
@@ -196,7 +197,7 @@ function openDrawer() {
 }
 
 function buildShell(root) {
-  clear(root);
+  clear(root); watchFit(root);
   bellEl = h('a.iconbtn', { href: '/notifications', 'aria-label': t('nav.notifications') }, icon('bell'));
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
     h('a.brand', { href: '/' }, lookImg('img.brand-logo', 'logo.webp', { width: 62, height: 56 }), h('span', 'Alfrzo ', h('em', h('i', 'I'), h('i', 'l'), h('i', 'm')), h('small', bullets(t('home3.tagline'))))),
@@ -234,9 +235,9 @@ S.pollUnread = pollUnread;
 function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m => m.initCallRequests()).catch(() => {}); }
 
 // the language is saved on the account too (profiles.language). If the database does not accept a language yet
-// (Urdu / Arabic need the constraint change), it stays on this device only; the page language always changes at once.
+// (the seven languages of migration 033), it stays on this device only; the page language always changes at once.
 async function setAppLang(code) {
-  if (code === getLang()) return;
+  if (code === getLang()) { setLang(code); forgetSnaps(); view.querySelector('.h9-lang')?.remove(); return; }   // (English chosen on the first visit)
   await loadLang(code);
   // the same place on the page, and what was typed there, after it is drawn in the new language
   const y = scrollY, boxes = () => [...view.querySelectorAll('textarea,input')].filter(e => /^(textarea|text|search|number|email|tel|url)$/.test(e.type));
@@ -290,7 +291,7 @@ function prefetchPage() {
 
 async function boot() {
   initLang();
-  const words = loadLang(getLang());      // the Urdu / Arabic texts; nothing to wait for in Hindi and English
+  const words = loadLang(getLang());      // the texts of the chosen language; nothing to wait for in Hindi and English
   applyTextSize(); applyNight();
   prefetchPage();
   watchInstall();

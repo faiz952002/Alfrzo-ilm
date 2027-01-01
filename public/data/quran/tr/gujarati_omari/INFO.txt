@@ -1,0 +1,18 @@
+Gujarati Translation - Rabella Al-Omari (version 1.1.4)
+Translated by Rabella Al-Omari. Developed under the supervision of the Rowwad Translation Center.
+Source: QuranEnc.com - https://quranenc.com/en/browse/gujarati_omari
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Gujarati
+# Translation ID: gujarati_omari
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/gujarati_omari
+# Last update: 2026-12-23 17:10:37 (v1.1.4-csv.1)
+# Check for updates: https://quranenc.com/check/gujarati_omari/v1.1.4-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

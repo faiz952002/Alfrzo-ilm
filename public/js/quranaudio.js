@@ -61,7 +61,7 @@ export function deviceVoice() {
   const find = () => sp.getVoices().find(v => /^hi([-_]|$)/i.test(v.lang)) || null;
   return new Promise(res => { if (sp.getVoices().length) return res(find()); const end = () => { clearTimeout(tm); res(find()); }, tm = setTimeout(end, 1500); sp.addEventListener?.('voiceschanged', end, { once: true }); });
 }
-const nameOf = r => (getLang() === 'hi' ? r.hi_ : getLang() === 'en' ? r.en : r.ar);
+const nameOf = r => (getLang() === 'hi' ? r.hi_ : /^(ur|ar)$/.test(getLang()) ? r.ar : r.en);
 const KEY = 'alfrzo.quran.reciter';
 export const reciter = () => { let id = null; try { id = localStorage.getItem(KEY); } catch { /* private mode */ } return RECITERS.find(r => r.id === id) || RECITERS[0]; };
 const setReciter = id => { try { localStorage.setItem(KEY, id); } catch { /* private mode */ } };

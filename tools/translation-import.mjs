@@ -41,6 +41,43 @@ export const TRANSLATIONS = [
     title: 'English Translation - Rowwad Translation Center',
     description: 'Translated by the team of the Rowwad Translation Center, in cooperation with the Rabwah Dawah Association, the Islamic Content Service Association in Languages, and the IslamHouse.com website.',
   },
+  // (QuranEnc.com has no Marathi translation)
+  {
+    id: 'bengali_rwwad', lang: 'bn', dir: 'ltr', version: '1.1.4', file: 'bengali_rwwad_v1.1.4-csv.1.csv',
+    sha256: 'c298065a3f0319839be9afe8a3fa0c75c38bc0c1c7c4a7c5a14d773d71cf9fd2',
+    title: 'Bengali Translation - Rowwad Translation Center',
+    description: 'Translated by the team of Rowwad Translation Center, in cooperation with the Dawah Association in Rabwah, the Islamic Content Service Association in Languages, and the IslamHouse.com website.',
+  },
+  {
+    id: 'gujarati_omari', lang: 'gu', dir: 'ltr', version: '1.1.4', file: 'gujarati_omari_v1.1.4-csv.1.csv',
+    sha256: 'c50a0965b4f0f4a638a83548c155d797de2e8e965a27b8c7c2973ba4a3daf63c',
+    title: 'Gujarati Translation - Rabella Al-Omari',
+    description: 'Translated by Rabella Al-Omari. Developed under the supervision of the Rowwad Translation Center.',
+  },
+  {
+    id: 'tamil_omar', lang: 'ta', dir: 'ltr', version: '1.0.4', file: 'tamil_omar_v1.0.4-csv.1.csv',
+    sha256: '6a07beeeb18ab2cbfaeac4fae5b73f99e856bc10233a0048f37aeacba6889299',
+    title: 'Tamil Translation - Omar Sharif',
+    description: 'Translated by Shaykh Omar Sharif ibn Abdussalam',
+  },
+  {
+    id: 'telugu_muhammad', lang: 'te', dir: 'ltr', version: '1.0.9', file: 'telugu_muhammad_v1.0.9-csv.1.csv',
+    sha256: '3d12fc1a01d59e1cb6d5bf8cba0b3faf32652e7766a8a67bc8ce3e30340907c4',
+    title: 'Telugu Translation - Abdurrahim ibn Muhammad',
+    description: 'Translated by Abdurrahim ibn Muhammad',
+  },
+  {
+    id: 'malayalam_kunhi', lang: 'ml', dir: 'ltr', version: '1.0.3', file: 'malayalam_kunhi_v1.0.3-csv.1.csv',
+    sha256: 'e30ed4eb3df707b9c2e4314358d56bcd50dff3860eb3a8ea2c703ae39dfbbc59',
+    title: 'Malayalam Translation - Abdul Hamid Haidar and Kunhi Muhammad',
+    description: 'Translated by Abdul Hamid Haidar Al-Madani and Kunhi Muhammad.',
+  },
+  {
+    id: 'kannada_hamza', lang: 'kn', dir: 'ltr', version: '1.0.3', file: 'kannada_hamza_v1.0.3-csv.1.csv',
+    sha256: '7bdf479b67ea3b62dbdd283efeac05d346eb734857337703570b62c011a049ac',
+    title: 'Kannada Translation - Hamza Butur',
+    description: 'Translated by Muhammad Hamza Batur and developed under the supervision of Rowwad Translation Center',
+  },
 ];
 export const BROWSE = id => `https://quranenc.com/en/browse/${id}`;
 const csvUrl = f => `https://quranenc.com/downloads/csv/${f}`;

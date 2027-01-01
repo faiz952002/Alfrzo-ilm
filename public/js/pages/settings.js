@@ -4,6 +4,7 @@ import { S, errMsg, requireAuth, loadProfile } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import '../i18n.pages.js';
 import '../i18n.push.js';
+import { LANGS } from '../langsheet.js';
 import { pushSupported, pushState, pushOn, pushOff, installed, isIos, canInstall, install, onInstallChange } from '../push.js';
 import { h, icon, toast, confirmBox, busy, modal } from '../ui.js';
 import { pageTitle } from '../components.js';
@@ -68,7 +69,7 @@ export default async function settings(view, ctx) {
   paintPhoto();
 
   const name = h('input', { id: 'dn', maxlength: 60, value: p.display_name, required: true, autocomplete: 'nickname', dir: 'auto', 'aria-describedby': 'dn-hint' });
-  const lang = h('select', { id: 'lg' }, [['hi', 'हिन्दी'], ['en', 'English'], ['ur', 'اردو'], ['ar', 'العربية']].map(([v, l]) => h('option', { value: v }, l)));
+  const lang = h('select', { id: 'lg' }, LANGS.map(([v, l]) => h('option', { value: v, lang: v }, l)));
   lang.value = getLang();
   const perr = h('div.err', { role: 'alert' });
   const pbtn = h('button.btn.block', { type: 'submit', disabled: true }, t('set.save'));
@@ -79,11 +80,11 @@ export default async function settings(view, ctx) {
     const dn = name.value.replace(/\s+/g, ' ').trim(), bad = nameProblem(dn);
     if (bad) { perr.textContent = t(bad); name.focus(); return; }
     busy(pbtn, true);
-    // the language goes with the name; if the database does not accept it yet (Urdu / Arabic), the name is still saved
+    // the language goes with the name; if the database does not accept it yet (before migration 033), the name is still saved
     // and the language stays on this device (see app.js)
     const save = payload => { try { return S.sb.from('profiles').update(payload).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { return Promise.resolve({ error: x }); } };
     let r = await save({ display_name: dn, language: lang.value });
-    if (r.error && ['ur', 'ar'].includes(lang.value)) r = await save({ display_name: dn });
+    if (r.error && !['hi', 'en'].includes(lang.value)) r = await save({ display_name: dn });
     busy(pbtn, false);
     if (r.error) { perr.textContent = errMsg(r.error); dirty(); return; }
     if (!r.data) { perr.textContent = t('err.forbidden'); return; }   // nothing was updated (not the owner / signed out)

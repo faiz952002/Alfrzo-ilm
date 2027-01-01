@@ -4,7 +4,7 @@
 // off. Below the picture: the language, the daily tools, the latest articles and the verse of the day, as before.
 // Every card opens an existing page; the articles and the verse come from the same data as the Learn page.
 import { S, catHref } from '../store.js';
-import { t, addStrings } from '../i18n.js';
+import { t, addStrings, langChosen } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.articles.js';
 import { h, icon, bullets } from '../ui.js';
@@ -82,9 +82,9 @@ export default async function home(view, ctx) {
       head(h('img.h9-book', { src: '/img/home9/book.webp', alt: '', width: 50, height: 44, decoding: 'async' }), t('h9.cats'), '/learn'),
       h('nav.h9-r4', { 'aria-label': t('h9.cats') }, learning().map(card)),
       h('a.h9-rem', { href: '/learn' }, h('img.h9-bulb', { src: '/img/home9/bulb.webp', alt: '', width: 55, height: 62, decoding: 'async' }), h('span', h('b', t('h9.rem')), h('small', t('h9.remT'))), h('i.h9-go', icon('chev')))),
-    // below the picture
+    // below the picture; the language is asked for only until one is chosen, then it is in the header
     h('div.h8.h9-more',
-      h('section.h9-lang', { 'aria-label': t('lang.pick') }, h('b', icon('globe'), t('lang.pick')), langRow(c => S.setAppLang(c))),
+      langChosen() ? null : h('section.h9-lang', { 'aria-label': t('lang.pick') }, h('b', icon('globe'), t('lang.pick')), langRow(c => S.setAppLang(c))),
       head8('clock', t('ln.daily'), '/daily'),
       h('nav.h8-tools', { 'aria-label': t('ln.daily') }, TOOLS.map(tool)),
       homeLibrary(ctx, head8('book', t('art.latest'), '/learn#library')),

@@ -7,6 +7,7 @@
 import { t, getLang } from '../i18n.js';
 import '../i18n.daily.js';
 import '../i18n.quran.js';
+import { LANG_NAME } from '../langsheet.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { S } from '../store.js';
@@ -34,7 +35,6 @@ export const loadAll = () => get('/data/quran/all.json.gz');           // [[vers
 export const loadTrText = id => get(`/data/quran/tr/${id}/text.json.gz`); // [[translation text, ...] per surah], no footnotes
 export const loadTrIndex = () => get('/data/quran/tr/index.json');      // [{ id, lang, dir, title, version, url }]
 export const loadTr = (id, n) => get(`/data/quran/tr/${id}/${n}.json.gz`); // [text | [text, footnotes], ...]
-const TR_LANG = { hi: 'हिन्दी', ur: 'اردو', en: 'English' };
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export const arNum = n => String(n).replace(/\d/g, d => AR_DIGITS[d]);
@@ -81,7 +81,8 @@ export function trChoice(list) {
   const c = store.get(TR);
   if (c === 'none' || list.some(x => x.id === c)) return c;
   if (getLang() === 'ar') return 'none';                                  // Arabic pages: the verse itself, until a translation is chosen
-  return (list.find(x => x.lang === getLang()) || list.find(x => x.lang === 'en') || { id: 'none' }).id;
+  const l = getLang() === 'mr' ? 'hi' : getLang();                        // there is none in Marathi: the Hindi one, in the same letters
+  return (list.find(x => x.lang === l) || list.find(x => x.lang === 'en') || { id: 'none' }).id;
 }
 const trText = x => Array.isArray(x) ? x[0] : x;
 
@@ -140,16 +141,18 @@ async function home(view, ctx) {
     : null;
 
   const dayRef = ayahOfDay(index, today()), dayS = index.surahs[dayRef.s - 1];
-  // the verse of the day: Arabic with the chosen translation, and beside it the Hindi, Urdu and English translations
+  // the verse of the day: Arabic with the chosen translation, and beside it the Hindi, Urdu and English translations (and
+  // the one of the app's language)
   const pill = () => h('small.ln-ref', { title: t('qn.dayRead') }, icon('quran'), h('bdi', `${surahName(dayS)} ${dayRef.s}:${dayRef.v}`));
   const dayLink = h('a.qr-day', { href: `/quran/${dayRef.s}#v-${dayRef.v}` }, h('div.skeleton')), dayTrs = h('div.qn-trs');
   Promise.all([loadSurah(dayRef.s), trOfAyah(dayRef.s, dayRef.v)]).then(([a, tx]) => { if (ctx.alive()) dayLink.replaceChildren(ar(a[dayRef.v - 1], 'p.qr-ar.qr-dayar'), ...tx, pill()); })
     .catch(() => { if (ctx.alive()) dayLink.replaceChildren(pill()); });
   loadTrIndex().then(async l => {
-    const rows = await Promise.all(l.map(tr => loadTr(tr.id, dayRef.s).then(x => [tr, trText(x[dayRef.v - 1])]).catch(() => null)));
+    const mine = l.filter(x => ['hi', 'ur', 'en', getLang()].includes(x.lang) || x.id === trChoice(l));
+    const rows = await Promise.all(mine.map(tr => loadTr(tr.id, dayRef.s).then(x => [tr, trText(x[dayRef.v - 1])]).catch(() => null)));
     if (!ctx.alive()) return;
     const got = rows.filter(Boolean), chosen = trChoice(l);   // on phones the chosen one is not shown twice
-    dayTrs.replaceChildren(...got.map(([tr, x]) => h('div.qn-tr' + (tr.id === chosen ? '.cur' : ''), { 'data-l': tr.lang }, h('b', { lang: tr.lang }, TR_LANG[tr.lang] || tr.lang), h('p', { lang: tr.lang, dir: tr.dir }, x))),
+    dayTrs.replaceChildren(...got.map(([tr, x]) => h('div.qn-tr' + (tr.id === chosen ? '.cur' : ''), { 'data-l': tr.lang }, h('b', { lang: tr.lang }, LANG_NAME[tr.lang] || tr.lang), h('p', { lang: tr.lang, dir: tr.dir }, x))),
       ...(got.length ? [h('p.small.muted.qn-trsrc', { lang: 'en', dir: 'ltr' }, got.map(([tr]) => `${tr.title} (${tr.version})`).join(' · ') + ' · QuranEnc.com')] : []));
   }).catch(() => {});
   const dayBox = h('section.qn-verse', h('h2.qn-daytab', icon('star'), t('qr.day')),
@@ -348,7 +351,7 @@ async function surah(view, ctx, n) {
   const attachTr = list => {
     trs = list;
     sel = h('select.qr-trsel', { 'aria-label': t('qr.tr'), onchange: () => { store.set(TR, sel.value); showTr(sel.value); } },
-      h('option', { value: 'none' }, t('qr.trNone')), ...trs.map(x => h('option', { value: x.id, lang: x.lang }, TR_LANG[x.lang] || x.lang)));
+      h('option', { value: 'none' }, t('qr.trNone')), ...trs.map(x => h('option', { value: x.id, lang: x.lang }, LANG_NAME[x.lang] || x.lang)));
     sel.value = trChoice(trs);
     if (trs.length) trSlot.append(h('label.row.qr-trpick', h('span.small.muted', t('qr.tr')), sel));
     trReady = sel.value !== 'none' ? showTr(sel.value) : null;

@@ -1,0 +1,18 @@
+Malayalam Translation - Abdul Hamid Haidar and Kunhi Muhammad (version 1.0.3)
+Translated by Abdul Hamid Haidar Al-Madani and Kunhi Muhammad.
+Source: QuranEnc.com - https://quranenc.com/en/browse/malayalam_kunhi
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Malayalam
+# Translation ID: malayalam_kunhi
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/malayalam_kunhi
+# Last update: 2021-05-30 (v1.0.3-csv.1)
+# Check for updates: https://quranenc.com/check/malayalam_kunhi/v1.0.3-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

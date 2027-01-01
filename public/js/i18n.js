@@ -1,4 +1,4 @@
-// Hindi + English texts. t('key', {param}) -> string. Falls back to English, then to the key itself.
+// The app's texts in 11 languages (Hindi and English here). t('key', {param}) -> string. Falls back to English, then to the key itself.
 // Religious wording is kept simple on purpose: the app never invents rulings, only scholars answer.
 const KEY = 'askdeen.lang';
 const safe = fn => { try { return fn(); } catch { return null; } };
@@ -10,7 +10,7 @@ const hi = {
   email: 'ईमेल', password: 'पासवर्ड', login: 'लॉगिन', signup: 'साइन अप', logout: 'लॉगआउट', search: 'खोजें',
   loadmore: 'और दिखाएँ', viewall: 'सब देखें', like: 'पसंद', save: 'सेव', share: 'शेयर', report: 'रिपोर्ट', helpful: 'मददगार',
   follow: 'फ़ॉलो', followers: 'फ़ॉलोअर', answers: 'जवाब', scholar: 'आलिम', verified: 'सत्यापित आलिम', notfound: 'यह पेज नहीं मिला।',
-  'lang.title': 'भाषा / Language', 'lang.cur': 'हिन्दी', 'lang.switch': 'भाषा बदलें', 'nav.main': 'मुख्य मेन्यू', 'lang.pick': 'अपनी भाषा चुनें', 'lang.note': 'पूरा ऐप तुरंत इसी भाषा में दिखेगा। इसे कभी भी, किसी भी पेज से बदल सकते हैं।',
+  'lang.title': 'भाषा / Language', 'lang.cur': 'हिन्दी', 'lang.switch': 'भाषा बदलें', 'nav.main': 'मुख्य मेन्यू', 'lang.pick': 'अपनी भाषा चुनें', 'lang.part': 'लेख और अहकाम के कार्ड अभी हर भाषा में नहीं हैं: जहाँ अनुवाद नहीं है, वहाँ अंग्रेज़ी या हिन्दी दिखेगी।', 'lang.note': 'पूरा ऐप तुरंत इसी भाषा में दिखेगा। इसे कभी भी, किसी भी पेज से बदल सकते हैं।',
 
   'nav.home': 'होम', 'nav.qa': 'सवाल-जवाब', 'nav.ask': 'पूछें', 'nav.scholars': 'आलिम', 'nav.profile': 'प्रोफ़ाइल', 'nav.notifications': 'सूचनाएँ',
 
@@ -131,7 +131,7 @@ const en = {
   email: 'Email', password: 'Password', login: 'Log in', signup: 'Sign up', logout: 'Log out', search: 'Search',
   loadmore: 'Load more', viewall: 'View all', like: 'Like', save: 'Save', share: 'Share', report: 'Report', helpful: 'Helpful',
   follow: 'Follow', followers: 'followers', answers: 'answers', scholar: 'Scholar', verified: 'Verified scholar', notfound: 'This page was not found.',
-  'lang.title': 'Language / भाषा', 'lang.cur': 'English', 'lang.switch': 'Switch language', 'nav.main': 'Main menu', 'lang.pick': 'Choose your language', 'lang.note': 'The whole app changes at once. You can change it again on any page, at any time.',
+  'lang.title': 'Language / भाषा', 'lang.cur': 'English', 'lang.switch': 'Switch language', 'nav.main': 'Main menu', 'lang.pick': 'Choose your language', 'lang.part': 'Articles and ruling cards are not in every language yet: where there is no translation, you see them in English or Hindi.', 'lang.note': 'The whole app changes at once. You can change it again on any page, at any time.',
 
   'nav.home': 'Home', 'nav.qa': 'Q&A', 'nav.ask': 'Ask', 'nav.scholars': 'Scholars', 'nav.profile': 'Profile', 'nav.notifications': 'Notifications',
 
@@ -290,10 +290,11 @@ const ar = {
   'following.title': 'العلماء المتابَعون', 'following.empty': 'لم تتابع أي عالم بعد.',
 };
 
-const DICT = { hi, en, ur, ar };
+// Bengali, Gujarati, Marathi, Tamil, Telugu, Malayalam, Kannada: all their texts come from their files
+const DICT = { hi, en, ur, ar, bn: {}, gu: {}, mr: {}, ta: {}, te: {}, ml: {}, kn: {} };
 // Urdu and Arabic: only the first words of the app are in the code; all others come in one file per language, loaded when
 // that language is chosen (data/lang/*.json, packed by tools/lang-build.mjs, which writes the versions here).
-const MORE = { ur: '7f2abddb80', ar: 'ea02fe04c7' }, more = {}, asked = {};
+const MORE = { ur: '0f83e40463', ar: '0be6261275', bn: 'f4614717c7', gu: 'a9380479f4', mr: 'ca5aa7035e', ta: '3bbc7f13aa', te: '43afc29b74', ml: '7a414a57c1', kn: '7104f1fcc9' }, more = {}, asked = {};
 export function loadLang(l) {
   if (!MORE[l] || more[l]) return Promise.resolve(true);
   return asked[l] ||= fetch(`/data/lang/${l}.json.gz?v=${MORE[l]}`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -302,29 +303,42 @@ export function loadLang(l) {
 const RTL = { ur: true, ar: true };
 let lang = 'en';
 // the page direction follows the language (Urdu and Arabic are right-to-left)
-const setDir = l => safe(() => { document.documentElement.dir = RTL[l] ? 'rtl' : 'ltr'; });
+const setDir = l => safe(() => { document.documentElement.dir = RTL[l] ? 'rtl' : 'ltr'; fontFor(l); });
+// the letters of these languages (Noto Sans, like the rest of the app) are asked for only by people who read them; until
+// they are there, and offline, the phone's own letters are shown (--indic in app.css)
+const FONT = { bn: 'Bengali', gu: 'Gujarati', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', kn: 'Kannada' }, fonts = {};
+function fontFor(l) {
+  if (!FONT[l] || fonts[l]) return;
+  const e = fonts[l] = document.createElement('link'); e.rel = 'stylesheet';
+  e.href = `https://fonts.googleapis.com/css2?family=Noto+Sans+${FONT[l]}:wght@400;600;700;800&display=swap`; document.head.append(e);
+}
 
 export const getLang = () => lang;
 export const isRtl = () => !!RTL[lang];
 // dates and times in the app's language, always with the digits 0-9 as everywhere else on the pages
-const LOCALE = { hi: 'hi-IN-u-nu-latn', en: 'en-IN', ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn' };
+const LOCALE = { hi: 'hi-IN-u-nu-latn', en: 'en-IN', ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn', bn: 'bn-IN-u-nu-latn', gu: 'gu-IN-u-nu-latn', mr: 'mr-IN-u-nu-latn', ta: 'ta-IN-u-nu-latn', te: 'te-IN-u-nu-latn', ml: 'ml-IN-u-nu-latn', kn: 'kn-IN-u-nu-latn' };
 export const locale = (l = lang) => LOCALE[l] || LOCALE.en;
 // a language a scholar speaks: kept in English ("Urdu"), shown in the app's language
 const SPOKEN = { urdu: 'ur', hindi: 'hi', english: 'en', arabic: 'ar', bengali: 'bn', gujarati: 'gu', marathi: 'mr', tamil: 'ta', telugu: 'te', malayalam: 'ml', kannada: 'kn', persian: 'fa', punjabi: 'pa' }, names = {};
 export const langName = n => { const c = SPOKEN[String(n).trim().toLowerCase()]; try { return c && lang !== 'en' ? (names[lang] ||= new Intl.DisplayNames([lang], { type: 'language' })).of(c) : n; } catch { return n; } };
 export const comma = () => (RTL[lang] ? '، ' : ', ');
 export const has = key => (DICT[lang][key] ?? more[lang]?.[key]) !== undefined;        // is there a text in this language?
+// has the person chosen a language here? Until then Home asks for it (pages/home.js); from then on Home has the language
+// button in its header like every other page (html[data-lang-set] in app.css)
+let chosen = false;
+export const langChosen = () => chosen;
+const setChosen = on => { chosen = on; safe(() => document.documentElement.toggleAttribute('data-lang-set', on)); };
 export function setLang(l) {
-  lang = DICT[l] ? l : 'en';
+  lang = DICT[l] ? l : 'en'; setChosen(true);
   safe(() => localStorage.setItem(KEY, lang));
   safe(() => { document.documentElement.lang = lang; });
   setDir(lang);
 }
-// First visit: English. A visitor who has not chosen a language yet sees English; Hindi, Urdu and Arabic are one tap away.
+// First visit: English. A visitor who has not chosen a language yet sees English; the other ten are one tap away.
 // Not persisted until the person chooses.
 export function initLang() {
   const saved = safe(() => localStorage.getItem(KEY));
-  lang = DICT[saved] ? saved : 'en';
+  lang = DICT[saved] ? saved : 'en'; setChosen(!!DICT[saved]);
   safe(() => { document.documentElement.lang = lang; });
   setDir(lang);
 }

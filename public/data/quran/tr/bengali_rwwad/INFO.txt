@@ -1,0 +1,18 @@
+Bengali Translation - Rowwad Translation Center (version 1.1.4)
+Translated by the team of Rowwad Translation Center, in cooperation with the Dawah Association in Rabwah, the Islamic Content Service Association in Languages, and the IslamHouse.com website.
+Source: QuranEnc.com - https://quranenc.com/en/browse/bengali_rwwad
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Bengali
+# Translation ID: bengali_rwwad
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/bengali_rwwad
+# Last update: 2026-11-23 12:14:25 (v1.1.4-csv.1)
+# Check for updates: https://quranenc.com/check/bengali_rwwad/v1.1.4-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

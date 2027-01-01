@@ -4,7 +4,7 @@
 // The many small files come in packs (tools/quran-pack.mjs) and are kept one by one: some 25 trips to the server instead
 // of 270. The percent is counted in bytes that arrived, so it moves evenly; a moment without internet does not end it.
 import { t, getLang } from './i18n.js';
-import { langChip } from './langsheet.js';
+import { LANG_NAME, langChip } from './langsheet.js';
 import './i18n.quran.js';
 import { h, icon, modal, toast } from './ui.js';
 import { TF_NAME, loadTafsirIndex, tafsirChoice } from './qurantafsir.js';
@@ -12,8 +12,8 @@ import { ALL, ARABIC, SURAHS, jobsFor, tfFiles, trFiles } from './quranfiles.js'
 
 const CACHE = 'alfrzo-read-v1';   // READ in public/sw.js
 // sizes in MB, as the files travel (checked by tests/quran.test.mjs)
-export const MB = { arabic: 1.1, hindi_omari: 1, urdu_junagarhi: 1.9, english_rwwad: 0.6, hindi_mokhtasar: 0.8, urdu_saadi: 3, arabic_saadi: 2 };
-const TR_NAME = { hi: 'हिन्दी', ur: 'اردو', en: 'English' };
+export const MB = { arabic: 1.1, hindi_omari: 1, urdu_junagarhi: 1.9, english_rwwad: 0.6, bengali_rwwad: 0.9, gujarati_omari: 0.8, tamil_omar: 1, telugu_muhammad: 1.1, malayalam_kunhi: 1.1, kannada_hamza: 0.8,
+  hindi_mokhtasar: 0.8, urdu_saadi: 3, arabic_saadi: 2 };
 const usable = () => 'caches' in window && 'serviceWorker' in navigator;
 
 const here = f => new URL(f, location.origin).href;
@@ -90,7 +90,7 @@ export function offlineSheet(trs, trId) {
     const pick = (key, opts, val) => { const s = h('select', { 'data-pick': key, onchange: paint }, h('option', { value: '' }, t('qo.none')), ...opts); s.value = val; return s; };
     const size = h('b.qo-size'), fill = h('i'), pct = h('span.small'), bar = h('div.qo-bar', { hidden: true, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': t('qo.title') }, fill);
     const go = h('button.btn.gold', { type: 'submit' }, icon('download'), t('qo.start')), saved = h('div.qo-saved'), more = h('p.small.muted', { hidden: true }, t('qo.goOn'));
-    const tr = pick('tr', trs.map(a => h('option', { value: a.id }, TR_NAME[a.lang] || a.lang)), run ? run.tr : trs.some(a => a.id === trId) ? trId : '');
+    const tr = pick('tr', trs.map(a => h('option', { value: a.id }, LANG_NAME[a.lang] || a.lang)), run ? run.tr : trs.some(a => a.id === trId) ? trId : '');
     const tf = pick('tf', [], '');
     let tfs = [];
     function paint() { size.textContent = t('qo.size', { n: (MB.arabic + (MB[tr.value] || 0) + (MB[tf.value] || 0)).toFixed(1) }); }
@@ -101,7 +101,7 @@ export function offlineSheet(trs, trId) {
       bar.hidden = false; busy(true); show(run.p); run.step = () => show(Math.min(run.p, 0.999));
       run.end = ok => { if (ok) show(1); pct.textContent = t(ok ? 'qo.done' : 'qo.fail'); busy(false); paintSaved(); };
     }
-    const nameOf = id => (id === 'arabic' ? t('qo.arabic') : trs.some(a => a.id === id) ? `${t('qo.tr')}: ${TR_NAME[trs.find(a => a.id === id).lang]}` : `${t('qo.tf')}: ${TF_NAME[id]}`);
+    const nameOf = id => (id === 'arabic' ? t('qo.arabic') : trs.some(a => a.id === id) ? `${t('qo.tr')}: ${LANG_NAME[trs.find(a => a.id === id).lang]}` : `${t('qo.tf')}: ${TF_NAME[id]}`);
     async function paintSaved() {
       const parts = await savedParts(trs, tfs); if (!open) return;
       saved.replaceChildren(...(parts.length ? [h('b', t('qo.saved')), h('ul', ...parts.map(p => h('li', { 'data-saved': p }, icon('check'), nameOf(p)))),

@@ -70,6 +70,8 @@ M031=$M/031_wallpapers.sql
 RB031=supabase/rollback/031_revert_wallpapers.sql
 M032=$M/032_wallpapers_privacy.sql
 RB032=supabase/rollback/032_revert_wallpapers_privacy.sql
+M033=$M/033_languages.sql
+RB033=supabase/rollback/033_revert_languages.sql
 # body md5 + attributes + ACL of the five call functions 011 replaces
 f011() { q "$1" "select string_agg(p.proname||'|'||md5(p.prosrc)||'|'||p.provolatile::text||'|'||p.prosecdef||'|'||coalesce(array_to_string(p.proconfig, ','), '')||'|'||coalesce(p.proacl::text, ''), ';' order by p.proname)
                 from pg_proc p where p.oid = any (array['public.call_answer(uuid, boolean)','public.group_session_respond(uuid, boolean)','public.group_call_start(uuid)','public.call_join(uuid)','public.call_incoming()']::regprocedure[])"; }
@@ -1124,6 +1126,9 @@ say "[031, 032 and their rollbacks on m_rb010]"
 f1="$(fp "$K")"; msg="$(runmsg "$K" "$M032")"; f2="$(fp "$K")"
 expect "M32-1 032 before 031 refused" "$(echo "$msg" | grep -o MISSING_PREVIOUS | head -1)" "MISSING_PREVIOUS"
 expect "M32-1 database unchanged" "$f2" "$f1"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$M033")"; f2="$(fp "$K")"
+expect "M33-0 033 before 032 refused" "$(echo "$msg" | grep -o MISSING_PREVIOUS | head -1)" "MISSING_PREVIOUS"
+expect "M33-0 database unchanged" "$f2" "$f1"
 G0="$(sfp "$K")"; d0="$(data "$K")"
 run "$K" "$M031" || { say "  FAIL applying 031"; cat "$TMPD/err"; exit 1; }
 expect "M31-1 with 031: health" "$(hc "$K")" "41 of 41 checks passed"
@@ -1142,6 +1147,30 @@ expect "M32-3 no photo changed" "$(q "$K" "select md5(string_agg(w::text, '' ord
 f1="$(fp "$K")"; msg="$(runmsg "$K" "$M032")"; f2="$(fp "$K")"
 expect "M32-4 second run of 032 refused" "$(echo "$msg" | grep -o ALREADY_APPLIED | head -1)" "ALREADY_APPLIED"
 expect "M32-4 database unchanged" "$f2" "$f1"
+# 033: the 11 languages of the app on the account
+F32="$(sfps "$K")"; d32="$(data "$K")"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB033")"; f2="$(fp "$K")"
+expect "R33-1 rollback without 033 refused" "$(echo "$msg" | grep -o NOT_APPLIED | head -1)" "NOT_APPLIED"
+expect "R33-1 database unchanged" "$f2" "$f1"
+inject_failure "$M033"
+f1="$(fpns "$K")"; if run "$K" "$TMPD/broken.sql"; then expect "M33-1 broken 033 must fail" "applied" "refused"; fi; f2="$(fpns "$K")"
+expect "M33-1 rolled back completely" "$f2" "$f1"
+run "$K" "$M033" || { say "  FAIL applying 033"; cat "$TMPD/err"; exit 1; }
+expect "M33-2 with 033: health" "$(hc "$K")" "41 of 41 checks passed"
+expect "M33-2 existing data unchanged" "$(data "$K")" "$d32"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$M033")"; f2="$(fp "$K")"
+expect "M33-3 second run of 033 refused" "$(echo "$msg" | grep -o ALREADY_APPLIED | head -1)" "ALREADY_APPLIED"
+expect "M33-3 database unchanged" "$f2" "$f1"
+who="$(q "$K" "select id from profiles order by id limit 1")"; lang0="$(q "$K" "select language from profiles where id = '$who'")"
+for l in hi en ur ar bn gu mr ta te ml kn; do q "$K" "update profiles set language = '$l' where id = '$who'" >/dev/null; expect "M33-4 language $l is accepted" "$(q "$K" "select language from profiles where id = '$who'")" "$l"; done
+expect "M33-4 another word is refused" "$(q "$K" "update profiles set language = 'xx' where id = '$who'" 2>&1 | grep -o profiles_language_check | head -1)" "profiles_language_check"
+run "$K" "$RB033" || { say "  FAIL 033 rollback"; cat "$TMPD/err"; exit 1; }
+expect "R33-2 a language the earlier rule does not know becomes English" "$(q "$K" "select language from profiles where id = '$who'")" "en"
+expect "R33-2 schema equals the one before 033" "$(sfps "$K")" "$F32"
+f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB033")"; f2="$(fp "$K")"
+expect "R33-3 second rollback refused" "$(echo "$msg" | grep -o ALREADY_REVERTED | head -1)" "ALREADY_REVERTED"
+expect "R33-3 database unchanged" "$f2" "$f1"
+q "$K" "update profiles set language = '$lang0' where id = '$who'" >/dev/null
 run "$K" "$RB032" || { say "  FAIL 032 rollback"; cat "$TMPD/err"; exit 1; }
 expect "R32-2 schema equals the one before 032" "$(sfps "$K")" "$F0"
 f1="$(fp "$K")"; msg="$(runmsg "$K" "$RB032")"; f2="$(fp "$K")"

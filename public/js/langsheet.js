@@ -6,10 +6,15 @@ import { t, getLang } from './i18n.js';
 import { h, icon, modal } from './ui.js';
 import { S } from './store.js';
 
-export const LANGS = [['en', 'English', 'EN'], ['hi', 'हिन्दी', 'हि'], ['ur', 'اردو', 'اُر'], ['ar', 'العربية', 'عر']];
+// [code, its own name, the sign in the header]
+export const LANGS = [['en', 'English', 'EN'], ['hi', 'हिन्दी', 'हि'], ['ur', 'اردو', 'اُر'], ['ar', 'العربية', 'عر'], ['bn', 'বাংলা', 'বা'], ['gu', 'ગુજરાતી', 'ગુ'],
+  ['mr', 'मराठी', 'म'], ['ta', 'தமிழ்', 'த'], ['te', 'తెలుగు', 'తె'], ['ml', 'മലയാളം', 'മ'], ['kn', 'ಕನ್ನಡ', 'ಕ']];
+export const LANG_NAME = Object.fromEntries(LANGS.map(([c, name]) => [c, name]));
 export const langCode = () => LANGS.find(([c]) => c === getLang())[2];
 
-// the four languages, each in its own letters
+// the languages without articles and ruling cards of their own
+export const PARTLY = () => !/^(en|hi|ur)$/.test(getLang());
+// the languages, each in its own letters
 export const langRow = pick => h('div.lang-row', { role: 'group', 'aria-label': t('lang.title') }, LANGS.map(([c, name]) =>
   h('button', { type: 'button', lang: c, 'data-lang': c, 'aria-pressed': String(c === getLang()), onclick: () => pick(c) }, name)));
 
@@ -17,12 +22,12 @@ export function langSheet() {
   modal((sheet, close) => {
     sheet.classList.add('lang-sheet');
     sheet.append(h('div.qn-shead', h('h2', icon('globe'), t('lang.pick')), h('button.iconbtn.sm', { type: 'button', 'aria-label': t('qn.close'), onclick: close }, icon('x'))),
-      langRow(c => { close(); S.setAppLang(c); }), h('p.small.muted', t('lang.note')));
+      langRow(c => { close(); S.setAppLang(c); }), h('p.small.muted', t('lang.note'), PARTLY() ? ' ' + t('lang.part') : ''));
     requestAnimationFrame(() => sheet.querySelector('[aria-pressed=true]')?.focus());
   });
 }
 
-// the same choice inside a popup: a small button in its heading opens the four languages below it. The popup named by
+// the same choice inside a popup: a small button in its heading opens the languages below it. The popup named by
 // "key" is opened again in the new language once the page behind it is drawn (takeReopen, js/openbook.js).
 let reopen = null;
 export const takeReopen = () => { const k = reopen; reopen = null; return k && k.path === location.pathname && Date.now() - k.at < 15000 ? k.key : null; };
@@ -47,7 +52,7 @@ export function followLang(code) {
   try {
     const K = 'alfrzo.hadith.book', x = JSON.parse(read(K) || '{}') || {}, id = { hi: 'he-hi', en: 'he-en' }[code];   // the ids of data/hadith/tr.json
     if (!x.tr || (x.tr === 'none' && !x.trBack)) return;
-    if (id) { x.tr = id; delete x.trBack; } else if (code === 'ar') { x.tr = 'none'; x.trBack = true; } else return;    // Urdu: there is none yet, the one shown stays
+    if (id) { x.tr = id; delete x.trBack; } else if (code === 'ar') { x.tr = 'none'; x.trBack = true; } else return;    // the other languages have none yet: the one shown stays
     localStorage.setItem(K, JSON.stringify(x));
   } catch { /* storage blocked or unreadable: nothing to change */ }
 }
