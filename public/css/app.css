@@ -1454,6 +1454,14 @@ html:not([lang=en]) .qn-on .page-title h1{font-family:inherit}
 .qn-on .h5-reel{border-color:#e2a83a;box-shadow:0 0 14px rgba(226,168,58,.25)} .qn-on .h5-arrow{background:linear-gradient(180deg,var(--n-1),var(--n-0));color:var(--n-gold);border:1px solid #e2a83a;box-shadow:0 4px 12px var(--n-shade)}
 @media(max-width:899px){.hm-hero h1 :is(span,b){display:block}}
 
+/* Reels: the owner's strip (evening sky, moon and mosque), dark round back button, thin white line, white title */
+.qn-on .page-title.rl-strip{container-type:inline-size;display:flex;align-items:center;gap:0;aspect-ratio:4;min-height:0;padding:0 4.8%;border:0;border-radius:6.25%/25%;background:#33456d;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.qn-on .page-title.rl-strip::before{content:none} .rl-strip img{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block} [dir=rtl] .rl-strip img{transform:scaleX(-1)}
+.qn-on main .rl-strip .back{flex:none;width:max(40px,10.6cqw);height:max(40px,10.6cqw);border:0;border-radius:50%;background:rgba(27,31,46,.9);color:#fff} .qn-on main .rl-strip .back svg{width:74%;height:74%;stroke-width:2.1}
+.qn-on .page-title.rl-strip h1,html:not([lang=en]) .qn-on .page-title.rl-strip h1{position:relative;display:block;flex:1;margin:0;margin-inline-start:2.6cqw;padding:.2em 0 0;padding-inline-start:3.9cqw;overflow:visible;white-space:nowrap;font-family:inherit;font-weight:700;font-size:min(calc(7.6cqw*var(--fs,1)),9cqw);line-height:1.5;letter-spacing:-.01em;color:#fff;text-shadow:none}
+.rl-strip h1::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:max(1.5px,.22cqw);height:7.4cqw;transform:translateY(-50%);background:#fff} html[lang=ur] .qn-on .page-title.rl-strip h1{line-height:1.9;padding-top:0;font-size:min(calc(6.8cqw*var(--fs,1)),8cqw)}
+@media(min-width:900px){.qn-on .page-title.rl-strip{aspect-ratio:5;border-radius:5%/25%} .qn-on main .rl-strip .back{width:7.6cqw;height:7.6cqw} .qn-on .page-title.rl-strip h1,html:not([lang=en]) .qn-on .page-title.rl-strip h1{font-size:min(calc(5.4cqw*var(--fs,1)),6.4cqw)} .rl-strip h1::before{height:5.6cqw}}
+
 /* learn */
 .qn-on .ln-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
 .qn-on .page-title h1.sr-only{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;margin:-.4em 0!important;padding:.4em 0!important}
