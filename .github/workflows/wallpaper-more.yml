@@ -8,11 +8,12 @@ on:
     paths: [tools/wallpapers/more.json]
 permissions:
   contents: write
+  actions: read
 jobs:
   build:
     if: github.ref == 'refs/heads/claude/alfrzo-ilm-audit-nbyjn7'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       max-parallel: 1
       fail-fast: false
@@ -23,6 +24,9 @@ jobs:
         with:
           ref: claude/alfrzo-ilm-audit-nbyjn7
       - run: pip install --quiet pillow
+      - name: Take the photos that were fetched already
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: for r in $(jq -r '.runs[]?' tools/wallpapers/more.json); do gh run download "$r" -p 'wallsrc-*' -D "src/$r" || echo "nothing from $r"; done
       - run: python3 tools/wallpapers/build_more.py ${{ matrix.part }} 4
       - name: Add the pictures to the working branch
         run: |
