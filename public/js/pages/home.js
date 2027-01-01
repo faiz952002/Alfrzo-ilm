@@ -40,8 +40,9 @@ addStrings({
 });
 
 // a card of the picture: photo with its round sign, a coloured label, the round arrow. Two sizes of each photo.
-// The Holy Quran and Hadith have the owner's own photos. No sign on the Quran's: it would lie over a name on the wall.
-const PIC = { quran: 'holy-quran', hadith: 'hadith-books' };
+// The Holy Quran and Hadith have the owner's own photos, "Ask a scholar" the scholar of the Learn page. No sign on the
+// Quran's: it would lie over a name on the wall.
+const PIC = { quran: 'holy-quran', hadith: 'hadith-books', scholar: 'scholar-alim' };
 const card = ([key, href, title, w, x = 19, dy = 0, pic = PIC[key] || key]) => h('a.h9-c.h9-' + key, { href, style: `--x:${x};--dy:${dy}` },
   h('img', { src: `/img/home9/${pic}.webp`, srcset: `/img/home9/${pic}.webp ${Math.round(w * 1.4)}w, /img/home9/${pic}-l.webp ${w * 2}w`, sizes: `(min-width:900px) ${w}px, ${Math.ceil(w / 9.41)}vw`, alt: '', width: w, height: 170, decoding: 'async' }),
   h('span.h9-lb', h('b', title), h('i.h9-go', icon('arrowR'))));
