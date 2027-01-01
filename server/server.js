@@ -139,7 +139,7 @@ export function createServer(cfg = loadConfig(), log = console) {
     const home = pathname === '/';
     const heroPre = home ? '<link rel="preload" as="image" imagesrcset="/img/home9/hero.webp 1200w, /img/home9/hero-l.webp 2000w" imagesizes="(min-width:900px) 1000px, 96vw" type="image/webp" fetchpriority="high">'
       + ['Carlito-700', 'Caladea-700'].map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}.woff2" crossorigin>`).join('')
-      + ['logo', 'premium', 'nav-home', 'nav-mushaf', 'nav-reels', 'nav-learn', 'nav-profile'].map(f => `<link rel="preload" as="image" type="image/webp" href="/img/home9/${f}.webp">`).join('') : '';
+      + ['logo', 'premium', 'nav-home', 'nav-quran', 'nav-reels', 'nav-learn', 'nav-profile'].map(f => `<link rel="preload" as="image" type="image/webp" href="/img/home9/${f}.webp">`).join('') : '';
     if (home) html = html.replace('<body class="qn-on qn-night">', '<body class="qn-on qn-day is-home">').replace('<meta name="theme-color" content="#0a1836">', '<meta name="theme-color" content="#dbe7fd">');
     // an article of the library: its cover, its text and the list are fetched at once, not after the JavaScript ran
     const am = pathname.match(/^\/articles\/([a-z][a-z-]*)\/?$/);
