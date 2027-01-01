@@ -32,7 +32,7 @@ export default async function reels(view, ctx) {
   ctx.setTitle(t('reel.title'));
   const list = h('div.reels');
   // the head of the page: the owner's picture, with a real back button and the title in the reader's language
-  view.append(h('div.page-title.rl-strip', h('img', { src: '/img/reels/strip.webp', srcset: '/img/reels/strip.webp 1080w, /img/reels/strip-l.webp 2000w', sizes: '(min-width:900px) 984px, 94vw', alt: '', width: 1080, height: 270, decoding: 'async', fetchpriority: 'high' }),
+  view.append(h('div.page-title.rl-strip', h('img', { src: '/img/reels/strip.webp', srcset: '/img/reels/strip.webp 1280w, /img/reels/strip-l.webp 2000w', sizes: '(min-width:900px) 984px, 94vw', alt: '', width: 1280, height: 320, decoding: 'async', fetchpriority: 'high' }),
     h('button.back', { type: 'button', 'aria-label': t('back'), onclick: () => (history.length > 1 ? history.back() : S.go('/')) }, icon('arrowL')), h('h1', t('reel.title'))), list);
   list.append(...skeletons(1));
   const [r, lk] = await Promise.all([S.sb.from('reel_feed').select('*').order('created_at', { ascending: false }).limit(20), S.user ? S.sb.from('reel_likes').select('reel_id') : { data: [] }]);
