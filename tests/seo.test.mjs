@@ -178,7 +178,12 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
   for (const r of tiles) assert.ok(fs.statSync(path.join(PUB, r)).size < 30_000, r);
   // the pictures of the design (banner, page headings) are named in the stylesheet
   const css = [...fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8').matchAll(/url\(["']?(\/img\/[^"')]+)/g)].map(m => m[1]);
-  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
+  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/head.webp', '/img/quran/head-s.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
+  // the owner wants every picture clear: no blur, fade or dark glow over the page heads, the category photos and the wallpapers
+  const shades = sheet => [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]])
+    .filter(([sel]) => /\.wpg-(cat|hero|cap|card|full)|\.page-title|\.cat-ph|\.lb-photo|\.lb-sect/.test(sel) && !/\.wpg-full\.sharp/.test(sel))
+    .filter(([, body]) => /filter:\s*blur|mask:|gradient\((\d+deg,)?\s*(transparent|rgba\((0,0,0|4,10,28),0?\.?0\d?\))|text-shadow:[^;]*(#050b1c|rgba\(0,0,0)/.test(body)).map(([sel]) => sel);
+  assert.deepEqual(shades(fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8')), [], 'no shade over a photo');
   const drawn = [...new Set(css.filter(r => !r.endsWith('.webp')))].sort(); assert.deepEqual(drawn, ['/img/home9/corner-top.svg', '/img/home9/corners.svg'], 'only WebP in the stylesheet, and the coloured corners of Home');
   for (const r of drawn) { const s = fs.readFileSync(path.join(PUB, r), 'utf8'); assert.ok(s.length < 3000 && !/<image|data:|<script/.test(s), r + ': a small drawing'); }
   for (const r of [...refs, ...css]) assert.ok(fs.existsSync(path.join(PUB, r)), r);
