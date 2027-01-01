@@ -1,0 +1,18 @@
+Tamil Translation - Omar Sharif (version 1.0.4)
+Translated by Shaykh Omar Sharif ibn Abdussalam
+Source: QuranEnc.com - https://quranenc.com/en/browse/tamil_omar
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Tamil
+# Translation ID: tamil_omar
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/tamil_omar
+# Last update: 2026-10-21 18:10:21 (v1.0.4-csv.1)
+# Check for updates: https://quranenc.com/check/tamil_omar/v1.0.4-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

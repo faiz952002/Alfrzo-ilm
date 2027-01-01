@@ -12,6 +12,13 @@ const NAMES = {
   en: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
   ur: { fajr: 'فجر', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' },
   ar: { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' },
+  bn: { fajr: 'ফজর', dhuhr: 'যোহর', asr: 'আসর', maghrib: 'মাগরিব', isha: 'এশা' },
+  gu: { fajr: 'ફજ્ર', dhuhr: 'ઝુહર', asr: 'અસ્ર', maghrib: 'મગરિબ', isha: 'ઇશા' },
+  mr: { fajr: 'फज्र', dhuhr: 'जुहर', asr: 'असर', maghrib: 'मगरिब', isha: 'इशा' },
+  ta: { fajr: 'ஃபஜ்ர்', dhuhr: 'லுஹர்', asr: 'அஸர்', maghrib: 'மஃரிப்', isha: 'இஷா' },
+  te: { fajr: 'ఫజ్ర్', dhuhr: 'జుహర్', asr: 'అసర్', maghrib: 'మగ్రిబ్', isha: 'ఇషా' },
+  ml: { fajr: 'ഫജ്ർ', dhuhr: 'ളുഹ്ർ', asr: 'അസ്ർ', maghrib: 'മഗ്‌രിബ്', isha: 'ഇശാ' },
+  kn: { fajr: 'ಫಜ್ರ್', dhuhr: 'ಝುಹರ್', asr: 'ಅಸರ್', maghrib: 'ಮಗ್ರಿಬ್', isha: 'ಇಶಾ' },
 };
 // [now, in some minutes] in each language
 const SAY = {
@@ -19,8 +26,15 @@ const SAY = {
   en: [(n, t) => `It is time for ${n} (${t})`, (n, t, m) => `${n} in ${m} minutes (${t})`],
   ur: [(n, t) => `${n} کا وقت ہو گیا (${t})`, (n, t, m) => `${n} کا وقت ${m} منٹ میں (${t})`],
   ar: [(n, t) => `حان وقت صلاة ${n} (${t})`, (n, t, m) => `صلاة ${n} بعد ${m} دقيقة (${t})`],
+  bn: [(n, t) => `${n} নামাজের সময় হয়েছে (${t})`, (n, t, m) => `${m} মিনিট পরে ${n} নামাজের সময় (${t})`],
+  gu: [(n, t) => `${n}નો સમય થઈ ગયો (${t})`, (n, t, m) => `${m} મિનિટમાં ${n}નો સમય (${t})`],
+  mr: [(n, t) => `${n}ची वेळ झाली (${t})`, (n, t, m) => `${m} मिनिटांत ${n}ची वेळ (${t})`],
+  ta: [(n, t) => `${n} தொழுகை நேரம் வந்துவிட்டது (${t})`, (n, t, m) => `${m} நிமிடத்தில் ${n} தொழுகை நேரம் (${t})`],
+  te: [(n, t) => `${n} సమయం అయింది (${t})`, (n, t, m) => `${m} నిమిషాల్లో ${n} సమయం (${t})`],
+  ml: [(n, t) => `${n} നമസ്കാര സമയമായി (${t})`, (n, t, m) => `${m} മിനിറ്റിനുള്ളിൽ ${n} നമസ്കാര സമയം (${t})`],
+  kn: [(n, t) => `${n} ಸಮಯವಾಗಿದೆ (${t})`, (n, t, m) => `${m} ನಿಮಿಷಗಳಲ್ಲಿ ${n} ಸಮಯ (${t})`],
 };
-const CLOCK = { ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn' };
+const CLOCK = { ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn' };   // (the others: 11:37 am)
 export function reminderText(prayer, at, tz, minutes, language) {
   const l = SAY[language] ? language : 'hi', name = NAMES[l][prayer];
   const time = new Intl.DateTimeFormat(CLOCK[l] || 'en-IN', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(at);

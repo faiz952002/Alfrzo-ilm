@@ -9,6 +9,7 @@ import { S } from '../store.js';
 import { foldTr } from '../quransearch.js';
 import { loadSurah, trOfAyah } from './quran.js';
 import { loadBook } from '../hadith.js';
+import { LANG_NAME, PARTLY } from '../langsheet.js';
 import { KINDS, GROUPS, SOURCES, REVIEWED, isKind, loadActs, loadAllActs, refHref } from '../rulingsdata.js';
 
 const at = () => ({ hi: 0, ur: 1, ar: 3 })[getLang()] ?? 2;      // the language of single-language text
@@ -31,7 +32,8 @@ const badge = k => h('span.rl-ic.rl-ic-' + k, { 'aria-hidden': 'true' }, icon(IC
 const LANGS = [['hi', 'Hindi'], ['ur', 'اردو'], ['en', 'English'], ['ar', 'العربية']];
 const AR_NOTE = 'نصوص البطاقات متاحة الآن بالهندية والأردية والإنجليزية فقط، لذلك تظهر هنا بهذه اللغات.';
 const langPill = () => h('div.rl-lang', { role: 'group', 'aria-label': t('lang.title') }, icon('globe'),
-  LANGS.map(([c, label]) => h('button', { type: 'button', lang: c, 'aria-pressed': String(getLang() === c), onclick: () => S.setAppLang(c) }, label)));
+  // (the languages the cards are written in, and the app's own when it is another one)
+  [...LANGS, ...(LANGS.some(([c]) => c === getLang()) ? [] : [[getLang(), LANG_NAME[getLang()]]])].map(([c, label]) => h('button', { type: 'button', lang: c, 'aria-pressed': String(getLang() === c), onclick: () => S.setAppLang(c) }, label)));
 
 function hero(kind) {
   const i = at();
@@ -66,7 +68,7 @@ function verse(kind, ctx) {
 }
 
 const note = () => h('footer.rl-note',
-  h('p', icon('alert'), h('span', h('b', t('rl.important'), ' '), t('rl.note'), REVIEWED ? null : [' ', h('b.rl-pending', t('rl.pending'))], getLang() === 'ar' ? ' ' + AR_NOTE : null)),
+  h('p', icon('alert'), h('span', h('b', t('rl.important'), ' '), t('rl.note'), REVIEWED ? null : [' ', h('b.rl-pending', t('rl.pending'))], PARTLY() ? ' ' + (getLang() === 'ar' ? AR_NOTE : t('lang.part')) : null)),
   h('p', icon('book'), h('span', t('rl.refs'))),
   h('a.rl-gold', { href: '/ulama' }, icon('scholar'), t('rl.ask')), h('a.rl-gold', { href: '/categories' }, icon('compass'), t('rl.explore')));
 

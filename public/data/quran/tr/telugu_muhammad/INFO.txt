@@ -1,0 +1,18 @@
+Telugu Translation - Abdurrahim ibn Muhammad (version 1.0.9)
+Translated by Abdurrahim ibn Muhammad
+Source: QuranEnc.com - https://quranenc.com/en/browse/telugu_muhammad
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Telugu
+# Translation ID: telugu_muhammad
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/telugu_muhammad
+# Last update: 2026-11-15 14:56:33 (v1.0.9-csv.1)
+# Check for updates: https://quranenc.com/check/telugu_muhammad/v1.0.9-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

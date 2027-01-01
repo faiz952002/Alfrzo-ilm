@@ -86,7 +86,7 @@ node tools/mushaf-import.mjs --check    # the same, then compare with the commit
 
 ## Translations
 
-Three translations of the meanings, from [QuranEnc.com](https://quranenc.com) (the Encyclopedia of the Translations of
+Nine translations of the meanings, from [QuranEnc.com](https://quranenc.com) (the Encyclopedia of the Translations of
 the Meanings of the Noble Qur'an). They are built by `tools/translation-import.mjs` into `public/data/quran/tr/`.
 
 | Language | QuranEnc id | Version | Title (as QuranEnc gives it) |
@@ -94,11 +94,20 @@ the Meanings of the Noble Qur'an). They are built by `tools/translation-import.m
 | Hindi | `hindi_omari` | 1.1.5 | Hindi Translation - Azizul Haq Al-Omari |
 | Urdu | `urdu_junagarhi` | 1.1.3 | Urdu Translation - Muhammad Junagarhi |
 | English | `english_rwwad` | 1.0.22 | English Translation - Rowwad Translation Center |
+| Bengali | `bengali_rwwad` | 1.1.4 | Bengali Translation - Rowwad Translation Center |
+| Gujarati | `gujarati_omari` | 1.1.4 | Gujarati Translation - Rabella Al-Omari |
+| Tamil | `tamil_omar` | 1.0.4 | Tamil Translation - Omar Sharif |
+| Telugu | `telugu_muhammad` | 1.0.9 | Telugu Translation - Abdurrahim ibn Muhammad |
+| Malayalam | `malayalam_kunhi` | 1.0.3 | Malayalam Translation - Abdul Hamid Haidar and Kunhi Muhammad |
+| Kannada | `kannada_hamza` | 1.0.3 | Kannada Translation - Hamza Butur |
+
+There is no Marathi translation on QuranEnc.com (nor on Tanzil.net): Marathi pages show the Hindi one until a reliable
+source with fitting terms is found.
 
 - Each comes from QuranEnc's versioned CSV file (`https://quranenc.com/downloads/csv/<id>_v<version>-csv.1.csv`),
   pinned with SHA-256.
-- The surah page shows the translation in the app's language by default (Hindi or English). Urdu and "Arabic only"
-  can be chosen; the choice is kept on the device.
+- The surah page shows the translation in the app's language by default (Arabic pages: none). The others and "Arabic
+  only" can be chosen; the choice is kept on the device.
 - Copy and share include the translation's title and "QuranEnc.com" when a translation is shown.
 
 ### QuranEnc's terms, and how the app keeps them

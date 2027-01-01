@@ -11,6 +11,7 @@
 import { t, getLang } from './i18n.js';
 import './i18n.mushaf.js';
 import './i18n.hadithbook.js';
+import { LANG_NAME } from './langsheet.js';
 import { h, icon, toast, debounce } from './ui.js';
 import { arNum, firstOn, hadithPages, numWidth, pageOfHadith } from './hadithpages.js';
 import { STEPS, get, openBook, px, roundBtn, seg, set, smallBtn, soundBtn, toolBtn } from './openbook.js';
@@ -21,7 +22,6 @@ import { pills } from './night.js';
 
 const SET = 'alfrzo.hadith.book', LAST = 'alfrzo.hadith.last', FONT = 'AmiriBook', EM = 15;   // EM: the width of the text at the smallest size, in em
 export const lastHadith = c => { const x = (get(LAST, {}) || {})[c]; return Array.isArray(x) && Number.isInteger(x[0]) && Number.isFinite(x[1]) ? x : null; };   // [book, number]
-const TR_NAME = { hi: 'हिन्दी', ur: 'اردو', en: 'English' };
 
 let font = null;
 function loadFont() {   // Amiri (SIL Open Font License, public/fonts/Amiri-OFL.txt), kept with the site so that it is there offline too
@@ -182,12 +182,12 @@ export function hadithReader(ctx, dep, c, index) {
   let boxJob = 0;
   function paintBox() {
     const tr = trNow(), b = books[at.pos], row = rowsOf.get(at.pos).find(([n]) => n === at.n); if (!row) return; const x = tr && (trOf.get(`${tr.id}|${b.n}`) || {})[at.n];
-    pill.lastChild.textContent = tr ? t('hb.with', { l: TR_NAME[tr.lang] || tr.lang }) : t('mq.arabicOnly');
+    pill.lastChild.textContent = tr ? t('hb.with', { l: LANG_NAME[tr.lang] || tr.lang }) : t('mq.arabicOnly');
     const he = c === 'hadeethenc' ? at.n : heMap?.[c]?.[at.n] ?? null, lang = tr?.lang || 'ar';
     const src = x ? h('p.mq-trsrc', h('a', { href: he ? heLink(he, tr.lang) : tr.url, target: '_blank', rel: 'noopener' }, tr.title), ` · ${tr.licence}${tr.version ? ` · ${tr.version}` : ''}`) : '';
     const note = x && c !== 'hadeethenc' && he ? h('p.small.muted.hb-henote', t('hb.heMatch', { id: he })) : '';
     // a translation is chosen, but its source has none for this hadith: say so, and where translated hadith are
-    const none = tr && !x ? h('p.small.muted.hb-notr', t('hb.noTr', { l: TR_NAME[tr.lang] || tr.lang }), ' ', c !== 'hadeethenc' && tr.c.includes('hadeethenc') ? h('a', { href: '/hadith/hadeethenc' }, t('hb.trMore')) : '') : '';
+    const none = tr && !x ? h('p.small.muted.hb-notr', t('hb.noTr', { l: LANG_NAME[tr.lang] || tr.lang }), ' ', c !== 'hadeethenc' && tr.c.includes('hadeethenc') ? h('a', { href: '/hadith/hadeethenc' }, t('hb.trMore')) : '') : '';
     const more = h('div.hb-sharh');
     body.replaceChildren(dep.card(c, b.n, at.n, row[1]), x ? h('p.mq-trtext', { lang: tr.lang, dir: tr.dir }, x) : none, src, note, more);
     if (c !== 'hadeethenc') return;
@@ -248,8 +248,8 @@ export function hadithReader(ctx, dep, c, index) {
     box('translation', t('mq.t.translation'), 'translate', el => {
       const mine = trs.filter(x => x.c.includes(c)), cur = trNow()?.id || 'none', list = h('div.mq-list');
       const opt = (id, title, sub, lang) => h('button.mq-row', { type: 'button', 'data-tr': id, 'aria-pressed': String(id === cur), onclick: async e => { for (const b of list.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); await setTr(id); } }, h('span.grow', h('b', { lang }, title), sub ? h('small', sub) : null), icon('check', 'mq-ok'));
-      list.append(opt('none', t('mq.arabicOnly'), t('hb.arabicOnlySub')), ...mine.map(x => opt(x.id, t('hb.with', { l: TR_NAME[x.lang] || x.lang }), `${x.title} · ${x.licence}`, x.lang)));
-      const lacking = ['hi', 'en'].filter(l => !mine.some(x => x.lang === l)); el.append(list, lacking.length ? h('p.small.muted', { 'data-lacking': lacking.join() }, t('hb.trNote', { l: lacking.map(l => TR_NAME[l]).join(' / ') })) : h('p.small.muted', t(c === 'hadeethenc' ? 'hb.trUnder' : 'hd.trSome')));
+      list.append(opt('none', t('mq.arabicOnly'), t('hb.arabicOnlySub')), ...mine.map(x => opt(x.id, t('hb.with', { l: LANG_NAME[x.lang] || x.lang }), `${x.title} · ${x.licence}`, x.lang)));
+      const lacking = ['hi', 'en'].filter(l => !mine.some(x => x.lang === l)); el.append(list, lacking.length ? h('p.small.muted', { 'data-lacking': lacking.join() }, t('hb.trNote', { l: lacking.map(l => LANG_NAME[l]).join(' / ') })) : h('p.small.muted', t(c === 'hadeethenc' ? 'hb.trUnder' : 'hd.trSome')));
     });
   }
   async function setTr(id) {

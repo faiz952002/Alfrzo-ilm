@@ -1,10 +1,10 @@
 // The words of a phone / desktop alert - the same sentences the Notifications page shows
-// (public/js/i18n.js, i18n.v2.js, i18n.callnow.js; Urdu and Arabic from data/lang), in the member's language.
+// (public/js/i18n.js, i18n.v2.js, i18n.callnow.js; the other languages from data/lang), in the member's language.
 import { readFileSync } from 'node:fs';
 
 const read = l => { try { return JSON.parse(readFileSync(new URL(`../../data/lang/${l}.json`, import.meta.url), 'utf8')); } catch { return {}; } };
 const T = {
-  ur: read('ur'), ar: read('ar'),
+  ...Object.fromEntries(['ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn'].map(l => [l, read(l)])),
   hi: {
     'n.answer': '{scholar} ने आपके सवाल का जवाब दिया।', 'n.followed': '{scholar} ने एक नया जवाब दिया।',
     'n.status.open': 'आपका सवाल मंज़ूर हो गया और अब सबको दिख रहा है।', 'n.status.answered': 'आपके सवाल का जवाब आ गया है।',

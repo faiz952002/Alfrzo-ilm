@@ -1,7 +1,8 @@
 // The names of the 114 surahs for lists and headings: Hindi letters (as they are said, no translation) and Arabic letters
-// without vowel marks for Urdu and Arabic pages; English pages keep the names of the Quran index. The full Arabic name
+// without vowel marks for Urdu and Arabic pages; English pages keep the names of the Quran index; the other languages have
+// them in their text file ("sn", data/lang). The full Arabic name
 // ("سُوْرَةُ ...") always comes from the index itself.
-import { getLang } from './i18n.js';
+import { getLang, has, t } from './i18n.js';
 import { foldTr } from './quransearch.js';
 
 const HI = ('अल-फ़ातिहा|अल-बक़रह|आल-ए-इमरान|अन-निसा|अल-माइदा|अल-अनआम|अल-आराफ़|अल-अनफ़ाल|अत-तौबा|यूनुस|हूद|यूसुफ़|अर-रअद|इब्राहीम|अल-हिज्र|अन-नहल|अल-इसरा|अल-कहफ़|मरयम|ता-हा|'
@@ -18,7 +19,8 @@ const AR = ('الفاتحة|البقرة|آل عمران|النساء|المائ
   + 'القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس').split('|');
 
 // x: a surah of the index ({ n, name, en, ar, rev, ayas })
-export function surahName(x) { const l = getLang(); return l === 'hi' ? HI[x.n - 1] : l === 'en' ? x.name : AR[x.n - 1]; }
+const own = {}, ownNames = l => (own[l] ||= has('sn') ? t('sn').split('|') : null);
+export function surahName(x) { const l = getLang(); return l === 'hi' ? HI[x.n - 1] : /^(ur|ar)$/.test(l) ? AR[x.n - 1] : ownNames(l)?.[x.n - 1] || x.name; }
 // what stands beside the name: the English meaning on English pages only (the index has no other)
 export const surahMeaning = x => (getLang() === 'en' ? `${x.en} · ` : '');
 // the surahs a reader may mean: number, or the name in English, Hindi, Urdu or Arabic letters, with or without marks
@@ -28,5 +30,5 @@ export function surahMatches(x, q) {
   // the last letter is written in more than one way: baqara / baqarah, बक़रा / बक़रह, بقرہ / بقرة
   const raw = q.trim(), a = latin(raw).replace(/^(.{4,})h$/, '$1'), b = plain(raw).replace(/^(.{3,})[हाہةه]$/, '$1'), names = [latin(x.name), latin(x.en)];
   return !raw || String(x.n) === raw || (!!a && !/[^\u0000-\u024f]/.test(raw) && (names.some(n => n.includes(a)) || (a.length > 3 && short(names[0]).includes(short(a)))))
-    || (!!b && /[^\u0000-\u024f]/.test(raw) && (plain(HI[x.n - 1]).includes(b) || plain(AR[x.n - 1]).includes(b) || x.ar.includes(raw)));
+    || (!!b && /[^\u0000-\u024f]/.test(raw) && (plain(HI[x.n - 1]).includes(b) || plain(surahName(x)).includes(b) || plain(AR[x.n - 1]).includes(b) || x.ar.includes(raw)));
 }

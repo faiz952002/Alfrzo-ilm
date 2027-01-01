@@ -37,6 +37,7 @@ All database setup lives in `supabase/migrations/`. Run the files **in number or
 | 030 | `030_notes_alerts_worship.sql` | The scholar's note after a consultation (only the two people read it), "tell me when the scholar is free" (one notification, 24 hours), a member's own record of prayers, fasts and missed ones to make up (nobody else can read it), and `call_state` names the consultation of a call. Four new tables, two functions replaced; existing rows, bookings, payments and permissions as before | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 029 |
 | 031 | `031_wallpapers.sql` | The photo wallpaper gallery: categories, photos with source and licence, a member's favourites and downloads, two counters, a picture bucket only admins write to (docs/WALLPAPERS.md) | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 030 |
 | 032 | `032_wallpapers_privacy.sql` | Corrections to 031: the permission note and the adding admin are no longer public, a guest's download is only counted (no row), admins can really delete a picture from the bucket. No row is changed | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 031 |
+| 033 | `033_languages.sql` | `profiles.language` accepts the app's 11 languages (before: Hindi, English, and Urdu / Arabic where added by hand). No row is changed | refuses: `ALREADY_APPLIED`; `MISSING_PREVIOUS` without 032 |
 | – | `../DATABASE_HEALTH_CHECK.sql` | **Read-only.** 41 checks for a project with **001–030**; every row must be `true` | always safe |
 
 ## Relation to the old files

@@ -45,10 +45,12 @@ test('TR2: the import keeps text and footnotes as they are and refuses anything 
   assert.throws(() => build(t, csv.replace('"text 3:5, ""quoted""[1]"', '" "'), AYAS), /3:5 has no translation/);
 });
 
+// how many verses have footnotes in the files of QuranEnc.com (the Gujarati and the Tamil translation have only a few)
+const NOTES = { bengali_rwwad: 1219, gujarati_omari: 30, tamil_omar: 13, telugu_muhammad: 2638, malayalam_kunhi: 1305, kannada_hamza: 469 };
 test('TR3: the committed translations: pinned, credited, 6236 verses each, the same shape as the Arabic', () => {
   const index = JSON.parse(fs.readFileSync(DIR + 'tr/index.json'));
   assert.deepEqual(index.map(x => x.id), TRANSLATIONS.map(x => x.id));
-  assert.deepEqual(index.map(x => x.lang), ['hi', 'ur', 'en']);
+  assert.deepEqual(index.map(x => x.lang), ['hi', 'ur', 'en', 'bn', 'gu', 'ta', 'te', 'ml', 'kn']);
   for (const t of TRANSLATIONS) {
     assert.match(t.sha256, /^[0-9a-f]{64}$/); assert.match(t.version, /^\d+\.\d+\.\d+$/);
     assert.equal(t.file, `${t.id}_v${t.version}-csv.1.csv`, 'the file name carries the version');
@@ -66,7 +68,7 @@ test('TR3: the committed translations: pinned, credited, 6236 verses each, the s
         if (Array.isArray(v)) { notes++; assert.equal(v.length, 2); assert.ok(v[1].length > 0); assert.ok(v[0].trim()); } else assert.ok(typeof v === 'string' && v.trim());
       }
     }
-    assert.equal(total, 6236); assert.ok(notes > 1000, `${t.id}: footnotes kept`);
+    assert.equal(total, 6236); const n = NOTES[t.id]; assert.ok(n ? notes === n : notes > 1000, `${t.id}: ${notes} footnotes kept`);
     // the one-file text for the verse search: the same text, verse by verse (the footnotes stay in the surah files)
     assert.deepEqual(JSON.parse(zlib.gunzipSync(fs.readFileSync(DIR + `tr/${t.id}/text.json.gz`))), quran.surahs.map(s => tr(t.id, s.n).map(x => Array.isArray(x) ? x[0] : x)));
   }

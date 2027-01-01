@@ -4,8 +4,9 @@
 // The words come from public/data/quran/mushaf and are never changed; the letters are the King Fahd Complex's own font.
 // Kept on this device only: colours, size, page bookmarks, favourites, progress, history. The last ayah read and the
 // ayah bookmarks are the ones of the Quran pages (they go with the account).
-import { t, getLang, locale } from './i18n.js';
+import { t, getLang, has, locale } from './i18n.js';
 import './i18n.mushaf.js';
+import { LANG_NAME } from './langsheet.js';
 import { h, icon, toast, debounce } from './ui.js';
 import { FONT, PAGES, arNum, flowing, juzOf, loadFont, loadMushaf, loadPage, mark, pageOf, printed } from './mushafdata.js';
 import { STEPS, get, openBook, px, roundBtn, seg, set, smallBtn, soundBtn, toolBtn } from './openbook.js';
@@ -19,7 +20,6 @@ import { photoCard } from './photocard.js';
 
 const SET = 'alfrzo.quran.mushaf', PMARKS = 'alfrzo.quran.pmarks', FAVS = 'alfrzo.quran.favs', DAYS = 'alfrzo.quran.days', HIST = 'alfrzo.quran.hist';
 const GOALS = [1, 2, 4, 5, 10, 20], EM = 16.5;                  // the width of the text, in em
-const TR_NAME = { hi: 'हिन्दी', ur: 'اردو', en: 'English' };
 const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 
 // ---- what is kept: pages, favourites, progress, history ----
@@ -185,7 +185,7 @@ export function mushafReader(ctx, dep) {
   let trJob = 0;
   async function paintTr() {
     const my = ++trJob, { s, v } = at, tr = trNow(), ref = `${name(s)} ${s}:${v}`;
-    trPill.lastChild.textContent = tr ? t('mq.trOf', { l: t('mq.l.' + tr.lang) }) : t('mq.arabicOnly');
+    trPill.lastChild.textContent = tr ? t('mq.trOf', { l: has('mq.l.' + tr.lang) ? t('mq.l.' + tr.lang) : LANG_NAME[tr.lang] }) : t('mq.arabicOnly');
     if (!tr) trBody.replaceChildren(h('p.mq-trtext.muted', t('mq.trPick'))); else {
       try {
         const x = (await dep.loadTr(tr.id, s))[v - 1]; if (my !== trJob || !B.alive) return;
@@ -271,7 +271,7 @@ export function mushafReader(ctx, dep) {
   function trSheet() {
     box('translation', t('mq.t.translation'), 'translate', el => {
       const cur = dep.trChoice(trs), list = h('div.mq-list'), opt = (id, title, sub, lang) => h('button.mq-row', { type: 'button', 'data-tr': id, 'aria-pressed': String(id === cur), onclick: e => { dep.setTr(id); for (const b of list.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); paintTr(); } }, h('span.grow', h('b', { lang }, title), sub ? h('small', sub) : null), icon('check', 'mq-ok'));
-      list.append(...trs.map(x => opt(x.id, TR_NAME[x.lang] || x.lang, `${x.title} · ${x.version} · QuranEnc.com`, x.lang)), opt('none', t('mq.arabicOnly'), t('mq.arabicOnlySub')));
+      list.append(...trs.map(x => opt(x.id, LANG_NAME[x.lang] || x.lang, `${x.title} · ${x.version} · QuranEnc.com`, x.lang)), opt('none', t('mq.arabicOnly'), t('mq.arabicOnlySub')));
       el.append(list, h('p.small.muted', t('mq.trNote')), h('button.btn.ghost', { type: 'button', onclick: () => sheet(audioSheet(index, { s: at.s, v: at.v })) }, icon('headphones'), t('mq.trHear')));
     });
   }

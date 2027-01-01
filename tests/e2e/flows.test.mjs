@@ -54,7 +54,7 @@ before(async () => {
 after(async () => { await browser?.close(); await stack?.stop(); if (VIDEO) fs.rmSync(VIDEO, { force: true }); if (errors.length) console.log('ERRORS SEEN:\n' + errors.join('\n')); });
 
 // ============================== shell, home, explore ==============================
-test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning Categories, reminder - then language, daily tools, articles, verse; every card opens its page', async () => {
+test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning Categories, reminder - then (first visit only) language, daily tools, articles, verse; every card opens its page', async () => {
   const { ctx, page } = await mk('en', 'home6');
   await go(page, '/'); await page.waitForSelector('.h8-tool');
   assert.equal(await page.locator('main h1').innerText().then(x => x.replace(/\s+/g, ' ')), 'Learn Islam Find Answers');
@@ -80,9 +80,26 @@ test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning 
   near(g.hero, [20, 130, 902, 353], 'banner'); near(g.family, [21, 560, 293, 236], 'Family Guidance'); near(g.dua, [21, 886, 218, 224], 'Duas'); near(g.hadith, [712, 1126, 208, 221], 'Hadith'); near(g.rem, [21, 1373, 901, 103], 'reminder');
   assert.deepEqual(g.cut, []);
   await shot(page, '00-home-v6');
-  // the language can be chosen on the page itself
-  await page.click('.h9-lang [data-lang=ur]'); await page.waitForFunction(() => document.documentElement.lang === 'ur' && document.querySelector('.h9-h h2')?.textContent === 'مقبول موضوعات');
-  await page.click('.h9-lang [data-lang=en]'); await page.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('.h9-h h2')?.textContent === 'Popular Topics');
+  assert.equal(await page.locator('.h9-lang').count(), 0, 'a language was chosen before');
+  // the first visit asks for the language, once: after the choice the question is gone and the header has the language button
+  const nu = await mk(null, 'first visit'), p1 = nu.page; await go(p1, '/'); await p1.waitForSelector('.h9-lang');
+  const asks = () => p1.evaluate(() => [document.querySelectorAll('.h9-lang [data-lang]').length, document.querySelector('.topbar .lang-btn').offsetWidth > 0]);
+  assert.deepEqual(await asks(), [11, false]);
+  await p1.click('.h9-lang [data-lang=ur]'); await p1.waitForFunction(() => document.documentElement.lang === 'ur' && document.querySelector('.h9-h h2')?.textContent === 'مقبول موضوعات');
+  assert.deepEqual(await asks(), [0, true]);
+  await p1.click('.topbar .lang-btn'); await p1.click('.lang-sheet [data-lang=ml]'); await p1.waitForFunction(() => document.documentElement.lang === 'ml' && document.querySelector('.h9-h h2')?.textContent === 'ജനപ്രിയ വിഷയങ്ങൾ');
+  // a language with long words: everything stays inside its card, and the header does not run into the buttons
+  await p1.waitForTimeout(400);
+  assert.deepEqual(await p1.evaluate(() => { const words = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    return [...document.querySelectorAll('.h9-lb b')].filter(b => words(b).right > b.nextElementSibling.getBoundingClientRect().left + 1).map(b => b.textContent)
+      .concat(words(document.querySelector('.topbar .brand small')).right > document.querySelector('.topbar .lang-btn').getBoundingClientRect().left ? ['header'] : [], document.documentElement.scrollWidth > innerWidth ? ['page'] : []); }), []);
+  await shot(p1, '00-home-ml');
+  await p1.click('.topbar .lang-btn'); await p1.click('.lang-sheet [data-lang=en]'); await p1.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('.h9-h h2')?.textContent === 'Popular Topics');
+  await p1.reload(); await p1.waitForSelector('.h8-tool'); assert.deepEqual(await asks(), [0, true], 'not asked again');
+  // English is a choice too, although the page already is in English
+  await p1.evaluate(() => localStorage.removeItem('askdeen.lang')); await p1.reload(); await p1.waitForSelector('.h9-lang'); assert.deepEqual(await asks(), [11, false]);
+  await p1.click('.h9-lang [data-lang=en]'); await p1.waitForFunction(() => !document.querySelector('.h9-lang')); assert.deepEqual(await asks(), [0, true]); assert.equal(await p1.evaluate(() => localStorage.getItem('askdeen.lang')), 'en');
+  await nu.ctx.close();
   // logo and bottom bar of the picture on Home only
   const pics = () => page.evaluate(() => [document.querySelector('.brand-logo'), ...document.querySelectorAll('.bottomnav img')].map(i => i.getAttribute('src').split('/')[2]));
   assert.deepEqual(new Set(await pics()), new Set(['home9']));

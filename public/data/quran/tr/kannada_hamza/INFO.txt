@@ -1,0 +1,18 @@
+Kannada Translation - Hamza Butur (version 1.0.3)
+Translated by Muhammad Hamza Batur and developed under the supervision of Rowwad Translation Center
+Source: QuranEnc.com - https://quranenc.com/en/browse/kannada_hamza
+Shown in this app as it comes from QuranEnc.com, with no change, addition or deletion.
+
+The translation information that comes with the file:
+
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Kannada
+# Translation ID: kannada_hamza
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/kannada_hamza
+# Last update: 2026-01-20 14:52:45 (v1.0.3-csv.1)
+# Check for updates: https://quranenc.com/check/kannada_hamza/v1.0.3-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------

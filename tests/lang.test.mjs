@@ -1,4 +1,4 @@
-// The app's four languages: every text is there in Hindi, English, Urdu and Arabic, in its own script and with the same
+// The app's 11 languages: every text is there in each of them, in its own script and with the same
 // places for names and numbers; the packed copies are up to date; chapter, surah and category names are complete.
 // The texts are read from the source files themselves (the tables of i18n.js and every addStrings call).
 import { test } from 'node:test';
@@ -10,7 +10,9 @@ import { PACKED, words, pack, versionLine } from '../tools/lang-build.mjs';
 import { TITLED, readTitles } from '../tools/hadith-titles.mjs';
 
 const at = p => new URL('../' + p, import.meta.url).pathname, read = p => fs.readFileSync(at(p), 'utf8');
-const LANGS = ['hi', 'en', 'ur', 'ar'];
+const LANGS = ['hi', 'en', 'ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn'];
+// the seven whose texts are all in data/lang, and their letters
+const OWN = { bn: /[\u0980-\u09ff]/, gu: /[\u0a80-\u0aff]/, mr: /[\u0900-\u097f]/, ta: /[\u0b80-\u0bff]/, te: /[\u0c00-\u0c7f]/, ml: /[\u0d00-\u0d7f]/, kn: /[\u0c80-\u0cff]/ };
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
 
 // where the call that starts at "(" ends, past strings and comments
@@ -42,12 +44,12 @@ async function allTexts() {
 }
 const T = await allTexts(), places = s => (s.match(/\{\w+\}/g) || []).sort().join();
 
-test('L1: every text of the app exists in all four languages, with the same places for names and numbers', () => {
+test('L1: every text of the app exists in all 11 languages, with the same places for names and numbers', () => {
   const keys = Object.keys(T.en); assert.ok(keys.length > 1800, String(keys.length));
   for (const l of LANGS) {
     assert.deepEqual(keys.filter(k => !T[l][k]?.trim()), [], `texts missing in ${l}`);
     assert.deepEqual(keys.filter(k => places(T[l][k]) !== places(T.en[k])).map(k => `${k}: ${T[l][k]}`), [], `other {places} in ${l}`);
-    assert.deepEqual(Object.keys(T[l]).filter(k => !(k in T.en) && !/^c[td]\./.test(k)), [], `texts only in ${l}`);
+    assert.deepEqual(Object.keys(T[l]).filter(k => !(k in T.en) && !/^(c[td]\.|sn$)/.test(k)), [], `texts only in ${l}`);
   }
 });
 
@@ -61,6 +63,20 @@ test('L2: Urdu and Arabic are written in their own letters', () => {
   }
 });
 
+test('L2b: the other languages are written in their own letters, with no letters of a neighbour', () => {
+  const own = new Set(['art.lang.hi', 'art.lang.en', 'lang.title', 'ask.ph', 'ask.lang.hi']), all = Object.entries(OWN);
+  for (const [l, re] of all) for (const [k, v] of Object.entries(T[l])) {
+    if (own.has(k)) continue;
+    // (names of brands, units and short codes stay in Latin letters, as in English)
+    if (/[a-z]{3}/i.test(T.en[k] || 'abc') && v !== T.en[k]) assert.match(v, re, `${l} ${k}: ${v}`);
+const plain = v.replace(/[\u0964\u0965]/g, '');      // the full stop of Bengali and Hindi is the same sign
+    assert.deepEqual(all.filter(([x, r]) => x !== l && r.test(plain)).map(([x]) => x), [], `${l} ${k}: ${v}`);
+    assert.ok(!/[\u0600-\u06ff]/.test(v.replace(/[\u060c\u061b\u061f]/g, '')) || /[\u0600-\u06ff]/.test(T.en[k] || ''), `Arabic letters in ${l} ${k}: ${v}`);
+  }
+  // the same text as English: only what is the same everywhere
+  for (const [l] of all) { const same = Object.keys(T.en).filter(k => /[a-z]{3}/i.test(T.en[k]) && T[l][k] === T.en[k]); assert.ok(same.length <= 45, `${l}: ${same.length} texts as in English: ${same.join(' ')}`); }
+});
+
 test('L3: the packed copies the site loads are up to date (else: node tools/lang-build.mjs)', () => {
   assert.ok(read('public/js/i18n.js').includes(versionLine()));
   for (const l of PACKED) {
@@ -69,11 +85,11 @@ test('L3: the packed copies the site loads are up to date (else: node tools/lang
   }
 });
 
-test('L4: every category of the database has its name in Urdu and Arabic, and each group its description', () => {
+test('L4: every category of the database has its name in each language of the files, and each group its description', () => {
   const sql = read('supabase/migrations/001_base_schema.sql') + read('supabase/migrations/016_category_groups.sql');
   const groups = [...sql.matchAll(/^ \(\d, '([a-z-]+)', /mg)].map(m => m[1]), topics = [...sql.matchAll(/\(\d, ?\d+,'([a-z-]+)'/g)].map(m => m[1]);
   assert.equal(groups.length, 8); assert.equal(topics.length, 85);
-  for (const l of ['ur', 'ar']) {
+  for (const l of PACKED) {
     assert.deepEqual([...groups, ...topics].filter(k => !T[l]['ct.' + k]), [], `names missing in ${l}`);
     assert.deepEqual(groups.filter(k => !T[l]['cd.' + k]), [], `descriptions missing in ${l}`);
   }
@@ -96,6 +112,8 @@ test('L6: surah names, languages of scholars, and mixed lines in each language',
   const { setLang, langName, t, comma } = await import('../public/js/i18n.js'), { surahName, surahMatches } = await import('../public/js/surahnames.js');
   const { surahs } = JSON.parse(read('public/data/quran/index.json')), baqarah = surahs[1];
   for (const l of LANGS) { setLang(l); const all = surahs.map(surahName); assert.equal(new Set(all).size, 114, l); assert.ok(all.every(Boolean), l); }
+  // the seven languages have the names in their own file, each in its own letters (here the file is not loaded: the names of the index)
+  for (const [l, re] of Object.entries(OWN)) { const names = T[l].sn.split('|'); assert.equal(names.length, 114, l); assert.equal(new Set(names).size, 114, l); assert.ok(names.every(n => re.test(n) && !/[a-z]/i.test(n)), l); setLang(l); assert.equal(surahName(baqarah), 'Al-Baqara'); }
   setLang('hi'); assert.match(surahName(baqarah), /बक़रह/); assert.equal(langName('Urdu'), 'उर्दू');
   setLang('ur'); assert.equal(surahName(baqarah), 'البقرة'); assert.equal(langName('Hindi'), 'ہندی'); assert.equal(comma(), '، ');
   assert.equal(langName('Sindhi'), 'Sindhi', 'a language without a name of its own stays as it was typed');
