@@ -1010,7 +1010,7 @@ p.hd-coll-ar{margin:0 0 6px}
 .ln-t-purple .ln-rc{background:linear-gradient(135deg,#e879f9,#a21caf)}
 
 /* Learn page: mockup layout with the illustrations */
-.ln-rc img{width:46px;height:46px;object-fit:contain;display:block}
+.ln-rc img{width:52px;height:52px;object-fit:cover;display:block} .ln-rc:has(img){width:52px;height:52px;overflow:hidden}
 .ln-t-green .ln-rc:has(img),.ln-t-violet .ln-rc:has(img),.ln-t-orange .ln-rc:has(img),.ln-t-teal .ln-rc:has(img),.ln-t-blue .ln-rc:has(img),.ln-t-purple .ln-rc:has(img){background:none;box-shadow:none}
 /* 99 names (pages/names.js) */
 .an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
@@ -1460,7 +1460,7 @@ html:not([lang=en]) .qn-on .page-title h1{font-family:inherit}
 .qn-on .ln-sub{color:var(--n-soft)}
 .qn-on .ln-row{color:var(--n-w);border-radius:999px;padding:8px 16px 8px 10px} [dir=rtl] .qn-on .ln-row{padding:8px 10px 8px 16px} .qn-on .ln-row .ln-go{color:#f0a91c}
 .qn-on .art-ic{background:linear-gradient(180deg,var(--n-1),var(--n-0));color:var(--n-gold);border:1px solid #e2a83a;box-shadow:0 0 12px rgba(226,168,58,.25)} .qn-on .art-empty{background:var(--n-card)}
-.qn-on .ln-rc:has(img){--l:#dcf7e6;width:44px;height:44px;overflow:hidden;background:var(--l)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 75%,#fff),0 0 12px color-mix(in srgb,var(--c) 60%,transparent)!important} .qn-on .ln-rc img{width:44px;height:44px} .qn-on .ln-t-violet .ln-rc{--l:#eee6ff}.qn-on .ln-t-orange .ln-rc,.qn-on .ln-t-purple .ln-rc{--l:#fdeee0}.qn-on .ln-t-teal .ln-rc{--l:#d5fbf7}.qn-on .ln-t-blue .ln-rc{--l:#dde9ff}
+.qn-on .ln-rc:has(img){background:none!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 75%,#fff),0 0 12px color-mix(in srgb,var(--c) 60%,transparent)!important} .ln-t-green .ln-rc img{object-position:70% 50%}
 @media(max-width:699px){.qn-on .ln-row{gap:8px;padding:8px 12px 8px 8px} .qn-on .ln-row b{font-size:.92rem;min-width:0}}
 @media(max-width:360px){.qn-on .ln-rows{grid-template-columns:minmax(0,1fr)}}
 .qn-on .ln-ref{color:var(--n-gold)} .qn-on .ln-today{border-color:color-mix(in srgb,var(--c,#2bd35a) 60%,var(--n-mid))} .qn-on .ln-hadith{--c:#ff9a2e}.qn-on .ln-dua{--c:#a04bff}.qn-on .ln-name{--c:#1fd3dd}

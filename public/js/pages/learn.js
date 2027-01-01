@@ -18,8 +18,8 @@ import { learnLibrary } from '../catlibrary.js';
 import { loadIndex as loadQuranIndex, loadSurah, ayahOfDay, trOfAyah } from './quran.js';
 
 addStrings({ 'ln.todaySub': 'आज की आयत, हदीस, दुआ और अल्लाह का नाम' }, { 'ln.todaySub': 'Verse, hadith, dua and name of the day' });
-// a row of "Daily tools": coloured circle, title, arrow
-const row = (href, ic, title, tone, pic) => h('a.ln-row.' + tone, { href }, h('span.ln-rc', pic ? h('img', { src: pic, alt: '', width: 46, height: 46, loading: 'lazy', decoding: 'async' }) : icon(ic)), h('b', title), h('span.ln-go', icon('chev')));
+// a row of "Daily tools": round photo (the same ones as on Home) or a coloured circle with a sign, title, arrow
+const row = (href, ic, title, tone, pic) => h('a.ln-row.' + tone, { href }, h('span.ln-rc', pic ? h('img', { src: pic, alt: '', width: 52, height: 52, loading: 'lazy', decoding: 'async' }) : icon(ic)), h('b', title), h('span.ln-go', icon('chev')));
 
 export default async function learnPage(view, ctx) {
   ctx.setTitle(t('ln.title'), t('ln.intro'));
@@ -34,9 +34,9 @@ export default async function learnPage(view, ctx) {
     articlesSection(ctx, null, { limit: 5, emptyArt: true }),
     h('h2.ln-h', icon('clock'), t('ln.daily')),
     h('div.ln-rows',
-      row('/prayer', 'clock', t('pt.title'), 'ln-t-green', '/img/learn/prayer.webp'), row('/calendar', 'calendar', t('hc.title'), 'ln-t-violet', '/img/learn/hijri.webp'),
-      row('/tasbeeh', 'lotus', t('tb.title'), 'ln-t-orange', '/img/learn/tasbeeh.webp'), row('/qibla', 'compass', t('qb.title'), 'ln-t-teal', '/img/learn/qibla.webp'),
-      row('/zakat', 'scales', t('zk.title'), 'ln-t-blue', '/img/learn/zakat.webp'), row('/wallpapers', 'image', t('wp.title'), 'ln-t-purple', '/img/learn/wallpapers.webp')),
+      row('/prayer', 'clock', t('pt.title'), 'ln-t-green', '/img/home10/prayer.webp'), row('/calendar', 'calendar', t('hc.title'), 'ln-t-violet', '/img/home10/hijri.webp'),
+      row('/tasbeeh', 'lotus', t('tb.title'), 'ln-t-orange', '/img/home10/tasbeeh.webp'), row('/qibla', 'compass', t('qb.title'), 'ln-t-teal', '/img/home10/qibla.webp'),
+      row('/zakat', 'scales', t('zk.title'), 'ln-t-blue', '/img/home10/zakat.webp'), row('/wallpapers', 'image', t('wp.title'), 'ln-t-purple', '/img/home10/wallpapers.webp')),
     h('h2.ln-h', icon('lotus'), t('ln.g.worship')),
     h('div.ln-rows', row('/namaz', 'check', t('nz.title'), 'ln-t-green'), row('/ramadan', 'moon', t('rz.title'), 'ln-t-violet'), row('/hifz', 'quran', t('hf.title'), 'ln-t-teal'), row('/quiz', 'bulb', t('qz.title'), 'ln-t-orange'),
       row('/mosques', 'pin', t('mo.title'), 'ln-t-blue'), row('/inheritance', 'scales', t('ih.title'), 'ln-t-purple')),
