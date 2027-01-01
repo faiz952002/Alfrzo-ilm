@@ -145,7 +145,7 @@ function renderSetup() {
 
 // ---------------- bottom navigation ----------------
 // Home, Quran, Reels, Learn, Profile. Search, Saved and Bookings are in the side menu (and Search on Home).
-const NAV = [['/', 'nav-home.webp', 'nav.home'], ['/quran', 'nav-quran.webp', 'qr.menu'], ['/reels', 'nav-reels.webp', 'menu.reels'], ['/learn', 'nav-learn.webp', 'ln.title'], ['/profile', 'nav-profile.webp', 'nav.profile']];
+const NAV = [['/', 'nav-home.webp', 'nav.home'], ['/quran', 'nav-mushaf.webp', 'qr.menu'], ['/reels', 'nav-reels.webp', 'menu.reels'], ['/learn', 'nav-learn.webp', 'ln.title'], ['/profile', 'nav-profile.webp', 'nav.profile']];
 function activeFor(p) {
   if (p === '/') return '/';
   if (/^\/quran(\/|$)/.test(p)) return '/quran';
