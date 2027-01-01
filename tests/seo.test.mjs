@@ -191,6 +191,9 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
   for (const [f, max] of [['seek', 110_000], ['seek-l', 230_000]]) assert.ok(fs.statSync(path.join(PUB, `img/look/${f}.webp`)).size < max && fs.readFileSync(path.join(PUB, 'js/look.js'), 'utf8').includes(`/img/look/${f}.webp`), f);
   // the strip at the top of Reels, also in two sizes
   for (const [f, max] of [['strip', 55_000], ['strip-l', 85_000]]) assert.ok(fs.statSync(path.join(PUB, `img/reels/${f}.webp`)).size < max && fs.readFileSync(path.join(PUB, 'js/pages/reels.js'), 'utf8').includes(`/img/reels/${f}.webp`), f);
+  // the eight sections of Learn (js/catlibrary.js builds the name from the slug)
+  const strips = [...fs.readFileSync(path.join(PUB, 'js/catlibrary.js'), 'utf8').match(/const STRIPS = \{([^}]*)\}/)[1].matchAll(/'([a-z-]+)':/g)].map(m => m[1]); assert.equal(strips.length, 8);
+  for (const s of strips) assert.ok(fs.statSync(path.join(PUB, `img/sections/${s}.webp`)).size < 60_000, s);
   // the picture cards (js/look.js builds the name from the key) and nothing heavy among them
   for (const k of ['card-dua', 'card-qa', 'card-rulings', 'card-names', 'card-cats', 'card-ask', 'card-quran', 'card-hadith']) assert.ok(fs.statSync(path.join(PUB, `img/look/${k}.webp`)).size < 60_000, k);
   for (const k of ['dua', 'qa', 'rulings', 'names', 'cats', 'ask', 'quran', 'hadith']) { // sharp and large screens: at least 1200 px wide; both sizes have the height js/look.js reserves for them

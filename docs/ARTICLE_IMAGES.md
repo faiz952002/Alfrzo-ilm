@@ -371,3 +371,9 @@ The list is `data/articles/photos.json`; `node data/articles/pack.mjs` packs it 
 | group-personal-development | NASA ICE | https://www.flickr.com/photos/nasa_ice/10880371365 |
 | group-knowledge-learning | Sharada Prasad CS | https://www.flickr.com/photos/sharadaprasad/8601595280 |
 | group-lifestyle-daily-life | Justin Vidamo | https://www.flickr.com/photos/21160499@N04/8204913897 |
+
+## The sections on the Learn page (`public/img/sections`)
+
+Made from a picture of the owner. Two sections were not in it: `knowledge-learning` uses parts of `general-knowledge` (the globe) and
+`group-knowledge-learning`, `lifestyle-daily-life` uses parts of `habits` and `group-lifestyle-daily-life`, cut out and combined
+(CC BY 2.0). The four photographers are named below the sections on the page.
