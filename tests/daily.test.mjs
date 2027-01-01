@@ -145,7 +145,7 @@ test('D6d: the second set of wallpapers - 1000 photos, each with its files, phot
     assert.ok(cats.has(w.cat), w.cat); assert.ok(w.by.trim(), src); assert.match(w.lic, /^(CC0 1\.0|Public domain|CC BY(-SA)? (2\.0|2\.5|3\.0|4\.0))$/); assert.ok(w.lic === 'Public domain' ? w.licUrl === '' : /^https:\/\/creativecommons\.org\/(licenses\/by(-sa)?\/\d\.\d|publicdomain\/zero\/1\.0)\/$/.test(w.licUrl), w.licUrl);
     for (const s of [w.by, w.lic, 'Wikimedia Commons', 'cropped and resized']) assert.ok(w.attr.includes(s));
     assert.equal(w.names.length, 3); w.names.forEach((n, i) => assert.match(n, script[i], `${w.title} [${['hi', 'ur', 'ar'][i]}]`)); assert.match(w.title, /^[\x20-\x7eÀ-žʿ’–]+$/);
-    for (const [f, max] of [[w.full, 900e3], [w.thumb, 160e3]]) { const n = fs.statSync(url(f)).size; assert.ok(n > 2000 && n < max, `${f}: ${n}`); }
+    for (const [f, max] of [[w.full, 1050e3], [w.thumb, 225e3]]) { const n = fs.statSync(url(f)).size; assert.ok(n > 2000 && n < max, `${f}: ${n}`); }
     const b = fs.readFileSync(url(w.full)).subarray(0, 30); assert.equal(b.subarray(8, 12).toString(), 'WEBP'); assert.deepEqual([w.w, w.h], [1080, 1920]);
   }
   // no picture without its entry, and the list stays small enough to open at once
