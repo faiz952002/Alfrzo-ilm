@@ -108,7 +108,7 @@ test('slow connection: Home never shows the pictures of the other pages in its h
   const seen = async look => { await page.waitForFunction(() => { const l = [...document.querySelectorAll('img[data-home]')]; return window.looked > 5 && l.length === 7 && l.every(i => i.complete && i.naturalWidth); }, null, { timeout: 9000 }); assert.deepEqual(await page.$$eval('img[data-home]', l => [...new Set(l.map(i => i.naturalWidth))]), WIDTHS[look], look); return page.evaluate(() => { const w = [...new Set(window.wrong)]; window.wrong.length = 0; return w; }); };
   await page.goto(stack.url + '/'); await page.waitForSelector('.bottomnav img');
   assert.deepEqual(await seen('home'), []);
-  assert.deepEqual(new Set(asked.slice(0, 7)), new Set(['logo', 'premium', 'nav-home', 'nav-quran', 'nav-reels', 'nav-learn', 'nav-profile'].map(f => `/img/home9/${f}.webp`)), 'on Home its own pictures are asked for first');
+  assert.deepEqual(new Set(asked.slice(0, 7)), new Set(['logo', 'premium', 'nav-home', 'nav-mushaf', 'nav-reels', 'nav-learn', 'nav-profile'].map(f => `/img/home9/${f}.webp`)), 'on Home its own pictures are asked for first');
   await page.click('.bottomnav a[href="/learn"]'); await page.waitForFunction(() => !document.body.classList.contains('is-home')); assert.deepEqual(await seen('others'), []);
   // once both looks are there, the change is at once: no picture is missing in the first moment on Home
   await until(() => page.evaluate(() => performance.getEntriesByType('resource').filter(e => /\/img\/(look|home9)\/(nav-|logo|premium)/.test(e.name)).length), n => n >= 14);
