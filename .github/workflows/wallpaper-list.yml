@@ -1,0 +1,18 @@
+# Collects only the list (sizes, authors, licences) of free photos on Wikimedia Commons for the wallpaper gallery.
+# It changes nothing in the repository and deploys nothing; the list is printed, packed, in the log.
+name: Wallpaper list
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/alfrzo-ilm-audit-nbyjn7]
+    paths: [.github/workflows/wallpaper-list.yml]
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/wallpapers/find_more.py found.json
+      - run: gzip -9 -c found.json | base64 -w 4000 | sed 's/^/@@/'
