@@ -118,7 +118,7 @@ async function photo(view, ctx, g, id) {
   const full = h('img.wpg-full', { src: w.thumb, alt: name, width: w.w, height: w.h, decoding: 'async' });
   // the thumbnail shows at once; the full picture replaces it when it has arrived
   const big = new Image(); big.decoding = 'async'; big.onload = () => { if (ctx.alive()) { full.src = w.full; full.classList.add('sharp'); } }; big.src = w.full;
-  const fileName = `alfrzo-ilm-${w.cat}-${String(w.id).slice(0, 8)}.${/\.png(\?|$)/.test(w.full) ? 'png' : /\.jpe?g(\?|$)/.test(w.full) ? 'jpg' : 'webp'}`;
+  const fileName = `alfrzo-ilm-${w.cat}-${String(w.id).slice(-8)}.${/\.png(\?|$)/.test(w.full) ? 'png' : /\.jpe?g(\?|$)/.test(w.full) ? 'jpg' : 'webp'}`;
   const getBlob = async () => { const r = await fetch(w.full); if (!r.ok) throw new Error('download ' + r.status); return r.blob(); };
   const download = h('button.btn', { type: 'button', onclick: async e => {
     const b = e.currentTarget; b.disabled = true;

@@ -132,3 +132,24 @@ test('D6c: every photo and category of the wallpaper gallery has its name in Hin
     for (const i of [0, 1, 2]) { const v = Object.values(table).map(l => l[i]); assert.equal(new Set(v).size, v.length, 'no two alike'); }
   }
 });
+
+test('D6d: the second set of wallpapers - 1000 photos, each with its files, photographer, free licence, source and names in four languages; none twice', async () => {
+  const fs = await import('node:fs'), url = f => new URL('../public' + f, import.meta.url), read = f => JSON.parse(fs.readFileSync(url('/data/' + f), 'utf8'));
+  const { moreRows } = await import('../public/js/wpdata.js'), d = read('wallpapers-more.json'), first = read('wallpapers.json'), rows = moreRows(d);
+  assert.ok(rows.length >= 1000, String(rows.length));
+  const cats = new Set(first.categories.map(c => c.slug)), script = [/^[\u0900-\u097f\s\d,():।ﷺ-]+$/, /^[\u0600-\u06ff\s\d():\ufdfa-]+$/, /^[\u0600-\u06ff\s\d(),:.\ufdfa-]+$/];
+  const ids = new Set(first.wallpapers.map(w => w.id)), sources = new Set(first.wallpapers.map(w => decodeURIComponent(w.source_url)));
+  for (const w of rows) {
+    assert.match(w.id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/); assert.ok(!ids.has(w.id), 'twice: ' + w.id); ids.add(w.id);
+    const src = decodeURIComponent(w.src); assert.ok(!sources.has(src), 'twice: ' + src); sources.add(src); assert.match(w.src, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/);
+    assert.ok(cats.has(w.cat), w.cat); assert.ok(w.by.trim(), src); assert.match(w.lic, /^(CC0 1\.0|Public domain|CC BY(-SA)? (2\.0|2\.5|3\.0|4\.0))$/); assert.ok(w.lic === 'Public domain' ? w.licUrl === '' : /^https:\/\/creativecommons\.org\/(licenses\/by(-sa)?\/\d\.\d|publicdomain\/zero\/1\.0)\/$/.test(w.licUrl), w.licUrl);
+    for (const s of [w.by, w.lic, 'Wikimedia Commons', 'cropped and resized']) assert.ok(w.attr.includes(s));
+    assert.equal(w.names.length, 3); w.names.forEach((n, i) => assert.match(n, script[i], `${w.title} [${['hi', 'ur', 'ar'][i]}]`)); assert.match(w.title, /^[\x20-\x7eÀ-žʿ’–]+$/);
+    for (const [f, max] of [[w.full, 1050e3], [w.thumb, 225e3]]) { const n = fs.statSync(url(f)).size; assert.ok(n > 2000 && n < max, `${f}: ${n}`); }
+    const b = fs.readFileSync(url(w.full)).subarray(0, 30); assert.equal(b.subarray(8, 12).toString(), 'WEBP'); assert.deepEqual([w.w, w.h], [1080, 1920]);
+  }
+  // no picture without its entry, and the list stays small enough to open at once
+  const known = new Set([...rows, ...first.wallpapers.map(w => ({ full: w.full_url, thumb: w.thumb_url }))].flatMap(w => [w.full, w.thumb]));
+  for (const c of cats) for (const f of fs.readdirSync(url('/wallpapers/' + c))) assert.ok(known.has(`/wallpapers/${c}/${f}`), 'not in a list: ' + f);
+  assert.ok(fs.statSync(url('/data/wallpapers-more.json')).size < 300e3);
+});

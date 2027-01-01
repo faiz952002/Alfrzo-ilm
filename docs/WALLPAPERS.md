@@ -10,6 +10,17 @@ Real photographs only, from Wikimedia Commons, each with a licence that allows r
 - Admin panel → Wallpapers: upload (cropped/resized in the browser to WebP), record source and licence, publish/unpublish, feature, delete, category order.
 - Rebuilding the shipped set: `tools/wallpapers/` (candidate search, `picks.json`, `build.py` checks each licence again, `make_migration.py`).
 
+## The second set (public/data/wallpapers-more.json)
+
+More than 1000 further photographs from Wikimedia Commons, each looked at by eye. They are files of the site, not rows of the database: the page adds them after the photos of the database (`moreRows` in `public/js/wpdata.js`).
+
+- Kept short: `names` (English, Hindi, Urdu, Arabic), `by` (photographers) and one line per photo: `[id, category, name, photographer, licence, file name on Commons, featured]`. Source address, licence address and attribution are built from it, and shown with every photo.
+- Full picture 1080 x 1920 (WebP), small picture 480 x 854, in `public/wallpapers/<category>/<id>.webp` and `<id>-t.webp`. The id is the beginning of the SHA-1 of the file name on Commons.
+- Only CC0, public domain, CC BY and CC BY-SA. No tombs or shrines of persons (except Mughal and Timurid monuments), no people, cars or signs in front, no pictures of prophets or other revered persons.
+- Favourites of these photos stay on the device; views and downloads are not counted.
+- `tools/wallpapers/more.json` is the list of the chosen photos with the chosen 9:16 window; `tools/wallpapers/build_more.py` makes the files from it (it asks Commons for the licence once more and leaves a photo out if it changed). It ran as a job on GitHub; that job and the two that collected the photos are no longer in the repository (see its history, `.github/workflows/wallpaper-*.yml`).
+- To take a photo out: delete its line in `wallpapers-more.json` and its two files (test D6d checks that list and files agree).
+
 ## Deploy
 
 1. Supabase SQL editor: run `supabase/migrations/031_wallpapers.sql` once (after 030), then `032_wallpapers_privacy.sql` once (after the site version that has it is live). Rollback (never automatic): `supabase/rollback/031_revert_wallpapers.sql`.
