@@ -178,10 +178,12 @@ test('I1: the pictures the app shows exist as WebP and are smaller than the orig
   for (const r of tiles) assert.ok(fs.statSync(path.join(PUB, r)).size < 30_000, r);
   // the pictures of the design (banner, page headings) are named in the stylesheet
   const css = [...fs.readFileSync(path.join(PUB, 'css/app.css'), 'utf8').matchAll(/url\(["']?(\/img\/[^"')]+)/g)].map(m => m[1]);
-  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp', '/img/look/banner.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
+  for (const r of ['/img/quran/hero-s.webp', '/img/quran/hero.webp', '/img/quran/banner.webp', '/img/look/waves.webp']) assert.ok(css.includes(r), r);
   const drawn = [...new Set(css.filter(r => !r.endsWith('.webp')))].sort(); assert.deepEqual(drawn, ['/img/home9/corner-top.svg', '/img/home9/corners.svg'], 'only WebP in the stylesheet, and the coloured corners of Home');
   for (const r of drawn) { const s = fs.readFileSync(path.join(PUB, r), 'utf8'); assert.ok(s.length < 3000 && !/<image|data:|<script/.test(s), r + ': a small drawing'); }
   for (const r of [...refs, ...css]) assert.ok(fs.existsSync(path.join(PUB, r)), r);
+  // the banner of Learn: two sizes of one photo
+  for (const [f, max] of [['seek', 110_000], ['seek-l', 230_000]]) assert.ok(fs.statSync(path.join(PUB, `img/look/${f}.webp`)).size < max && fs.readFileSync(path.join(PUB, 'js/look.js'), 'utf8').includes(`/img/look/${f}.webp`), f);
   // the picture cards (js/look.js builds the name from the key) and nothing heavy among them
   for (const k of ['card-dua', 'card-qa', 'card-rulings', 'card-names', 'card-cats', 'card-ask', 'card-quran', 'card-hadith']) assert.ok(fs.statSync(path.join(PUB, `img/look/${k}.webp`)).size < 60_000, k);
   for (const k of ['dua', 'qa', 'rulings', 'names', 'cats', 'ask', 'quran', 'hadith']) { // sharp and large screens: at least 1200 px wide; both sizes have the height js/look.js reserves for them
