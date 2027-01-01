@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DEFAULT_TONE, RATE, TONES, render, toneOf } from '../public/js/ringtones.js';
+import { GROUPS, ISLAMIC, islamicOf } from '../public/js/ringislam.js';
 import { loudness, paperTurn } from '../public/js/pagesound.js';
 import { CLIP, OWN_RATE, isOwn, mp3Part, shape } from '../public/js/ringown.js';
 import { ringPayload, ringer } from '../server/calls/ring.js';
@@ -26,6 +27,28 @@ test('every ringtone has a name in the four languages', () => {
   const src = fs.readFileSync(new URL('../public/js/i18n.ring.js', import.meta.url), 'utf8'), blocks = [...src.matchAll(/\.\.\.names\(\{([^}]*)\}\)/g)].map(m => m[1]);
   assert.equal(blocks.length, 4);
   for (const b of blocks) for (const id of TONES) assert.match(b, new RegExp(`\\b${id}: '[^']+'`), id);
+});
+
+test('100 Islamic ringtones in five groups: each is heard, different, and the loop has no crack and no long silence', () => {
+  assert.equal(ISLAMIC.length, 100); assert.deepEqual(GROUPS.map(g => ISLAMIC.filter(id => islamicOf(id).g === g).length), [20, 30, 20, 20, 10]);
+  const seen = new Set();
+  for (const id of ISLAMIC) {
+    assert.equal(toneOf(id), id); assert.match(id, /^i-[a-z]+$/);
+    const d = render(id), s = d.length / RATE; let top = 0, sum = 0, step = 0, calm = 0, longest = 0;
+    d.forEach((v, i) => { assert.ok(Number.isFinite(v)); top = Math.max(top, Math.abs(v)); sum += v * v; if (i) step = Math.max(step, Math.abs(v - d[i - 1])); calm = Math.abs(v) < 0.02 ? calm + 1 : 0; longest = Math.max(longest, calm); });
+    assert.ok(s >= 2 && s <= 6.5, `${id}: ${s} s`); assert.ok(top > 0.85 && top <= 1, `${id}: peak ${top}`); assert.ok(Math.sqrt(sum / d.length) > 0.09, id + ' is heard'); assert.ok(longest < RATE, id + ': silent for less than a second');
+    assert.ok(Math.abs(d[0] - d[d.length - 1]) <= step, id + ': no crack where the loop closes');
+    seen.add(d.length + '|' + d.filter((_, i) => i % 997 === 0).map(v => v.toFixed(3)).join()); assert.deepEqual(render(id).slice(0, 50), d.slice(0, 50));
+  }
+  assert.equal(seen.size, 100, 'no two are the same');
+});
+
+test('the Islamic ringtones have their own name in each language, in its script, and none uses a sacred name', () => {
+  const script = { en: /^[A-Za-zÀ-ž' ]+$/, hi: /^[\u0900-\u097f\- ]+$/, ur: /^[\u0600-\u06ff ]+$/, ar: /^[\u0600-\u06ff ]+$/ };
+  for (const l of Object.keys(script)) { const all = ISLAMIC.map(id => islamicOf(id).name[l]); for (const n of all) assert.match(n, script[l]); assert.equal(new Set(all).size, 100, l); }
+  for (const id of ISLAMIC) { const n = islamicOf(id).name; assert.doesNotMatch(n.en, /allah|muhammad|prophet|quran|adhan|azan|dua\b|salam\b|noor|rahman/i); assert.doesNotMatch(n.ar, /الله|محمد|الرحمن|القرآن|أذان/); }
+  const src = fs.readFileSync(new URL('../public/js/i18n.ring.js', import.meta.url), 'utf8');
+  for (const k of ['ring.groups', 'ring.g.usual', ...GROUPS.flatMap(g => ['ring.g.' + g, 'ring.g.d.' + g])]) assert.equal(src.split(`'${k}':`).length - 1, 4, k);
 });
 
 test('own ringtone: the right frames of an MP3, whatever their size, also of a very long one', () => {
