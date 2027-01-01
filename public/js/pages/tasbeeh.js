@@ -160,7 +160,7 @@ export default async function tasbeehPage(view, ctx) {
       h('p', ...PHRASES.filter(([p]) => s.days[k][p]).map(([p]) => h('span', t('tb.p.' + p), ' ', h('b', String(s.days[k][p]))))))))]; });
   }
   const beadKey = cord ? 'az.tb.sbead' : 'az.tb.bead', kinds = cord ? STRING_BEADS : BEADS;
-  let bead = kinds.includes(localStorage.getItem(beadKey)) ? localStorage.getItem(beadKey) : kinds[0];
+  let bead = kinds.includes(localStorage.getItem(beadKey)) ? localStorage.getItem(beadKey) : cord ? 'onyx' : kinds[0];
   const setBead = k => { bead = k; localStorage.setItem(beadKey, k); };
   const stage = cord ? stringStage({ bead, sound, phrases: PHRASES.map(([k, a]) => [k, a, t('tb.p.' + k)]),
     text: { title: t('tb.title'), tap: t('tb.tap'), hint: t('tb.s.hint'), hint2: t('tb.s.hint2'), loop: n => t('tb.s.loop', { n }), start: t('tb.s.start'), all: t('tb.s.all'), target: t('tb.target'), free: t('tb.free'), choose: t('tb.choose'), back: t('back'), settings: t('tb.settings'), sound: t('tb.soundB'), stats: t('tb.stats'), history: t('tb.history'), reset: t('tb.resetB'), beads: Object.fromEntries(STRING_BEADS.map(k => [k, t('tb.sb.' + k)])) },
