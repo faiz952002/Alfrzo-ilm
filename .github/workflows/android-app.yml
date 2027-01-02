@@ -37,6 +37,7 @@ jobs:
           "$AAPT" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^package|^uses-permission|argetSdk|^sdkVersion|^application-label:" | tee badging.txt
           grep -q "targetSdkVersion:'36'" badging.txt
           if grep "uses-permission:" badging.txt | grep -vE "INTERNET|POST_NOTIFICATIONS|DYNAMIC_RECEIVER_NOT_EXPORTED"; then echo "::error::an unexpected permission"; exit 1; fi
+      - run: ls -l android/app/build/outputs/bundle/release/app-release.aab android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: alfrzo-ilm-app
