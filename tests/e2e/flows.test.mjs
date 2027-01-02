@@ -97,7 +97,7 @@ test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning 
   // Odia: its own words and its own names of days and months (Chrome has none); a verse with the Hindi translation, for there is no Odia one
   await p1.click('.topbar .lang-btn'); await p1.click('.lang-sheet [data-lang=or]'); await p1.waitForFunction(() => document.documentElement.lang === 'or' && document.querySelector('.h9-h h2')?.textContent === 'ଲୋକପ୍ରିୟ ବିଷୟ');
   assert.deepEqual(await inside(), []); await shot(p1, '00-home-or');
-  await go(p1, '/calendar'); await p1.waitForSelector('.cal .wd'); assert.ok((await p1.locator('.cal .wd').allInnerTexts()).every(x => /^[\u0b00-\u0b7f]+$/.test(x)));
+  await go(p1, '/calendar'); await p1.waitForSelector('.dy-cal .wd'); assert.ok((await p1.locator('.dy-cal .wd').allInnerTexts()).every(x => /^[\u0b00-\u0b7f]+$/.test(x)));
   await go(p1, '/quran/112'); await p1.waitForSelector('.qr-tr'); assert.match(await p1.locator('.qr-tr').first().innerText(), /[\u0900-\u097f]{3}/); await go(p1, '/'); await p1.waitForSelector('.h9-h h2');
   await p1.click('.topbar .lang-btn'); await p1.click('.lang-sheet [data-lang=en]'); await p1.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('.h9-h h2')?.textContent === 'Popular Topics');
   await p1.reload(); await p1.waitForSelector('.h8-tool'); assert.deepEqual(await asks(), [0, true], 'not asked again');
