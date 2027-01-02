@@ -458,3 +458,13 @@ test('rate limiting cannot be dodged by rotating a forged X-Forwarded-For', asyn
   s.close(); s.closeAllConnections?.();
   assert.equal(last, 429);
 });
+
+test('the texts for the Play Store fit its limits (name 30, short 80, full 4000 letters)', () => {
+  const s = fs.readFileSync(new URL('../docs/PLAY_STORE.md', import.meta.url), 'utf8');
+  for (const [k, max] of [['Name', 30], ['Short', 80]]) {
+    const all = [...s.matchAll(new RegExp(`^\\*\\*${k}:\\*\\* (.+)$`, 'gm'))].map(m => m[1]); assert.equal(all.length, 2, k);
+    for (const x of all) assert.ok([...x].length <= max, `${k}: ${[...x].length}`);
+  }
+  const full = [...s.matchAll(/```\n([\s\S]*?)```/g)].map(m => m[1]); assert.equal(full.length, 2);
+  for (const x of full) assert.ok([...x].length <= 4000);
+});
