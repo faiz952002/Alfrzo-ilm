@@ -9,7 +9,7 @@ android {
     compileSdk 36
     defaultConfig {
         applicationId 'com.alfrzoilm.app'   // can never be changed once the app is on the Play Store
-        minSdk 23
+        minSdk 24
         targetSdk 36                        // Play asks this of new apps since 31 August 2026
         versionCode 1                       // must go up with every upload
         versionName '1.0.0'

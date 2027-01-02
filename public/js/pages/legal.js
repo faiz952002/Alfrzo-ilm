@@ -1,8 +1,10 @@
-// /terms, /refund, /contact: the policies Razorpay (and every buyer) needs to see. One module, three pages.
+// /terms, /refund, /contact: the policies Razorpay (and every buyer) needs to see. /delete-account: how to delete an
+// account, readable without signing in (the Play Store asks for this address). One module, four pages.
 // Texts: js/i18n.legal.js (written to match what the app and database really do).
 import { S } from '../store.js';
 import { t } from '../i18n.js';
 import '../i18n.legal.js';
+import '../i18n.pages.js';
 import { h, icon, fmtMoney } from '../ui.js';
 import { pageTitle } from '../components.js';
 
@@ -10,6 +12,7 @@ const PAGES = {
   '/terms': { title: 'lg.terms', intro: 'tm.intro', sections: [['book', 'tm.svc'], ['info', 'tm.adv'], ['user', 'tm.acc'], ['shield', 'tm.use'], ['lock', 'tm.susp'], ['crown', 'tm.pay'], ['alert', 'tm.liab'], ['pin', 'tm.law'], ['clock', 'tm.chg']] },
   '/refund': { title: 'lg.refund', intro: 'rf.intro', sections: [['crown', 'rf.prem'], ['calendar', 'rf.cons'], ['mail', 'rf.how'], ['clock', 'rf.time']] },
   '/contact': { title: 'lg.contact', intro: 'ct.intro', sections: [] },
+  '/delete-account': { title: 'pv.delete.t', intro: 'pv.delete.d', sections: [] },
 };
 export const POLICY_LINKS = [['/terms', 'lg.terms'], ['/refund', 'lg.refund'], ['/privacy', 'lg.privacy'], ['/contact', 'lg.contact']];
 
@@ -35,6 +38,10 @@ export default async function legal(view, ctx) {
   if (ctx.path.startsWith('/contact')) {
     view.append(card('mail', 'Alfrzo Ilm', row(t('ct.name'), 'Alfrzo Ilm'), row(t('ct.addr'), t('ct.place')), row(t('ct.mail'), mailLink())),
       h('div.notice', icon('help'), h('div', t('ct.help'))));
+  } else if (ctx.path.startsWith('/delete-account')) {
+    view.append(card('trash', t('da.how.t'), h('p', { style: 'margin:8px 0 12px' }, t('da.how.d', { btn: t('set.del') })),
+      h('a.btn.ghost.sm', { href: S.user ? '/settings' : '/login?next=/settings' }, t('da.open'))),
+    card('mail', t('lg.contact'), h('p', { style: 'margin:8px 0 0' }, t('da.mail'), ' ', mailLink())));
   } else if (ctx.path.startsWith('/refund')) {
     view.append(card('mail', t('lg.contact'), h('p', { style: 'margin:8px 0 0' }, mailLink())));
   }

@@ -71,4 +71,23 @@ test('L3: the pages are public: indexed, in the sitemap, with their own titles',
   for (const p of ['/terms', '/refund', '/contact']) assert.ok(map.includes(p + '</loc>'), p);
 });
 
-test('L4: no page errors', () => assert.deepEqual(errors, []));
+test('L4: how to delete an account can be read without signing in (the address given to the Play Store)', async () => {
+  const { ctx, page } = await open('en', '/delete-account');
+  assert.equal(await page.locator('h1').innerText(), 'Deleting your account and data');
+  const text = await page.locator('#root').innerText();
+  assert.match(text, /Your profile, questions, saved answers, follows, notifications and images are removed\. Payment records are kept/);
+  assert.match(text, /press "Delete my account permanently" at the bottom/);
+  assert.equal(await page.locator('a[href="mailto:help@example.org"]').count(), 1);
+  await page.click('a.btn[href="/login?next=/settings"]'); await page.waitForSelector('input[type=password]');
+  await page.goto(stack.url + '/privacy'); await page.click('a.btn[href="/delete-account"]'); await page.waitForSelector('h1:has-text("Deleting your account and data")');
+  await ctx.close();
+  for (const l of ['hi', 'bn', 'ur']) {
+    const o = await open(l, '/delete-account'); await o.page.waitForFunction(() => !document.querySelector('#root').innerText.includes('da.'));
+    const s = await o.page.locator('#root').innerText();
+    assert.ok(!/\{btn\}|Open settings/.test(s), l + ': ' + s.slice(0, 300)); await o.ctx.close();
+  }
+  const html = await (await fetch(stack.url + '/delete-account')).text();
+  assert.ok(html.includes('Delete your account · Alfrzo Ilm</title>') && !html.includes('noindex'));
+});
+
+test('L5: no page errors', () => assert.deepEqual(errors, []));
