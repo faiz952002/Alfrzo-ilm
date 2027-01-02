@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.use_as_origin"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.alfrzoilm.app",
+      "sha256_cert_fingerprints": [
+        "C9:AF:3C:C5:3F:52:DF:7D:A2:16:92:FA:C9:05:E3:9D:6B:32:FE:F0:CE:E3:2A:22:3F:5D:45:21:81:DC:F2:9B"
+      ]
+    }
+  }
+]

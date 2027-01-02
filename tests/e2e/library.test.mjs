@@ -164,3 +164,15 @@ test('LB6: Home shows the newest articles, the same as Learn; "See All" goes to 
   await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool'); await page.locator('.h8-tools').scrollIntoViewIfNeeded(); await page.waitForSelector('.lb-home', { state: 'detached' });
   await ctx.close();
 });
+
+test('LB7: the app\'s own ad: marked, at the end of an article and in the gallery, nowhere on Home or in the Quran; not in the Play Store app while it leads outside the store', async () => {
+  const { ctx, page } = await device({ lang: 'hi' });
+  for (const p of ['/articles/saving', '/wallpapers']) {
+    await page.goto(stack.url + p); const ad = page.locator('.adcard'); await ad.waitFor(); assert.equal(await ad.count(), 1); await ad.scrollIntoViewIfNeeded();
+    assert.equal(await ad.locator('small').innerText(), 'विज्ञापन'); assert.match(await ad.getAttribute('rel'), /sponsored/); assert.match(await ad.getAttribute('href'), /^https:\/\//);
+    assert.ok(await until(() => ad.locator('img').evaluate(i => i.naturalWidth), n => n > 0), 'its picture'); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+  for (const [p, sel] of [['/', '.lb-home'], ['/quran', '.mq'], ['/dua', 'h1']]) { await page.goto(stack.url + p); await page.waitForSelector(sel); assert.equal(await page.locator('.adcard').count(), 0, p); }
+  await page.goto(stack.url + '/?source=play'); await page.waitForSelector('.h8-tool'); await page.goto(stack.url + '/articles/saving'); await page.waitForSelector('.rd-after'); assert.equal(await page.locator('.adcard').count(), 0, 'in the Play Store app');
+  await ctx.close();
+});

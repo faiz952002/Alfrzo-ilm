@@ -7,6 +7,7 @@ import './i18n.v2.js';
 import './i18n.ui3.js';
 import './i18n.home5.js';
 import './i18n.legal.js';
+import './sponsor.js'; // notes at the start whether this is the Play Store app
 import './i18n.daily.js';
 import './i18n.quran.js';
 import { h, icon, logo, clear, toast, bullets } from './ui.js';
@@ -23,7 +24,7 @@ const routes = [
   ['/categories', 'categories'], ['/c/:group', 'category'], ['/c/:group/:sub', 'category'], ['/search', 'search'], ['/profile', 'profile'], ['/my-questions', 'myquestions'], ['/saved', 'saved'],
   ['/following', 'following'], ['/settings', 'settings'], ['/notifications', 'notifications'], ['/login', 'auth'], ['/signup', 'auth'],
   ['/forgot', 'auth'], ['/reset', 'auth'], ['/dashboard', 'dashboard'], ['/become-scholar', 'becomescholar'], ['/admin', 'admin'],
-  ['/premium', 'premium'], ['/privacy', 'privacy'], ['/terms', 'legal'], ['/refund', 'legal'], ['/contact', 'legal'],
+  ['/premium', 'premium'], ['/privacy', 'privacy'], ['/terms', 'legal'], ['/refund', 'legal'], ['/contact', 'legal'], ['/delete-account', 'legal'],
   ['/reels', 'reels'], ['/consult/:id', 'consult'], ['/consultations', 'consultations'], ['/messages', 'messages'], ['/messages/:id', 'messages'], ['/calls', 'calls'], ['/call-test', 'calltest'],
   ['/articles/:id', 'article'], ['/write', 'write'], ['/write/:id', 'write'], ['/my-articles', 'myarticles'], ['/ulama', 'ulama'], ['/hub', 'hub'],
   ['/daily', 'daily'], ['/prayer', 'daily'], ['/calendar', 'daily'], ['/tasbeeh', 'tasbeeh'], ['/qibla', 'tools'], ['/zakat', 'zakat'], ['/wallpapers', 'gallery'], ['/wallpapers/make', 'wallpapers'], ['/wallpapers/c/:cat', 'gallery'], ['/wallpapers/w/:id', 'gallery'],

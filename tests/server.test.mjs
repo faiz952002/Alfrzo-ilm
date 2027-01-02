@@ -176,6 +176,16 @@ test('a broken address gets a 400 with the security headers, not a server error'
   }
 });
 
+test('the Play Store app is named in the link file, with a well-formed key print', async () => {
+  const r = await call('/.well-known/assetlinks.json'); assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /application\/json/);
+  const [x, ...rest] = await r.json(); assert.deepEqual(rest, []);
+  assert.ok(x.relation.includes('delegate_permission/common.handle_all_urls'));
+  const id = fs.readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8').match(/applicationId '([^']+)'/)[1];
+  assert.deepEqual([x.target.namespace, x.target.package_name], ['android_app', id]);
+  assert.ok(x.target.sha256_cert_fingerprints.length); for (const f of x.target.sha256_cert_fingerprints) assert.match(f, /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+  for (const p of ['/.well-known/', '/.well-known/other.json']) assert.equal((await call(p)).status, 404, p);
+});
+
 test('path traversal, dotfiles and server code are never served', async () => {
   for (const p of ['/../server/config.js', '/%2e%2e/server/config.js', '/js/..%2f..%2fserver%2fconfig.js', '/%00', '/.env', '/js/../../package.json', '/..%5cserver%5cconfig.js'])
   { const r = await call(p), b = await r.text(); assert.ok([400, 404].includes(r.status) || (/<!doctype html>/i.test(b) && !/SERVICE|SECRET|KEY=/.test(b)), p); }
@@ -447,4 +457,14 @@ test('rate limiting cannot be dodged by rotating a forged X-Forwarded-For', asyn
   for (let i = 0; i < 125; i++) last = (await fetch(`http://127.0.0.1:${port}/api/health`, { headers: { 'X-Forwarded-For': `10.1.${i >> 8}.${i & 255}, 203.0.113.50` } })).status;
   s.close(); s.closeAllConnections?.();
   assert.equal(last, 429);
+});
+
+test('the texts for the Play Store fit its limits (name 30, short 80, full 4000 letters)', () => {
+  const s = fs.readFileSync(new URL('../docs/PLAY_STORE.md', import.meta.url), 'utf8');
+  for (const [k, max] of [['Name', 30], ['Short', 80]]) {
+    const all = [...s.matchAll(new RegExp(`^\\*\\*${k}:\\*\\* (.+)$`, 'gm'))].map(m => m[1]); assert.equal(all.length, 2, k);
+    for (const x of all) assert.ok([...x].length <= max, `${k}: ${[...x].length}`);
+  }
+  const full = [...s.matchAll(/```\n([\s\S]*?)```/g)].map(m => m[1]); assert.equal(full.length, 2);
+  for (const x of full) assert.ok([...x].length <= 4000);
 });

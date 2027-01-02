@@ -1,4 +1,4 @@
-// Texts for: /terms, /refund, /contact (pages/legal.js). Registered into i18n.js on import.
+// Texts for: /terms, /refund, /contact, /delete-account (pages/legal.js). Registered into i18n.js on import.
 // Every rule here must match what the app and database really do (cancel cut-off: consultation_cancel_cutoff(),
 // 2 hours; refund_due on a cancelled paid booking: cancel_consultation(); Premium: one payment = a fixed number
 // of days, no automatic renewal). Business details were given by the owner (2026-12-08).
@@ -34,6 +34,10 @@ addStrings({
   'ct.name': 'नाम', 'ct.addr': 'पता', 'ct.mail': 'ईमेल', 'ct.place': 'धनबाद, झारखंड, भारत',
   'ct.mail.none': 'संपर्क ईमेल अभी सेट नहीं है।',
   'ct.help': 'ऐप के अंदर किसी सवाल, जवाब या बातचीत की शिकायत उसी जगह "रिपोर्ट करें" से भी कर सकते हैं।',
+  // /delete-account
+  'da.how.t': 'खाता कैसे हटाएँ', 'da.open': 'सेटिंग्स खोलें',
+  'da.how.d': 'लॉगिन कीजिए, सेटिंग्स खोलिए और सबसे नीचे "{btn}" दबाइए। पक्का करने के लिए पासवर्ड एक बार फिर माँगा जाता है, फिर खाता तुरंत हट जाता है।',
+  'da.mail': 'लॉगिन नहीं हो रहा? अपने खाते वाले ईमेल से हमें लिखिए। खाता आपका है, यह देखकर हम उसे हटा देंगे:',
 }, {
   'lg.terms': 'Terms & Conditions', 'lg.refund': 'Refund & Cancellation Policy', 'lg.contact': 'Contact us', 'lg.privacy': 'Privacy policy',
   'lg.updated': 'Last updated: 8 December 2026',
@@ -61,4 +65,8 @@ addStrings({
   'ct.name': 'Name', 'ct.addr': 'Address', 'ct.mail': 'Email', 'ct.place': 'Dhanbad, Jharkhand, India',
   'ct.mail.none': 'A contact email has not been set yet.',
   'ct.help': 'Inside the app you can also report a question, answer or conversation with its "Report" button.',
+  // /delete-account
+  'da.how.t': 'How to delete your account', 'da.open': 'Open settings',
+  'da.how.d': 'Sign in, open Settings and press "{btn}" at the bottom. Your password is asked once more, then the account is deleted at once.',
+  'da.mail': 'Cannot sign in? Write to us from the email address of your account. We check that the account is yours and delete it:',
 });

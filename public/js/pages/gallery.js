@@ -1,6 +1,7 @@
 // /wallpapers, /wallpapers/c/:cat, /wallpapers/w/:id - the photo wallpaper gallery.
 // Real photographs with a free licence (Wikimedia Commons: CC0, public domain, CC BY, CC BY-SA), each shown with its
 // photographer, licence and source. Thumbnails first; the full picture only on the preview page or when saved.
+import { sponsorCard } from '../sponsor.js';
 import { t } from '../i18n.js';
 import '../i18n.wallpapers.js';
 import { S } from '../store.js';
@@ -90,6 +91,7 @@ async function home(view, ctx, g) {
   const favs = [...f].map(id => g.byId.get(id)).filter(Boolean);
   if (favs.length) put(view, row(t('wpg.favs'), favs.slice(0, 10), g, '/wallpapers?tab=favorites'));
   view.append(h('a.wpg-make', { href: '/wallpapers/make' }, icon('image'), h('div', h('b', t('wpg.make')), h('small', t('wpg.makeHint'))), icon('chev')));
+  put(view, sponsorCard());
   view.append(h('p.small.muted.wpg-note', t('wpg.licNote')));
 }
 

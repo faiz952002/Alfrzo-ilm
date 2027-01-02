@@ -39,6 +39,7 @@ const STATIC = {
   '/terms': ['नियम और शर्तें · Terms & Conditions', 'Alfrzo Ilm इस्तेमाल करने के नियम। The rules for using Alfrzo Ilm: accounts, fair use, Premium and payments.'],
   '/refund': ['रिफ़ंड नीति · Refund & Cancellation Policy', 'Premium और मशविरे का रिफ़ंड और रद्द करने के नियम। Refund and cancellation rules for Premium and consultations.'],
   '/contact': ['संपर्क · Contact us', 'Alfrzo Ilm से संपर्क करें: धनबाद, झारखंड, भारत। Contact Alfrzo Ilm, Dhanbad, Jharkhand, India.'],
+  '/delete-account': ['खाता और डेटा हटाना · Delete your account', 'Alfrzo Ilm का खाता और उसका डेटा कैसे हटाएँ, और क्या-क्या हटता है। How to delete your Alfrzo Ilm account, and what is removed with it.'],
   '/daily': ['रोज़ाना: नमाज़, तस्बीह, कैलेंडर · Daily', 'नमाज़ के वक़्त, हिजरी तारीख़ और डिजिटल तस्बीह एक जगह। Prayer times, Hijri date and a digital tasbeeh in one place.'],
   '/prayer': ['नमाज़ के वक़्त · Prayer times', 'अपने शहर के नमाज़ के वक़्त: फ़ज्र, ज़ुहर, अस्र, मग़रिब, इशा। Prayer times for your city, Hanafi and standard Asr.'],
   '/calendar': ['हिजरी कैलेंडर · Hijri calendar', 'आज की हिजरी तारीख़, इस्लामी महीने और आने वाले ख़ास दिन। Today\'s Hijri date, Islamic months and coming special days.'],
@@ -76,7 +77,7 @@ STATIC['/rulings'] = ['फ़र्ज़, वाजिब, सुन्नत, 
 for (const [k, [hi, en]] of Object.entries(RULINGS)) STATIC['/rulings/' + k] = [`${hi} काम तस्वीरों में · ${en} acts in pictures`, `${hi} काम तस्वीर, हिंदी, उर्दू, अंग्रेज़ी नाम और हवाले के साथ, फ़िक़्ह हनफ़ी के मुताबिक़। ${en} acts in pictures, named in Hindi, Urdu and English, with references (Hanafi fiqh).`];
 // the articles of the library (data/articles, packed into public/data/articles): one page each, Hindi and English
 export const LIBRARY = new Map(JSON.parse(gunzipSync(readFileSync(new URL('../public/data/articles/index.json.gz', import.meta.url)))).map(a => [a.s, a]));
-const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/namaz', '/ramadan', '/quiz', '/hifz', '/mosques', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), ...ACTS.map(a => `/rulings/${a.k}/${a.id}`), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
+const SITEMAP_STATIC = ['/', '/qa', '/explore', '/scholars', '/ulama', '/categories', '/reels', '/premium', '/privacy', '/terms', '/refund', '/contact', '/delete-account', '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/namaz', '/ramadan', '/quiz', '/hifz', '/mosques', '/hadith', ...Object.keys(HADITH).map(k => '/hadith/' + k), '/learn', '/rulings', ...Object.keys(RULINGS).map(k => '/rulings/' + k), ...ACTS.map(a => `/rulings/${a.k}/${a.id}`), '/asma-ul-husna', '/quran', ...Array.from({ length: 114 }, (_, i) => '/quran/' + (i + 1)), '/dua', ...Object.keys(DUA).map(k => '/dua/' + k)];
 
 class TtlCache {
   constructor(max, ttl) { this.max = max; this.ttl = ttl; this.m = new Map(); }

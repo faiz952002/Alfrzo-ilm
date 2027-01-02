@@ -34,7 +34,7 @@ const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
 // the app (it shows its own "not found" page) but with HTTP status 404, so search engines do not index it.
 export const APP_ROUTES = ['/', '/explore', '/qa', '/ask', '/q/:id', '/scholars', '/scholar/:id', '/categories', '/c/:group', '/c/:group/:sub', '/search', '/profile',
   '/my-questions', '/saved', '/following', '/settings', '/notifications', '/login', '/signup', '/forgot', '/reset', '/dashboard',
-  '/become-scholar', '/admin', '/premium', '/privacy', '/terms', '/refund', '/contact', '/reels', '/consult/:id', '/consultations', '/messages', '/messages/:id', '/calls', '/call-test',
+  '/become-scholar', '/admin', '/premium', '/privacy', '/terms', '/refund', '/contact', '/delete-account', '/reels', '/consult/:id', '/consultations', '/messages', '/messages/:id', '/calls', '/call-test',
   '/articles/:id', '/write', '/write/:id', '/my-articles', '/ulama', '/hub',
   '/daily', '/prayer', '/calendar', '/tasbeeh', '/qibla', '/zakat', '/wallpapers', '/wallpapers/make', '/wallpapers/c/:cat', '/wallpapers/w/:id', '/namaz', '/ramadan', '/quiz', '/hifz', '/mosques', '/inheritance', '/hadith', '/hadith/:c', '/hadith/:c/:b', '/dua', '/dua/:cat', '/learn', '/rulings', '/rulings/:kind', '/rulings/:kind/:id', '/asma-ul-husna', '/quran', '/quran/:s'];
 const ROUTE_RES = APP_ROUTES.map(p => new RegExp('^' + p.replace(/:\w+/g, '[^/]+') + '/?$'));
@@ -197,6 +197,9 @@ export function createServer(cfg = loadConfig(), log = console) {
       let t; try { t = await fs.readFile(path.join(cfg.publicDir, 'robots.txt'), 'utf8'); } catch { t = 'User-agent: *\nAllow: /\n'; }
       return text(res, 200, t.replace(/^Sitemap:.*$/m, '').trimEnd() + `\nSitemap: ${origin(req)}/sitemap.xml\n`, MIME['.txt'], { 'Cache-Control': 'public, max-age=3600' });
     }
+    // which Android app may show this site without an address bar and open its links (files with a dot are never served, so
+    // it is kept as public/assetlinks.json; docs/PLAY_STORE.md)
+    if (p === '/.well-known/assetlinks.json') return serveStatic(req, res, '/assetlinks.json');
     return serveStatic(req, res, p, url.searchParams.get('v') || '');
   }
 
