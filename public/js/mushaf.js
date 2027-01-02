@@ -4,7 +4,7 @@
 // The words come from public/data/quran/mushaf and are never changed; the letters are the King Fahd Complex's own font.
 // Kept on this device only: colours, size, page bookmarks, favourites, progress, history. The last ayah read and the
 // ayah bookmarks are the ones of the Quran pages (they go with the account).
-import { t, getLang, has, locale } from './i18n.js';
+import { t, getLang, has, dateIn } from './i18n.js';
 import './i18n.mushaf.js';
 import { LANG_NAME } from './langsheet.js';
 import { h, icon, toast, debounce } from './ui.js';
@@ -278,13 +278,13 @@ export function mushafReader(ctx, dep) {
   function moreSheet() {
     box('more', t('mq.t.more'), 'more', (el, close) => {
       const x = progress(), pc = Math.min(1, x.today / x.goal), week = Array.from({ length: 7 }, (_, i) => x.d[dayKey(6 - i)]?.length || 0), top = Math.max(x.goal, ...week), all = new Set(Object.values(x.d).flat()).size;
-      const loc = locale(), day = i => new Date(dayKey(6 - i) + 'T00:00:00Z').toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' });
+      const day = i => dateIn(dayKey(6 - i) + 'T00:00:00Z', { weekday: 'short', timeZone: 'UTC' });
       const goal = h('select', { 'aria-label': t('mq.goal'), onchange: () => { set(DAYS, { ...get(DAYS, {}), goal: +goal.value }); close(); moreSheet(); } }, ...GOALS.map(n => h('option', { value: n }, t('mq.goalN', { n })))); goal.value = String(x.goal);
       const link = (key, ic, label, f) => h('button.mq-row', { type: 'button', 'data-m': key, onclick: () => { close(); f(); } }, icon(ic), h('span.grow', h('b', label)), icon('chev', 'mq-go')), hr = heard(), list = history_().slice(0, 12);
       el.append(h('section.mq-prog', h('div.mq-ring', { style: `--p:${pc}`, role: 'img', 'aria-label': t('mq.todayN', { n: x.today, g: x.goal }) }, h('b', `${x.today}/${x.goal}`)), h('div.grow', h('h3', t('mq.today')), h('p.small.muted', t('mq.todayN', { n: x.today, g: x.goal })), h('p.small', t('mq.streak', { n: x.streak }), ' · ', t('mq.pages60', { n: all }))), h('label', t('mq.goal'), goal)),
         h('div.mq-week', { 'aria-label': t('mq.week'), role: 'img' }, ...week.map((n, i) => h('span', h('i', { style: `height:${Math.round((n / top) * 100)}%`, title: t('mq.pagesN', { n }) }), h('small', day(i))))),
         h('div.mq-list', ...[hr ? link('heard', 'headphones', t('mq.contListen', { s: name(hr.s), v: `${hr.s}:${hr.v}` }), () => { follow = true; playFrom(index, hr.s, Math.min(hr.v, surah(hr.s).ayas)); }) : null, link('offline', 'download', t('mq.offline'), () => dep.offline()), link('tafsir', 'quran', t('qt.title'), () => sheet(dep.tafsir(at.s, at.v))), link('share', 'share', t('mq.sharePage'), () => sharePage())].filter(Boolean)),
-        h('h3', t('mq.history')), list.length ? h('div.mq-list.mq-hist', ...list.map(q => h('button.mq-row', { type: 'button', 'data-h': q.p, onclick: () => { close(); goAya(q.s, q.v); } }, h('span.grow', h('b', `${name(q.s)} ${q.s}:${q.v}`), h('small', `${t('mq.pg', { n: q.p })} · ${new Date(q.t).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`)), icon('chev', 'mq-go')))) : h('p.small.muted', t('mq.noHistory')),
+        h('h3', t('mq.history')), list.length ? h('div.mq-list.mq-hist', ...list.map(q => h('button.mq-row', { type: 'button', 'data-h': q.p, onclick: () => { close(); goAya(q.s, q.v); } }, h('span.grow', h('b', `${name(q.s)} ${q.s}:${q.v}`), h('small', `${t('mq.pg', { n: q.p })} · ${dateIn(q.t, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`)), icon('chev', 'mq-go')))) : h('p.small.muted', t('mq.noHistory')),
         h('p.small.muted.mq-credit', t('mq.credit'), ' ', h('a', { href: '/data/quran/mushaf/LICENSE.txt', target: '_blank' }, t('mq.licence'))));
     });
   }

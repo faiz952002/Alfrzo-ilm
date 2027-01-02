@@ -1,5 +1,5 @@
 import { S, errMsg, requireAuth } from '../store.js';
-import { t, getLang, locale } from '../i18n.js';
+import { t, getLang, dateIn } from '../i18n.js';
 import { h, icon, toast, clear, timeAgo } from '../ui.js';
 import { containsContactInfo } from '../rules.js';
 import { msgBody } from '../callchat.js';
@@ -42,7 +42,7 @@ async function thread(view, ctx, id) {
   if (!c) { view.append(pageTitle(t('msg.title')), empty('chat', t('qd.notfound'), h('a.btn.sm', { href: '/messages' }, t('msg.title')))); return; }
   const open = c.status === 'confirmed';
   const box = h('div.thread', { 'aria-live': 'polite' }), seen = new Set(); let last = null, timer = null;
-  const time = iso => new Date(iso).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+  const time = iso => dateIn(iso, { hour: 'numeric', minute: '2-digit' });
   const add = m => { if (seen.has(m.id)) return; seen.add(m.id); box.querySelector('.empty')?.remove(); box.append(h('div.bub' + (m.sender_id === S.user.id ? '.me' : ''), { dir: 'auto' }, ...msgBody(m.body), h('time', time(m.created_at)))); last = m.created_at; };
   async function pull(first) {
     let q = S.sb.from('messages').select('id,sender_id,body,created_at').eq('conversation_id', id).order('created_at').limit(200);

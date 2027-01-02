@@ -1,5 +1,5 @@
 import { S, errMsg } from '../store.js';
-import { t, getLang, locale } from '../i18n.js';
+import { t, getLang, dateIn } from '../i18n.js';
 import '../i18n.dash7.js';
 import '../i18n.callnow.js';
 import { h, icon, fmtMoney, timeAgo } from '../ui.js';
@@ -14,7 +14,7 @@ export function has020() {
   probe ??= S.sb.rpc('scholar_dashboard_stats', { p_days: 7 }).then(r => !r.error || !missingFn(r.error), () => false);
   return probe;
 }
-const dateText = d => new Date(d).toLocaleDateString(locale(), { dateStyle: 'medium' });
+const dateText = d => dateIn(d, { dateStyle: 'medium' });
 const dayChips = (cur, onPick) => rangeChips(cur, [7, 30, 90].map(d => [d, t('d7.days', { n: d })]), t('d7.period'), onPick);
 
 // ---- Overview -----------------------------------------------------------------------------------

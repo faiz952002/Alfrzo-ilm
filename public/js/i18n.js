@@ -1,4 +1,4 @@
-// The app's texts in 11 languages (Hindi and English here). t('key', {param}) -> string. Falls back to English, then to the key itself.
+// The app's texts in 12 languages (Hindi and English here). t('key', {param}) -> string. Falls back to English, then to the key itself.
 // Religious wording is kept simple on purpose: the app never invents rulings, only scholars answer.
 const KEY = 'askdeen.lang';
 const safe = fn => { try { return fn(); } catch { return null; } };
@@ -290,11 +290,11 @@ const ar = {
   'following.title': 'العلماء المتابَعون', 'following.empty': 'لم تتابع أي عالم بعد.',
 };
 
-// Bengali, Gujarati, Marathi, Tamil, Telugu, Malayalam, Kannada: all their texts come from their files
-const DICT = { hi, en, ur, ar, bn: {}, gu: {}, mr: {}, ta: {}, te: {}, ml: {}, kn: {} };
+// Bengali, Gujarati, Marathi, Tamil, Telugu, Malayalam, Kannada, Odia: all their texts come from their files
+const DICT = { hi, en, ur, ar, bn: {}, gu: {}, mr: {}, ta: {}, te: {}, ml: {}, kn: {}, or: {} };
 // Urdu and Arabic: only the first words of the app are in the code; all others come in one file per language, loaded when
 // that language is chosen (data/lang/*.json, packed by tools/lang-build.mjs, which writes the versions here).
-const MORE = { ur: '5eee15aec0', ar: '34b7d90468', bn: '69e6e75dc6', gu: 'c9291af13e', mr: 'efca696986', ta: '3faa10625b', te: '5e1e803635', ml: '6d98d13b83', kn: 'e78508ec17' }, more = {}, asked = {};
+const MORE = { ur: '5eee15aec0', ar: '34b7d90468', bn: '69e6e75dc6', gu: 'c9291af13e', mr: 'efca696986', ta: '3faa10625b', te: '5e1e803635', ml: '6d98d13b83', kn: 'e78508ec17', or: 'b86f54e96d' }, more = {}, asked = {};
 export function loadLang(l) {
   if (!MORE[l] || more[l]) return Promise.resolve(true);
   return asked[l] ||= fetch(`/data/lang/${l}.json.gz?v=${MORE[l]}`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -306,7 +306,7 @@ let lang = 'en';
 const setDir = l => safe(() => { document.documentElement.dir = RTL[l] ? 'rtl' : 'ltr'; fontFor(l); });
 // the letters of these languages (Noto Sans, like the rest of the app) are asked for only by people who read them; until
 // they are there, and offline, the phone's own letters are shown (--indic in app.css)
-const FONT = { bn: 'Bengali', gu: 'Gujarati', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', kn: 'Kannada' }, fonts = {};
+const FONT = { bn: 'Bengali', gu: 'Gujarati', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', kn: 'Kannada', or: 'Oriya' }, fonts = {};
 function fontFor(l) {
   if (!FONT[l] || fonts[l]) return;
   const e = fonts[l] = document.createElement('link'); e.rel = 'stylesheet';
@@ -318,9 +318,27 @@ export const isRtl = () => !!RTL[lang];
 // dates and times in the app's language, always with the digits 0-9 as everywhere else on the pages
 const LOCALE = { hi: 'hi-IN-u-nu-latn', en: 'en-IN', ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn', bn: 'bn-IN-u-nu-latn', gu: 'gu-IN-u-nu-latn', mr: 'mr-IN-u-nu-latn', ta: 'ta-IN-u-nu-latn', te: 'te-IN-u-nu-latn', ml: 'ml-IN-u-nu-latn', kn: 'kn-IN-u-nu-latn' };
 export const locale = (l = lang) => LOCALE[l] || LOCALE.en;
+// Odia: Chrome does not know the names of its months and days (it would show English ones), so they are here
+const OR = {
+  months: 'ଜାନୁଆରୀ ଫେବୃଆରୀ ମାର୍ଚ୍ଚ ଅପ୍ରେଲ ମଇ ଜୁନ ଜୁଲାଇ ଅଗଷ୍ଟ ସେପ୍ଟେମ୍ବର ଅକ୍ଟୋବର ନଭେମ୍ବର ଡିସେମ୍ବର'.split(' '), long: 'ରବିବାର ସୋମବାର ମଙ୍ଗଳବାର ବୁଧବାର ଗୁରୁବାର ଶୁକ୍ରବାର ଶନିବାର'.split(' '),
+  short: 'ରବି ସୋମ ମଙ୍ଗଳ ବୁଧ ଗୁରୁ ଶୁକ୍ର ଶନି'.split(' '), narrow: 'ର ସୋ ମ ବୁ ଗୁ ଶୁ ଶ'.split(' '), units: { minute: 'ମିନିଟ୍', hour: 'ଘଣ୍ଟା', day: 'ଦିନ' },
+  languages: { ur: 'ଉର୍ଦ୍ଦୁ', hi: 'ହିନ୍ଦୀ', en: 'ଇଂରାଜୀ', ar: 'ଆରବୀ', bn: 'ବଙ୍ଗାଳୀ', gu: 'ଗୁଜରାଟୀ', mr: 'ମରାଠୀ', ta: 'ତାମିଲ', te: 'ତେଲୁଗୁ', ml: 'ମାଲାୟଲମ', kn: 'କନ୍ନଡ଼', or: 'ଓଡ଼ିଆ', fa: 'ଫାର୍ସୀ', pa: 'ପଞ୍ଜାବୀ' },
+};
+const nth = (names, word) => names.split(' ').indexOf(word.slice(0, 3));
+// a date or time as the app shows it (the options of Intl.DateTimeFormat), and "3 days ago"
+export function dateIn(date, o, l = lang) {
+  const d = new Date(date); if (isNaN(d)) return '';
+  if (l !== 'or') return new Intl.DateTimeFormat(locale(l), o).format(d);
+  return new Intl.DateTimeFormat(LOCALE.en, o.weekday ? { ...o, weekday: 'short' } : o).formatToParts(d).map(({ type, value }) => (type === 'weekday' ? OR[o.weekday || 'long'][nth('Sun Mon Tue Wed Thu Fri Sat', value)]
+    : type === 'month' && /[a-z]/i.test(value) ? OR.months[nth('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', value)] : value)).join('');
+}
+export function agoIn(n, unit, l = lang) {
+  if (l !== 'or') return new Intl.RelativeTimeFormat(locale(l), { numeric: 'auto' }).format(n, unit);
+  return !n ? 'ଏବେ' : unit === 'day' && n === -1 ? 'ଗତକାଲି' : `${Math.abs(n)} ${OR.units[unit]} ${n < 0 ? 'ପୂର୍ବେ' : 'ପରେ'}`;
+}
 // a language a scholar speaks: kept in English ("Urdu"), shown in the app's language
-const SPOKEN = { urdu: 'ur', hindi: 'hi', english: 'en', arabic: 'ar', bengali: 'bn', gujarati: 'gu', marathi: 'mr', tamil: 'ta', telugu: 'te', malayalam: 'ml', kannada: 'kn', persian: 'fa', punjabi: 'pa' }, names = {};
-export const langName = n => { const c = SPOKEN[String(n).trim().toLowerCase()]; try { return c && lang !== 'en' ? (names[lang] ||= new Intl.DisplayNames([lang], { type: 'language' })).of(c) : n; } catch { return n; } };
+const SPOKEN = { urdu: 'ur', hindi: 'hi', english: 'en', arabic: 'ar', bengali: 'bn', gujarati: 'gu', marathi: 'mr', tamil: 'ta', telugu: 'te', malayalam: 'ml', kannada: 'kn', odia: 'or', oriya: 'or', persian: 'fa', punjabi: 'pa' }, names = {};
+export const langName = n => { const c = SPOKEN[String(n).trim().toLowerCase()]; if (c && lang === 'or') return OR.languages[c]; try { return c && lang !== 'en' ? (names[lang] ||= new Intl.DisplayNames([lang], { type: 'language' })).of(c) : n; } catch { return n; } };
 export const comma = () => (RTL[lang] ? '، ' : ', ');
 export const has = key => (DICT[lang][key] ?? more[lang]?.[key]) !== undefined;        // is there a text in this language?
 // has the person chosen a language here? Until then Home asks for it (pages/home.js); from then on Home has the language
@@ -334,7 +352,7 @@ export function setLang(l) {
   safe(() => { document.documentElement.lang = lang; });
   setDir(lang);
 }
-// First visit: English. A visitor who has not chosen a language yet sees English; the other ten are one tap away.
+// First visit: English. A visitor who has not chosen a language yet sees English; the other eleven are one tap away.
 // Not persisted until the person chooses.
 export function initLang() {
   const saved = safe(() => localStorage.getItem(KEY));

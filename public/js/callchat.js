@@ -1,7 +1,7 @@
 // Messages during a one-to-one call: the same chat as on /messages (it belongs to the consultation, is kept after the call and
 // follows the same rules: no phone numbers, e-mails or links to other sites). A page of this app can be sent with one tap.
 import { S, errMsg } from './store.js';
-import { t, locale } from './i18n.js';
+import { t, dateIn } from './i18n.js';
 import './i18n.callmore.js';
 import { h, icon, toast } from './ui.js';
 import { containsContactInfo } from './rules.js';
@@ -21,7 +21,7 @@ export function callChat(consultation, { changed, small }) {
   list.addEventListener('click', e => { if (e.target.closest('a')) small(); });   // a page opens behind the call: the call gets small
   const add = m => {
     if (seen.has(m.id)) return false; seen.add(m.id); last = m.created_at; list.querySelector('.cc-none')?.remove();
-    list.append(h('div.bub' + (m.sender_id === S.user?.id ? '.me' : ''), { dir: 'auto' }, ...msgBody(m.body), h('time', new Date(m.created_at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })))); return true;
+    list.append(h('div.bub' + (m.sender_id === S.user?.id ? '.me' : ''), { dir: 'auto' }, ...msgBody(m.body), h('time', dateIn(m.created_at, { hour: 'numeric', minute: '2-digit' })))); return true;
   };
   const down = () => { list.scrollTop = list.scrollHeight; };
   async function post(body) {

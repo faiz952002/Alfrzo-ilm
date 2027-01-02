@@ -8,7 +8,7 @@ import { S } from './store.js';
 
 // [code, its own name, the sign in the header]
 export const LANGS = [['en', 'English', 'EN'], ['hi', 'हिन्दी', 'हि'], ['ur', 'اردو', 'اُر'], ['ar', 'العربية', 'عر'], ['bn', 'বাংলা', 'বা'], ['gu', 'ગુજરાતી', 'ગુ'],
-  ['mr', 'मराठी', 'म'], ['ta', 'தமிழ்', 'த'], ['te', 'తెలుగు', 'తె'], ['ml', 'മലയാളം', 'മ'], ['kn', 'ಕನ್ನಡ', 'ಕ']];
+  ['mr', 'मराठी', 'म'], ['ta', 'தமிழ்', 'த'], ['te', 'తెలుగు', 'తె'], ['ml', 'മലയാളം', 'മ'], ['kn', 'ಕನ್ನಡ', 'ಕ'], ['or', 'ଓଡ଼ିଆ', 'ଓ']];
 export const LANG_NAME = Object.fromEntries(LANGS.map(([c, name]) => [c, name]));
 export const langCode = () => LANGS.find(([c]) => c === getLang())[2];
 

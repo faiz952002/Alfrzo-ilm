@@ -7,7 +7,7 @@ html[data-fs=small]{--fs:.9} html[data-fs=large]{--fs:1.15} html[data-fs=xlarge]
   --gold:#c39a3a; --gold-100:#faf0d4; --danger:#b3382c; --danger-100:#fbe7e4; --warn-100:#fff3d6; --info-100:#e3eefb;
   --r-sm:10px; --r:16px; --r-lg:22px; --shadow:0 1px 2px rgba(7,46,36,.06),0 6px 18px rgba(7,46,36,.08);
   --shadow-lg:0 10px 30px rgba(7,46,36,.18); --nav-h:68px; --pad:16px;
-  --indic:'Noto Sans Bengali','Noto Sans Gujarati','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Malayalam','Noto Sans Kannada';   /* loaded only when one of these languages is chosen (i18n.js) */
+  --indic:'Noto Sans Bengali','Noto Sans Gujarati','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Malayalam','Noto Sans Kannada','Noto Sans Oriya';   /* loaded only when one of these languages is chosen (i18n.js) */
   --font:'Noto Sans Devanagari','Noto Sans',var(--indic),system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-ur:'Noto Nastaliq Urdu','Noto Naskh Arabic','Segoe UI',serif;
 }
@@ -2237,6 +2237,7 @@ html:not([lang=en]) .tbb-title h1{font-size:calc(58*var(--u));line-height:1.25} 
    smaller until they fit (js/fit.js); everywhere else a word that is wider than its place goes on in the next line. */
 html[data-long] body{overflow-wrap:break-word}
 html[data-long] :is(.btn,.chip,.cat-tile b,.nz-ch button,.h9-lb b,h1,h2,h3){overflow-wrap:anywhere} html[data-long] :is(.qa-hero .btn,.card .btn){white-space:normal}
+html[lang=or] .h9-lb b{line-height:1.24}   /* Odia: signs above and below the letters */
 html[data-long] .nz-ch{flex-wrap:wrap;min-width:0} html[data-long] .nz-list li{min-width:0}
 html[data-long] .lk-hero p{left:9%;width:46%} @media(max-width:699px){html[data-long] .mq .qn-nav :is(a,summary){padding-inline:min(1.7vw,15px);font-size:calc(12px*var(--fs,1))}}
 html[data-long] .nz-owed li{flex-wrap:wrap;gap:6px} html[data-long] .nz-owed .grow{min-width:64px} html[data-long] .nz-owed input{width:50px} html[data-long] .nz-owed .btn{padding-inline:8px;gap:5px} html[data-long] .nz-owed .iconbtn{margin-inline-start:-4px}

@@ -2,7 +2,7 @@
 // Roman Hindi, verses and hadith from the site's own data, key points, related articles, previous / next. Opened by
 // js/pages/article.js, which keeps showing the articles written in the app (their address is an id, not a name).
 import { S, catName, catHref, groupOf, subsOf } from '../store.js';
-import { t, locale } from '../i18n.js';
+import { t, dateIn } from '../i18n.js';
 import '../i18n.library.js';
 import { h, icon, toast } from '../ui.js';
 import { pageTitle, empty, errorBox, skeletons } from '../components.js';
@@ -124,7 +124,7 @@ export default async function libArticle(view, ctx) {
     paper.replaceChildren(...[
       h('header.rd-head' + lookClass(look), h('img.rd-cover', { src: cover(slug), srcset: `${cover(slug, true)} 640w, ${cover(slug)} 1024w`, sizes: '(min-width:900px) 800px, 100vw', alt: '', width: 1024, height: 576, fetchpriority: 'high' }),
         h('div.rd-ht', h('div.rd-tags', c ? topicTag(c) : null, g ? h('a.lb-cat.two', { href: catHref(g) }, catName(g)) : null), text('h1', -2, l, titleParts(a.t[l], tw, look)), text('p.rd-intro', -1, l, descParts(a.x[l], dw, look)),
-          h('div.rd-meta', levelTag(a.l), h('span', icon('clock'), t('lb.min', { n: a.m[l] })), h('span', new Date(a.d + 'T00:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }))))),
+          h('div.rd-meta', levelTag(a.l), h('span', icon('clock'), t('lb.min', { n: a.m[l] })), h('span', dateIn(a.d + 'T00:00:00', { day: 'numeric', month: 'short', year: 'numeric' }))))),
       langChips(() => { voice.stop(); paint(); }), tools,
       stopped >= 8 && stopped < 90 && !paper.dataset.back ? h('button.rd-back', { type: 'button', onclick: e => { paper.dataset.back = '1'; e.currentTarget.remove(); const r = main.getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top + r.height * stopped / 100 - innerHeight * .4, behavior: 'smooth' }); } }, icon('arrowRs'), t('lb.back', { n: stopped })) : null].filter(Boolean));
     const main = h('div.rd-body.a-' + look.one, { lang: htmlLang(l), dir: 'ltr' },

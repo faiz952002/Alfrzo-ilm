@@ -9,7 +9,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = p => path.join(ROOT, p);
-export const PACKED = ['ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn'];
+export const PACKED = ['ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn', 'or'];
 export const words = l => JSON.parse(fs.readFileSync(at(`data/lang/${l}.json`), 'utf8'));
 export const pack = l => { const body = JSON.stringify(words(l)); return { version: crypto.createHash('sha256').update(body).digest('hex').slice(0, 10), gz: zlib.gzipSync(body, { level: 9, mtime: 0 }) }; };
 export const versionLine = () => `const MORE = { ${PACKED.map(l => `${l}: '${pack(l).version}'`).join(', ')} },`;

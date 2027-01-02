@@ -81,7 +81,7 @@ export function trChoice(list) {
   const c = store.get(TR);
   if (c === 'none' || list.some(x => x.id === c)) return c;
   if (getLang() === 'ar') return 'none';                                  // Arabic pages: the verse itself, until a translation is chosen
-  const l = getLang() === 'mr' ? 'hi' : getLang();                        // there is none in Marathi: the Hindi one, in the same letters
+  const l = /^(mr|or)$/.test(getLang()) ? 'hi' : getLang();               // there is none in Marathi and Odia: the Hindi one
   return (list.find(x => x.lang === l) || list.find(x => x.lang === 'en') || { id: 'none' }).id;
 }
 const trText = x => Array.isArray(x) ? x[0] : x;

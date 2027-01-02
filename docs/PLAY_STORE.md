@@ -33,7 +33,7 @@ Default language Hindi (hi-IN), second English (en-IN). Category: Education. Lim
 ### Hindi
 **Name:** Alfrzo Ilm: Quran, Hadith, Dua
 
-**Short:** क़ुरआन, हदीस, दुआ, नमाज़ के वक़्त और आलिमों से दीनी सवाल-जवाब, 11 भाषाओं में।
+**Short:** क़ुरआन, हदीस, दुआ, नमाज़ के वक़्त और आलिमों से दीनी सवाल-जवाब, 12 भाषाओं में।
 
 **Full:**
 ```
@@ -64,7 +64,7 @@ Alfrzo Ilm दीन सीखने और सवाल पूछने की 
 • लेख और क्विज़
 • 1,100 से ज़्यादा इस्लामी वॉलपेपर
 
-11 भाषाएँ: हिंदी, English, اردو, العربية, বাংলা, ગુજરાતી, मराठी, தமிழ், తెలుగు, മലയാളം, ಕನ್ನಡ
+12 भाषाएँ: हिंदी, English, اردو, العربية, বাংলা, ગુજરાતી, मराठी, தமிழ், తెలుగు, മലയാളം, ಕನ್ನಡ, ଓଡ଼ିଆ
 
 ज़रूरी बात: यहाँ के जवाब आम रहनुमाई के लिए हैं। निकाह-तलाक़, मीरास और दूसरे अहम मामलों में अपने इलाक़े के योग्य मुफ़्ती से ज़रूर पूछें।
 ```
@@ -72,7 +72,7 @@ Alfrzo Ilm दीन सीखने और सवाल पूछने की 
 ### English
 **Name:** Alfrzo Ilm: Quran, Hadith, Dua
 
-**Short:** Quran, hadith, duas, prayer times and Q&A with scholars, in 11 languages.
+**Short:** Quran, hadith, duas, prayer times and Q&A with scholars, in 12 languages.
 
 **Full:**
 ```
@@ -103,7 +103,7 @@ Learn
 • Articles and a quiz
 • More than 1,100 Islamic wallpapers
 
-11 languages: Hindi, English, Urdu, Arabic, Bengali, Gujarati, Marathi, Tamil, Telugu, Malayalam, Kannada
+12 languages: Hindi, English, Urdu, Arabic, Bengali, Gujarati, Marathi, Tamil, Telugu, Malayalam, Kannada, Odia
 
 Please note: the answers here are general guidance. For marriage and divorce, inheritance and other important matters, ask a qualified mufti near you.
 ```

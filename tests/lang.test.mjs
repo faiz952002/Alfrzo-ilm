@@ -1,4 +1,4 @@
-// The app's 11 languages: every text is there in each of them, in its own script and with the same
+// The app's 12 languages: every text is there in each of them, in its own script and with the same
 // places for names and numbers; the packed copies are up to date; chapter, surah and category names are complete.
 // The texts are read from the source files themselves (the tables of i18n.js and every addStrings call).
 import { test } from 'node:test';
@@ -10,9 +10,9 @@ import { PACKED, words, pack, versionLine } from '../tools/lang-build.mjs';
 import { TITLED, readTitles } from '../tools/hadith-titles.mjs';
 
 const at = p => new URL('../' + p, import.meta.url).pathname, read = p => fs.readFileSync(at(p), 'utf8');
-const LANGS = ['hi', 'en', 'ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn'];
-// the seven whose texts are all in data/lang, and their letters
-const OWN = { bn: /[\u0980-\u09ff]/, gu: /[\u0a80-\u0aff]/, mr: /[\u0900-\u097f]/, ta: /[\u0b80-\u0bff]/, te: /[\u0c00-\u0c7f]/, ml: /[\u0d00-\u0d7f]/, kn: /[\u0c80-\u0cff]/ };
+const LANGS = ['hi', 'en', 'ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn', 'or'];
+// the eight whose texts are all in data/lang, and their letters
+const OWN = { bn: /[\u0980-\u09ff]/, gu: /[\u0a80-\u0aff]/, mr: /[\u0900-\u097f]/, ta: /[\u0b80-\u0bff]/, te: /[\u0c00-\u0c7f]/, ml: /[\u0d00-\u0d7f]/, kn: /[\u0c80-\u0cff]/, or: /[\u0b00-\u0b7f]/ };
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
 
 // where the call that starts at "(" ends, past strings and comments
@@ -44,7 +44,7 @@ async function allTexts() {
 }
 const T = await allTexts(), places = s => (s.match(/\{\w+\}/g) || []).sort().join();
 
-test('L1: every text of the app exists in all 11 languages, with the same places for names and numbers', () => {
+test('L1: every text of the app exists in all 12 languages, with the same places for names and numbers', () => {
   const keys = Object.keys(T.en); assert.ok(keys.length > 1800, String(keys.length));
   for (const l of LANGS) {
     assert.deepEqual(keys.filter(k => !T[l][k]?.trim()), [], `texts missing in ${l}`);
@@ -112,7 +112,7 @@ test('L6: surah names, languages of scholars, and mixed lines in each language',
   const { setLang, langName, t, comma } = await import('../public/js/i18n.js'), { surahName, surahMatches } = await import('../public/js/surahnames.js');
   const { surahs } = JSON.parse(read('public/data/quran/index.json')), baqarah = surahs[1];
   for (const l of LANGS) { setLang(l); const all = surahs.map(surahName); assert.equal(new Set(all).size, 114, l); assert.ok(all.every(Boolean), l); }
-  // the seven languages have the names in their own file, each in its own letters (here the file is not loaded: the names of the index)
+  // the eight languages have the names in their own file, each in its own letters (here the file is not loaded: the names of the index)
   for (const [l, re] of Object.entries(OWN)) { const names = T[l].sn.split('|'); assert.equal(names.length, 114, l); assert.equal(new Set(names).size, 114, l); assert.ok(names.every(n => re.test(n) && !/[a-z]/i.test(n)), l); setLang(l); assert.equal(surahName(baqarah), 'Al-Baqara'); }
   setLang('hi'); assert.match(surahName(baqarah), /बक़रह/); assert.equal(langName('Urdu'), 'उर्दू');
   setLang('ur'); assert.equal(surahName(baqarah), 'البقرة'); assert.equal(langName('Hindi'), 'ہندی'); assert.equal(comma(), '، ');
@@ -120,4 +120,18 @@ test('L6: surah names, languages of scholars, and mixed lines in each language',
   for (const q of ['baqara', 'Al-Baqarah', 'बक़रा', 'بقرہ', 'البقرة', '2']) assert.ok(surahMatches(baqarah, q), q);
   assert.equal(t('n.answer', { scholar: 'Sheikh Ali' }).includes('\u2068Sheikh Ali\u2069'), true, 'an English name does not pull the text beside it to its side');
   setLang('en'); assert.equal(langName('Bengali'), 'Bengali'); assert.equal(t('n.answer', { scholar: 'Sheikh Ali' }), 'Sheikh Ali answered your question.');
+});
+
+test('L7: dates, times and "days ago" in Odia come from the app itself (Chrome has no Odia names); the other languages use the browser\'s', async () => {
+  const { setLang, dateIn, agoIn, langName, locale } = await import('../public/js/i18n.js'), d = '2027-01-02T09:05:00Z', full = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
+  setLang('or');
+  assert.equal(dateIn(d, full).replace(/,/g, ''), 'ଶନିବାର 2 ଜାନୁଆରୀ 2027');
+  const months = Array.from({ length: 12 }, (_, i) => dateIn(new Date(Date.UTC(2027, i, 5)), { day: 'numeric', month: 'short', timeZone: 'UTC' })), days = ['long', 'short', 'narrow'].map(weekday => Array.from({ length: 7 }, (_, i) => dateIn(new Date(Date.UTC(2027, 0, 3 + i)), { weekday, timeZone: 'UTC' })));
+  assert.equal(new Set(months).size, 12); assert.ok(days.every(x => new Set(x).size === 7)); assert.equal(days[0][0], 'ରବିବାର'); assert.equal(days[1][5], 'ଶୁକ୍ର');
+  for (const x of [...months, ...days.flat(), dateIn(d, { dateStyle: 'medium', timeZone: 'UTC' })]) { assert.match(x, /[\u0b00-\u0b7f]/); assert.ok(!/undefined|[a-z]/i.test(x), x); }
+  assert.match(dateIn(d, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }), /^9:05\sam$/i); assert.equal(dateIn(undefined, full), '');
+  assert.deepEqual([[0, 'second'], [-5, 'minute'], [-3, 'hour'], [-1, 'day'], [-4, 'day']].map(x => agoIn(...x)), ['ଏବେ', '5 ମିନିଟ୍ ପୂର୍ବେ', '3 ଘଣ୍ଟା ପୂର୍ବେ', 'ଗତକାଲି', '4 ଦିନ ପୂର୍ବେ']);
+  for (const n of ['Urdu', 'Hindi', 'English', 'Arabic', 'Bengali', 'Gujarati', 'Marathi', 'Tamil', 'Telugu', 'Malayalam', 'Kannada', 'Odia', 'Persian']) assert.match(langName(n), /^[\u0b00-\u0b7f]+$/, n);
+  for (const l of LANGS) if (l !== 'or') { setLang(l); assert.equal(dateIn(d, full), new Date(d).toLocaleDateString(locale(), full), l); assert.equal(agoIn(-3, 'day'), new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-3, 'day'), l); }
+  setLang('en');
 });

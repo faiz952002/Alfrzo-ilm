@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = l => { try { return JSON.parse(readFileSync(new URL(`../../data/lang/${l}.json`, import.meta.url), 'utf8')); } catch { return {}; } };
 const T = {
-  ...Object.fromEntries(['ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn'].map(l => [l, read(l)])),
+  ...Object.fromEntries(['ur', 'ar', 'bn', 'gu', 'mr', 'ta', 'te', 'ml', 'kn', 'or'].map(l => [l, read(l)])),
   hi: {
     'n.answer': '{scholar} ने आपके सवाल का जवाब दिया।', 'n.followed': '{scholar} ने एक नया जवाब दिया।',
     'n.status.open': 'आपका सवाल मंज़ूर हो गया और अब सबको दिख रहा है।', 'n.status.answered': 'आपके सवाल का जवाब आ गया है।',

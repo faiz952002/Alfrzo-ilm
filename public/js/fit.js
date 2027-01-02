@@ -4,7 +4,7 @@
 // hand in app.css: nothing changes in Hindi, English, Urdu and Arabic.
 import { getLang } from './i18n.js';
 
-const LONG = /^(bn|gu|mr|ta|te|ml|kn)$/;
+const LONG = /^(bn|gu|mr|ta|te|ml|kn|or)$/;
 // the box, the texts that must stay inside it, and how much of the box stays free: [at the sides, below] (px)
 const RULES = [
   ['.topbar .brand', 'small'], ['.bottomnav a', 'span', [2, 0]], ['.h9-ht', 'h1 span,h1 em,p,.h9-ask'], ['.h9-lb', 'b'], ['.h9-rem>span', 'b,small'], ['.h9-h', 'h2'], ['.h8-tn', 'b,small'],
