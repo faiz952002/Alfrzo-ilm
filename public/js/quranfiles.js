@@ -5,7 +5,7 @@ export const ALL = '/data/quran/all.json.gz';                               // e
 export const SURAHS = range(114, n => `/data/quran/${n}.json.gz`);
 export const ARABIC = ['/data/quran/index.json', ALL, '/data/quran/LICENSE.txt', '/data/quran/tr/index.json', '/data/quran/tafsir/index.json', ...SURAHS,
   '/fonts/UthmanicHafs-v3.ttf', '/data/quran/mushaf/index.json', '/data/quran/mushaf/LICENSE.txt', ...range(31, n => `/data/quran/mushaf/${n}.json.gz`),
-  ...['hero', 'hero-s', 'lantern', 'niche', 'foot-l', 'foot-r', 'mq-lantern', 'mq-plant'].map(x => `/img/quran/${x}.webp`)];
+  ...['hero', 'hero-s', 'lantern', 'niche', 'mq-lantern', 'mq-plant'].map(x => `/img/quran/${x}.webp`)];
 export const trFiles = id => [`/data/quran/tr/${id}/INFO.txt`, `/data/quran/tr/${id}/text.json.gz`, ...range(114, n => `/data/quran/tr/${id}/${n}.json.gz`)];
 export const tfFiles = id => [`/data/quran/tafsir/${id}/INFO.txt`, ...range(114, n => `/data/quran/tafsir/${id}/${n}.json.gz`)];
 

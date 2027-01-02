@@ -1,8 +1,8 @@
 // The look of the whole site is the owner's design (mosque pictures, gold, neon lines; css/app.css "qn-" and "the owner's
 // design on every page"). "Night Mode" - on /quran, in the side menu and in Settings - only changes its colours: dark or light blue ground.
 // Also here: the menu of the design (Home, Quran, Hadith, Dua, More), in the header on wide screens and above the picture
-// of /, /quran on phones, and the band at the end of a page.
-import { t } from './i18n.js';
+// of /, /quran on phones, and the picture at the end of a page.
+import { t, getLang } from './i18n.js';
 import './i18n.daily.js';
 import './i18n.quran.js';
 import { h, icon, toast } from './ui.js';
@@ -59,4 +59,10 @@ const shut = e => {
 };
 document.addEventListener('click', shut); document.addEventListener('keydown', shut);
 
-export const band = () => h('footer.qn-foot', h('img', { src: '/img/quran/foot-l.webp', alt: '', width: 500, height: 176, loading: 'lazy', decoding: 'async' }), h('img', { src: '/img/quran/foot-r.webp', alt: '', width: 500, height: 177, loading: 'lazy', decoding: 'async' }), h('p', h('span', t('qn.foot'))));
+// The picture at the end of the pages is the owner's. Its words are English; in the other languages it is the same picture
+// with an empty frame, and the line stands in the frame in the language of the app, the word "Quran" in gold
+export function band(tag = 'footer') {
+  const l = getLang(), en = l === 'en', f = `/img/quran/light${en ? '-en' : ''}`, words = t('qn.foot').split(' '), q = l === 'ar' ? 1 : 0;
+  return h(tag + '.qn-foot', h('picture', h('source', { media: '(min-width:700px)', srcset: f + '.webp' }), h('img', { src: f + '-s.webp', alt: en ? t('qn.foot') : '', width: 2004, height: 785, loading: 'lazy', decoding: 'async' })),
+    en ? null : h('p', h('span', ...words.flatMap((w, i) => [i ? ' ' : '', i === q ? h('b', w) : w]))));
+}
