@@ -300,11 +300,11 @@ jobs:
           grep -qx '# pass 9' "$RUNNER_TEMP/e2eworship.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2eworship.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2eworship.txt"
-      - name: Article library (every category, topic and article in three languages, reading tools, before 028, Home) - must be 6 passed
+      - name: Article library (every category, topic and article in three languages, reading tools, before 028, Home) - must be 7 passed
         run: |
           set -o pipefail
           bash tests/run-db-tests.sh e2elibrary 2>&1 | tee "$RUNNER_TEMP/e2elibrary.txt"
-          grep -qx '# pass 6' "$RUNNER_TEMP/e2elibrary.txt"
+          grep -qx '# pass 7' "$RUNNER_TEMP/e2elibrary.txt"
           grep -qx '# fail 0' "$RUNNER_TEMP/e2elibrary.txt"
           grep -qx '# skipped 0' "$RUNNER_TEMP/e2elibrary.txt"
       - name: One-file JavaScript bundle - same exports per module, two JS requests per page, new version taken - must be 3 passed

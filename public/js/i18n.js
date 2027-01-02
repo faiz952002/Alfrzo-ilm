@@ -294,7 +294,7 @@ const ar = {
 const DICT = { hi, en, ur, ar, bn: {}, gu: {}, mr: {}, ta: {}, te: {}, ml: {}, kn: {} };
 // Urdu and Arabic: only the first words of the app are in the code; all others come in one file per language, loaded when
 // that language is chosen (data/lang/*.json, packed by tools/lang-build.mjs, which writes the versions here).
-const MORE = { ur: '78f319ae77', ar: 'd9041fe07e', bn: '86847c10dd', gu: '4d075a1496', mr: '820443364b', ta: 'c47669490c', te: 'bc860a2bc1', ml: 'abba425b32', kn: 'bce0fdc365' }, more = {}, asked = {};
+const MORE = { ur: 'bbd73eb4de', ar: '26d443c75e', bn: 'f3c2679ae8', gu: 'e7abb1b131', mr: '5bac1f36dc', ta: '912b0089ca', te: '8a4fc45069', ml: 'd429a40427', kn: 'f0f9165dff' }, more = {}, asked = {};
 export function loadLang(l) {
   if (!MORE[l] || more[l]) return Promise.resolve(true);
   return asked[l] ||= fetch(`/data/lang/${l}.json.gz?v=${MORE[l]}`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

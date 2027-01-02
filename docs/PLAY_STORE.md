@@ -115,7 +115,7 @@ Pictures (sent to the owner, not kept here): icon 512 × 512, feature graphic 10
 |---|---|
 | Privacy policy | https://alfrzo-ilm.onrender.com/privacy |
 | Delete account (web address) | https://alfrzo-ilm.onrender.com/delete-account |
-| Ads | No (change to Yes before the first ad is shown, our own ads included) |
+| Ads | Yes: our own ads only, each one approved by the owner (`docs/ADS.md`) |
 | App access | Some parts need a sign-in: give the test account |
 | Target audience | 13 and over (not made for children) |
 | Content rating | Members can talk to each other and post: yes. Shares location with others: no. Digital purchases: yes, if Premium can be bought in the app. Violence, sex, drugs, gambling: none |

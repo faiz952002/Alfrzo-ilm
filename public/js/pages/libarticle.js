@@ -10,6 +10,7 @@ import { isNight, setNight } from '../night.js';
 import { heLink } from '../hadith.js';
 import { surahName } from '../surahnames.js';
 import { loadIndex as loadQuranIndex } from './quran.js';
+import { sponsorCard } from '../sponsor.js';
 import { loadLibrary, loadArticle, readLang, htmlLang, say, SIZES, readSize, setReadSize, markBtn, history, noteRead, catOf, cover, related, byDate, libGrid, libHref, levelTag, langChips, countRead } from '../library.js';
 import { makeReader } from '../readaloud.js';
 
@@ -151,6 +152,7 @@ export default async function libArticle(view, ctx) {
       h('a.btn.ghost.sm', { href: '/ask' + (c ? `?cat=${encodeURIComponent(c.slug)}` : '') }, icon('help'), t('lb.askQ')),
       prev || next ? h('nav.rd-steps', step(prev, 'prev'), step(next, 'next')) : null,
       rel.length ? [h('div.section-h', h('h2', t('lb.related'))), libGrid(rel)] : null,
+      sponsorCard(),
       h('details.rd-credits', h('summary', t('lb.credits')), h('p.small.muted', t('lb.creditsNote'), ' ', h('a', { href: CC, target: '_blank', rel: 'noopener' }, 'CC BY 2.0')), h('ul', a.pics.map(p => h('li', h('a', { href: p.url, target: '_blank', rel: 'noopener' }, p.by)))))));
   paint();
 }
