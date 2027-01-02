@@ -1,6 +1,7 @@
 import { S, errMsg, requireAuth } from '../store.js';
 import { t, getLang } from '../i18n.js';
 import { h, icon, toast, clear } from '../ui.js';
+import { IN_PLAY } from '../inplay.js';
 import { containsContactInfo } from '../rules.js';
 import { pageTitle, catSelect } from '../components.js';
 
@@ -26,7 +27,7 @@ export default async function ask(view, ctx) {
   const seg = h('div.seg', { role: 'group', 'aria-label': t('ask.title') });
   const paintSeg = () => {
     clear(seg);
-    [['general', 'qa', ''], ['private', 'lock', ''], ['priority', 'crown', 'gold']].forEach(([k, ic, cls]) => seg.append(h('button' + (cls ? '.' + cls : ''), { type: 'button', 'aria-pressed': String(mode === k), onclick: () => {
+    [['general', 'qa', ''], ['private', 'lock', ''], ['priority', 'crown', 'gold']].filter(([k]) => k !== 'priority' || S.premium || !IN_PLAY).forEach(([k, ic, cls]) => seg.append(h('button' + (cls ? '.' + cls : ''), { type: 'button', 'aria-pressed': String(mode === k), onclick: () => {
       if (k === 'priority' && !S.premium) { toast(t('ask.priority.off')); S.go('/premium'); return; }
       mode = k; paintSeg();
     } }, icon(ic), t('ask.mode.' + k))));

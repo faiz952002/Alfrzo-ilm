@@ -197,6 +197,30 @@ test('Y8: the buy button appears at once, without waiting for the (far away) dat
   await C.unroute(/\/rest\/v1\/(profiles|subscriptions)/, slow);
 });
 
+test('Y9: in the Play Store app Premium cannot be bought: no button, no price, no way to it; a member sees until when; paid calls stay, and the website is as before', async () => {
+  const play = async (ctx, guest) => { const c = guest ? await browser.newContext({ viewport: { width: 390, height: 844 } }) : ctx; if (guest) await c.addInitScript(() => localStorage.setItem('askdeen.lang', 'en')); const p = await c.newPage(); p.on('pageerror', e => errors.push('[play] ' + e.message)); await p.goto(stack.url + '/?source=play'); await p.waitForSelector('.h8-tool'); return p; };
+  const ways = p => p.locator('a[href="/premium"]').count(), menu = async p => { await p.click('.topbar .menu'); await p.waitForSelector('.drawer'); const n = await ways(p); await p.keyboard.press('Escape'); await p.waitForSelector('.drawer', { state: 'detached' }); return n; };
+  sql(`insert into scholar_slots(scholar_id,starts_at) values ('${SCH}', date_trunc('hour', now()) + interval '3 days')`);
+  // a guest and a signed-in person without Premium
+  for (const p of [await play(null, true), await play(C.context())]) {
+    assert.equal(await ways(p), 0, 'Home'); assert.equal(await menu(p), 0, 'side menu');
+    await p.goto(stack.url + '/profile'); await p.waitForSelector('main a[href="/privacy"]'); assert.equal(await ways(p), 0, 'profile');
+    await p.goto(stack.url + '/premium'); await p.waitForSelector('main .notice:has-text("cannot be bought in this app")'); await p.waitForTimeout(300);
+    const said = await p.locator('main').innerText(); assert.doesNotMatch(said, /99|₹|Get Premium|pay/i); assert.equal(await p.locator('main button, main a[href]').evaluateAll(x => x.filter(e => !e.closest('.page-title')).length), 0, 'nothing to press');
+    assert.equal(await p.evaluate(() => [...document.scripts].some(s => /razorpay/.test(s.src))), false); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (p.context() !== C.context()) { await p.context().close(); continue; }
+    await p.goto(stack.url + '/ask'); await p.waitForSelector('.seg button'); assert.equal(await p.locator('.seg button').count(), 2, 'no "priority" that only Premium opens');
+    await p.goto(stack.url + '/consult/' + SCH); await p.waitForSelector('.svc button'); assert.match(await p.locator('main').innerText(), /299/, 'calls with a scholar are booked as before');
+    await p.close();
+  }
+  // a member: sees it and until when, cannot buy more here
+  const m = await play(A.context()); assert.equal(await m.locator('.topbar a[href="/premium"]').count(), 0); await m.goto(stack.url + '/profile'); await m.click('main a[href="/premium"]');
+  await m.waitForSelector('.notice.good:has-text("Your Premium is active")'); assert.match(await m.locator('.notice.good').innerText(), /20\d\d/); assert.equal(await m.locator('main button').evaluateAll(x => x.filter(e => !e.closest('.page-title')).length), 0);
+  await m.goto(stack.url + '/ask'); await m.waitForSelector('.seg button'); assert.equal(await m.locator('.seg button').count(), 3); await m.close();
+  // the same phone in Chrome: another window, with an address bar, is the website with its button
+  const w = await C.context().newPage(); await w.goto(stack.url + '/'); await w.waitForSelector('.h8-tool'); assert.equal(await w.locator('.topbar a[href="/premium"]').count(), 1); await w.goto(stack.url + '/premium'); await w.waitForSelector('.premium button:has-text("Get Premium")'); await w.close();
+});
+
 test('Y7: no page errors', () => {
   assert.deepEqual(errors, []);
 });

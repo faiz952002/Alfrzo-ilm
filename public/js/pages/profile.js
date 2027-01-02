@@ -2,6 +2,7 @@ import { S, isAdmin, isScholarRole } from '../store.js';
 import { t, getLang, locale } from '../i18n.js';
 import { langSheet } from '../langsheet.js';
 import '../i18n.pages.js';
+import { IN_PLAY } from '../inplay.js';
 import '../i18n.dash7.js';
 import { h, icon, toast, timeAgo } from '../ui.js';
 import { errorBox } from '../components.js';
@@ -16,7 +17,7 @@ export default async function profile(view, ctx) {
   if (!S.user) {
     view.append(h('div.card.center', { style: 'padding:28px 18px' }, h('div', { style: 'color:var(--em-600)' }, icon('user')), h('h1', { style: 'font-size:1.3rem' }, t('prof.guest')), h('p.muted', t('prof.guest.d')),
       h('div.stack', h('a.btn.block', { href: '/login' }, t('login')), h('a.btn.ghost.block', { href: '/signup' }, t('signup')))),
-      h('div.card.list', row('/premium', 'crown', 'prem.title'), row('/privacy', 'shield', 'privacy.title'), langRow()));
+      h('div.card.list', IN_PLAY ? null : row('/premium', 'crown', 'prem.title'), row('/privacy', 'shield', 'privacy.title'), langRow()));
     return;
   }
   if (!S.profile) { view.append(errorBox(() => S.go('/profile', true))); return; }
@@ -75,7 +76,7 @@ export default async function profile(view, ctx) {
     (isScholarRole() || isAdmin()) ? h('div.card.list', isScholarRole() ? row('/dashboard', 'dash', 'dash.title') : null, isAdmin() ? row('/admin', 'shield', 'admin.title') : null) : null,
     h('div.card.list',
       row('/hub', 'grid', 'hub.title'),
-      row('/premium', 'crown', 'prof.membership', h('span.tag.gold', S.premium ? 'Premium' : t('prem.upgrade'))),
+      IN_PLAY && !S.premium ? null : row('/premium', 'crown', 'prof.membership', h('span.tag.gold', S.premium ? 'Premium' : t('prem.upgrade'))),
       row('/messages', 'chat', 'nav.messages', S.unreadMsgs ? h('span.tag.red', String(S.unreadMsgs)) : null),
       row('/notifications', 'bell', 'nav.notifications', S.unread ? h('span.tag.red', String(S.unread)) : null)),
     h('div.card.list', !isScholarRole() ? row('/become-scholar', 'book', 'bs.title') : null, row('/privacy', 'shield', 'privacy.title'), langRow()),

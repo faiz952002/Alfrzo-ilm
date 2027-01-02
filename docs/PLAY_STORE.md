@@ -21,8 +21,9 @@ something in `android/` changes (name, icon, address of the site, target API).
 3. Every upload needs a higher `versionCode` in `android/app/build.gradle`.
 
 ## Before the first upload
-- **Premium (₹99) is a digital purchase:** inside a Play app Google asks for its own billing. Decide first: hide the
-  purchase in the app, or build Play Billing. One-to-one paid calls with a scholar may stay on Razorpay.
+- **Premium (₹99) is a digital purchase:** inside a Play app Google asks for its own billing. Decision of the owner: in the
+  app it cannot be bought (no button, no price, no link; `public/js/inplay.js`, `public/js/pages/membership.js`); the website
+  is unchanged. Members see there until when they have it. One-to-one paid calls with a scholar stay on Razorpay.
 - The site must not be asleep when Google's reviewer opens the app (free Render plan: the first visit takes ~40 s).
 - A test account for the reviewer (Play Console → App content → App access), made by the owner.
 
@@ -118,7 +119,7 @@ Pictures (sent to the owner, not kept here): icon 512 × 512, feature graphic 10
 | Ads | Yes: our own ads only, each one approved by the owner (`docs/ADS.md`) |
 | App access | Some parts need a sign-in: give the test account |
 | Target audience | 13 and over (not made for children) |
-| Content rating | Members can talk to each other and post: yes. Shares location with others: no. Digital purchases: yes, if Premium can be bought in the app. Violence, sex, drugs, gambling: none |
+| Content rating | Members can talk to each other and post: yes. Shares location with others: no. Digital purchases: no (Premium cannot be bought in the app). Violence, sex, drugs, gambling: none |
 | News / health / finance / government app | No |
 
 ### Data safety
