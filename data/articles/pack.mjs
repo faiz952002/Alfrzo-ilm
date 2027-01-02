@@ -13,12 +13,14 @@
 //     # title     ~ short description     % introduction of the category (one line)     ## heading     - list item     1. step     ! important     ? example     = key point
 //     a plain line is a paragraph; a line starting with [ stands in the English part only and is put at the same place in
 //     the others:  [img 1]   [q 2:183] or [q 2:183-184]   [h 5496] (HadeethEnc)   [b bukhari:8] (Arabic text of the collection)
+// How an article looks on its card (colours, and the words that stand out) is in looks.txt.
 //
 // Verses and hadith are never written by hand: only their number is, and the text, translation, book and grade come from
 // public/data/quran and public/data/hadith. The two languages must have the same parts in the same order (checked here).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { roman } from './roman.mjs';
+import { GLASS, HUES, wordAt } from '../../public/js/artlook.js';
 
 const R = new URL('../../', import.meta.url).pathname, SRC = R + 'data/articles/', OUT = R + 'public/data/articles/', D = R + 'public/data/';
 export const LANGS = ['en', 'hi', 'ro'];
@@ -89,6 +91,23 @@ function references(a) {
   }
   return out;
 }
+// looks.txt: { slug: { o: 'sky blue gold', k: { en: [words of the title, words of the description], hi, ro } } }. Every word must stand
+// in the text, in the same order; no two articles have the same look
+export function looks(text, list) {
+  const out = {}, seen = new Map(); let a = null; const fail = m => { throw new Error('looks.txt: ' + m); };
+  for (const line of text.split('\n')) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const m = /^(hi|en): (.+)$/.exec(line);
+    if (!m) { const [s, glass, one, two] = line.trim().split(' '), o = `${glass} ${one} ${two}`; a = list.find(x => x.s === s) || fail('no article ' + s); if (!GLASS.includes(glass) || !HUES.includes(one) || !HUES.includes(two) || one === two) fail(`${s}: ${o}`); if (out[s]) fail(s + ' twice'); if (seen.has(o)) fail(`${s} looks like ${seen.get(o)}`); seen.set(o, s); out[s] = { o, k: {} }; continue; }
+    const parts = m[2].split(' | ').map(x => x.split(', ')); if (parts.length !== 2) fail(`${a.s} ${m[1]}: words of the title | words of the description`);
+    for (const l of m[1] === 'hi' ? ['hi', 'ro'] : ['en']) out[a.s].k[l] = parts.map((ws, j) => {
+      const full = (j ? a.x : a.t)[l], low = l === 'ro' ? full.toLowerCase() : full; let at = 0;
+      return ws.map(w => { const x = l === 'ro' ? roman(w).toLowerCase() : w, i = wordAt(low, x, at); if (i < 0) fail(`${a.s} ${l}: "${x}" does not stand ${at ? 'there (or not in this order)' : 'there'}: ${full}`); at = i + x.length; return full.slice(i, at); });
+    });
+  }
+  for (const x of list) if (!out[x.s]?.k.en || !out[x.s].k.hi) fail('nothing for ' + x.s);
+  return out;
+}
 const words = o => o.b.reduce((n, x) => n + x[1].split(/\s+/).length, 0);
 export function build(a, photos) {
   const pics = photos[a.slug]; if (!pics?.length) throw new Error(a.slug + ': no photos');
@@ -110,7 +129,7 @@ export function build(a, photos) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(OUT, { recursive: true });
   const photos = JSON.parse(readFileSync(SRC + 'photos.json', 'utf8')), order = readFileSync(SRC + 'order.txt', 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
-  const files = readdirSync(SRC).filter(f => f.endsWith('.txt') && !/^(order|roman)\./.test(f)).map(f => f.slice(0, -4)), only = process.argv.slice(2);
+  const files = readdirSync(SRC).filter(f => f.endsWith('.txt') && !/^(order|roman|looks)\./.test(f)).map(f => f.slice(0, -4)), only = process.argv.slice(2);
   const missing = files.filter(f => !order.includes(f)); if (missing.length) throw new Error('not in order.txt: ' + missing.join(', '));
   const list = []; let bad = 0, n = 0;
   for (const s of order) {
@@ -121,6 +140,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       writeFileSync(f, gzipSync(text, { level: 9 })); n++;
     } catch (e) { console.log(e.message); bad++; }
   }
+  if (!bad) { const look = looks(readFileSync(SRC + 'looks.txt', 'utf8'), list); for (const x of list) Object.assign(x, look[x.s]); }
   const ix = OUT + 'index.json.gz', all = JSON.stringify(list); if (!existsSync(ix) || gunzipSync(readFileSync(ix)).toString() !== all) writeFileSync(ix, gzipSync(all, { level: 9 }));
   // who took the photos at the top of the category pages (group-<slug>, cat-<slug>)
   const cr = OUT + 'credits.json.gz', heads = JSON.stringify(Object.fromEntries(Object.entries(photos).filter(([k]) => /^(group|cat)-/.test(k)).map(([k, [p]]) => [k, [p.by, p.url]]))); if (!existsSync(cr) || gunzipSync(readFileSync(cr)).toString() !== heads) writeFileSync(cr, gzipSync(heads, { level: 9 }));

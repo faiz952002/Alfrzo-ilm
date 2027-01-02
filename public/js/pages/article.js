@@ -4,6 +4,7 @@ import { h, icon, toast, clear } from '../ui.js';
 import { isSlug } from '../library.js';
 import { pageTitle, empty, errorBox, skeletons } from '../components.js';
 import { articlesReady, author, readMin, toggleArticleSave, articleCard, fetchArticles } from '../articles.js';
+import { lookOf, lookClass, titleParts, descParts, keyWords, glassHead } from '../artlook.js';
 
 // /articles/:id - one article. The public sees published articles (article_feed); the author and admins also see
 // a draft / pending / rejected / hidden one, with a note that it is not public. Plain text only: paragraphs are
@@ -54,16 +55,17 @@ export default async function article(view, ctx) {
   paintSave(saved);
   saveBtn.onclick = async () => { saveBtn.disabled = true; if (await toggleArticleSave(id, !saved)) { saved = !saved; paintSave(saved); toast(t(saved ? 'art.saved' : 'art.removed')); } saveBtn.disabled = false; };
 
-  const canEdit = own && (own.author_id === S.user?.id || isAdmin());
+  const look = lookOf(null, id, g?.slug), canEdit = own && (own.author_id === S.user?.id || isAdmin());
   box.replaceChildren(
     h('article.art-view',
       h('div.art-crumbs', g ? h('a.crumb', { href: catHref(g) }, catName(g)) : null, g ? ' › ' : null, c ? h('a.crumb', { href: catHref(c) }, catName(c)) : null),
       own && own.status !== 'published' ? h('div.notice.warn', icon('clock'), h('div', t('art.preview', { st: t('art.st.' + own.status) }),
         own.review_note ? h('div.small', t('art.note', { note: own.review_note })) : null)) : null,
-      h('h1', { dir: 'auto', lang: art.lang }, art.title),
-      h('div.small.muted.art-meta', [t('art.by', { name: author(art) }), art.published_at ? new Date(art.published_at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : null,
-        t('art.min', { n: readMin(art.body) })].filter(Boolean).join(' · ')),
-      art.summary ? h('p.art-summary', { dir: 'auto', lang: art.lang }, art.summary) : null,
+      h('header.art-top' + lookClass(look),
+        h('h1', { dir: 'auto', lang: art.lang }, titleParts(art.title, keyWords(art.title, 2), look)),
+        art.summary ? h('p.art-summary', { dir: 'auto', lang: art.lang }, descParts(art.summary, keyWords(art.summary, 3), look)) : null,
+        h('div.small.art-meta', [t('art.by', { name: author(art) }), art.published_at ? new Date(art.published_at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : null,
+          t('art.min', { n: readMin(art.body) })].filter(Boolean).join(' · '))),
       h('div.art-body', { lang: art.lang }, paras(art.body)),
       h('div.row.art-acts', a ? saveBtn : null, a ? h('button.btn.ghost.sm', { type: 'button', onclick: () => share(art.title) }, icon('share'), t('art.share')) : null,
         canEdit ? h('a.btn.ghost.sm', { href: `/write/${id}` }, icon('edit'), t('art.edit')) : null)));
@@ -72,7 +74,7 @@ export default async function article(view, ctx) {
   if (a && c) {
     try {
       const more = (await fetchArticles({ cats: [c.id], limit: 4 })).items.filter(x => x.id !== id).slice(0, 3);
-      if (ctx.alive() && more.length) box.append(h('div.section-h', h('h2', t('art.articles') + ' · ' + catName(c))), h('div.art-list', more.map(articleCard)));
+      if (ctx.alive() && more.length) box.append(glassHead(t('art.articles') + ' · ' + catName(c)), h('div.art-list', more.map(articleCard)));
     } catch { /* the article itself is shown; the list is optional */ }
   }
 }

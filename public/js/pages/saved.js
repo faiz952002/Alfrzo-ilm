@@ -4,6 +4,7 @@ import { h, icon, clear, timeAgo, toast } from '../ui.js';
 import { pageTitle, skeletons, empty, toggleSave } from '../components.js';
 import { scholarMap } from '../data.js';
 import { articlesReady, articleCard, FIELDS } from '../articles.js';
+import { glassHead } from '../artlook.js';
 import '../i18n.daily.js';
 import { savedLibrary } from '../catlibrary.js';
 import { marks as quranMarks } from './quran.js';
@@ -32,7 +33,7 @@ export default async function saved(view, ctx) {
     const a = await S.sb.from('article_feed').select(FIELDS).in('id', sv.data.map(x => x.article_id));
     if (!ctx.alive() || !a.data?.length) return;
     const by = new Map(a.data.map(x => [x.id, x]));
-    arts.append(h('div.section-h', h('h2', t('art.savedlist'))), h('div.art-list', sv.data.map(x => by.get(x.article_id)).filter(Boolean).map(articleCard)), h('div.section-h', h('h2', t('saved.title'))));
+    arts.append(glassHead(t('art.savedlist')), h('div.art-list', sv.data.map(x => by.get(x.article_id)).filter(Boolean).map(articleCard)), h('div.section-h', h('h2', t('saved.title'))));
   })();
   const sv = await S.sb.from('saved_answers').select('answer_id,created_at').order('created_at', { ascending: false });
   if (!ctx.alive()) return;

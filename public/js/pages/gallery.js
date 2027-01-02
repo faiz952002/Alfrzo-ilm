@@ -7,11 +7,13 @@ import '../i18n.wallpapers.js';
 import { S } from '../store.js';
 import { h, icon, toast, clear, debounce } from '../ui.js';
 import { pageTitle, empty, errorBox } from '../components.js';
+import { wallLook, lookClass, wallHead } from '../artlook.js';
 import { loadGallery, catName, photoName, catBlurb, latest, popular, mostDownloaded, inCat, search, daily, related, recentIds, addRecent, favourites, setFavourite, countView, countDownload, sizeLabel } from '../wpdata.js';
 
 const STEP = 12;
 const thumbImg = (w, eager = false) => h('img', { src: w.thumb, alt: photoName(w), width: 480, height: Math.round(480 * w.h / w.w), loading: eager ? 'eager' : 'lazy', decoding: 'async', onload: e => e.target.classList.add('loaded'), onerror: e => e.target.classList.add('loaded') });
-const card = (w, g, cls = '') => h('a.wpg-card' + cls, { href: `/wallpapers/w/${w.id}`, 'data-id': w.id, style: `--acc:${g.catOf(w.cat)?.accent || '#0a5c47'}` },
+const glass = (cat, id) => lookClass(wallLook(cat, id));   // glass in the colours of the category; the photo itself stays clear
+const card = (w, g, cls = '') => h('a.wpg-card' + glass(w.cat, w.id) + cls, { href: `/wallpapers/w/${w.id}`, 'data-id': w.id, style: `--acc:${g.catOf(w.cat)?.accent || '#0a5c47'}` },
   h('div.wpg-img', thumbImg(w)), h('span.wpg-cap', photoName(w)));
 const skel = n => h('div.wpg-grid', ...Array.from({ length: n }, () => h('div.wpg-card.wpg-skel', h('div.wpg-img'))));
 
@@ -36,12 +38,12 @@ function growingList(list, g, key, layout = 'grid', ctx) {
 }
 
 const put = (el, x) => { if (x) el.append(x); };
-const row = (title, list, g, href, cls = '') => list.length ? h('section.wpg-sec', h('div.wpg-head', h('h2', title), href ? h('a.small', { href }, t('wpg.all'), icon('chev')) : null),
+const row = (title, list, g, href, cls = '') => list.length ? h('section.wpg-sec', wallHead(title, href ? h('a.small', { href }, t('wpg.all'), icon('chev')) : null),
   h('div.wpg-row' + cls, ...list.map(w => card(w, g)))) : null;
 
 function catCard(c, g) {
   const list = inCat(g, c.slug), cover = list.find(w => w.featured) || list[0];
-  return h('a.wpg-cat', { href: `/wallpapers/c/${c.slug}`, style: `--acc:${c.accent}`, 'data-cat': c.slug },
+  return h('a.wpg-cat' + glass(c.slug), { href: `/wallpapers/c/${c.slug}`, style: `--acc:${c.accent}`, 'data-cat': c.slug },
     cover ? h('img', { src: cover.thumb, alt: '', loading: 'lazy', decoding: 'async', width: 480, height: 853 }) : h('div.wpg-ph', icon('image')),
     h('span.wpg-cat-t', h('b', catName(c)), h('small', t('wpg.count', { n: list.length }))));
 }
@@ -67,20 +69,20 @@ async function home(view, ctx, g) {
     else if (tab === 'recent') { list = recentIds().map(id => g.byId.get(id)).filter(Boolean); title = t('wpg.recent'); }
     else { list = q ? search(g, q) : g.items; if (cat) list = list.filter(w => w.cat === cat); title = q ? t('wpg.results', { n: list.length, q }) : catName(g.catOf(cat)); }
     if (!ctx.alive()) return;
-    view.append(h('h2.wpg-ltitle', title));
+    view.append(h('div.wpg-ltitle', wallHead(title)));
     if (!list.length) view.append(empty(tab === 'favorites' ? 'heart' : 'search', tab === 'favorites' ? t('wpg.noFavs') : tab === 'recent' ? t('wpg.noRecent') : t('wpg.none')));
     else view.append(growingList(list, g, location.pathname + location.search, 'grid', ctx));
     return;
   }
 
   const d = daily(g);
-  if (d) view.append(h('a.wpg-daily', { href: `/wallpapers/w/${d.id}`, 'data-id': d.id },
+  if (d) view.append(h('a.wpg-daily' + glass(d.cat, d.id), { href: `/wallpapers/w/${d.id}`, 'data-id': d.id },
     h('img', { src: d.thumb, alt: photoName(d), width: 480, height: 853, fetchpriority: 'high', decoding: 'async' }),
     h('div.wpg-daily-t', h('small', icon('sun'), t('wpg.daily')), h('b', photoName(d)), h('span', catName(g.catOf(d.cat))))));
 
   const feat = g.items.filter(w => w.featured);
   put(view, row(t('wpg.featured'), feat.slice(0, 12), g, null, '.wpg-row-tall'));
-  view.append(h('section.wpg-sec', h('div.wpg-head', h('h2', t('wpg.cats'))), h('div.wpg-cats', ...g.cats.map(c => catCard(c, g)))));
+  view.append(h('section.wpg-sec', wallHead(t('wpg.cats')), h('div.wpg-cats', ...g.cats.map(c => catCard(c, g)))));
   const rec = recentIds().map(id => g.byId.get(id)).filter(Boolean);
   put(view, row(t('wpg.recent'), rec.slice(0, 10), g, '/wallpapers?tab=recent'));
   put(view, row(t('wpg.latest'), latest(g).slice(0, 10), g, null));
@@ -102,7 +104,7 @@ async function category(view, ctx, g, slug) {
   ctx.setTitle(catName(c) + ' · ' + t('wpg.title'), catBlurb(c) || t('wpg.intro'));
   const list = inCat(g, slug);
   const cover = list.find(w => w.featured) || list[0];
-  view.append(h(`header.wpg-hero.wpg-h-${c.layout}`, { style: `--acc:${c.accent}` },
+  view.append(h(`header.wpg-hero.wpg-h-${c.layout}${glass(slug)}`, { style: `--acc:${c.accent}` },
     cover ? h('img', { src: cover.thumb, alt: '', decoding: 'async', width: 480, height: 853 }) : null,
     h('div.wpg-hero-t', h('a.wpg-crumb', { href: '/wallpapers' }, icon('arrowL'), t('wpg.title')), h('h1', catName(c)), c.blurb ? h('p', catBlurb(c)) : null, h('small', t('wpg.count', { n: list.length })))));
   if (!list.length) { view.append(h('div.wpg-empty', { style: `--acc:${c.accent}` }, icon('image'), h('p', t('wpg.soon')))); return; }
@@ -165,15 +167,15 @@ async function photo(view, ctx, g, id) {
   view.append(
     h('div.wpg-prev', { style: `--acc:${c?.accent || '#0a5c47'}` },
       h('a.wpg-crumb', { href: c ? `/wallpapers/c/${c.slug}` : '/wallpapers', onclick: e => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } } }, icon('arrowL'), catName(c) || t('wpg.title')),
-      h('div.wpg-stage', full),
-      h('div.wpg-info',
+      h('div.wpg-stage' + glass(w.cat, w.id), full),
+      h('div.wpg-info' + glass(w.cat, w.id),
         h('h1', name),
-        h('p.wpg-meta', h('a', { href: `/wallpapers/c/${w.cat}` }, catName(c)), ' · ', h('span.wpg-size', sizeLabel(w))),
+        h('p.wpg-meta', h('a.lb-cat', { href: `/wallpapers/c/${w.cat}` }, icon('image'), catName(c)), h('span.wpg-size', sizeLabel(w))),
         w.desc ? h('p.wpg-desc', w.desc) : null,
         h('div.wpg-act', download, share, favBtn, setAs),
         credit)));
   const rel = related(g, w, 10);
-  if (rel.length) view.append(h('section.wpg-sec', h('div.wpg-head', h('h2', t('wpg.related'))), h('div.wpg-grid', ...rel.map(x => card(x, g)))));
+  if (rel.length) view.append(h('section.wpg-sec', wallHead(t('wpg.related')), h('div.wpg-grid', ...rel.map(x => card(x, g)))));
 }
 
 export default async function gallery(view, ctx) {

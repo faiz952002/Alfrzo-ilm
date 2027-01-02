@@ -6,12 +6,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import crypto from 'node:crypto';
-import { parse, build } from '../data/articles/pack.mjs';
+import { parse, build, looks } from '../data/articles/pack.mjs';
+import { GLASS, HUES, lookOf, wordAt, keyWords } from '../public/js/artlook.js';
 import { seo, LIBRARY } from '../server/seo.js';
 
 const ROOT = new URL('../', import.meta.url).pathname, PUB = ROOT + 'public/', IMG = PUB + 'img/articles/';
 const gz = p => JSON.parse(gunzipSync(readFileSync(PUB + 'data/articles/' + p + '.json.gz')));
 const LIST = gz('index'), PAGES = LIST.map(a => gz(a.s)), PHOTOS = JSON.parse(readFileSync(ROOT + 'data/articles/photos.json', 'utf8'));
+const LOOKS = looks(readFileSync(ROOT + 'data/articles/looks.txt', 'utf8'), LIST);   // fails when a word does not stand in its text or two articles look the same
 const LANGS = ['en', 'hi', 'ro'], DEV = /[\u0900-\u0963\u0966-\u097f]/;
 // the topics of the categories table: [group number, sort, slug] rows of migration 016
 const SQL = readFileSync(ROOT + 'supabase/migrations/016_category_groups.sql', 'utf8');
@@ -25,7 +27,7 @@ test('LI1: every topic has an article of its own; the packed files are what the 
   assert.deepEqual(readdirSync(PUB + 'data/articles').sort(), [...LIST.map(a => a.s), 'index', 'credits'].map(s => s + '.json.gz').sort());
   for (const [i, a] of LIST.entries()) {
     const { item, page } = build(parse(readFileSync(`${ROOT}data/articles/${a.s}.txt`, 'utf8'), a.s), PHOTOS);
-    assert.deepEqual([a, PAGES[i]], JSON.parse(JSON.stringify([item, page])), `${a.s} is out of date, run "node data/articles/pack.mjs"`);
+    assert.deepEqual([a, PAGES[i]], JSON.parse(JSON.stringify([{ ...item, ...LOOKS[a.s] }, page])), `${a.s} is out of date, run "node data/articles/pack.mjs"`);
   }
 });
 
@@ -94,4 +96,23 @@ test('LI6: articles that were opened can be read again without internet', () => 
   for (const a of LIST) assert.match('/articles/' + a.s, re('READ_PAGES'));
   assert.doesNotMatch('/articles/3f2b8c1e-0000-4000-8000-00000000000a', re('READ_PAGES'), 'articles of the database need the internet');
   for (const f of ['/data/articles/index.json.gz', '/data/articles/namaz.json.gz', '/img/articles/namaz.webp']) assert.match(f, re('READ_FILES'));
+});
+
+test('LI7: every article has colours of its own and words that stand out, in all three languages; the colours exist and can be read', () => {
+  const css = readFileSync(PUB + 'css/app.css', 'utf8');
+  assert.equal(new Set(LIST.map(a => a.o)).size, LIST.length, 'no two articles look the same');
+  for (const a of LIST) for (const l of LANGS) {
+    const [t, x] = a.k[l]; assert.ok(t.length >= 1 && t.length <= 3 && x.length >= 3 && x.length <= 5, `${a.s} ${l}`);
+    for (const [words, text] of [[t, a.t[l]], [x, a.x[l]]]) { let at = 0; for (const w of words) { const i = wordAt(text, w, at); assert.ok(i >= 0, `${a.s} ${l}: ${w}`); at = i + w.length; } assert.ok(words.join('').length < text.length * 0.75, `${a.s} ${l}: not everything stands out`); }
+  }
+  // tokens: each colour and tint is defined; the words on a pill have a contrast of 4.5 on its light and on its dark end, the text on each glass 7
+  const lum = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); }, six = c => (c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c);
+  for (const k of HUES) { const m = new RegExp(`\\.c-${k}\\{--g1:(#\\w+);--g2:(#\\w+);--gt:(#\\w+)\\}`).exec(css), b = new RegExp(`\\.a-${k}\\{--a1:#\\w+;--a2:#\\w+;--b1:(#\\w+);--b2:(#\\w+)\\}`).exec(css); assert.ok(m && b, k); for (const c of [m[1], m[2]]) assert.ok(ratio(six(c), six(m[3])) >= 4.5, `${k} ${c}`); for (const c of [b[1], b[2]]) assert.ok(ratio(c, '#ffffff') >= 4.5, `button ${k} ${c}`); }
+  const [, ti, tx] = /\.glass\{--ti:(#\w+);--tx:(#\w+)/.exec(css);
+  for (const k of GLASS) { const m = new RegExp(`\\.gl-${k}\\{--s1:(#\\w+);--s2:(#\\w+)`).exec(css); assert.ok(m, k); for (const c of [m[1], m[2]]) for (const ink of [ti, tx]) assert.ok(ratio(c, ink) >= 7, `${k} ${c} ${ink}`); }
+  // articles written in the app: always the same look for the same id, in the colours of their section
+  const id = '0b7e2c8a-1111-4222-8333-444455556666'; assert.deepEqual(lookOf(null, id, 'family-life'), lookOf(undefined, id, 'family-life')); assert.ok(new Set(Array.from({ length: 40 }, (_, i) => JSON.stringify(lookOf(null, 'a' + i, 'health-wellness')))).size > 12);
+  for (let i = 0; i < 60; i++) { const k = lookOf(null, 'x' + i, ''); assert.ok(GLASS.includes(k.glass) && HUES.includes(k.one) && HUES.includes(k.two) && k.one !== k.two); }
+  assert.deepEqual(keyWords('नमाज़ की अहमियत और फ़ायदे', 2), ['अहमियत', 'फ़ायदे']); assert.deepEqual(keyWords('How should we have what they would', 3), []);
 });

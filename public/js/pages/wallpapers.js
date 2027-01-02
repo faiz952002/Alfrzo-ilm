@@ -6,16 +6,20 @@ import { h, icon, toast } from '../ui.js';
 import { pageTitle } from '../components.js';
 import { PHRASES } from './tasbeeh.js';
 
-export const SIZES = { phone: [1080, 2340], desktop: [1920, 1080], square: [1080, 1080] };
+export const SIZES = { phone: [1080, 2340], tablet: [1536, 2048], desktop: [1920, 1080], square: [1080, 1080] };
 export const PALETTES = {
-  night: { bg: ['#0b1d3a', '#13325f'], line: '#d9b45a', text: '#f4dc9a', soft: 'rgba(217,180,90,.18)' },
+  night: { bg: ['#0b1d3a', '#13325f'], line: '#d9b45a', text: '#f4dc9a', ink: '#0b1d3a', soft: 'rgba(217,180,90,.18)' },
   sky: { bg: ['#eaf2ff', '#cfe0fb'], line: '#2f63c9', text: '#123a86', soft: 'rgba(47,99,201,.14)' },
-  emerald: { bg: ['#05392d', '#0b5c47'], line: '#e3bf62', text: '#f6e2a6', soft: 'rgba(227,191,98,.16)' },
+  emerald: { bg: ['#05392d', '#0b5c47'], line: '#e3bf62', text: '#f6e2a6', ink: '#05392d', soft: 'rgba(227,191,98,.16)' },
   ivory: { bg: ['#fbf6ea', '#efe4c8'], line: '#0a5c47', text: '#07463a', soft: 'rgba(10,92,71,.12)' },
+  sea: { bg: ['#064f7a', '#0a7f88'], line: '#eafcff', text: '#ffffff', ink: '#06364f', soft: 'rgba(234,252,255,.2)' },
+  violet: { bg: ['#4a1fb0', '#a24be8'], line: '#f4e8ff', text: '#ffffff', ink: '#35107e', soft: 'rgba(244,232,255,.18)' },
+  rose: { bg: ['#ffe3ec', '#f7a9c4'], line: '#a8174f', text: '#8a0f3d', soft: 'rgba(168,23,79,.14)' },
+  sunrise: { bg: ['#c2410c', '#a3154f'], line: '#ffe2a0', text: '#ffffff', ink: '#6e1f00', soft: 'rgba(255,226,160,.2)' },
 };
 const BISMILLAH = 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 export const TEXTS = [['none', ''], ['bismillah', BISMILLAH], ...PHRASES];
-export const DESIGNS = ['star8', 'star6', 'arch', 'crescent'];
+export const DESIGNS = ['star8', 'star6', 'arch', 'crescent', 'glass'];
 
 // ---- patterns. Every function draws on ctx for a w x h picture; `s` is the tile size.
 export function star8(c, w, hgt, p, s) {
@@ -66,7 +70,19 @@ function crescent(c, w, hgt, p, s) {
     c.closePath(); c.fillStyle = i % 4 ? p.soft.replace(/[\d.]+\)$/, '.7)') : p.line; c.fill();
   }
 }
-const DRAW = { star8, star6, arch, crescent };
+// a large sheet of glass over a fine star pattern: light falls on it from above, its edge shines
+const sheetAt = (w, hgt) => ({ x: w * 0.08, y: hgt * (hgt > w ? 0.33 : 0.18), w: w * 0.84, h: hgt * (hgt > w ? 0.42 : 0.64) });
+function glass(c, w, hgt, p, s) {
+  const m = Math.min(w, hgt), blob = (x, y, r, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, hgt); };
+  blob(w * 0.16, hgt * 0.12, m * 0.7, 0.34); blob(w * 0.9, hgt * 0.84, m * 0.8, 0.22);
+  c.save(); c.globalAlpha = 0.34; star8(c, w, hgt, p, s * 0.8); c.restore();
+  const b = sheetAt(w, hgt), r = m * 0.07, path = (d = 0) => { c.beginPath(); c.roundRect(b.x + d, b.y + d, b.w - 2 * d, b.h - 2 * d, r - d); };
+  c.save(); c.shadowColor = 'rgba(10,20,60,.35)'; c.shadowBlur = m * 0.05; c.shadowOffsetY = m * 0.018; path(); c.fillStyle = 'rgba(255,255,255,.72)'; c.fill(); c.restore();
+  const g = c.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(0.45, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,.4)'); path(); c.fillStyle = g; c.fill();
+  const e = c.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h); for (const [at, col] of [[0, '#ffc93a'], [0.18, '#fff7d8'], [0.5, '#ffffff'], [0.82, '#fff0b8'], [1, '#f5a800']]) e.addColorStop(at, col);
+  path(); c.strokeStyle = e; c.lineWidth = m * 0.011; c.stroke(); path(m * 0.016); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = m * 0.003; c.stroke();
+}
+const DRAW = { star8, star6, arch, crescent, glass };
 
 export function drawWallpaper(canvas, { design = 'star8', palette = 'night', text = 'none', size = 'phone' } = {}) {
   const [w, hgt] = SIZES[size] || SIZES.phone, p = PALETTES[palette] || PALETTES.night;
@@ -78,13 +94,15 @@ export function drawWallpaper(canvas, { design = 'star8', palette = 'night', tex
   c.save(); (DRAW[design] || star8)(c, w, hgt, p, s); c.restore();
   const words = (TEXTS.find(([k]) => k === text) || TEXTS[0])[1];
   if (words) {
-    const fs = Math.round(Math.min(w, hgt) * (words.length > 20 ? 0.075 : 0.11));
-    const y = design === 'arch' ? hgt * 0.62 : hgt * (hgt > w ? 0.56 : 0.5);
+    let fs = Math.round(Math.min(w, hgt) * (words.length > 20 ? 0.075 : 0.11));
+    const sheet = design === 'glass' ? sheetAt(w, hgt) : null;   // on glass the words need no box of their own
+    const y = sheet ? sheet.y + sheet.h / 2 : design === 'arch' ? hgt * 0.62 : hgt * (hgt > w ? 0.56 : 0.5);
     c.font = `${fs}px Amiri, 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', serif`;
+    if (sheet) { fs = Math.min(sheet.h * 0.34, fs * sheet.w * 0.8 / c.measureText(words).width) | 0; c.font = c.font.replace(/[\d.]+px/, fs + 'px'); }   // large, as wide as the glass allows
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
     const tw = c.measureText(words).width, padX = fs * 0.8, padY = fs * 0.7;
-    c.fillStyle = p.bg[0] + 'd9'; c.beginPath(); c.roundRect?.(w / 2 - tw / 2 - padX, y - fs / 2 - padY, tw + 2 * padX, fs + 2 * padY, fs * 0.5); c.fill();
-    c.fillStyle = p.text; c.fillText(words, w / 2, y);
+    if (!sheet) { c.fillStyle = p.bg[0] + 'd9'; c.beginPath(); c.roundRect?.(w / 2 - tw / 2 - padX, y - fs / 2 - padY, tw + 2 * padX, fs + 2 * padY, fs * 0.5); c.fill(); }
+    c.fillStyle = sheet ? p.ink || p.text : p.text; c.fillText(words, w / 2, y);
   }
   return canvas;
 }
