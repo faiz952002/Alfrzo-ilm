@@ -865,6 +865,16 @@ test('T11c: the design on every page, the same one in both modes (only the colou
   await page.goto(stack.url + '/learn'); await page.waitForSelector('.ln-row'); assert.equal((await look()).mode, 'qn-day');
   await page.goto(stack.url + '/'); await page.waitForSelector('.h8-tool'); assert.equal((await look()).mode, 'qn-day');
   assert.deepEqual(await page.evaluate(() => ['.h9-hero', '.h8-tools', '.h8-verse', '.footwrap > .qn-foot'].map(s => document.querySelector(s).getBoundingClientRect().height > 20)), [true, true, true, true], 'light: the banner, the tools, the verse and the band at the end');
+  // the picture at the end of the pages is the owner's, whole: in English with its own words, in the other languages the line stands inside its frame
+  const foot = async pg => { await pg.locator('.footwrap > .qn-foot').scrollIntoViewIfNeeded(); await pg.waitForFunction(() => document.querySelector('.qn-foot img').naturalWidth > 0); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
+    return pg.evaluate(() => { const f = document.querySelector('.qn-foot'), b = f.getBoundingClientRect(), i = f.querySelector('img'), w = f.querySelector('p span'), r = document.createRange(); if (w) r.selectNodeContents(w); const q = w && r.getBoundingClientRect(), at = (v, a, z) => v >= a - 1 && v <= z + 1;
+      return [i.currentSrc.split('/').pop(), i.alt, w ? w.textContent : '', w ? at(q.left, b.left + b.width * 0.3, b.right) && at(q.right, b.left, b.left + b.width * 0.745) && at(q.top, b.top + b.height * (document.documentElement.lang === 'ur' ? 0.18 : 0.24), b.bottom) && at(q.bottom, b.top, b.top + b.height * 0.72) : true, Math.abs(b.width / b.height - 2004 / 785) < 0.03]; }); };
+  assert.deepEqual(await foot(page), ['light-en-s.webp', 'Let the Quran be the light of your life', '', true, true]);
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.reload(); await page.waitForSelector('.h8-tool'); assert.equal((await foot(page))[0], 'light-en.webp'); await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); await page.waitForSelector('.h8-tool');
+  await Promise.all([['hi', 'क़ुरआन'], ['ur', 'قرآن'], ['ar', 'القرآن'], ['ml', 'ഖുർആൻ'], ['ta', 'குர்ஆன்'], ['or', 'କୁରଆନ']].map(async ([l, word], i) => {
+    const o = await open(l, '/learn'); await o.page.setViewportSize({ width: i % 2 ? 320 : 390, height: 844 }); await o.page.waitForSelector('.qn-foot p'); const f = await foot(o.page);
+    assert.deepEqual([f[0], f[1], f[3], f[4], await o.page.locator('.qn-foot b').textContent()], ['light-s.webp', '', true, true, word], `${l}: ${f}`); await o.ctx.close();
+  }));
   await page.click('.topbar .iconbtn.menu'); await page.click('.drawer .dl.night'); assert.equal((await look()).mode, 'qn-day', 'Home keeps the colours of the picture');
   await page.click('.drawer a[href="/rulings"]'); await page.waitForSelector('.rl-card'); assert.equal((await look()).mode, 'qn-night');
   // wide screens: the menu of the design stands in the header, with the entry of the page marked

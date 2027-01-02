@@ -19,7 +19,7 @@ import { audioSheet, now, onAudio, playFrom, toggle } from '../quranaudio.js';
 import { photoCard } from '../photocard.js';
 import { tafsirSheet } from '../qurantafsir.js';
 import { offlineSheet } from '../quranoffline.js';
-import { isNight, setNight } from '../night.js';
+import { band, isNight, setNight } from '../night.js';
 import { surahMatches, surahMeaning, surahName } from '../surahnames.js';
 import { mushafReader } from '../mushaf.js';
 
@@ -279,7 +279,7 @@ async function home(view, ctx) {
         const url = `${location.origin}/quran`;
         try { if (navigator.share) await navigator.share({ title: t('qr.title'), text: t('qn.shareText'), url }); else { await navigator.clipboard.writeText(url); toast(t('qn.linkCopied')); } } catch (e) { if (e?.name !== 'AbortError') toast(t('hd.copyNo')); }
       })));
-  const foot = h('div.qn-foot', h('img', { src: '/img/quran/foot-l.webp', alt: '', width: 500, height: 176, loading: 'lazy' }), h('p', h('span', t('qn.foot'))), h('img', { src: '/img/quran/foot-r.webp', alt: '', width: 500, height: 177, loading: 'lazy' }));
+  const foot = band('div');
   wait.replaceWith(h('div.qn-wrap', ...[dayBox, cont, bar, surahBox, juzList, searchBox, features, markBox, foot, credit()].filter(Boolean)));
 }
 

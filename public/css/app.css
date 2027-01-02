@@ -1322,10 +1322,12 @@ main .qn-find input,main .qn-find input:focus{background:transparent!important;b
 .qn-tile:hover{transform:translateY(-2px);box-shadow:0 0 22px color-mix(in srgb,var(--c) 60%,transparent)} .qn-tile svg{width:33px;height:33px;color:var(--i);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--i) 60%,transparent))}
 .qn-tile[data-f=audio]{--c:#2f8bff;--i:#5cc4ff}.qn-tile[data-f=marks]{--c:#1fb7d3}.qn-tile[data-f=marks] svg{fill:#f6c445}.qn-tile[data-f=night]{--c:#a04bff;--i:#6db4ff}.qn-tile[data-f=night][aria-pressed=true] svg{fill:#6db4ff}.qn-tile[data-f=download]{--c:#2bd37a}.qn-tile[data-f=share]{--c:#e2a83a}
 
-/* the foot */
-.qn-foot{position:relative;direction:ltr;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:0;margin:4px calc(var(--pad)*-1) 0;padding-top:70px;overflow:hidden;background:#050b1c}
-.qn-foot img{width:100%;height:auto;display:block} .qn-foot p{position:absolute;inset:0 0 auto;margin:0;padding:12px 16px;display:flex;justify-content:center}
-.qn-foot span{padding:9px 26px;border-radius:999px;border:1.5px solid #e2a83a;background:#071026;color:#ffd76a;font-family:var(--font-serif);font-style:italic;font-weight:600;font-size:calc(17px*var(--fs,1));text-align:center;box-shadow:0 0 18px rgba(226,168,58,.35)} html:not([lang=en]) .qn-foot span{font-family:inherit;font-style:normal;line-height:1.7}
+/* the foot: the owner's picture, whole; its frame is at 31-74% of the width and 30-68% of the height */
+.qn-foot{container-type:inline-size;position:relative;direction:ltr;width:100%;max-width:1000px;aspect-ratio:2004/785;margin:4px auto 0;border-radius:18px;overflow:hidden;background:linear-gradient(#d9b7a5,#e9bf92 60%,#a98668);box-shadow:0 6px 18px rgba(10,20,50,.28)}
+.qn-foot img{display:block;width:100%;height:100%} .qn-foot p{position:absolute;left:30.6%;top:30.5%;width:43.2%;height:36.5%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#0f2f1f}
+.qn-foot span{font-weight:700;font-size:min(calc(4.3cqw*var(--fs,1)),4.7cqw);line-height:1.38;text-wrap:balance} .qn-foot b{padding-block:.3em;font-size:1.26em;font-weight:800;color:#8a5206;background:linear-gradient(180deg,#b87b17,#7c4704);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+html[lang=ur] .qn-foot p{top:28.5%} html[lang=ur] .qn-foot span{font-size:min(calc(3.5cqw*var(--fs,1)),3.7cqw);line-height:1.62} html[lang=ur] .qn-foot b{font-size:1.15em;padding-block:.6em}
+html[lang=ar] .qn-foot span{font-size:min(calc(4.7cqw*var(--fs,1)),5cqw);line-height:1.45} html[lang=ar] .qn-foot b{padding-block:.6em} html:is([lang=ta],[lang=ml]) .qn-foot b{font-size:1.1em} html:is([lang=ta],[lang=ml]) .qn-foot span{font-size:min(calc(3.4cqw*var(--fs,1)),3.5cqw);line-height:1.3}
 .qn-home .hd-src{margin:0 0 6px}
 
 /* sheets and the player */
@@ -1345,7 +1347,7 @@ main .qn-find input,main .qn-find input:focus{background:transparent!important;b
 .qa-open main{padding-bottom:calc(var(--nav-h) + 120px)} .qa-open .toasts{bottom:calc(var(--nav-h) + 96px)} [dir=rtl] .qa-bar .iconbtn svg{transform:scaleX(-1)}
 
 /* wide screens */
-@media(min-width:640px){.qn-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.qn-home .qr-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.qn-hero::before{height:330px}.qn-hero-txt{margin-top:276px}.qn-foot{padding-top:0}.qn-foot p{inset:auto 0 14px}}
+@media(min-width:640px){.qn-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.qn-home .qr-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.qn-hero::before{height:330px}.qn-hero-txt{margin-top:276px}}
 @media(min-width:900px){
   .qn-wrap{padding:0 28px;gap:20px} .qn-hero{--hh:clamp(320px,calc((100vw - 104px)*.302),500px);--iw:calc(var(--hh)*2.19);height:var(--hh);padding:0;margin-bottom:30px;background:linear-gradient(90deg,#050b1c,#061532 45%,#050b1c)}
   .qn-hero .in-page{display:none} .qn-hero .back{top:14px;inset-inline-start:auto;left:14px;z-index:3}
@@ -1355,7 +1357,7 @@ main .qn-find input,main .qn-find input:focus{background:transparent!important;b
   .qn-bar{grid-template-columns:auto minmax(280px,480px);justify-content:space-between;align-items:center} .qn-bar .qr-tabs .chip{flex:none;min-height:54px;padding:8px 26px;font-size:calc(16px*var(--fs,1))} .qn-bar .qr-tabs{gap:16px}
   .qn-home .qr-row{min-height:72px;padding-inline-end:22px!important} .qn-home .qr-names{padding-inline-start:10px}
   .qn-features{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:center;gap:16px;padding:14px 18px 14px 30px} .qn-fhead p{margin-bottom:0} .qn-fhead h2{font-size:calc(27px*var(--fs,1))} .qn-tile{min-height:108px;font-size:calc(14px*var(--fs,1))}
-  .qn-foot{grid-template-columns:auto auto;justify-content:space-between;margin:0 -28px} .qn-foot img{width:min(420px,32vw)} .qn-foot p{inset:auto 0 26px} .qn-foot span{font-size:calc(23px*var(--fs,1));padding:12px 44px}
+  .qn-foot{border-radius:28px}
   .qa-bar{left:124px;right:20px;bottom:18px} .qa-info{flex-direction:row;align-items:center;gap:14px} .qa-where{flex:1;font-size:calc(16px*var(--fs,1))} .qa-bar .qa-rec{width:260px;height:36px}
 }
 @media(min-width:1180px){
@@ -1427,7 +1429,7 @@ html:not([lang=en]) .qn-on .page-title h1{font-family:inherit}
 
 /* the band at the end of a page */
 .qn-on main:is(:empty,:has(.skeleton,.skel))+.footwrap{visibility:hidden}   /* not before the page is there: it would stand high up and then jump down */
-.qn-on main:has(+.footwrap>.qn-foot){padding-bottom:24px} .footwrap>.qn-foot{margin:0;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+.qn-on main:has(+.footwrap>.qn-foot){padding-bottom:24px} .footwrap>.qn-foot{width:calc(100% - 16px);margin-bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom))}
 
 /* side menu */
 .drawer .dl.night .sw{margin-inline-start:auto;width:44px;height:26px;border-radius:13px;background:#8c99b8;position:relative;flex:none;transition:background .15s} .drawer .dl.night .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}

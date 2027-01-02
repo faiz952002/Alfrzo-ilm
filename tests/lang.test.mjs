@@ -135,3 +135,8 @@ test('L7: dates, times and "days ago" in Odia come from the app itself (Chrome h
   for (const l of LANGS) if (l !== 'or') { setLang(l); assert.equal(dateIn(d, full), new Date(d).toLocaleDateString(locale(), full), l); assert.equal(agoIn(-3, 'day'), new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-3, 'day'), l); }
   setLang('en');
 });
+
+test('L8: the line in the picture at the end of the pages: the word in gold is "Quran" in every language', () => {
+  const words8 = { hi: 'क़ुरआन', ur: 'قرآن', ar: 'القرآن', bn: 'কুরআন', gu: 'કુરઆન', mr: 'कुरआन', ta: 'குர்ஆன்', te: 'ఖురాన్', ml: 'ഖുർആൻ', kn: 'ಕುರ್\u200cಆನ್', or: 'କୁରଆନ' };
+  for (const l of LANGS) if (l !== 'en') assert.equal(T[l]['qn.foot'].split(' ')[l === 'ar' ? 1 : 0], words8[l], l);
+});

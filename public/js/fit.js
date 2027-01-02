@@ -8,7 +8,7 @@ const LONG = /^(bn|gu|mr|ta|te|ml|kn|or)$/;
 // the box, the texts that must stay inside it, and how much of the box stays free: [at the sides, below] (px)
 const RULES = [
   ['.topbar .brand', 'small'], ['.bottomnav a', 'span', [2, 0]], ['.h9-ht', 'h1 span,h1 em,p,.h9-ask'], ['.h9-lb', 'b'], ['.h9-rem>span', 'b,small'], ['.h9-h', 'h2'], ['.h8-tn', 'b,small'],
-  ['.lk-hero p', 'b,span'], ['.zk-arch', 'h1,span', [2, 7]], ['.cat-tile', 'b'], ['.wpg-cat', 'b'], ['.mq-tool', '.mq-tl', [2, 0]], ['.mq-turn', 'span', [6, 0]], ['.mq-play', 'span', [9, 0]], ['.zk-duet', 'h2,p'], ['.page-title', 'h1'],
+  ['.lk-hero p', 'b,span'], ['.zk-arch', 'h1,span', [2, 7]], ['.cat-tile', 'b'], ['.wpg-cat', 'b'], ['.mq-tool', '.mq-tl', [2, 0]], ['.mq-turn', 'span', [6, 0]], ['.mq-play', 'span', [9, 0]], ['.zk-duet', 'h2,p'], ['.qn-foot p', 'span'], ['.page-title', 'h1'],
 ];
 const LEAST = 0.62, line = document.createRange(), done = new WeakMap();
 const out = (e, b) => {
