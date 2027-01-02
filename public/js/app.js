@@ -7,6 +7,7 @@ import './i18n.v2.js';
 import './i18n.ui3.js';
 import './i18n.home5.js';
 import './i18n.legal.js';
+import './sponsor.js'; // notes at the start whether this is the Play Store app
 import './i18n.daily.js';
 import './i18n.quran.js';
 import { h, icon, logo, clear, toast, bullets } from './ui.js';
