@@ -6,13 +6,14 @@ import { S, catName, catHref, groupOf } from './store.js';
 import { t, getLang } from './i18n.js';
 import { inArticle } from './i18n.library.js';
 import { h, icon, toast } from './ui.js';
+import { lookOf, lookClass, titleParts, descParts } from './artlook.js';
 
 const memo = new Map();
 const get = url => {
   if (!memo.has(url)) memo.set(url, fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { memo.delete(url); throw e; }));
   return memo.get(url);
 };
-export const loadLibrary = () => get('/data/articles/index.json.gz');                 // [{ s slug, c category, l level, d date, m minutes, t title, x description, g tags }]
+export const loadLibrary = () => get('/data/articles/index.json.gz');                 // [{ s slug, c category, l level, d date, m minutes, t title, x description, g tags, o look, k words that stand out }]
 export const loadArticle = slug => get(`/data/articles/${slug}.json.gz`);
 export const loadCredits = () => get('/data/articles/credits.json.gz');               // { 'group-<slug>' / 'cat-<slug>': [photographer, address of the photo] }
 export const isSlug = s => /^[a-z0-9][a-z0-9-]{2,60}$/.test(s || '');
@@ -98,15 +99,18 @@ export function countRead(s) {   // once a day for each article on this device
 export const topBy = (list, reads, key, n) => (reads ? list.filter(a => reads.get(a.s)?.[key] > 0).sort((a, b) => reads.get(b.s)[key] - reads.get(a.s)[key]).slice(0, n) : []);
 
 // ---------------- cards ----------------
-export const levelTag = l => h('span.lb-lv.l' + l, t('lb.l' + l));
+export const levelTag = l => h('span.lb-lv.l' + l, icon('star'), t('lb.l' + l));
+export const lookFor = a => lookOf(a.o, a.s, groupOf(catOf(a))?.slug);
+// the small picture beside the name of a topic: a mosque for the Islamic ones, a book for the others
+export const topicTag = (c, cls = 'a.lb-cat') => h(cls, { href: catHref(c) }, icon(groupOf(c)?.slug === 'islamic-spirituality' ? 'dome' : 'book'), catName(c));
 export function libCard(a, { reads = null, wide = false } = {}) {
-  const l = readLang(), c = catOf(a), p = history()[a.s]?.m || 0, href = libHref(a);
-  return h('article.lb-card' + (wide ? '.wide' : ''), { 'data-s': a.s },
+  const l = readLang(), c = catOf(a), p = history()[a.s]?.m || 0, href = libHref(a), look = lookFor(a), [tw, dw] = a.k?.[l] || [];
+  return h('article.lb-card' + lookClass(look) + (wide ? '.wide' : ''), { 'data-s': a.s },
     h('a.lb-pic', { href, tabindex: '-1', 'aria-hidden': 'true' }, h('img', { src: cover(a.s, true), alt: '', width: 640, height: 360, loading: 'lazy', decoding: 'async' }), levelTag(a.l)),
     markBtn(a.s),
-    h('div.lb-b', c ? h('a.lb-cat', { href: catHref(c) }, catName(c)) : null,
-      h('h3', h('a', { href, lang: htmlLang(l), dir: 'ltr' }, a.t[l])), h('p', { lang: htmlLang(l), dir: 'ltr' }, a.x[l]),
-      h('div.lb-f', h('span.lb-min', icon('clock'), t('lb.min', { n: a.m[l] })), reads ? h('span.lb-min', icon('eye'), String(reads.get(a.s)?.all || 0)) : null, p >= 90 ? h('span.lb-ok', icon('check'), t('lb.done')) : null, h('a.btn.sm', { href }, t('lb.read')))),
+    h('div.lb-b', c ? topicTag(c) : null,
+      h('h3', { dir: 'ltr' }, h('a', { href, lang: htmlLang(l), dir: 'ltr' }, titleParts(a.t[l], tw, look))), h('p', { lang: htmlLang(l), dir: 'ltr' }, descParts(a.x[l], dw, look)),
+      h('div.lb-f', h('span.lb-min', icon('clock'), t('lb.min', { n: a.m[l] })), reads ? h('span.lb-min', icon('eye'), String(reads.get(a.s)?.all || 0)) : null, p >= 90 ? h('span.lb-ok', icon('check'), t('lb.done')) : null, h('i.lb-lf', { 'aria-hidden': 'true' }), h('a.btn.sm', { href }, t('lb.read'), icon('arrowR')))),
     p > 0 && p < 90 ? h('i.lb-pr', { style: `width:${p}%` }) : null);
 }
 export const libGrid = (list, o) => h('div.lb-grid', list.map(a => libCard(a, o)));

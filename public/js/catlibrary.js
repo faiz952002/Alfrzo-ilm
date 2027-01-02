@@ -5,9 +5,10 @@ import { t } from './i18n.js';
 import './i18n.library.js';
 import { h, icon, debounce } from './ui.js';
 import { empty, catIcon } from './components.js';
+import { glassHead } from './artlook.js';
 import { loadLibrary, inCats, byDate, searchLibrary, loadReads, topBy, libGrid, libStrip, levelChips, langChips, loadCredits, history, libMarks, readLang, htmlLang } from './library.js';
 
-const title = (key, ...right) => h('div.section-h.lb-h', h('h2', t(key)), ...right);
+const title = (key, ...right) => glassHead(t(key), ...right);
 const byTopic = (list, subs) => subs.flatMap(c => list.filter(a => a.c === c.slug));
 
 // who took the photo at the top of a category page ("group-<slug>" or "cat-<slug>")

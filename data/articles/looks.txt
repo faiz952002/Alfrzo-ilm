@@ -1,0 +1,265 @@
+# How each article looks on its card and at the top of its page: colours and the words that stand out.
+#   <slug> <glass> <colour 1> <colour 2>      glass and colours: public/js/artlook.js; no two articles have the same three
+#   hi: words of the title | words of the description      the same words as in the text, in the order they stand there
+#   en: ...      (Roman Hindi is made from the Hindi words)      Run node data/articles/pack.mjs after a change
+quran mint green gold
+hi: क़ुरआन | नाज़िल, महफ़ूज़, सूरह, आयत, समझकर
+en: Quran | revealed, preserved, surah, ayah, understanding
+general-health mint green teal
+hi: सात आदतें, ज़रूरी जाँचें | बीमारियों, किस उम्र, नंबरों, डॉक्टर
+en: seven habits, checks | common illness, which age, numbers, doctor
+personal-finance lemon green gold
+hi: बुनियादी समझ, सात क़दम | इमरजेंसी फ़ंड, क़र्ज़, बीमा, बचाएँ, ठगी
+en: Money basics, seven steps | emergency fund, debt, insure, save, fraud
+career-guidance sky blue violet
+hi: करियर, साफ़ राह | ख़ूबियाँ, असली दिन, तालिका, रास्ते, दिशा
+en: career, clear way | strengths, working days, table, choices, direction
+family sky blue gold
+hi: छोटी आदतें, बड़ा असर | दस्तरख़्वान, इंसाफ़, साझा घर, अलग घर, मदद
+en: small habits, large effect | meeting place, listening, joint family, nuclear family, help
+self-growth peach orange violet
+hi: बेहतर बनाना, छोटे क़दम | सच्चाई, ग़लतियों, राय, डायरी, सब्र
+en: Growing, small steps | Know yourself, mistakes, feedback, journal, patience
+general-knowledge ice blue cyan
+hi: सामान्य ज्ञान, बुनियादी बातें | भारत, संविधान, सौरमंडल, ईजादें, याद
+en: General knowledge, basics | India, constitution, solar system, inventions, remember facts
+cooking peach red gold
+hi: खाना बनाना, हर पकवान | बुनियादी तरीक़े, मसाला, दाल, सफ़ाई, तैयारी
+en: Cooking, every dish | techniques, spices, dal recipe, hygiene, the week
+hadith ivory green blue
+hi: हदीस, मशहूर किताबें | महफ़ूज़, सहीह, ज़ईफ़, किताबें, जाँचें
+en: hadith, great collections | preserved, sahih, daif, books, check a hadith
+mental-health aqua teal violet
+hi: मानसिक सेहत, पहले क़दम | घबराहट, डिप्रेशन, रोज़ की देखभाल, साथ, हेल्पलाइन
+en: Mental health, first steps | anxiety, depression, daily care, support someone, helplines
+investing lemon gold green
+hi: निवेश, चक्रवृद्धि | कब शुरू करें, जोखिम, ख़र्च, हलाल रास्ते, धोखे
+en: Investing, compounding | When to begin, spreading risk, costs, halal options, scheme
+job-search ice cyan violet
+hi: नौकरी, चार हफ़्तों | हफ़्ते की योजना, अर्ज़ी, जान-पहचान, फ़र्ज़ी ऑफ़र
+en: Finding a job, four weeks | weekly plan, applications, contacts, fake offers
+parenting lime green orange
+hi: तरबियत, मुहब्बत, साफ़ हदें | क़ायदे, नतीजा, ज़िद, स्क्रीन, नौजवान बच्चे
+en: children, love, clear limits | setting rules, consequences, tantrums, screens, teenagers
+motivation peach orange gold
+hi: मोटिवेशन, कैसे शुरू करें | हौसला, असली वजह, दो मिनट, ताक़त, हिम्मत
+en: Motivation, get going | beginning, real reason, two minutes, energy, faith
+science ice violet cyan
+hi: विज्ञान, ऐसी क्यों | रसोई, बड़े वैज्ञानिक, तजुर्बे, अंधविश्वास
+en: Science, everyday life | kitchen, great scientists, safe experiments, superstition
+home-tips lime teal orange
+hi: नुस्ख़े, काम करते | सफ़ाई, दाग़, सीलन, छोटी मरम्मत, न मिलाएँ
+en: Household tips | Cleaning, stains, damp, small repairs, never be mixed
+namaz ice blue gold
+hi: नमाज़, पूरा तरीक़ा | पाँच वक़्त, शर्तें, रकअत, फ़र्ज़, वाजिब
+en: Namaz, step by step | five daily prayers, conditions, rakats, farz, wajib
+diet lime green gold
+hi: संतुलित, देसी थाली | प्रोटीन, आयरन, मात्रा, वज़न, वहम
+en: balanced, Indian plate | protein, iron, portion sizes, weight loss, myths
+saving mint gold teal
+hi: बचत, अमली गाइड | कितना बचाएँ, कहाँ रखें, अपने आप, कम आमदनी, जाल
+en: Saving money, practical guide | How much, where to keep it, automatic, low income, traps
+resume sky cyan gold
+hi: रिज़्यूमे, इंटरव्यू | तरतीब, नतीजा, एक पेज, ग़लतियाँ, चेकलिस्ट
+en: resume, interview | right order, results, one page, mistakes, checklist
+nikah rose pink gold
+hi: शादी, पहले साल | किसे चुनें, सवाल, मेहर, सादा निकाह, वलीमा
+en: marriage, first year | Whom to choose, questions, mehr, simple nikah, walima
+productivity lemon orange blue
+hi: सही काम, ध्यान | मसरूफ़, सबसे अहम, बिना रुकावट, मैसेज, जायज़ा
+en: right things, focus | Busy, most important task, without interruption, messages, look back
+technology ice indigo cyan
+hi: टेक्नोलॉजी, AI, हिफ़ाज़त | मैसेज, क्लाउड, पासवर्ड, नक़ली वीडियो
+en: technology, AI, safety | message, cloud, passwords, deepfakes
+travel aqua cyan orange
+hi: अच्छा सफ़र, महफ़ूज़ पहुँचना | पाँच क़दम, बचत, सामान की सूची, नमाज़, इमरजेंसी
+en: Travelling well, arriving safely | five steps, saving money, packing list, prayer, emergencies
+wuzu aqua blue teal
+hi: वुज़ू, ग़ुस्ल, तयम्मुम | फ़र्ज़, पूरा तरीक़ा, टूटता, चारों मज़हबों
+en: Wudu, ghusl, tayammum | farz acts, complete method, breaks, four schools
+fitness lime teal blue
+hi: फ़िटनेस, आसान प्लान | कसरत, चार हफ़्ते, सही तरीक़ा, वार्म-अप, रुक जाएँ
+en: Fitness, simple plan | exercise, four-week plan, correct form, warm up, stop
+budgeting mint green orange
+hi: बजट, सच में निभे | 50-30-20, पाँच क़दम, साल भर, आमदनी, लिफ़ाफ़े
+en: budget, actually keep | 50-30-20, five steps, yearly costs, income, envelope
+interview lilac violet blue
+hi: इंटरव्यू, तैयारी, तनख़्वाह | एक शाम, छह सबसे आम सवाल, STAR, वीडियो, अगला दिन
+en: interviews, prepare, negotiate | one evening, six most common questions, STAR, video, day after
+relationships rose pink violet
+hi: अच्छे रिश्ते, भरोसा | छोटे मोड़, चार आदतें, नरमी, ख़तरे, जाने देना
+en: Good relationships, trust | turning points, four habits, kindly, warning signs, letting go
+time-management peach indigo orange
+hi: वक़्त, योजना | पाँच नमाज़ों, सही अंदाज़ा, वक़्त पर पहुँचना, टालने, आराम
+en: time, plan | five prayers, estimating, arriving on time, putting off, rest
+history sand orange indigo
+hi: इतिहास, भारत के अतीत | ज़रिए, सिंधु, आज़ादी, भुला दिए गए, गढ़ा हुआ
+en: History, India's past | sources, Indus cities, independence, forgotten, falsified
+fashion rose violet orange
+hi: अच्छा पहनावा, उसूल | तीस कपड़ों, मेल खाते रंग, मौसम, नाप, हया
+en: Dressing well, values | thirty pieces, colours, climate, fit, modesty
+dua mint teal gold
+hi: दुआ, ज़िक्र | दुआ कैसे करें, क़बूलियत, सात दुआएँ, वज़ीफ़े, जवाब
+en: Dua, dhikr | make dua, most hopeful, seven duas, wazifa, answer
+sleep lilac indigo teal
+hi: अच्छी नींद, पूरी रात | कितने घंटे, तरतीब, झपकी, रात की ड्यूटी, ख़र्राटे
+en: Better sleep, full night's rest | How many hours, bedtime routine, naps, shift work, snoring
+taxes lemon blue orange
+hi: इनकम टैक्स, आसान अल्फ़ाज़ | आमदनी, टैक्स स्लैब, रिफ़ंड, काग़ज़, फ़र्ज़ी मैसेज
+en: Income tax, simple words | deductions, tax slabs, refunds, papers, fake tax messages
+skills sky violet gold
+hi: हुनर, दरवाज़े खोलें | डिजिटल, कमाई, 90 दिन, AI, अपना काम दिखाना
+en: Skills, open doors | digital, one that pays, 90-day plan, AI, proving
+life-goals lemon green violet
+hi: ज़िंदगी, मक़सद | मुक़ाबले, आने वाले कल, कम मक़सद, रास्ता बदलना, दीन
+en: my life, goals | Purpose, letter from the future, few goals, changing course, faith
+confidence peach red orange
+hi: ख़ुद पर भरोसा, हिम्मत | सीढ़ी, अंदर की आवाज़, बोलना, अंदाज़, आजिज़ी
+en: self-confidence, courage | ladder, inner voice, speaking, posture, modesty
+geography aqua green blue
+hi: भूगोल, मानसून, धरती | महाद्वीप, महासागर, भूकंप, समय क्षेत्र, मौसम
+en: Geography, monsoon, planet | continents, oceans, earthquakes, time zones, climate change
+beauty rose pink teal
+hi: त्वचा, बाल, सादी देखभाल | तीन क़दम, सनस्क्रीन, मुँहासे, घरेलू नुस्ख़े, क्रीम
+en: Skin, hair, simple care | Three steps, sunscreen, acne, home remedies, creams
+islamic-history ivory indigo gold
+hi: इस्लामी तारीख़, मदीना | ख़ुलफ़ा-ए-राशिदीन, अंदलुस, उस्मानी, हिंदुस्तान, उलमा
+en: Islamic history, Madinah | rightly guided caliphs, al-Andalus, Ottomans, India, scholars
+stress lilac teal green
+hi: तनाव, शांत करें | शरीर, पाँच मिनट, हमारे बस, बचाव, बर्नआउट
+en: stress, calm the body | quick relief, five minutes, control, protecting yourself, burnout
+banking sky green blue
+hi: बैंकिंग, UPI, हिफ़ाज़त | कौन सा खाता, स्टेटमेंट, KYC, चार्ज, गड़बड़
+en: Banking, UPI, safety | Which account, statement, KYC, charges, goes wrong
+online-courses ice blue violet
+hi: ऑनलाइन सीखना, पूरा करें | दस मिनट, मुफ़्त, सर्टिफ़िकेट, तरतीब, जाल
+en: Learning online, finish it | ten minutes, free, certificate, study routine, traps
+children sky orange green
+hi: बच्चे, महफ़ूज़ परवरिश | टीके, नींद, खेल, आदाब, डॉक्टर
+en: Children, healthy, safe | vaccination, sleep, play, manners, doctor
+goal-setting lilac violet orange
+hi: लक्ष्य, योजना | साफ़ लक्ष्य, अमल, 12 हफ़्ते, रुकावटें, जायज़ा
+en: goals, plan | one sentence, action goals, 12-week plan, obstacles, weekly review
+languages aqua violet pink
+hi: भाषा सीखना, बातचीत | अमली योजना, सबसे आम अल्फ़ाज़, बोलना, सुनना, अरबी
+en: language, real conversation | realistic plan, most frequent words, speaking, listening, Arabic
+food-nutrition lime orange green
+hi: पोषक तत्व, सही चुनाव | प्रोटीन, फ़ाइबर, विटामिन, लेबल, मोटा अनाज
+en: nutrients, good choices | protein, fibre, vitamins, food label, millets
+fiqh ivory blue green
+hi: फ़र्ज़, सुन्नत, फ़िक़्ह | अहकाम, चार माख़ज़, चार इमाम, इख़्तिलाफ़, रोज़मर्रा
+en: Farz, sunnat, fiqh | rulings, four sources, four imams, differences, everyday questions
+womens-health rose pink blue
+hi: महिलाओं की सेहत, जाँचें | माहवारी, निशानियाँ, ख़ून की कमी, गर्भावस्था, मेनोपॉज़
+en: Women's health, checks | menstrual cycle, warning signs, anaemia, pregnancy, menopause
+loans sand red gold
+hi: क़र्ज़, समझदारी | EMI, क्रेडिट स्कोर, दो रास्ते, लोन ऐप, इस्लामी नज़रिया
+en: debt, borrow wisely | EMI, credit score, two ways, loan apps, Islamic view
+higher-education lilac blue gold
+hi: कॉलेज, यूनिवर्सिटी | एंट्रेंस, पूरा ख़र्च, वज़ीफ़े, बाहर पढ़ना, पहले साल
+en: College, university | entrance exams, full cost, scholarships, studying abroad, first year
+elder-care lime green pink
+hi: बुज़ुर्ग माँ-बाप, इज़्ज़त | महफ़ूज़ घर, दवाएँ, भूलना, काग़ज़, ख़याल
+en: elderly parents, respect | safe home, medicines, memory, papers, sharing the care
+habits mint violet orange
+hi: आदतें, छोटी चीज़ें | चार क़दम, वक़्त, बुरी आदत, निशान, नाग़ा
+en: habits, small things | four steps, how long, bad habits, tracking, gap
+literature sand pink indigo
+hi: साहित्य, कहानियाँ | असर, बड़ी आवाज़ें, नज़्म, पढ़ने की आदत, ख़ुद लिखना
+en: Literature, stories | reading, great voices, poem, reading habit, writing yourself
+daily-routine peach gold blue
+hi: सुबह, दोपहर, शाम | बोझ, अपना वक़्त, तीन नाप, सुस्ती, नींद की तैयारी
+en: morning, midday, evening | routines, rhythm, three sizes, lunch, prepares sleep
+nikah-talaq rose violet gold
+hi: निकाह, तलाक़, हुक़ूक़ | अरकान, मेहर, सुन्नत तरीक़ा, ख़ुला, इद्दत
+en: Nikah, talaq, rights | pillars, mehr, sunnah way, khula, iddah
+mens-health aqua blue green
+hi: पुरुषों की सेहत, दिल | तोंद, तंबाकू, प्रोस्टेट, मानसिक सेहत, जाँच
+en: Men's health, heart | belly fat, tobacco, prostate, mental health, check plan
+insurance sky teal orange
+hi: बीमा, क्या ज़रूरी | हेल्थ, टर्म लाइफ़, हादसा, बारीक शर्तें, क्लेम
+en: Insurance, what you need | Health, term life, accident, small print, claim
+exam-prep lemon violet green
+hi: इम्तिहान की तैयारी, सुकून | योजना, याद से दोहराना, रिवीज़न, मॉक टेस्ट, डर
+en: Exam preparation, calms | Planning, active recall, revision, mock tests, fear
+home-family lime teal gold
+hi: घर, सुकून | तरतीब, अपनी जगह, मेहमान, ज़िक्र, छोटी ख़ुशियाँ
+en: home, at ease | Order, a place, guests, remembrance, celebrations
+discipline sand indigo orange
+hi: पाबंदी, वादे | इरादा, माहौल, क़ायदे, रमज़ान, नरमी
+en: Discipline, promises | willpower, surroundings, rules, Ramadan, gentleness
+arts-culture sand pink orange
+hi: कला, संस्कृति, ख़ूबसूरती | कलाकृति, दस्तकारी, इस्लामी दुनिया, GI टैग, ख़ुद कुछ बनाना
+en: Art, culture, beauty | work of art, crafts, Islamic world, GI tag, creative
+household-finance mint orange gold
+hi: कम पैसों, राशन | सूची, ख़रीदारी, मेनू, कम बिल, हिसाब
+en: little money, groceries | ration list, shopping, menus, lower bills, accounts
+aqeedah mint green blue
+hi: अक़ीदा, ईमान, छह अरकान | फ़रिश्तों, किताबों, आख़िरत, तक़दीर, शिर्क
+en: Aqeedah, six articles of faith | angels, books, messengers, Last Day, destiny
+healthy-lifestyle aqua green orange
+hi: सेहतमंद ज़िंदगी, एक दिन | सुबह से रात, स्क्रीन, धूप, दोस्ती, आदत
+en: healthy lifestyle, does you good | morning to night, swaps, sunlight, friendships, change
+business-finance lemon teal blue
+hi: कारोबार, मुनाफ़ा | दाम, ब्रेक-ईवन, नक़द, उधार, सरकारी मदद
+en: small business, profit | setting a price, break-even, cash, credit sales, support
+study-tips ice violet gold
+hi: बेहतर पढ़ाई, याददाश्त | फ़ोन, नोट्स, समझना, मुश्किल पाठ, ग्रुप
+en: study better, memory | phone, notes, understanding, difficult texts, study groups
+social-life sky pink orange
+hi: लोगों के साथ, दोस्त | बातचीत, पड़ोसी, अच्छा मेहमान, सोशल मीडिया, अकेलेपन
+en: Living with others, friends | conversation, neighbours, good guest, social media, loneliness
+mindset lilac orange blue
+hi: अंदाज़, नई नज़र | बढ़ने वाली सोच, ख़यालों, मेरे हाथ, भरोसा, अमल
+en: way you think, new light | growing thinking, checking thoughts, influence, trust, action
+current-affairs ice red blue
+hi: ख़बर, धोखा न खाएँ | दो मिनट, सुर्ख़ियों, आँकड़ों, सही मात्रा, इम्तिहान
+en: current affairs, misled | two minutes, headlines, numbers, healthy amount, exams
+minimalism sand teal gold
+hi: सादा जीवन, ज़्यादा ख़ुशी | मिनिमलिज़्म, छाँटना, ख़रीदते, सफ़ाई, सादगी
+en: Living simply, enjoying more | minimalism, clearing out, buy, digital clear-out, simplicity
+seerah ivory green gold
+hi: सीरत, वाक़िआत | मक्का, ख़ुत्बा-ए-हज्जतुल विदा, तारीख़, अख़लाक़, सबक़
+en: The life, clear timeline | Makkah, farewell sermon, dates, character, lessons
+ask-health sky teal green
+hi: सेहत के सवाल, सही तरीक़े | तैयारी, पर्ची, ऑनलाइन दावे, फ़र्स्ट एड, नंबर
+en: your health, right way | visit, prescription, claims online, first aid, numbers
+financial-planning sand green gold
+hi: माली योजना, मक़सद | कुल दौलत, उम्र के हर दौर, बुढ़ापे की बचत, वसीयत, जाँच
+en: Financial planning, goals | net worth, each stage of life, old age, will, yearly check
+education-planning sky indigo gold
+hi: पढ़ाई की योजना, पहली नौकरी | स्कूल, शिक्षा का अधिकार, ख़र्च, साथ, लड़कियों
+en: child's education, first job | school, right to education, costs, pressure, girls' education
+happiness lemon pink orange
+hi: ख़ुशी, सुकून | ज़्यादा पैसा, पाँच आदतें, शुक्र, दूसरों की मदद, मश्क़
+en: Happiness, contented life | money, five habits, gratitude, helping others, exercise
+success peach indigo gold
+hi: कामयाबी, किरदार | पैसे से आगे, मेहनत, नाकामी, सच्चाई, घर वाले
+en: success, character | beyond money, effort, failure, honest, family
+research ice teal violet
+hi: तहक़ीक़, भरोसेमंद जवाब | सवाल, ज़रिए, सर्वे, वजह, सच्चा हवाला
+en: research, reliable answer | question, judging sources, survey, cause, citing honestly
+smart-living lime blue orange
+hi: समझदारी, सोलर | बारिश का पानी, कूड़ा, खाद, स्मार्ट चीज़ें, आना-जाना
+en: smartly, solar power | collecting rain, waste, compost, smart devices, getting around
+islamic-calendar ivory violet gold
+hi: इस्लामी कैलेंडर, चाँद | हिजरी साल, बारह महीने, हुरमत, फ़ज़ीलत, बेबुनियाद
+en: Islamic calendar, moon sighting | Hijri year, twelve months, sacred months, authentic virtues, no basis
+zakat ivory gold green
+hi: ज़कात, आसान अल्फ़ाज़ | निसाब, सोना, नक़द, कारोबार, सदक़ा-ए-फ़ित्र
+en: Zakat, how much | Nisab, gold, cash, business stock, Sadaqat al-Fitr
+quran-hadith ivory teal blue
+hi: क़ुरआन, हदीस | सुन्नत, चार तरीक़ों, सियाक़, बिदअत, तरतीब
+en: Quran, hadith | Four ways, Sunnah, context, bidah, study plan
+halal-haram mint green red
+hi: हलाल, हराम | उसूल, ज़बीहा, शराब, हलाल कमाई, जायज़
+en: Halal, haram | principle, slaughter, alcohol, halal income, doubtful things
+roza ice indigo gold
+hi: रमज़ान, रोज़े, क़ज़ा | सहरी, इफ़्तार, दवा, कफ़्फ़ारा, नफ़्ल रोज़े
+en: Fasting, Ramadan | sehri, iftar, medicine, kaffarah, voluntary fasts
+hajj sand gold green
+hi: हज, उमरा | फ़र्ज़, तीन क़िस्में, चार क़दम, पाँच दिन, ग़लतियों
+en: Hajj, Umrah | farz, three kinds, four steps, five days, mistakes
+akhlaq ivory pink green
+hi: अच्छे अख़लाक़, सच्चाई | ग़ुस्से पर क़ाबू, ग़ीबत, पड़ोसी के हक़, तीस दिन
+en: Good character, truth | truthfulness, controlling anger, backbiting, rights of neighbours, thirty-day plan

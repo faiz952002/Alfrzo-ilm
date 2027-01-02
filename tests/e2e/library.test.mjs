@@ -176,3 +176,60 @@ test('LB7: the app\'s own ad: marked, at the end of an article and in the galler
   await page.goto(stack.url + '/?source=play'); await page.waitForSelector('.h8-tool'); await page.goto(stack.url + '/articles/saving'); await page.waitForSelector('.rd-after'); assert.equal(await page.locator('.adcard').count(), 0, 'in the Play Store app');
   await ctx.close();
 });
+
+test('LB8: articles on glass: a look of its own for each, the words that matter on pills, the photo stays clear, nothing overlaps or runs out of its card', async () => {
+  const seen = new Set(), look = () => {
+    const box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, bad = [];
+    for (const c of document.querySelectorAll('.lb-sec .lb-grid .lb-card')) {
+      const r = box(c), pic = box(c.querySelector('.lb-pic')), s = c.dataset.s, parts = ['.lb-cat', 'h3', 'p', '.lb-f'].map(x => box(c.querySelector(x)));
+      for (const p of parts) { if (hit(p, pic)) bad.push(s + ' something on the photo'); if (p.left < r.left - 1 || p.right > r.right + 1 || p.bottom > r.bottom + 1) bad.push(s + ' outside the card'); }
+      for (let i = 1; i < parts.length; i++) if (hit(parts[i - 1], parts[i])) bad.push(s + ' overlap ' + i);
+      for (const k of c.querySelectorAll('.hl')) for (const q of k.getClientRects()) if (q.right > r.right - 5 || q.left < r.left + 5) bad.push(s + ' pill ' + k.textContent);
+      for (const k of c.querySelectorAll('.lb-f>*')) for (const m of c.querySelectorAll('.lb-f>*')) if (k !== m && hit(box(k), box(m))) bad.push(s + ' foot');
+      const leaf = getComputedStyle(c.querySelector('.lb-b'), '::before'), b = box(c.querySelector('.lb-b')); if (parseFloat(leaf.top) + parseFloat(leaf.height) > parts[1].top - b.top + 6) bad.push(s + ' leaf on the title'); const w = 8 + parseFloat(leaf.width) - 4; if (document.documentElement.dir === 'rtl' ? parts[0].left < b.left + w : parts[0].right > b.right - w) bad.push(s + ' leaf on the topic');
+    }
+    return { bad, wide: document.documentElement.scrollWidth - innerWidth, looks: [...document.querySelectorAll('.lb-sec .lb-grid .lb-card')].map(c => [...c.classList].filter(x => /^(gl|a)-/.test(x)).join(' ') + ' ' + [...c.querySelectorAll('h3 .hl')].map(k => [...k.classList].find(x => x.startsWith('c-'))).join(' ')) };
+  };
+  for (const [width, lang, read, fs] of [[320, 'hi', 'hi', 1.3], [390, 'en', 'en', 1], [390, 'ur', 'ro', 1], [820, 'hi', 'hi', 1], [1280, 'ta', 'en', 1]]) {
+    const { ctx, page } = await device({ width, lang, init: `localStorage.setItem('alfrzo.read.lang', JSON.stringify('${read}'))` });
+    for (const g of width === 390 && lang === 'en' ? ['islamic-spirituality', 'health-wellness', 'wealth-finance', 'career-education', 'family-life', 'personal-development', 'knowledge-learning', 'lifestyle-daily-life'] : ['islamic-spirituality', 'family-life']) {
+      await page.goto(stack.url + '/c/' + g); await page.waitForSelector('.lb-grid .lb-card'); await page.evaluate(n => document.documentElement.style.setProperty('--fs', n), fs); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(150);
+      const x = await page.evaluate(look); assert.deepEqual(x.bad, [], `${g} ${width} ${lang}`); assert.ok(x.wide <= 0, `${g} ${width}: ${x.wide} px too wide`); assert.ok(new Set(x.looks).size > x.looks.length * 0.8, g + ': different colours');
+    }
+    await ctx.close();
+  }
+  const { ctx, page } = await device({ lang: 'hi' });
+  await page.goto(stack.url + '/c/family-life/family'); await page.waitForSelector('.lb-card.wide');
+  // the words are still one text, for the search, the screen reader and the voice
+  const a = LIST.find(y => y.s === 'family'), card = page.locator('.lb-card.wide'); assert.equal(await card.locator('h3').textContent(), a.t.hi); assert.equal(await card.locator('p').textContent(), a.x.hi);
+  assert.deepEqual(await card.locator('h3 .hl').allTextContents(), ['छोटी आदतें', 'बड़ा असर']); assert.deepEqual(await card.locator('p .hl').allTextContents(), ['दस्तरख़्वान', 'इंसाफ़', 'साझा घर', 'अलग घर', 'मदद']);
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.lb-card.wide .hl')].every(e => getComputedStyle(e).backgroundImage.includes('gradient'))));
+  await card.locator('.btn').click(); await page.waitForSelector('.rd h1'); assert.equal(await page.textContent('.rd h1'), a.t.hi); assert.equal(await page.textContent('.rd-head .rd-intro'), a.x.hi); assert.equal(await page.locator('.rd-head .hl').count(), 7);
+  const first = await page.getAttribute('.rd-head', 'class'); await page.reload(); await page.waitForSelector('.rd h1'); assert.equal(await page.getAttribute('.rd-head', 'class'), first, 'the same look every time'); seen.add(first);
+  await page.goto(stack.url + '/articles/quran'); await page.waitForSelector('.rd h1'); assert.notEqual(await page.getAttribute('.rd-head', 'class'), first, 'another article, other colours');
+  for (const f of ['leaf-a', 'leaf-b', 'book-open']) assert.equal((await page.request.get(`${stack.url}/img/look/${f}.webp`)).status(), 200, f);
+  await ctx.close();
+});
+
+test('LB9: wallpapers on glass in many colours: the name stands below the photo, never on it', async () => {
+  for (const [width, lang, fs] of [[320, 'ta', 1.3], [390, 'hi', 1], [820, 'ur', 1], [1280, 'en', 1]]) {
+    const { ctx, page } = await device({ width, lang });
+    for (const p of ['/wallpapers', '/wallpapers/c/makkah', '/wallpapers/c/quran', '/wallpapers/c/mosques']) {
+      await page.goto(stack.url + p); await page.waitForSelector('.wpg-card:not(.wpg-skel)'); await page.evaluate(n => document.documentElement.style.setProperty('--fs', n), fs); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(150);
+      const x = await page.evaluate(() => {
+        const bad = [], box = e => e.getBoundingClientRect();
+        for (const [card, pic, text] of [['.wpg-card:not(.wpg-skel)', '.wpg-img', '.wpg-cap'], ['.wpg-cat', 'img', '.wpg-cat-t'], ['.wpg-hero', 'img', '.wpg-hero-t']]) for (const c of document.querySelectorAll(card)) { const t = c.querySelector(text); if (!t || !t.offsetHeight) continue; const i = box(c.querySelector(pic)), b = box(t), r = box(c); if (i.height < 60) bad.push('no photo ' + t.textContent); if (b.top < i.bottom - 1) bad.push('on the photo: ' + t.textContent); if (b.bottom > r.bottom + 1 || t.scrollWidth > t.clientWidth + 1) bad.push('cut off: ' + t.textContent); }
+        return { bad, wide: document.documentElement.scrollWidth - innerWidth, looks: new Set([...document.querySelectorAll('.glass')].map(c => [...c.classList].filter(y => /^(gl|a)-/.test(y)).join(' '))).size };
+      });
+      assert.deepEqual(x.bad, [], `${p} ${width} ${lang}`); assert.ok(x.wide <= 0, `${p} ${width}: ${x.wide}`); assert.ok(x.looks >= (p === '/wallpapers' ? 15 : 3), `${p}: ${x.looks} looks`);
+    }
+    await ctx.close();
+  }
+  // the maker: a sheet of glass as a design, more colours, and the size of a tablet
+  const { ctx, page } = await device({ lang: 'hi' }); await page.goto(stack.url + '/wallpapers/make'); await page.waitForSelector('canvas.wp-canvas[data-state]');
+  const mid = () => page.locator('canvas.wp-canvas').evaluate(c => [c.width, c.height, ...c.getContext('2d').getImageData(c.width / 2, c.height * 0.4, 1, 1).data.slice(0, 3)]);
+  await page.click('.chip[data-v=glass]'); await page.click('.chip[data-v=tablet]'); const seen = new Set();
+  for (const p of ['night', 'sky', 'emerald', 'ivory', 'sea', 'violet', 'rose', 'sunrise']) { await page.click(`.chip[data-k=palette][data-v=${p}]`); const [w, h, ...rgb] = await mid(); assert.deepEqual([w, h], [1536, 2048]); assert.ok(Math.min(...rgb) > 150, `${p}: light glass ${rgb}`); seen.add(rgb.join()); }
+  assert.equal(seen.size, 8, 'each in its own colours'); assert.deepEqual(errors.splice(0), []); await ctx.close();
+});
+

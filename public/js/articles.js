@@ -1,8 +1,9 @@
-import { S, catById, catName, catHref, isAdmin, isVerifiedScholar, errMsg } from './store.js';
+import { S, catById, catName, catHref, groupOf, isAdmin, isVerifiedScholar, errMsg } from './store.js';
 import { t, getLang } from './i18n.js';
 import './i18n.articles.js';
 import { h, icon, timeAgo, toast } from './ui.js';
 import { needLogin } from './components.js';
+import { lookOf, lookClass, titleParts, descParts, keyWords, glassHead } from './artlook.js';
 
 // Articles (migration 017). Public reading only through article_feed (published, author not suspended).
 // Before 017 is applied the feed does not exist: every list then simply stays hidden.
@@ -27,13 +28,13 @@ export const author = a => a.by_admin ? t('art.byadmin') : a.author_name;
 export const readMin = body => Math.max(1, Math.round((body || '').trim().split(/\s+/).length / 200));
 
 export function articleCard(a) {
-  const c = catById(a.category_id);
-  return h('a.card.art-card', { href: `/articles/${a.id}` },
+  const c = catById(a.category_id), look = lookOf(null, a.id, groupOf(c)?.slug);
+  return h('a.card.art-card' + lookClass(look), { href: `/articles/${a.id}` },
     h('span.art-ic', icon('book')),
     h('div.grow',
-      h('h3', { dir: 'auto' }, a.title),
-      a.summary ? h('p.small', { dir: 'auto' }, a.summary) : null,
-      h('div.small.muted', [author(a), c ? catName(c) : null, timeAgo(a.published_at, getLang())].filter(Boolean).join(' · '))));
+      h('h3', { dir: 'auto' }, titleParts(a.title, keyWords(a.title, 2), look)),
+      a.summary ? h('p.small', { dir: 'auto' }, descParts(a.summary, keyWords(a.summary, 3), look)) : null,
+      h('div.small.art-by', [author(a), c ? catName(c) : null, timeAgo(a.published_at, getLang())].filter(Boolean).join(' · '))));
 }
 
 export async function toggleArticleSave(id, on) {
@@ -52,7 +53,7 @@ export function articlesSection(ctx, cats, { limit = 5, writeCat = null, emptyAr
     if (!ctx.alive() || r.off) return;
     const write = canWrite() ? h('a.btn.ghost.sm', { href: '/write' + (writeCat ? `?cat=${encodeURIComponent(writeCat.slug)}` : '') }, icon('edit'), t('art.write')) : null;
     if (!r.items.length && !write && !emptyArt) return;
-    box.append(h('div.section-h', h('h2', t(title)), write),
+    box.append(glassHead(t(title), write),
       r.items.length ? h('div.art-list', r.items.map(articleCard))
         : emptyArt ? h('div.art-empty', h('img', { src: '/img/learn/article-mosque.webp', alt: '', width: 96, height: 74, loading: 'lazy' }), h('p.small.muted', t('art.none')), h('span.art-go', icon('chev')))
         : h('p.small.muted', t('art.none')));

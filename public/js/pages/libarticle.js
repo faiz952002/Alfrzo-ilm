@@ -11,7 +11,8 @@ import { heLink } from '../hadith.js';
 import { surahName } from '../surahnames.js';
 import { loadIndex as loadQuranIndex } from './quran.js';
 import { sponsorCard } from '../sponsor.js';
-import { loadLibrary, loadArticle, readLang, htmlLang, say, SIZES, readSize, setReadSize, markBtn, history, noteRead, catOf, cover, related, byDate, libGrid, libHref, levelTag, langChips, countRead } from '../library.js';
+import { loadLibrary, loadArticle, readLang, htmlLang, say, SIZES, readSize, setReadSize, markBtn, history, noteRead, catOf, cover, related, byDate, libGrid, libHref, levelTag, langChips, countRead, lookFor, topicTag } from '../library.js';
+import { lookClass, titleParts, descParts, glassHead } from '../artlook.js';
 import { makeReader } from '../readaloud.js';
 
 const CC = 'https://creativecommons.org/licenses/by/2.0/';
@@ -97,7 +98,8 @@ export default async function libArticle(view, ctx) {
 
   // ---- the article itself, in the chosen language; "Bukhari 757" in the text opens that hadith
   const linked = s => { const out = []; let at = 0; for (const m of s.matchAll(CITED)) { const to = a.refs[`${BOOK[m[1]]}:${m[2]}`]; if (to) { out.push(s.slice(at, m.index), h('a', { href: to }, m[0])); at = m.index + m[0].length; } } return [...out, s.slice(at)]; };
-  const text = (tag, i, l, s, extra) => h(tag, { 'data-i': String(i), lang: htmlLang(l), dir: 'ltr', ...extra }, linked(s));
+  const text = (tag, i, l, s, extra) => h(tag, { 'data-i': String(i), lang: htmlLang(l), dir: 'ltr', ...extra }, Array.isArray(s) ? s : linked(s));
+  const look = lookFor(item);
   function body(l) {
     const out = []; let ul = null, ol = null; const keys = [];
     const heads = a.b.map((b, i) => (b.k === 'h' ? [i, b[l]] : null)).filter(Boolean);
@@ -118,17 +120,17 @@ export default async function libArticle(view, ctx) {
     return { heads, out, keys };
   }
   function paint() {
-    const l = readLang(), { heads, out, keys } = body(l); ctx.setTitle(a.t[l], a.x[l]);
+    const l = readLang(), { heads, out, keys } = body(l), [tw, dw] = item.k?.[l] || []; ctx.setTitle(a.t[l], a.x[l]);
     paper.replaceChildren(...[
-      h('header.rd-head', h('img.rd-cover', { src: cover(slug), srcset: `${cover(slug, true)} 640w, ${cover(slug)} 1024w`, sizes: '(min-width:900px) 800px, 100vw', alt: '', width: 1024, height: 576, fetchpriority: 'high' }),
-        h('div.rd-ht', h('div.rd-tags', g ? h('a', { href: catHref(g) }, catName(g)) : null, c ? h('a', { href: catHref(c) }, catName(c)) : null), text('h1', -2, l, a.t[l]),
+      h('header.rd-head' + lookClass(look), h('img.rd-cover', { src: cover(slug), srcset: `${cover(slug, true)} 640w, ${cover(slug)} 1024w`, sizes: '(min-width:900px) 800px, 100vw', alt: '', width: 1024, height: 576, fetchpriority: 'high' }),
+        h('div.rd-ht', h('div.rd-tags', c ? topicTag(c) : null, g ? h('a.lb-cat.two', { href: catHref(g) }, catName(g)) : null), text('h1', -2, l, titleParts(a.t[l], tw, look)), text('p.rd-intro', -1, l, descParts(a.x[l], dw, look)),
           h('div.rd-meta', levelTag(a.l), h('span', icon('clock'), t('lb.min', { n: a.m[l] })), h('span', new Date(a.d + 'T00:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }))))),
       langChips(() => { voice.stop(); paint(); }), tools,
       stopped >= 8 && stopped < 90 && !paper.dataset.back ? h('button.rd-back', { type: 'button', onclick: e => { paper.dataset.back = '1'; e.currentTarget.remove(); const r = main.getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top + r.height * stopped / 100 - innerHeight * .4, behavior: 'smooth' }); } }, icon('arrowRs'), t('lb.back', { n: stopped })) : null].filter(Boolean));
-    const main = h('div.rd-body', { lang: htmlLang(l), dir: 'ltr' }, text('p.rd-intro', -1, l, a.x[l]),
+    const main = h('div.rd-body.a-' + look.one, { lang: htmlLang(l), dir: 'ltr' },
       a.note !== 'none' ? h('div.rd-note', icon('alert'), h('p', say('n.' + a.note))) : null,
       heads.length > 2 ? h('details.rd-toc', h('summary', icon('list'), say('toc')), h('ol', heads.map(([i, s]) => h('li', h('a', { href: '#s-' + i, lang: htmlLang(l), dir: 'ltr', onclick: e => { e.preventDefault(); const y = document.getElementById('s-' + i).getBoundingClientRect().top + scrollY - 124; window.scrollTo({ top: y, behavior: 'smooth' }); } }, s))))) : null,
-      out, keys.length ? h('section.rd-keys', h('h2', icon('star'), say('key')), h('ul', keys)) : null);
+      out, keys.length ? h('section.rd-keys' + lookClass(look), h('h2', icon('star'), say('key')), h('ul', keys)) : null);
     paper.append(main); paintSize(); paintMode(); paintVoice(); onScroll();
   }
 
@@ -145,13 +147,13 @@ export default async function libArticle(view, ctx) {
 
   // ---- previous / next in this section, in the order of its topics; related articles; photographers
   const order = g ? subsOf(g).flatMap(s => list.filter(x => x.c === s.slug)) : byDate(list), i = order.findIndex(x => x.s === slug), prev = order[i - 1], next = order[i + 1];
-  const step = (x, k) => (x ? h('a.rd-step.' + k, { href: libHref(x), rel: k }, h('img', { src: cover(x.s, true), alt: '', width: 640, height: 360, loading: 'lazy', decoding: 'async' }), h('span', h('small', t('lb.' + k)), h('b', { lang: htmlLang(readLang()), dir: 'ltr' }, x.t[readLang()]))) : null);
+  const step = (x, k) => (x ? h(`a.rd-step.${k}${lookClass(lookFor(x))}`, { href: libHref(x), rel: k }, h('img', { src: cover(x.s, true), alt: '', width: 640, height: 360, loading: 'lazy', decoding: 'async' }), h('span', h('small', t('lb.' + k)), h('b', { lang: htmlLang(readLang()), dir: 'ltr' }, x.t[readLang()]))) : null);
   const see = a.see.filter(x => TOOLS[x]), rel = related(list, item, 4);
   box.replaceChildren(progress, pageTitle(c ? catName(c) : t('art.title')), paper,
     h('div.rd-after', see.length ? h('nav.rd-see', { 'aria-label': t('lb.tools2') }, h('b', t('lb.tools2')), see.map(x => h('a.chip', { href: x }, t(TOOLS[x])))) : null,
       h('a.btn.ghost.sm', { href: '/ask' + (c ? `?cat=${encodeURIComponent(c.slug)}` : '') }, icon('help'), t('lb.askQ')),
       prev || next ? h('nav.rd-steps', step(prev, 'prev'), step(next, 'next')) : null,
-      rel.length ? [h('div.section-h', h('h2', t('lb.related'))), libGrid(rel)] : null,
+      rel.length ? [glassHead(t('lb.related')), libGrid(rel)] : null,
       sponsorCard(),
       h('details.rd-credits', h('summary', t('lb.credits')), h('p.small.muted', t('lb.creditsNote'), ' ', h('a', { href: CC, target: '_blank', rel: 'noopener' }, 'CC BY 2.0')), h('ul', a.pics.map(p => h('li', h('a', { href: p.url, target: '_blank', rel: 'noopener' }, p.by)))))));
   paint();
