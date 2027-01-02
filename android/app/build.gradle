@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+// The Play Store app of Alfrzo Ilm: a Trusted Web Activity. It shows the website itself, full screen, in Chrome's
+// engine; every feature (Quran, calls, alerts) is the website's own, so a website update needs no app update.
+def site = 'alfrzo-ilm.onrender.com'
+
+android {
+    namespace 'com.alfrzoilm.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.alfrzoilm.app'   // can never be changed once the app is on the Play Store
+        minSdk 23
+        targetSdk 36                        // Play asks this of new apps since 31 August 2026
+        versionCode 1                       // must go up with every upload
+        versionName '1.0.0'
+        resValue 'string', 'hostName', site
+        resValue 'string', 'launchUrl', "https://${site}/?source=play"
+        resValue 'string', 'providerAuthority', 'com.alfrzoilm.app.fileprovider'
+        // Android checks this against https://<site>/.well-known/assetlinks.json; only then is the address bar hidden
+        resValue 'string', 'assetStatements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${site}\\\"}}]"
+    }
+    buildTypes {
+        release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
