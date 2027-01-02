@@ -800,13 +800,14 @@ test('T11c: the design on every page, the same one in both modes (only the colou
   const { ctx, page } = await open('en', '/'); await page.setViewportSize({ width: 390, height: 844 });
   // the big picture is asked for with the page, only the one this screen shows (phones: the small one), and not the old one
   const heroes = new Set(); page.on('request', r => { const p = new URL(r.url()).pathname; if (/\/hero[^/]*\.webp$/.test(p)) heroes.add(p); });
-  // surfaces of the page that are light (the small frames of the Learn drawings are meant to be)
+  // surfaces of the page that are light (the small frames of the Learn drawings are meant to be, and the glass cards of the
+  // articles with their headings: the owner's picture, the same in both modes)
   const look = () => page.evaluate(() => {
     const rgb = s => [...s.matchAll(/rgba?\(([^)]+)\)|color\(srgb ([^)]+)\)/g)].map(m => { const v = (m[1] || m[2]).split(/[ ,/]+/).map(Number); return m[2] ? [...v.slice(0, 3).map(x => x * 255), v[3] ?? 1] : [...v.slice(0, 3), v[3] ?? 1]; }).filter(c => c[3] > 0.5);
     const lum = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
     const light = new Set();
     for (const e of document.querySelectorAll('body *')) {
-      const b = e.getBoundingClientRect(); if (b.width * b.height < 2500 || e.closest('svg,.sr-only,.skip,.ln-pic,.ln-rc')) continue;
+      const b = e.getBoundingClientRect(); if (b.width * b.height < 2500 || e.closest('svg,.sr-only,.skip,.ln-pic,.ln-rc,.glass,.lb-hl')) continue;
       const s = getComputedStyle(e); if (s.visibility === 'hidden') continue;
       const c = s.backgroundImage.includes('gradient') ? rgb(s.backgroundImage) : s.backgroundImage === 'none' ? rgb(s.backgroundColor) : [];
       if (c.length && c.reduce((t, x) => t + lum(x), 0) / c.length > 0.62) light.add(e.className || e.tagName);
@@ -830,6 +831,7 @@ test('T11c: the design on every page, the same one in both modes (only the colou
     await page.goto(stack.url + path); await page.waitForSelector(sel);
     assert.deepEqual(await look(), { light: [], wider: false, mode: 'qn-night' }, path);
     assert.deepEqual(await twin(), { moved: [], wider: false, recoloured: true }, path + ': the same design in both modes');
+    if (path === '/learn') assert.deepEqual(await page.evaluate(() => { const c = document.querySelector('.lb-card.glass'), body = document.body.classList, look = () => ['background-image', 'color'].map(k => getComputedStyle(c).getPropertyValue(k)).join(); const night = look(); body.replace('qn-night', 'qn-day'); const day = look(); body.replace('qn-day', 'qn-night'); return night === day; }), true, 'the glass is the same in both modes');
     if (path === '/rulings/haram') assert.doesNotMatch(await page.evaluate(() => getComputedStyle(document.querySelector('.rl-hero'), '::after').backgroundImage), /quran\/hero/, 'an open Quran is not shown behind the sign');
   }
   // the zakat page is the owner's picture, light in both modes; the page around it changes
