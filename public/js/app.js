@@ -7,7 +7,8 @@ import './i18n.v2.js';
 import './i18n.ui3.js';
 import './i18n.home5.js';
 import './i18n.legal.js';
-import './sponsor.js'; // notes at the start whether this is the Play Store app
+import './sponsor.js';
+import { IN_PLAY } from './inplay.js';
 import './i18n.daily.js';
 import './i18n.quran.js';
 import { h, icon, logo, clear, toast, bullets } from './ui.js';
@@ -30,7 +31,7 @@ const routes = [
   ['/daily', 'daily'], ['/prayer', 'daily'], ['/calendar', 'daily'], ['/tasbeeh', 'tasbeeh'], ['/qibla', 'tools'], ['/zakat', 'zakat'], ['/wallpapers', 'gallery'], ['/wallpapers/make', 'wallpapers'], ['/wallpapers/c/:cat', 'gallery'], ['/wallpapers/w/:id', 'gallery'],
   ['/namaz', 'worship'], ['/ramadan', 'worship'], ['/quiz', 'quiz'], ['/hifz', 'hifz'], ['/mosques', 'mosques'], ['/inheritance', 'inheritance'],
   ['/hadith', 'hadith'], ['/hadith/:c', 'hadith'], ['/hadith/:c/:b', 'hadith'], ['/dua', 'dua'], ['/dua/:cat', 'dua'], ['/learn', 'learn'], ['/rulings', 'rulings'], ['/rulings/:kind', 'rulings'], ['/rulings/:kind/:id', 'rulings'], ['/asma-ul-husna', 'names'], ['/quran', 'quran'], ['/quran/:s', 'quran'],
-].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m, path: p }));
+].map(([p, m]) => ({ re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'), mod: m === 'premium' && IN_PLAY ? 'membership' : m, path: p }));
 
 let token = 0, cleanups = [], view, topbarEl, navEl, bellEl, msgEl, footEl;
 // pages without the picture band at the end: /quran has its own; video, chat, tools and forms need the room
@@ -184,7 +185,7 @@ function openDrawer() {
     link('/scholars', 'scholars', t('menu.book')), S.user ? link('/consultations', 'calendar', t('menu.consults')) : null, link('/saved', 'bookmark', t('nav.saved')),
     S.user && callsOn() ? link('/calls', 'phone', t('calls.title')) : null,
     isScholarRole() ? link('/dashboard', 'dash', t('dash.title')) : null, isAdmin() ? link('/admin', 'shield', t('admin.title')) : null,
-    h('hr'), link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
+    h('hr'), IN_PLAY && !S.premium ? null : link('/premium', 'crown', t('menu.plans')), link('/privacy', 'info', t('menu.about')),
     link('/terms', 'book', t('lg.terms')), link('/refund', 'crown', t('lg.refund')), link('/contact', 'mail', t('lg.contact')),
     h('button.dl', { type: 'button', onclick: () => { closeDrawer(); langSheet(); } }, icon('globe'), t('lang.title'), h('span.muted.small', { style: 'margin-left:auto' }, t('lang.cur'))),
     nightRow(),
@@ -203,7 +204,7 @@ function buildShell(root) {
   topbarEl = h('header.topbar', h('button.iconbtn.menu', { type: 'button', 'aria-label': t('menu.open'), onclick: openDrawer }, icon('menu')),
     h('a.brand', { href: '/' }, lookImg('img.brand-logo', 'logo.webp', { width: 62, height: 56 }), h('span', 'Alfrzo ', h('em', h('i', 'I'), h('i', 'l'), h('i', 'm')), h('small', bullets(t('home3.tagline'))))),
     pills('.in-top'),
-    h('div.top-r', h('button.iconbtn.lang-btn', { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${t('lang.pick')}: ${t('lang.cur')}`, onclick: langSheet }, icon('globe'), h('span', { 'aria-hidden': 'true' }, langCode())), h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, lookImg('img', 'premium.webp', { width: 49, height: 44 }))));
+    h('div.top-r', h('button.iconbtn.lang-btn', { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${t('lang.pick')}: ${t('lang.cur')}`, onclick: langSheet }, icon('globe'), h('span', { 'aria-hidden': 'true' }, langCode())), h('a.iconbtn.qn-search', { href: '/search', 'aria-label': t('search') }, icon('search')), bellEl, IN_PLAY ? null : h('a.premium-btn', { href: '/premium', 'aria-label': t('home5.premium') }, lookImg('img', 'premium.webp', { width: 49, height: 44 }))));
   navEl = h('nav.bottomnav', { 'aria-label': t('nav.main') }, NAV.map(([href, pic, key]) =>
     h('a', { href, style: 'position:relative' }, lookImg('img', pic, { width: 30, height: 30, decoding: 'async' }), h('span', t(key)))));
   msgEl = navEl.querySelector('a[href="/messages"]');

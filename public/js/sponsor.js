@@ -4,6 +4,7 @@
 import { h, icon } from './ui.js';
 import { t } from './i18n.js';
 import './i18n.ads.js';
+import { IN_PLAY } from './inplay.js';
 
 // kind: one of KINDS · text: a key of the texts · until: last day it is shown (or null) · apk: leads to a file from outside
 // the Play Store, which an app of the Play Store may not do, so there it is left out (put the store's address in `store`)
@@ -11,10 +12,6 @@ export const KINDS = ['app', 'book', 'school', 'clothes', 'food', 'perfume', 'tr
 export const SPONSORS = [
   { id: '17pi', kind: 'app', name: '17π', text: 'ad.17pi', img: '/img/ads/17pi.webp', href: 'https://github.com/faiz952002/17pi/releases/latest', apk: true, store: null, until: null },
 ];
-
-// opened from the Play Store app: its first address says so, and it stays so in that window
-const fromPlay = () => { try { if (new URLSearchParams(location.search).get('source') === 'play' || document.referrer.startsWith('android-app://com.alfrzoilm.app')) sessionStorage.setItem('askdeen.play', '1'); return sessionStorage.getItem('askdeen.play') === '1'; } catch { return false; } };
-const IN_PLAY = fromPlay();
 
 /** Today's ad as a card, or null when there is none to show here. */
 export function sponsorCard() {
