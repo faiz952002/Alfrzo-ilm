@@ -1,5 +1,5 @@
 import { S, isAdmin, isScholarRole } from '../store.js';
-import { t, getLang, locale } from '../i18n.js';
+import { t, getLang, dateIn } from '../i18n.js';
 import { langSheet } from '../langsheet.js';
 import '../i18n.pages.js';
 import { IN_PLAY } from '../inplay.js';
@@ -65,7 +65,7 @@ export default async function profile(view, ctx) {
     // recent activity from the person's own records
     const acts = [
       ...qrows.slice(0, 5).map(q => ({ at: q.created_at, href: `/q/${q.id}`, ic: 'qa', label: t('prof.act.q'), text: q.title, st: q.status })),
-      ...(cs.data || []).map(c => ({ at: c.created_at, href: '/consultations', ic: 'calendar', label: t('prof.act.c'), text: new Date(c.starts_at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }), st: c.status })),
+      ...(cs.data || []).map(c => ({ at: c.created_at, href: '/consultations', ic: 'calendar', label: t('prof.act.c'), text: dateIn(c.starts_at, { dateStyle: 'medium', timeStyle: 'short' }), st: c.status })),
     ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
     extra.append(h('div.card.list.activity', h('b.recent-h', t('prof.activity')),
       acts.length ? acts.map(a => h('a.li', { href: a.href }, icon(a.ic, 'l'), h('span.grow', h('span.small.muted', a.label + ' · ' + timeAgo(a.at, getLang())), h('span.one', { dir: 'auto' }, a.text)), icon('chev', 'chev')))

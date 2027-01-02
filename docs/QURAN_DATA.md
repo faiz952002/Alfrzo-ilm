@@ -101,8 +101,8 @@ the Meanings of the Noble Qur'an). They are built by `tools/translation-import.m
 | Malayalam | `malayalam_kunhi` | 1.0.3 | Malayalam Translation - Abdul Hamid Haidar and Kunhi Muhammad |
 | Kannada | `kannada_hamza` | 1.0.3 | Kannada Translation - Hamza Butur |
 
-There is no Marathi translation on QuranEnc.com (nor on Tanzil.net): Marathi pages show the Hindi one until a reliable
-source with fitting terms is found.
+There is no Marathi and no Odia translation on QuranEnc.com (nor on Tanzil.net): these pages show the Hindi one until a
+reliable source with fitting terms is found.
 
 - Each comes from QuranEnc's versioned CSV file (`https://quranenc.com/downloads/csv/<id>_v<version>-csv.1.csv`),
   pinned with SHA-256.

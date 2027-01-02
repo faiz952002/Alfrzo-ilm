@@ -1,5 +1,5 @@
 import { S, requireAuth } from '../store.js';
-import { t, getLang, locale } from '../i18n.js';
+import { t, getLang, dateIn } from '../i18n.js';
 import '../i18n.pages.js';
 import '../i18n.dash7.js';
 import '../i18n.callnow.js';
@@ -56,7 +56,7 @@ export default async function hub(view, ctx) {
   ]));
   if (toReview) reviewBox.append(h('a.notice', { href: '/consultations', style: 'margin-top:10px' }, icon('star'), h('div', t('hub.review.cta', { n: toReview }))));
 
-  const when = d => new Date(d).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
+  const when = d => dateIn(d, { dateStyle: 'medium', timeStyle: 'short' });
   nextBox.append(up.data.length
     ? h('div.card.list', up.data.map(k => h('a.li', { href: '/consultations', 'data-booking': k.id }, icon(k.kind === 'video' ? 'video' : k.kind === 'audio' ? 'phone' : 'chat', 'l'),
         h('span.grow.dash-2l', h('span.one', { dir: 'auto' }, k.scholar_name || ''), h('span.small.muted', when(k.starts_at))), icon('chev', 'chev'))))

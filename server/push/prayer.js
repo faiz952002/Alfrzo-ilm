@@ -19,6 +19,7 @@ const NAMES = {
   te: { fajr: 'ఫజ్ర్', dhuhr: 'జుహర్', asr: 'అసర్', maghrib: 'మగ్రిబ్', isha: 'ఇషా' },
   ml: { fajr: 'ഫജ്ർ', dhuhr: 'ളുഹ്ർ', asr: 'അസ്ർ', maghrib: 'മഗ്‌രിബ്', isha: 'ഇശാ' },
   kn: { fajr: 'ಫಜ್ರ್', dhuhr: 'ಝುಹರ್', asr: 'ಅಸರ್', maghrib: 'ಮಗ್ರಿಬ್', isha: 'ಇಶಾ' },
+  or: { fajr: 'ଫଜର', dhuhr: 'ଜୁହର', asr: 'ଅସର', maghrib: 'ମଗରିବ', isha: 'ଇଶା' },
 };
 // [now, in some minutes] in each language
 const SAY = {
@@ -33,6 +34,7 @@ const SAY = {
   te: [(n, t) => `${n} సమయం అయింది (${t})`, (n, t, m) => `${m} నిమిషాల్లో ${n} సమయం (${t})`],
   ml: [(n, t) => `${n} നമസ്കാര സമയമായി (${t})`, (n, t, m) => `${m} മിനിറ്റിനുള്ളിൽ ${n} നമസ്കാര സമയം (${t})`],
   kn: [(n, t) => `${n} ಸಮಯವಾಗಿದೆ (${t})`, (n, t, m) => `${m} ನಿಮಿಷಗಳಲ್ಲಿ ${n} ಸಮಯ (${t})`],
+  or: [(n, t) => `${n} ନମାଜର ସମୟ ହୋଇଗଲା (${t})`, (n, t, m) => `${m} ମିନିଟ୍ ପରେ ${n} ନମାଜର ସମୟ (${t})`],
 };
 const CLOCK = { ur: 'ur-PK-u-nu-latn', ar: 'ar-EG-u-nu-latn' };   // (the others: 11:37 am)
 export function reminderText(prayer, at, tz, minutes, language) {

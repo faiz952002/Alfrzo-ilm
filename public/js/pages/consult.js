@@ -1,5 +1,5 @@
 import { S, errMsg } from '../store.js';
-import { t, locale } from '../i18n.js';
+import { t, dateIn } from '../i18n.js';
 import { h, icon, toast, clear, busy, fmtMoney, CONTACT_RE } from '../ui.js';
 import { pageTitle, skeletons, empty, avatar, verifiedBadge } from '../components.js';
 import { api, payOrder } from '../pay.js';
@@ -9,9 +9,8 @@ import { nameChoice } from '../namechoice.js';
 import '../i18n.ulama.js';
 
 const KIND_ICON = { audio: 'phone', video: 'video', chat: 'chat' };
-const loc = locale;
 export const priceText = p => (p > 0 ? fmtMoney(p) : t('consult.free'));
-export const whenText = iso => new Date(iso).toLocaleString(loc(), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+export const whenText = iso => dateIn(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 // Pay for a pending booking. Used here and on "My bookings".
 export async function payForConsultation(id) {
@@ -65,11 +64,11 @@ export default async function consult(view, ctx) {
     clear(svcBox); services.forEach(x => svcBox.append(h('button', { type: 'button', 'aria-pressed': String(kind === x.kind), onclick: () => { kind = x.kind; paint(); } },
       icon(KIND_ICON[x.kind]), t('consult.' + x.kind), h('b', priceText(x.price_paise)), h('small', t('consult.min', { n: x.duration_min })))));
     clear(dayBox); days.forEach(d => dayBox.append(h('button.chip', { type: 'button', 'aria-pressed': String(day === d), onclick: () => { day = d; slot = null; paint(); } },
-      new Date(d + 'T12:00:00').toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' }))));
+      dateIn(d + 'T12:00:00', { weekday: 'short', day: 'numeric', month: 'short' }))));
     const dayTimes = slots.filter(x => dayKey(x.starts_at) === day);
     if (!slot && dayTimes.length === 1) slot = dayTimes[0].id;   // only one time that day: chosen at once (Book stays usable)
     clear(timeBox); dayTimes.forEach(x => timeBox.append(h('button.chip', { type: 'button', 'aria-pressed': String(slot === x.id), onclick: () => { slot = x.id; paint(); } },
-      new Date(x.starts_at).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' }))));
+      dateIn(x.starts_at, { hour: 'numeric', minute: '2-digit' }))));
     const c = cur(), paid = c.price_paise > 0;
     total.textContent = priceText(c.price_paise);
     clear(warn); if (paid && !payOn) warn.append(h('div.notice.warn', icon('clock'), h('div', t('consult.payoff'))));

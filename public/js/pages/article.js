@@ -1,5 +1,5 @@
 import { S, catById, catName, catHref, groupOf, isAdmin } from '../store.js';
-import { t, locale } from '../i18n.js';
+import { t, dateIn } from '../i18n.js';
 import { h, icon, toast, clear } from '../ui.js';
 import { isSlug } from '../library.js';
 import { pageTitle, empty, errorBox, skeletons } from '../components.js';
@@ -64,7 +64,7 @@ export default async function article(view, ctx) {
       h('header.art-top' + lookClass(look),
         h('h1', { dir: 'auto', lang: art.lang }, titleParts(art.title, keyWords(art.title, 2), look)),
         art.summary ? h('p.art-summary', { dir: 'auto', lang: art.lang }, descParts(art.summary, keyWords(art.summary, 3), look)) : null,
-        h('div.small.art-meta', [t('art.by', { name: author(art) }), art.published_at ? new Date(art.published_at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : null,
+        h('div.small.art-meta', [t('art.by', { name: author(art) }), art.published_at ? dateIn(art.published_at, { day: 'numeric', month: 'short', year: 'numeric' }) : null,
           t('art.min', { n: readMin(art.body) })].filter(Boolean).join(' · '))),
       h('div.art-body', { lang: art.lang }, paras(art.body)),
       h('div.row.art-acts', a ? saveBtn : null, a ? h('button.btn.ghost.sm', { type: 'button', onclick: () => share(art.title) }, icon('share'), t('art.share')) : null,

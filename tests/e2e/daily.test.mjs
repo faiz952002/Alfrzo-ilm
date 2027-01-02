@@ -441,7 +441,7 @@ test('T7: hadith - the day\'s hadith, the collections, a chapter as a book with 
   await page.evaluate(() => localStorage.removeItem('alfrzo.hadith.view')); // the book again, not the list
   await page.goto(stack.url + '/hadith/bukhari/1'); await page.waitForSelector('.mq.ready'); await page.click('.mq-tool[data-t=chapters]');
   await page.waitForSelector(`${chapters} .mq-row`); assert.match(await third(), /Knowledge/); assert.equal(await page.locator('.lang-row').count(), 0);
-  await page.click(`${chapters} .lang-chip`); assert.equal(await page.locator('.lang-row button').count(), 11); await page.click('.lang-row [data-lang=hi]');
+  await page.click(`${chapters} .lang-chip`); assert.equal(await page.locator('.lang-row button').count(), 12); await page.click('.lang-row [data-lang=hi]');
   await page.waitForFunction(q => /इल्म/.test(document.querySelectorAll(q)[2]?.textContent), `${chapters} .mq-list .mq-row`); assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi');
   await page.fill(`${chapters} input[type=search]`, 'नमाज़'); assert.ok(await page.locator(`${chapters} .mq-list .mq-row:visible`).count() > 2, 'found by the Hindi name');
   await page.click(`${chapters} .lang-chip`); await page.click('.lang-row [data-lang=ur]');

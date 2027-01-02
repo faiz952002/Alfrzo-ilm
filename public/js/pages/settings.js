@@ -80,7 +80,7 @@ export default async function settings(view, ctx) {
     const dn = name.value.replace(/\s+/g, ' ').trim(), bad = nameProblem(dn);
     if (bad) { perr.textContent = t(bad); name.focus(); return; }
     busy(pbtn, true);
-    // the language goes with the name; if the database does not accept it yet (before migration 033), the name is still saved
+    // the language goes with the name; if the database does not accept it yet (before migrations 033 and 034), the name is still saved
     // and the language stays on this device (see app.js)
     const save = payload => { try { return S.sb.from('profiles').update(payload).eq('id', me).select('display_name,language').maybeSingle(); } catch (x) { return Promise.resolve({ error: x }); } };
     let r = await save({ display_name: dn, language: lang.value });

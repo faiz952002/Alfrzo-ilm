@@ -237,7 +237,7 @@ S.pollUnread = pollUnread;
 function scholarRequests() { if (isScholarRole()) import('./callnow.js').then(m => m.initCallRequests()).catch(() => {}); }
 
 // the language is saved on the account too (profiles.language). If the database does not accept a language yet
-// (the seven languages of migration 033), it stays on this device only; the page language always changes at once.
+// (the languages of migrations 033 and 034), it stays on this device only; the page language always changes at once.
 async function setAppLang(code) {
   if (code === getLang()) { setLang(code); forgetSnaps(); view.querySelector('.h9-lang')?.remove(); return; }   // (English chosen on the first visit)
   await loadLang(code);

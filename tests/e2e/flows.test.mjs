@@ -84,20 +84,25 @@ test('home (design v6): the owner\'s picture - banner, Popular Topics, Learning 
   // the first visit asks for the language, once: after the choice the question is gone and the header has the language button
   const nu = await mk(null, 'first visit'), p1 = nu.page; await go(p1, '/'); await p1.waitForSelector('.h9-lang');
   const asks = () => p1.evaluate(() => [document.querySelectorAll('.h9-lang [data-lang]').length, document.querySelector('.topbar .lang-btn').offsetWidth > 0]);
-  assert.deepEqual(await asks(), [11, false]);
+  assert.deepEqual(await asks(), [12, false]);
   await p1.click('.h9-lang [data-lang=ur]'); await p1.waitForFunction(() => document.documentElement.lang === 'ur' && document.querySelector('.h9-h h2')?.textContent === 'مقبول موضوعات');
   assert.deepEqual(await asks(), [0, true]);
   await p1.click('.topbar .lang-btn'); await p1.click('.lang-sheet [data-lang=ml]'); await p1.waitForFunction(() => document.documentElement.lang === 'ml' && document.querySelector('.h9-h h2')?.textContent === 'ജനപ്രിയ വിഷയങ്ങൾ');
   // a language with long words: everything stays inside its card, and the header does not run into the buttons
-  await p1.waitForTimeout(400);
-  assert.deepEqual(await p1.evaluate(() => { const words = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const inside = async () => { await p1.waitForTimeout(400); return p1.evaluate(() => { const words = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
     return [...document.querySelectorAll('.h9-lb b')].filter(b => words(b).right > b.nextElementSibling.getBoundingClientRect().left + 1).map(b => b.textContent)
-      .concat(words(document.querySelector('.topbar .brand small')).right > document.querySelector('.topbar .lang-btn').getBoundingClientRect().left ? ['header'] : [], document.documentElement.scrollWidth > innerWidth ? ['page'] : []); }), []);
+      .concat(words(document.querySelector('.topbar .brand small')).right > document.querySelector('.topbar .lang-btn').getBoundingClientRect().left ? ['header'] : [], document.documentElement.scrollWidth > innerWidth ? ['page'] : []); }); };
+  assert.deepEqual(await inside(), []);
   await shot(p1, '00-home-ml');
+  // Odia: its own words and its own names of days and months (Chrome has none); a verse with the Hindi translation, for there is no Odia one
+  await p1.click('.topbar .lang-btn'); await p1.click('.lang-sheet [data-lang=or]'); await p1.waitForFunction(() => document.documentElement.lang === 'or' && document.querySelector('.h9-h h2')?.textContent === 'ଲୋକପ୍ରିୟ ବିଷୟ');
+  assert.deepEqual(await inside(), []); await shot(p1, '00-home-or');
+  await go(p1, '/calendar'); await p1.waitForSelector('.dy-cal .wd'); assert.ok((await p1.locator('.dy-cal .wd').allInnerTexts()).every(x => /^[\u0b00-\u0b7f]+$/.test(x)));
+  await go(p1, '/quran/112'); await p1.waitForSelector('.qr-tr'); assert.match(await p1.locator('.qr-tr').first().innerText(), /[\u0900-\u097f]{3}/); await go(p1, '/'); await p1.waitForSelector('.h9-h h2');
   await p1.click('.topbar .lang-btn'); await p1.click('.lang-sheet [data-lang=en]'); await p1.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('.h9-h h2')?.textContent === 'Popular Topics');
   await p1.reload(); await p1.waitForSelector('.h8-tool'); assert.deepEqual(await asks(), [0, true], 'not asked again');
   // English is a choice too, although the page already is in English
-  await p1.evaluate(() => localStorage.removeItem('askdeen.lang')); await p1.reload(); await p1.waitForSelector('.h9-lang'); assert.deepEqual(await asks(), [11, false]);
+  await p1.evaluate(() => localStorage.removeItem('askdeen.lang')); await p1.reload(); await p1.waitForSelector('.h9-lang'); assert.deepEqual(await asks(), [12, false]);
   await p1.click('.h9-lang [data-lang=en]'); await p1.waitForFunction(() => !document.querySelector('.h9-lang')); assert.deepEqual(await asks(), [0, true]); assert.equal(await p1.evaluate(() => localStorage.getItem('askdeen.lang')), 'en');
   await nu.ctx.close();
   // logo and bottom bar of the picture on Home only

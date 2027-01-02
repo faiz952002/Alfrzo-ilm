@@ -143,7 +143,7 @@ function tracker(at) {
 }
 
 // Languages: common ones as chips, plus one free field (stored as typed; the database cleans repeats)
-const COMMON_LANGS = ['Urdu', 'Hindi', 'English', 'Arabic', 'Bengali', 'Gujarati', 'Marathi', 'Tamil', 'Telugu', 'Malayalam', 'Kannada', 'Persian'];
+const COMMON_LANGS = ['Urdu', 'Hindi', 'English', 'Arabic', 'Bengali', 'Gujarati', 'Marathi', 'Tamil', 'Telugu', 'Malayalam', 'Kannada', 'Odia', 'Persian'];
 export function languagePicker(selected = []) {
   const chosen = new Set(selected.filter(l => COMMON_LANGS.includes(l)));
   const other = h('input', { maxlength: 30, dir: 'auto', placeholder: t('ob.langs.other'), 'aria-label': t('ob.langs.other'),
